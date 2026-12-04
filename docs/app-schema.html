@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trusted Vaccine Navigator — схема приложения</title>
+<style>
+  :root { --bg:#0f1115; --panel:#171a21; --text:#e6e8ee; --muted:#9aa3b2; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
+  header { padding: 24px 32px 8px; }
+  h1 { margin:0 0 4px; font-size: 22px; }
+  p.sub { margin:0; color:var(--muted); }
+  main { padding: 16px 32px 32px; }
+  .card { background:var(--panel); border-radius:14px; padding:20px; overflow:auto; }
+  .legend { display:flex; flex-wrap:wrap; gap:14px; margin:16px 0 0; color:var(--muted); font-size:13px; }
+  .legend span::before { content:""; display:inline-block; width:12px; height:12px; border-radius:3px;
+                         margin-right:6px; vertical-align:-1px; background:var(--c); }
+  ol { color:var(--muted); margin: 18px 0 0; padding-left: 20px; }
+  ol b { color: var(--text); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Trusted Vaccine Navigator — единая схема</h1>
+  <p class="sub">Правила решают, AI только читает и объясняет. Ничего не хранится. DE · FR · IT · RM · EN.</p>
+</header>
+<main>
+  <div class="card">
+<pre class="mermaid">
+%%{init: {"flowchart": {"wrappingWidth": 420, "nodeSpacing": 40, "rankSpacing": 50}}}%%
+flowchart TB
+    P["👩‍⚕️ Фармацевт у стойки<br/>Web · Desktop · Mobile (PWA)<br/>вход по аккаунту аптеки"]
+
+    F["① Анкета<br/>возраст · кантон аптеки<br/>беременность · болезни"]
+    B["① Фото буклета"]
+    Q["① Вопрос текстом или голосом<br/>DE · FR · IT · RM · EN"]
+
+    V["② VLM читает буклет · Nebius<br/>дата · вакцина · уверенность"]
+    L["② LLM разбирает вопрос · Nebius<br/>в структурированные факты"]
+    C["Фармацевт подтверждает<br/>и правит неясные записи"]
+
+    PR["Профиль пациента<br/>только в памяти сессии"]
+
+    KB[("База знаний с версиями<br/>правила YAML и цитаты<br/>таблица кантонов · PDF")]
+    RE["③ Движок правил — решает детерминированно<br/>• нужна ли вакцина · Impfplan<br/>• калькулятор доз и следующей даты<br/>• можно ли в этой аптеке · кантон<br/>• платит ли OKP · KLV Art. 12a<br/>• нужен ли врач · KLV 4a 1bis и кантон"]
+
+    FU{"Всех ли фактов<br/>хватает?"}
+    AQ["Уточняющий вопрос<br/>только если он меняет ответ"]
+
+    O1["④ Ответ по каждой вакцине<br/>статус · следующая дата<br/>можно здесь или нужен врач · OKP · почему"]
+    O2["④ Источник и расчёт<br/>документ · версия · дата · страница · цитата<br/>кнопка «Показать расчёт»"]
+    O3["«Не знаю» и где проверить"]
+
+    RAG["Справка RAG по официальным текстам<br/>только с дословной цитатой"]
+    PX["Памятка для пациента<br/>DE · FR · IT · RM · EN · печать · QR · аудио"]
+    FIN["Завершить сессию — данные стёрты"]
+
+    P --> F & B & Q
+    B --> V --> C --> PR
+    F --> PR
+    Q --> L --> PR
+    PR --> RE
+    KB --> RE
+    RE --> FU
+    FU -- "да" --> O1 --> O2
+    FU -- "нет" --> AQ
+    AQ -. "ответ" .-> PR
+    FU -- "не решается" --> O3
+    L -. "справочный вопрос" .-> RAG
+    KB -.-> RAG
+    RAG --> O2
+    RAG -. "нет цитаты" .-> O3
+    O1 --> PX --> FIN
+
+    classDef user fill:#1d3557,stroke:#4f8cc9,color:#e6eef8
+    classDef ai fill:#2e2150,stroke:#8b6fd6,color:#efe9ff
+    classDef engine fill:#12352a,stroke:#3fb68b,color:#e3f7ef
+    classDef kb fill:#2a2f3a,stroke:#9aa3b2,color:#e6e8ee
+    classDef warn fill:#3d2c10,stroke:#e0a43a,color:#fff3dc
+    classDef out fill:#16303f,stroke:#55b4e0,color:#e3f4fb
+    class P,F,B,Q,C,PR,PX,FIN user
+    class V,L,RAG ai
+    class RE engine
+    class KB kb
+    class FU,AQ,O3 warn
+    class O1,O2 out
+</pre>
+  </div>
+  <div class="legend">
+    <span style="--c:#4f8cc9">Фармацевт, ввод и сессия</span>
+    <span style="--c:#8b6fd6">AI (Nebius): читает и объясняет</span>
+    <span style="--c:#3fb68b">Движок правил: решает</span>
+    <span style="--c:#9aa3b2">База знаний с версиями</span>
+    <span style="--c:#e0a43a">Недостающие данные, конфликт, «не знаю»</span>
+    <span style="--c:#55b4e0">Ответ с источником</span>
+  </div>
+  <ol>
+    <li><b>Ввод:</b> анкета, фото буклета или свободный вопрос (текст или голос) на любом из 4 языков Швейцарии или на английском.</li>
+    <li><b>AI превращает</b> фото и текст в структурированные факты; неясные записи подтверждает фармацевт.</li>
+    <li><b>Движок правил решает</b> по версионированной базе знаний: показания, расчёт дат, кантон, OKP, «нужен врач». Если не хватает факта, задаётся один уточняющий вопрос.</li>
+    <li><b>Ответ</b> по каждой вакцине всегда с источником (документ, версия, дата, страница, цитата) и расчётом. Если источника нет — «не знаю» и где проверить.</li>
+  </ol>
+</main>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: true, theme: "dark", securityLevel: "loose",
+                       flowchart: { htmlLabels: true, curve: "basis" } });
+</script>
+</body>
+</html>
