@@ -472,6 +472,24 @@
       "title": "Citations",
       "default": []
      },
+     "claims": {
+      "items": {
+       "$ref": "#/components/schemas/Claim"
+      },
+      "type": "array",
+      "title": "Claims",
+      "default": []
+     },
+     "parsed": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ParsedQuestion"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "snapshot_id": {
       "type": "string",
       "title": "Snapshot Id"
@@ -483,7 +501,20 @@
      "answer",
      "snapshot_id"
     ],
-    "title": "AskResult"
+    "title": "AskResult",
+    "description": "kind 'unknown' = the documents do not answer it; the UI says so instead of guessing."
+   },
+   "AskTopic": {
+    "type": "string",
+    "enum": [
+     "indication",
+     "coadministration",
+     "coverage",
+     "pharmacy_permission",
+     "schedule"
+    ],
+    "title": "AskTopic",
+    "description": "What the pharmacist wants to know."
    },
    "AssessRequest": {
     "properties": {
@@ -743,6 +774,38 @@
     "title": "Citation",
     "description": "An exact passage: document, version, date, location and the quote itself."
    },
+   "Claim": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "citation_id": {
+      "type": "string",
+      "title": "Citation Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "text",
+     "citation_id"
+    ],
+    "title": "Claim",
+    "description": "One sentence of a RAG answer and the citation that backs it."
+   },
+   "Condition": {
+    "type": "string",
+    "enum": [
+     "pregnancy",
+     "immunodeficiency",
+     "immunosuppressive_therapy",
+     "chronic_disease",
+     "anaphylaxis",
+     "autoimmune"
+    ],
+    "title": "Condition",
+    "description": "Conditions that change the decision; parsed from questions or entered in the profile."
+   },
    "Conflict": {
     "properties": {
      "id": {
@@ -854,6 +917,29 @@
       "type": "array",
       "title": "Entries"
      },
+     "birth_date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Birth Date"
+     },
+     "birth_date_raw": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Birth Date Raw"
+     },
      "warnings": {
       "items": {
        "type": "string"
@@ -872,7 +958,8 @@
      "entries",
      "snapshot_id"
     ],
-    "title": "ExtractResult"
+    "title": "ExtractResult",
+    "description": "What POST /api/booklet/extract returns. Nothing here is stored."
    },
    "FollowUpQuestion": {
     "properties": {
@@ -955,6 +1042,16 @@
     ],
     "title": "Health"
    },
+   "Intent": {
+    "type": "string",
+    "enum": [
+     "decision",
+     "reference",
+     "out_of_scope"
+    ],
+    "title": "Intent",
+    "description": "What a counter question is about; decides between the rules engine and RAG."
+   },
    "Lang": {
     "type": "string",
     "enum": [
@@ -965,6 +1062,74 @@
      "en"
     ],
     "title": "Lang"
+   },
+   "ParsedQuestion": {
+    "properties": {
+     "intent": {
+      "$ref": "#/components/schemas/Intent"
+     },
+     "vaccines": {
+      "items": {
+       "$ref": "#/components/schemas/VaccineId"
+      },
+      "type": "array",
+      "title": "Vaccines",
+      "default": []
+     },
+     "age": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 120.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Age"
+     },
+     "canton": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2,
+        "minLength": 2
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Canton"
+     },
+     "conds": {
+      "items": {
+       "$ref": "#/components/schemas/Condition"
+      },
+      "type": "array",
+      "title": "Conds",
+      "default": []
+     },
+     "asks": {
+      "items": {
+       "$ref": "#/components/schemas/AskTopic"
+      },
+      "type": "array",
+      "title": "Asks",
+      "default": []
+     },
+     "q_de": {
+      "type": "string",
+      "title": "Q De"
+     }
+    },
+    "type": "object",
+    "required": [
+     "intent",
+     "q_de"
+    ],
+    "title": "ParsedQuestion",
+    "description": "Facts extracted from a free-text question in any of the 5 languages. Codes only.\n\nconds holds only conditions the question states explicitly: the parser must never guess one,\nbecause a condition can turn \"pharmacy may vaccinate\" into \"doctor required\"."
    },
    "Permission": {
     "type": "string",
@@ -1017,7 +1182,7 @@
      },
      "conditions": {
       "items": {
-       "type": "string"
+       "$ref": "#/components/schemas/Condition"
       },
       "type": "array",
       "title": "Conditions",
@@ -1064,6 +1229,17 @@
       "type": "string",
       "title": "Doc"
      },
+     "title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     },
      "version": {
       "type": "string",
       "title": "Version"
@@ -1094,9 +1270,42 @@
       ],
       "title": "Section"
      },
+     "lang": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lang"
+     },
+     "url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Url"
+     },
      "text": {
       "type": "string",
       "title": "Text"
+     },
+     "score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Score"
      }
     },
     "type": "object",
@@ -1107,7 +1316,8 @@
      "date",
      "text"
     ],
-    "title": "SourceChunk"
+    "title": "SourceChunk",
+    "description": "A passage of an official document: a search hit or the target of a citation link."
    },
    "SourceInfo": {
     "properties": {
@@ -1184,6 +1394,17 @@
       ],
       "title": "Product Raw"
      },
+     "lot": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lot"
+     },
      "date_raw": {
       "anyOf": [
        {
@@ -1232,6 +1453,28 @@
       "title": "Confidence",
       "default": 1.0
      },
+     "section_raw": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Section Raw"
+     },
+     "note_raw": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note Raw"
+     },
      "page": {
       "anyOf": [
        {
@@ -1277,7 +1520,7 @@
      "antigens"
     ],
     "title": "VaccinationRecord",
-    "description": "One dose, read from a booklet or entered by hand."
+    "description": "One dose, read from a booklet or entered by hand.\n\nCommon flags: year_only, month_only, illegible_date, low_confidence_date, section_mismatch\n(e.g. COVID written on the flu page), self_reported ('lt. Pat.'), transcribed ('recopi\u00e9'),\nunknown_product, not_tracked (vaccine outside VaccineId, e.g. cholera)."
    },
    "VaccinationStatus": {
     "type": "string",

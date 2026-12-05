@@ -21,7 +21,7 @@ dev-web:
 migrate:  ## Apply db/migrations to DATABASE_URL (root .env)
 	cd $(API) && uv run python -m app.db.migrate
 
-seed:  ## Source registry from data/04_Sources_metadata.xlsx + snapshot #0
+seed:  ## Source registry from data/04_Sources_metadata.xlsx + empty snapshot snap-0000
 	cd $(API) && uv run python -m app.db.seed
 
 ingest:

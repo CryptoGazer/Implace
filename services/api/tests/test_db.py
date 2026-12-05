@@ -42,6 +42,19 @@ def test_migrate_creates_schema_and_is_idempotent(db_conn) -> None:
         )
     }
     assert {"sources", "chunks", "cantonal_rules", "knowledge_snapshots", "answer_audit"} <= tables
+    db_conn.execute("INSERT INTO sources (id, title, kind) VALUES ('X', 'x', 'federal_law')")
+    version_id = db_conn.execute(
+        "INSERT INTO document_versions (source_id, version_label, content_hash)"
+        " VALUES ('X', 'v1', 'h') RETURNING id"
+    ).fetchone()[0]
+    db_conn.execute(
+        "INSERT INTO chunks (id, version_id, lang, text) VALUES ('X:1', %s, 'de', 'Impfungen')",
+        [version_id],
+    )
+    hit = db_conn.execute(
+        "SELECT count(*) FROM chunks WHERE tsv @@ to_tsquery('german', 'Impfung')"
+    ).fetchone()[0]
+    assert hit == 1
     dim = db_conn.execute(
         "SELECT atttypmod FROM pg_attribute"
         " WHERE attrelid = 'chunks'::regclass AND attname = 'embedding'"
@@ -50,10 +63,10 @@ def test_migrate_creates_schema_and_is_idempotent(db_conn) -> None:
 
 
 @requires_db
-def test_seed_inserts_sources_and_active_snapshot_zero(db_conn) -> None:
+def test_seed_inserts_sources_and_active_empty_snapshot(db_conn) -> None:
     apply_migrations(db_conn, MIGRATIONS_DIR)
     seed(db_conn, load_sources(SOURCES_XLSX))
     seed(db_conn, load_sources(SOURCES_XLSX))  # idempotent
     assert db_conn.execute("SELECT count(*) FROM sources").fetchone()[0] == 10
-    snaps = db_conn.execute("SELECT id, is_active FROM knowledge_snapshots").fetchall()
-    assert snaps == [(0, True)]
+    snaps = db_conn.execute("SELECT id, active FROM knowledge_snapshots").fetchall()
+    assert snaps == [("snap-0000", True)]
