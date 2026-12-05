@@ -1,0 +1,304 @@
+"""Words pharmacists use for vaccines and places, mapped to contract codes without a model.
+
+Why code and not the prompt: the parse model must stay fast (short prompt), and a long word list
+in the prompt made Inkling miss its timeout in 83 of 145 calls. The eval also showed that the
+models' systematic vaccine errors are exactly what a word list fixes (docs/models.md):
+  - a vaccine outside our list is pushed into one of our codes (yellow fever -> influenza);
+  - tetanus ("Starrkrampf", "tetanos") is read as TBE.
+So when the question names a vaccine this glossary knows, the glossary decides the vaccines; the
+model's codes count only when the question names none. A single canton or Swiss town fixes the
+canton the same way, and "turns 65 tomorrow" means 64 today (every model read 65).
+Conditions stay with the model: a word list cannot see "not pregnant".
+
+Terms are matched on whole words, case and accents ignored. A trailing * also matches longer
+words (German compounds: "Grippe*" matches "Grippeimpfung"). "fr:zona" matches only when the
+question language is French ("zona" is "area" in Italian).
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from dataclasses import dataclass
+from functools import cache
+
+from contracts.enums import VaccineId
+from contracts.questions import ParsedQuestion
+
+# Vaccines in our list. Key: the code(s) a term stands for ("hepa+hepb" for combinations).
+VACCINE_TERMS = {
+    "influenza": "grippe*, grippa*, influenza*, flu, antigrippal*, antinfluenzal*, fluarix*, "
+    "vaxigrip*, influvac*, efluelda*, fluad*, flucelvax*, fluenz*",
+    "covid19": "covid*, corona*, sars cov*, comirnaty*, spikevax*, nuvaxovid*, kostaive",
+    "tbe": "fsme*, tbe, zeckenimpf*, zeckenschutzimpf*, zeckenenzephalitis, "
+    "zeckenencephalitis, frühsommer meningo*, gegen zecken, encéphalite à tiques, "
+    "encéphalite à tique, méningo encéphalite verno estivale, contre les tiques, "
+    "encefalite da zecche, encefalite da zecca, meningoencefalite da zecche, contro le zecche, "
+    "tick borne encephalitis, tick borne, encepur*, ticovac*",
+    "zoster": "gürtelrose*, zoster*, herpes zoster, fr:zona, fuoco di sant antonio, "
+    "fuoco di santantonio, shingles, shingrix*, zostavax*",
+    "dtp": "tetanus*, tétanos, tetano, antitetan*, starrkrampf*, wundstarrkrampf*, diphtherie*, "
+    "diphtérie*, difterite, diphtheria, keuchhusten*, pertussis*, coqueluche, pertosse, "
+    "whooping cough, dt, dtp, dtpa*, dtap, tdap, td, tdpa, boostrix*, adacel*, revaxis, "
+    "repevax, tetravac, infanrix*, hexyon, vaxelis, ditanrix*",
+    "pneumococcal": "pneumokokk*, pneumococ*, pneumocoq*, antipneumococ*, prevenar*, "
+    "vaxneuvance, capvaxive, pneumovax*, pcv, pcv13, pcv15, pcv20, pcv21, ppv23, ppsv23",
+    "men_acwy": "acwy, meningokokken acwy, meningokokken c, menacwy, men acwy, menc, "
+    "méningocoque acwy, méningocoques acwy, méningocoque c, meningococco acwy, "
+    "meningococchi acwy, meningococco c, meningococcal acwy, menveo*, nimenrix*, menquadfi*",
+    "men_b": "meningokokken b, menb, men b, méningocoque b, méningocoques b, meningococco b, "
+    "meningococchi b, meningococcal b, meningococcus b, bexsero*, trumenba*",
+    # No serogroup named: both meningococcal vaccines (a named group above wins, see _outermost).
+    "men_acwy+men_b": "meningokokk*, méningocoq*, meningococ*",
+    "rsv": "rsv*, rs virus, vrs, synzyt*, syncyt*, sincizi*, arexvy*, abrysvo*, mresvia*, "
+    "beyfortus*, nirsevimab",
+    "mmr": "mmr*, ror, mpr, masern*, mumps*, röteln*, rougeole, oreillons, rubéole, morbillo, "
+    "parotite, rosolia, measles, rubella, priorix*, m m rvaxpro, mmrvaxpro",
+    "hepb": "hepatitis b, hépatite b, epatite b, hep b, hbv, engerix*, hbvaxpro*, heplisav*",
+    "hepa": "hepatitis a, hépatite a, epatite a, hep a, hav, havrix*, epaxal*, avaxim*, vaqta*",
+    "hepa+hepb": "twinrix*, hepatitis a und b, hepatitis a u b, hepatitis a b, "
+    "hepatitis a and b, hépatite a et b, hépatite a b, epatite a e b, epatite a b",
+    "hpv": "hpv*, papillom*, gardasil*, cervarix*",
+}
+
+# Vaccines outside our list: never mapped to a code; the assistant says "not in our sources".
+OTHER_TERMS = {
+    "yellow_fever": "gelbfieber*, fièvre jaune, febbre gialla, febra gelga, yellow fever, "
+    "stamaril*",
+    "rabies": "tollwut*, fr:rage, it:rabbia, rabies, antirabique*, antirabbic*, rabipur*, verorab*",
+    "typhoid": "typhus*, typhoid*, typhoïde, tifo, tifoide*, tifoidea, typhim*, vivotif*",
+    "cholera": "cholera*, colera, choléra, dukoral*",
+    "japanese_encephalitis": "japanische enzephalitis, japanische encephalitis, "
+    "encéphalite japonaise, encefalite giapponese, japanese encephalitis, ixiaro*",
+    "dengue": "dengue*, qdenga*, dengvaxia*",
+    "chikungunya": "chikungunya*, ixchiq*, vimkunya*",
+    "varicella": "windpocken*, varizellen*, varicelle*, varicella*, chickenpox, chicken pox, "
+    "varilrix*, varivax*",
+    "polio": "polio*, kinderlähmung*",
+    "tuberculosis": "bcg, tuberkulose*, tuberculose, tubercolosi, tuberculosis",
+    "mpox": "mpox, affenpocken*, variole du singe, vaiolo delle scimmie, monkeypox, jynneos*, "
+    "imvanex*",
+    "rotavirus": "rotavirus*, rotarix*, rotateq*",
+    "hib": "hib, haemophilus*",
+}
+
+# Canton names in German, French, Italian, Romansh and English; * also matches adjectives
+# ("Tessiner", "Walliser"). Longer names win: "Basel-Landschaft" is BL, not BS.
+CANTON_TERMS = {
+    "ZH": "zürich*, zurigo, turitg, zürcher*",
+    "BE": "bern, berne, berna, berner*, jura bernois, berner jura",
+    "LU": "luzern*, lucerne, lucerna",
+    "UR": "uri",
+    "SZ": "schwyz*, svitto, schwytz",
+    "OW": "obwalden, obwald, obvaldo",
+    "NW": "nidwalden, nidwald, nidvaldo",
+    "GL": "glarus, glaris, glarona, glaruna, glarner*",
+    "ZG": "zoug, zugo, zuger*",
+    "FR": "freiburg, fribourg*, friburgo, friburg",
+    "SO": "solothurn*, soleure, soletta",
+    "BS": "basel, basel stadt, bâle, bâle ville, basilea, basilea città, basler*",
+    "BL": "basel landschaft, baselland*, basel land, baselbiet*, bâle campagne, basilea campagna",
+    "SH": "schaffhausen*, schaffhouse, sciaffusa",
+    "AR": "appenzell ausserrhoden, ausserrhoden*, appenzell rhodes extérieures, appenzello esterno",
+    "AI": "appenzell, appenzell innerrhoden, innerrhoden*, appenzell rhodes intérieures, "
+    "appenzello interno",
+    "SG": "st gallen, sankt gallen, st gall, saint gall, san gallo, son gagl",
+    "GR": "graubünden*, grisons, grigioni, grischun*, bündner*",
+    "AG": "aargau*, argovie, argovia",
+    "TG": "thurgau*, thurgovie, turgovia",
+    "TI": "tessin*, ticino*, ticinese",
+    "VD": "waadt*, vaud*",
+    "VS": "wallis*, valais*, vallese, vallais",
+    "NE": "neuenburg*, neuchâtel*",
+    "GE": "genf, genfer*, genève*, ginevra, genevra, geneva",
+    "JU": "jura, jurassien*",
+}
+
+# Canton capitals and towns above ~10 000 inhabitants (exact words only: "Emmen" is not
+# "Emmental"). Left out on purpose: names that are also common words (Baden, Bulle, Gland) and
+# names shared by two cantons (Reinach, Gossau, Muri). "Zug" is matched only after
+# "in/aus/von/Kanton", because "im Zug" is "on the train".
+TOWNS = {
+    "ZH": "winterthur, uster, dübendorf, dietikon, wetzikon, wädenswil, kloten, bülach, horgen, "
+    "thalwil, adliswil, opfikon, schlieren, regensdorf, volketswil, meilen, illnau effretikon, "
+    "stäfa",
+    "BE": "biel, bienne, thun, köniz, burgdorf, langenthal, steffisburg, spiez, interlaken, "
+    "ostermundigen, lyss, münsingen",
+    "LU": "emmen, kriens, horw, ebikon, sursee",
+    "UR": "altdorf",
+    "SZ": "einsiedeln, freienbach, küssnacht",
+    "OW": "sarnen",
+    "NW": "stans",
+    "ZG": "cham, baar, steinhausen",
+    "FR": "murten, morat, villars sur glâne",
+    "SO": "olten, grenchen",
+    "BS": "riehen",
+    "BL": "liestal, allschwil, muttenz, pratteln, binningen",
+    "SH": "neuhausen am rheinfall",
+    "AR": "herisau",
+    "SG": "rapperswil jona, rapperswil, wil, altstätten, uzwil",
+    "GR": "chur, coira, cuira, davos, st moritz",
+    "AG": "aarau, wettingen, wohlen, brugg, zofingen, lenzburg, rheinfelden, oftringen",
+    "TG": "frauenfeld, kreuzlingen, arbon, amriswil, weinfelden",
+    "TI": "lugano, bellinzona, locarno, mendrisio, chiasso, biasca",
+    "VD": "lausanne, losanna, yverdon, montreux, nyon, renens, vevey, morges, pully",
+    "VS": "sion, sitten, martigny, monthey, sierre, siders, brig, visp, zermatt, naters",
+    "NE": "la chaux de fonds, le locle",
+    "GE": "carouge, vernier, lancy, meyrin, onex, thônex",
+    "JU": "delémont, delsberg",
+}
+
+CANTON_CODES = frozenset(CANTON_TERMS)
+_ZUG = re.compile(r"\b(?:in|aus|von|kanton|canton|cantone|chantun|a)\s+zug\b")
+# "Kanton ZH", "canton VD": an upper-case code right after the word for canton.
+_CODE = re.compile(r"\b(?:[Kk]anton|[Kk]t|[Cc]anton[e]?|[Cc]hantun)\.?\s+([A-Z]{2})\b")
+
+
+def _fold(text: str) -> str:
+    """Lower case without accents, one character per input character (spans map back)."""
+    out = []
+    for ch in text:
+        base = "".join(c for c in unicodedata.normalize("NFKD", ch) if not unicodedata.combining(c))
+        out.append((base or ch).lower()[0])
+    return "".join(out)
+
+
+def _words(text: str) -> str:
+    """_fold with every non-alphanumeric character as a space, same length as the input."""
+    return "".join(c if c.isalnum() else " " for c in _fold(text))
+
+
+@dataclass(frozen=True)
+class _Term:
+    value: str
+    pattern: re.Pattern[str]
+    lang: str | None
+
+
+def _compile(table: dict[str, str], prefix_ok: bool = True) -> list[_Term]:
+    terms = []
+    for value, spec in table.items():
+        for raw in (t.strip() for t in spec.split(",")):
+            lang, _, term = raw.rpartition(":")
+            prefix = raw.endswith("*") and prefix_ok
+            spellings = {term.rstrip("*")}
+            # German umlauts are also typed as ae/oe/ue ("Guertelrose").
+            spellings.add(
+                term.rstrip("*").translate(str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue"}))
+            )
+            for spelling in spellings:
+                body = r"\s+".join(re.escape(w) for w in _words(spelling).split())
+                pattern = re.compile(rf"\b{body}" + ("" if prefix else r"\b"))
+                terms.append(_Term(value, pattern, lang or None))
+    return terms
+
+
+@cache
+def _tables() -> dict[str, list[_Term]]:
+    return {
+        "vaccine": _compile(VACCINE_TERMS),
+        "other": _compile(OTHER_TERMS),
+        "canton": _compile(CANTON_TERMS) + _compile(TOWNS, prefix_ok=False),
+    }
+
+
+def _matches(kind: str, words: str, lang: str | None) -> list[tuple[int, int, str]]:
+    found = []
+    for term in _tables()[kind]:
+        if term.lang and term.lang != lang:
+            continue
+        found += [(m.start(), m.end(), term.value) for m in term.pattern.finditer(words)]
+    return _outermost(found)
+
+
+def _outermost(spans: list[tuple[int, int, str]]) -> list[tuple[int, int, str]]:
+    """Drop matches inside a longer one ("Meningokokken" inside "Meningokokken B")."""
+    keep = [
+        s
+        for s in spans
+        if not any(o[0] <= s[0] and s[1] <= o[1] and o[1] - o[0] > s[1] - s[0] for o in spans)
+    ]
+    return sorted(set(keep))
+
+
+@dataclass(frozen=True)
+class Found:
+    vaccines: list[VaccineId]  # our codes, in the order the question names them
+    others: list[str]  # vaccines outside our list, as written in the question
+    other_keys: list[str]  # their glossary keys ("yellow_fever"), same order
+    cantons: list[str]  # distinct canton codes named (towns included), in order
+
+
+def find(text: str, lang: str | None = None) -> Found:
+    words = _words(text)
+    hits = [value for _, _, value in _matches("vaccine", words, lang)]
+    if {"men_acwy", "men_b"} & set(hits):  # "meningococcs ACWY": the named group only
+        hits = [v for v in hits if v != "men_acwy+men_b"]
+    vaccines: list[VaccineId] = []
+    for value in hits:
+        vaccines += [VaccineId(v) for v in value.split("+") if VaccineId(v) not in vaccines]
+    others: dict[str, str] = {}
+    for start, end, value in _matches("other", words, lang):
+        others.setdefault(value, text[start:end])
+    cantons = [value for _, _, value in _matches("canton", words, lang)]
+    if _ZUG.search(words):
+        cantons.append("ZG")
+    cantons += [m.group(1) for m in _CODE.finditer(text) if m.group(1) in CANTON_CODES]
+    return Found(vaccines, list(others.values()), list(others), list(dict.fromkeys(cantons)))
+
+
+# "Kunde wird morgen 65", "aura 65 ans demain", "domani compie 65 anni", "vegn damaun 65 onns",
+# "turns 65 tomorrow": the age today is one less. "Oggi compie 16" (today) stays 16.
+_TURN_AGE = re.compile(
+    r"\b(?:wird|werden|aura|auront|compie|compira|fara|vegn|turns|turning|will\s+(?:be|turn))\b"
+    r"(?:\s+[^\s\d.?!;]+){0,3}?\s+(\d{1,3})"
+    r"(?=\s*(?:jahren?\b|j\b|ans?\b|anni\b|onns\b|years?\b|[,.;:!?)]|$"
+    r"|(?:tomorrow|next|soon|demain|bientot|domani|presto|damaun|morgen|bald)\b))"
+)
+_FUTURE = re.compile(
+    r"\b(?:morgen|ubermorgen|uebermorgen|nachste\w*|naechste\w*|bald|demain|prochaine?s?|bientot"
+    r"|domani|dopodomani|prossim\w*|presto|damaun|proxim\w*|tomorrow|next|soon"
+    r"|in\s+\d+\s+(?:tagen|wochen|monaten|jours|semaines|mois|giorni|settimane|mesi|days|weeks"
+    r"|months|dis|emnas|mais))\b"
+)
+
+
+def age_today(text: str, stated: int | None) -> int | None:
+    """The model's age, minus one when the question says the patient turns that age soon."""
+    if stated is None:
+        return None
+    folded = _fold(text)
+    for m in _TURN_AGE.finditer(folded):
+        if int(m.group(1)) != stated:
+            continue
+        start = max(folded.rfind(c, 0, m.start()) for c in ".?!;") + 1
+        ends = [i for i in (folded.find(c, m.end()) for c in ".?!;") if i >= 0]
+        if _FUTURE.search(folded, start, min(ends, default=len(folded))):
+            return stated - 1
+    return stated
+
+
+def apply(parsed: ParsedQuestion, text: str, lang: str | None = None) -> ParsedQuestion:
+    """The model's parse corrected by the glossary (see the module docstring for the rules)."""
+    found = find(text, lang)
+    others = list(found.others)
+    for name in parsed.other_vaccines:  # the model's own out-of-list names
+        own = find(name, lang)
+        known = set(own.other_keys) & set(found.other_keys)
+        if not own.vaccines and not known and name.casefold() not in map(str.casefold, others):
+            others.append(name)
+    if found.vaccines or found.others:
+        vaccines = found.vaccines  # the question names vaccines we know: the words decide
+    elif others:
+        vaccines = []  # only vaccines outside our list: never map them to one of our codes
+    else:
+        vaccines = parsed.vaccines  # no vaccine word we know (e.g. a typo): trust the model
+    canton = found.cantons[0] if len(found.cantons) == 1 else parsed.canton
+    return parsed.model_copy(
+        update={
+            "vaccines": vaccines,
+            "other_vaccines": others[:5],
+            "canton": canton,
+            "age": age_today(text, parsed.age),
+        }
+    )

@@ -1,6 +1,7 @@
 """Functions where the team's parts meet. Owners replace bodies only, never signatures.
 
-`assess` runs the rules engine; the AI seams still return the B2 mock.
+`assess` runs the rules engine. `parse_question` runs the parse model when NEBIUS_API_KEY is
+set (else the B2 mock, as for CI); the other AI seams still return the B2 mock.
 """
 
 from datetime import date
@@ -55,7 +56,12 @@ def extract_booklet(images: list[bytes]) -> ExtractResult:
 
 
 def parse_question(text: str, lang: Lang) -> ParsedQuestion:
-    return load_b2().parsed
+    """Raises llm.client.LLMUnavailable if the parse model and its fallback both fail."""
+    from llm import questions  # the AI layer imports contracts
+
+    if not questions.live():
+        return load_b2().parsed
+    return questions.parse_question(text, lang)
 
 
 def search_kb(
