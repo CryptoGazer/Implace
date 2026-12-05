@@ -231,7 +231,10 @@ def report(rows: list[dict], wall: float) -> list[str]:
         )
     routes: dict[str, int] = {}
     for r in ok:
-        routes[r["route"]] = routes.get(r["route"], 0) + 1
+        where = r["route"]
+        if where in ("engine", "engine+rag"):  # rows stored before e921f34 used the old rule
+            where = "engine+rag" if len(r["vaccines"]) >= 2 else "engine"
+        routes[where] = routes.get(where, 0) + 1
     out += [
         "",
         "Where /api/ask would send them (parser intent): "
