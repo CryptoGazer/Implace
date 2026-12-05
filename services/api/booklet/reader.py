@@ -184,9 +184,10 @@ def extract_with_trace(
     traces = [trace for _, trace in pages]
     for trace in traces:
         if trace.error:
-            warnings.append(f"page_unreadable:{trace.index}")
-            if "timed out" in trace.error or "no answer within" in trace.error:
-                warnings.append(f"timeout_page:{trace.index}")
+            # One code per photo, so the screen shows one sentence: the model was too slow
+            # (worth retrying as it is) or failed otherwise (retake or enter by hand).
+            slow = "timed out" in trace.error or "no answer within" in trace.error
+            warnings.append(f"{'timeout_page' if slow else 'page_unreadable'}:{trace.index}")
 
     records, birth, birth_raw, more = assemble(
         [(photo.index, page) for photo, (page, _) in zip(readable, pages, strict=True) if page],
