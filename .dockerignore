@@ -1,0 +1,13 @@
+# Docker build context (deploy/*.Dockerfile): never send secrets, caches or dependencies.
+.git
+.env
+.env.*
+!.env.example
+**/.venv
+**/node_modules
+**/.next
+**/__pycache__
+**/.cache
+.cache
+deploy/.env.production
+data/03_Vaccination_booklets

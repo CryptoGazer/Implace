@@ -21,3 +21,6 @@ node_modules/
 
 # Local agent workspaces
 .superpowers/
+
+# Demo server secrets (deploy/env.production.example is the template)
+deploy/.env.production
