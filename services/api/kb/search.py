@@ -34,6 +34,7 @@ Three fixes for questions that the documents answer but search missed (Timur's r
 from __future__ import annotations
 
 import logging
+import os
 import threading
 import time
 from collections import OrderedDict
@@ -56,7 +57,10 @@ class Weights:
     german: float = 1.0
     vaccine: float = 0.3
     fulltext: float = 0.0  # 1.0 automatically when there are no query vectors
-    topic: float = 1.0  # the section a question's topic needs (TOPICS)
+    # The section a question's topic needs (TOPICS): its 2 closest chunks, strongly. A German
+    # question's two vectors are the same, so every Impfplan chunk scores twice; at weight 1
+    # the KLV section of a coverage question ranked 14th (case c12).
+    topic: float = 3.0
 
 
 WEIGHTS = Weights()
@@ -77,7 +81,12 @@ def weights_for(lang: str | None) -> Weights:
 
 EDITIONS = 3  # D01 in German, French and Italian
 TOP_K = 8  # gold page in the top 8 for 92-95% of questions; the RAG model reads all 8
+# Chunks of one page among the TOP_K: a transcribed table is one chunk per row, and 7 rows of
+# D01 Tabelle 4 once filled 7 of 8 places for a German dT question of a 66-year-old, so the
+# section for her age (1.5, page 15) was not read (Timur's P7, 05.12).
+PER_PAGE = int(os.environ.get("KB_PER_PAGE", "2"))  # KB_PER_PAGE: A/B only
 POOL = 40  # candidates per ranking
+TOPIC_TOP = 2  # chunks of a topic's sections that get the topic boost
 RRF_K = 60
 # Qwen3-Embedding's query-side instruction: measured, not used by default (see above).
 # Sections a topic of the question needs, in every edition of D01 (section_path, regex).
@@ -86,6 +95,10 @@ TOPICS = {
         r"Zeitlicher Abstand zwischen den Impfungen|S.quence d.administration des vaccins"
         r"|Intervallo di tempo tra le vaccinazioni"
     ),
+    # Who pays: the KLV per vaccine (D02 "4.x Impfung gegen ... (Art. 12a ... KLV)") and its
+    # changes (D03). "Bezahlt die Grundversicherung dTpa?" found no D02 passage without it
+    # (counter case c12, 05.12): the Impfplan pages on dT took all eight places.
+    "coverage": r"Art\. 12a|Änderungen der KLV",
 }
 QUERY_INSTRUCT = (
     "Instruct: Given a pharmacist's question, retrieve passages of Swiss official vaccination "
@@ -132,7 +145,7 @@ topic AS (
     FROM live WHERE %(topic)s::text IS NOT NULL
       AND %(qv_de)s::text IS NOT NULL AND embedding IS NOT NULL
       AND section_path ~ %(topic)s::text
-    ORDER BY embedding <=> %(qv_de)s::vector LIMIT {POOL}
+    ORDER BY embedding <=> %(qv_de)s::vector LIMIT {TOPIC_TOP}
 ),
 lex AS (
     SELECT id, row_number() OVER (ORDER BY ts_rank_cd(tsv, q) DESC, id) AS r,
@@ -293,6 +306,7 @@ def search(
     lang: str | None = None,  # the question's language: its edition of a page is preferred
     editions: bool = True,  # False: every language copy, for pick_editions later (seams)
     asks: list[str] | tuple[str, ...] = (),  # the question's topics (ParsedQuestion.asks)
+    per_page: int | None = PER_PAGE,  # at most this many chunks of one page (None = no cap)
     tags: dict[str, frozenset[str]] | None = None,  # vaccine_tags(); None = look them up
 ) -> list[SourceChunk]:
     w = weights or weights_for(lang)
@@ -313,14 +327,15 @@ def search(
         "w_de": w.german,
         "w_tag": w.vaccine,
         "w_lex": w.fulltext if vectors else 1.0,  # without vectors full text is all there is
-        "k": k * EDITIONS,  # room for the language copies pick_editions drops
+        "k": k * EDITIONS * 2,  # room for the language copies and the per-page cap
         "snapshot": snapshot,
     }
     rows = conn.execute(SQL, params).fetchall()
     hits = [row_to_chunk(row, score=float(row[-1])) for row in rows]
     if not editions:
         return hits[:k]
-    return own_editions(conn, pick_editions(hits, lang)[:k], lang, snapshot)
+    picked = pick_editions(hits, lang, per_page)[:k]
+    return own_editions(conn, picked, lang, snapshot)
 
 
 EDITION_SUFFIX = {"fr": "-FR", "it": "-IT"}  # other languages read the German original
@@ -331,7 +346,9 @@ def edition_of(doc: str) -> str:
     return doc.split("-")[0]
 
 
-def pick_editions(hits: list[SourceChunk], lang: str | None) -> list[SourceChunk]:
+def pick_editions(
+    hits: list[SourceChunk], lang: str | None, per_page: int | None = PER_PAGE
+) -> list[SourceChunk]:
     """One language edition per page, at the rank of the page's best hit, so the same passage
     does not take two or three of the TOP_K places (gold page in the top 8: 88% with the
     copies, 90% without). Only two editions may answer: the question's language (French or
@@ -347,7 +364,7 @@ def pick_editions(hits: list[SourceChunk], lang: str | None) -> list[SourceChunk
     for (base, _), group in pages.items():  # dicts keep insertion order: the page's best rank
         found = {h.doc for h in group}
         chosen = base + suffix if base + suffix in found else base
-        out += [h for h in group if h.doc == chosen]
+        out += [h for h in group if h.doc == chosen][:per_page]
     return out
 
 

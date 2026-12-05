@@ -54,18 +54,18 @@ def test_defaults_are_the_eval_winners() -> None:
     s = LLMSettings(_env_file=None)
     assert route("booklet", s) == ("Qwen/Qwen3.8-27B", "nvidia/Nemotron-3.5-Super-VL", 6.0)
     assert route("parse", s)[:2] == (
+        "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
         "thinkingmachines/Inkling-2-Small",
-        "deepseek-ai/DeepSeek-V4.1-Flash-1017",
     )
     assert route("rag", s)[:2] == (
-        "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
         "moonshotai/Kimi-K3.1-Pro",
     )
 
 
 def test_primary_answers_with_thinking_off(calls: list[dict]) -> None:
     script.clear()
-    script[("thinkingmachines/Inkling-2-Small", "json_schema")] = '{"ok": true}'
+    script[("deepseek-ai/DeepSeek-V4.1-Flash-1017-fast", "json_schema")] = '{"ok": true}'
     r = chat_json("parse", MSGS, SCHEMA)
     assert r.data == {"ok": True} and not r.fallback_used
     body = calls[0]["body"]
@@ -77,17 +77,17 @@ def test_primary_answers_with_thinking_off(calls: list[dict]) -> None:
 
 def test_timeout_goes_to_fallback_without_retrying_primary(calls: list[dict]) -> None:
     script.clear()
-    script[("thinkingmachines/Inkling-2-Small", "json_schema")] = TimeoutError("timed out")
-    script[("deepseek-ai/DeepSeek-V4.1-Flash-1017", "json_schema")] = '{"ok": false}'
+    script[("deepseek-ai/DeepSeek-V4.1-Flash-1017-fast", "json_schema")] = TimeoutError("timed out")
+    script[("thinkingmachines/Inkling-2-Small", "json_schema")] = '{"ok": false}'
     r = chat_json("parse", MSGS, SCHEMA)
-    assert r.model == "deepseek-ai/DeepSeek-V4.1-Flash-1017" and r.fallback_used
-    assert [c["model"] for c in calls].count("thinkingmachines/Inkling-2-Small") == 1
+    assert r.model == "thinkingmachines/Inkling-2-Small" and r.fallback_used
+    assert [c["model"] for c in calls].count("deepseek-ai/DeepSeek-V4.1-Flash-1017-fast") == 1
 
 
 @pytest.mark.parametrize("failure", [http_error(529), http_error(500), "not json at all"])
 def test_overload_or_broken_json_goes_to_fallback(calls: list[dict], failure: object) -> None:
     script.clear()
-    script[("deepseek-ai/DeepSeek-V4.1-Flash-1017", "json_schema")] = failure
+    script[("deepseek-ai/DeepSeek-V4.1-Flash-1017-fast", "json_schema")] = failure
     script[("moonshotai/Kimi-K3.1-Pro", "json_schema")] = '{"ok": true}'
     assert chat_json("rag", MSGS, SCHEMA).model == "moonshotai/Kimi-K3.1-Pro"
 
@@ -135,7 +135,7 @@ def test_parse_json(text: str, expected: dict | None) -> None:
 )
 def test_malformed_reply_goes_to_fallback(calls: list[dict], bad: dict) -> None:
     script.clear()
-    script[("deepseek-ai/DeepSeek-V4.1-Flash-1017", "json_schema")] = bad
+    script[("deepseek-ai/DeepSeek-V4.1-Flash-1017-fast", "json_schema")] = bad
     script[("moonshotai/Kimi-K3.1-Pro", "json_schema")] = '{"ok": true}'
     r = chat_json("rag", MSGS, SCHEMA)
     assert r.model == "moonshotai/Kimi-K3.1-Pro" and r.data == {"ok": True}
@@ -144,7 +144,7 @@ def test_malformed_reply_goes_to_fallback(calls: list[dict], bad: dict) -> None:
 def test_content_as_text_parts_is_read(calls: list[dict]) -> None:
     script.clear()
     parts = [{"type": "text", "text": '{"ok": '}, {"type": "text", "text": "true}"}]
-    script[("thinkingmachines/Inkling-2-Small", "json_schema")] = {
+    script[("deepseek-ai/DeepSeek-V4.1-Flash-1017-fast", "json_schema")] = {
         "choices": [{"message": {"content": parts}, "finish_reason": "stop"}]
     }
     assert chat_json("parse", MSGS, SCHEMA).data == {"ok": True}
@@ -233,7 +233,7 @@ def _hedge_setup(monkeypatch, delays: dict, fail: set = frozenset()) -> list[str
 
 
 def test_a_slow_primary_is_hedged_and_the_first_good_answer_wins(monkeypatch) -> None:
-    deepseek, kimi = "deepseek-ai/DeepSeek-V4.1-Flash-1017", "moonshotai/Kimi-K3.1-Pro"
+    deepseek, kimi = "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast", "moonshotai/Kimi-K3.1-Pro"
     asked = _hedge_setup(monkeypatch, {deepseek: 0.5, kimi: 0.0})
     res = chat_json("rag", MSGS, SCHEMA)
     assert asked == [deepseek, kimi] and res.model == kimi and res.fallback_used
@@ -245,7 +245,7 @@ def test_a_fast_primary_costs_one_call(monkeypatch) -> None:
 
 
 def test_hedged_calls_both_failing_is_an_honest_error(monkeypatch) -> None:
-    deepseek, kimi = "deepseek-ai/DeepSeek-V4.1-Flash-1017", "moonshotai/Kimi-K3.1-Pro"
+    deepseek, kimi = "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast", "moonshotai/Kimi-K3.1-Pro"
     _hedge_setup(monkeypatch, {deepseek: 0.2, kimi: 0.0}, fail={deepseek, kimi})
     with pytest.raises(LLMUnavailable) as err:
         chat_json("rag", MSGS, SCHEMA)

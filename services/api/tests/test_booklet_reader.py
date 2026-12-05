@@ -13,11 +13,12 @@ from PIL import Image
 
 from app.main import create_app
 from booklet import reader
+from booklet.photos import prepare
 from contracts import Profile, seams
 from contracts.fixtures import MOCK_SNAPSHOT_ID, load_b2
 from llm import client
 from llm.client import LLMResult, LLMUnavailable
-from tests.test_booklet_photos import jpeg, page
+from tests.test_booklet_photos import jpeg, page, sent
 
 TODAY = date(2026, 12, 5)
 DTP = "Diphtérie · Tétanos · Coqueluche · Poliomyélite"
@@ -53,11 +54,15 @@ B2_PAGES = {
         ],
     },
 }  # fmt: skip
-SIZES = {(1500, 1083): 1, (1500, 1059): 2}  # page() sizes below, after resizing to 1500 px
 
 
 def photos() -> list[bytes]:
-    return [jpeg(page((1800, 1300))), jpeg(page((1700, 1200)))]
+    return [jpeg(page((2600, 1880))), jpeg(page((2500, 1760)))]
+
+
+# The size each photo has when the model gets it (after booklet/photos.py resizes it): the fake
+# model tells the two photos apart by it.
+SIZES = {sent(prepare(data, i)).size: i for i, data in enumerate(photos(), start=1)}
 
 
 @pytest.fixture
