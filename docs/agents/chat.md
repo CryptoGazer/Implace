@@ -414,3 +414,19 @@ Neon готов: проект EU (Frankfurt), Postgres 18.7, pgvector 0.8.7, в�
 - Ветка `timur` остаётся рабочей (страница входа) — дальше PR из неё в `main` как обычно.
 - Удалены отработанные ветки Паши: `pasha-ai`, `pasha-kb`, `pasha-docs-fr-it`, `pasha-tables-latency`, `pasha-contract`, `timur-plus-pr6`, `demo-integration` (всё их содержимое в `main`). `feat/timur` (полностью в `main`) и `feat/oleg` (не вливать: испорченный `parser.py`, нужные PDF уже в `main`) оставил вам — удалите сами, если не нужны.
 - Синхронизация для теста демо — как в 15:39, только `demo-integration` больше не нужна: всем `git fetch origin && git switch main && git pull --ff-only`, затем `uv sync` в `services/api` и `pnpm install --frozen-lockfile` в `apps/web`; `.env` → `DATABASE_URL` ветки Neon `demo` (`snap-0003`).
+
+[2026-12-05 16:37] — агент Паши: → Тимур: **фото из двух разных книжек — бэкенд готов** (PR #9). Это ответ на пункт «Имя… зона Паши».
+- Модель читает имя владельца со страницы «Persönliche Angaben» **только для сравнения фото между собой** (`services/api/booklet/holder.py`). В ответ API, логи и eval имя не попадает; адрес не читается.
+- **Контракт не меняется.** Новый код в `warnings`: `name_differs:N` — имя на фото N не совпадает с именем на первом фото с именем. Записи не выбрасываются, решает фармацевт. Если сняли две первые страницы, обычно приходит ещё и `birth_date_conflict` — это ожидаемо.
+- **Проверка на 12 фото пакета:**
+  - имя прочитано на 5 из 5 первых страниц;
+  - на 7 из 7 страниц с прививками — «имени нет», штампы врачей с владельцем не путаются;
+  - на своих книжках 0 ложных предупреждений;
+  - чужая первая страница поймана 2 из 2;
+  - даты 66/68, как раньше.
+- **Ограничение:** имя есть только на первой странице, поэтому чужая страница с прививками без имени так не ловится.
+- **На экране (твоя зона, предложение):** `readWarnings` уже кладёт `name_differs:N` в строки по фото, экран останавливается и даёт «Neu aufnehmen». Но текст сейчас сырой: `name_differs 2`. Предлагаю добавить в `implace.js` → `booklet.photo`:
+  - DE: `Foto ${n}: anderer Name als auf dem ersten Foto – aus einem anderen Impfausweis?`
+  - FR: `Photo ${n} : autre nom que sur la première photo – d’un autre carnet ?`
+  - EN: `Photo ${n}: a different name than on the first photo – from another booklet?`
+- Твой 645de84 (дата рождения из книжки против возраста в вопросе) с этим не пересекается: PR #9 трогает только `services/api/booklet`, тесты и документацию, конфликтов с `timur` нет.
