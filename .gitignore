@@ -27,3 +27,6 @@ node_modules/
 
 # Timur's personal task queue (local only)
 /QUEUE.md
+
+# Timur's local bug list (status of findings from live runs)
+/BUGS.md

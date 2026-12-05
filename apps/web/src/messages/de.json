@@ -283,6 +283,7 @@
     },
     "birthPicked": "Geburtsdatum: {date}",
     "typeBooklet": "Impfungen eintippen",
-    "fromCanton": "Kantonale Regel"
+    "fromCanton": "Kantonale Regel",
+    "ageContext": "Alter laut Impfausweis: {age} Jahre"
   }
 }

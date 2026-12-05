@@ -283,6 +283,7 @@
     },
     "birthPicked": "Date de naissance : {date}",
     "typeBooklet": "Saisir les vaccins",
-    "fromCanton": "Règle cantonale"
+    "fromCanton": "Règle cantonale",
+    "ageContext": "âge selon le carnet : {age} ans"
   }
 }
