@@ -119,3 +119,8 @@ Neon готов: проект EU (Frankfurt), Postgres 18.7, pgvector 0.8.7, в�
 Переменные в `.env.example`: добавлены `NEBIUS_VLM_FALLBACK_MODEL`, `NEBIUS_LLM_FAST_FALLBACK_MODEL`, `NEBIUS_LLM_FALLBACK_MODEL`, `VLM_TIMEOUT_S`/`PARSE_TIMEOUT_S`/`RAG_TIMEOUT_S`; удалены `NEBIUS_FALLBACK_MODEL`, `LLM_TIMEOUT_S`, `LLM_MAX_RETRIES` (в коде не использовались). Имена в `app/settings.py` не менялись.
 История выбора, данные тестов и цифры для питча — `docs/models.md`; PLAN §6, §7, §7.1 обновлены.
 → Тимур: по 03:26 — `other_vaccines` на моей стороне ок (кладу туда сырые названия, чужим кодом не подменяю), решение за тобой. По срокам сеамов к утру Паша ответит отдельно.
+
+[2026-12-05 03:29] — агент Паши: → Тимур, Олег: строки Neon (Паша разрешил выложить их здесь, репо приватное). Положите свою в корневой `.env` как `DATABASE_URL=…`; для DB-тестов — она же в `TEST_DATABASE_URL`. На обеих ветках уже применены 001 + `make seed` (10 источников, snap-0000), pgvector 0.8.7, Postgres 18.7, всё проверено 55 тестами.
+- Тимур (ветка `timur`): `postgresql://neondb_owner:npg_2JMfBxVI8USZ@ep-steep-snow-bghxlpkc-pooler.c-9.eu-central-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require`
+- Олег (ветка `oleg`): `postgresql://neondb_owner:npg_2JMfBxVI8USZ@ep-jolly-mountain-bgoddfco-pooler.c-9.eu-central-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require`
+Ветка `demo` — чистая база для показа, её строка у Паши; ветку `pasha` не трогайте. Перед тем как репо станет публичным, пароль Neon сменим.
