@@ -25,11 +25,12 @@ import hashlib
 import json
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from pathlib import Path
 
-from kb.chunks import Chunk, chunk_document
+from kb import tables
+from kb.chunks import Chunk, chunk_document, vaccines_in
 from kb.pdf import Layout, clean, read_pdf
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -58,6 +59,7 @@ class Document:
     layout: Layout = Layout()
     lang: str = "de"  # chunk language: full-text config and the language of its quotes
     source: Source | None = None  # registered by ingest when it is not in the metadata sheet
+    tables_of: str | None = None  # chunks = this document's checked table rows (kb/tables.py)
 
 
 # Dates from data/04_Sources_metadata.xlsx and the documents themselves.
@@ -124,6 +126,70 @@ DOCUMENTS: dict[str, Document] = {
 }
 
 
+# Table rows transcribed by the vision model and checked against the page text (kb/tables.py).
+# Sources of their own, so they go in through a candidate snapshot and roll back as a whole.
+_D01_URL = (
+    "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/"
+    "Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf"
+)
+_L03_URL = "https://www.bag.admin.ch/de/schweizerischer-impfplan"
+DOCUMENTS.update(
+    {
+        "D01T": replace(
+            DOCUMENTS["D01"],
+            tables_of="D01",
+            source=Source(
+                "Schweizerischer Impfplan 2026 – Tabellen (transkribiert)",
+                "Stand Februar 2026",
+                _D01_URL,
+            ),
+        ),
+        "D01T-FR": replace(
+            DOCUMENTS["D01-FR"],
+            tables_of="D01-FR",
+            source=Source(
+                "Plan de vaccination suisse 2026 – tableaux (transcrits)",
+                "État : février 2026",
+                _L03_URL,
+                publisher="OFSP / CFV",
+            ),
+        ),
+        "D01T-IT": replace(
+            DOCUMENTS["D01-IT"],
+            tables_of="D01-IT",
+            source=Source(
+                "Calendario vaccinale svizzero 2026 – tabelle (trascritte)",
+                "Stato: febbraio 2026",
+                _L03_URL,
+                publisher="UFSP / CFV",
+            ),
+        ),
+        "D05T": replace(
+            DOCUMENTS["D05"],
+            tables_of="D05",
+            source=Source(
+                "Empfehlungen zur Impfung gegen RSV 2026 – Tabellen (transkribiert)",
+                "Published 29.09.2026",
+                "https://www.bag.admin.ch/de/bag-bulletin-2026-1-36",
+            ),
+        ),
+    }
+)
+
+
+def table_chunks(doc: Document, pdf_sha256: str) -> list[Chunk]:
+    """One chunk per checked table row, numbered per page; [] if this PDF has no transcription."""
+    from kb.tables import load
+
+    chunks: list[Chunk] = []
+    per_page: dict[int, int] = {}
+    for page, title, row in load(doc.tables_of or "", pdf_sha256):
+        per_page[page] = per_page.get(page, 0) + 1
+        section = f"{title} (transkribiert)"
+        chunks.append(Chunk(page, per_page[page], section, row, vaccines_in(f"{title} {row}")))
+    return chunks
+
+
 def register_source(conn, source_id: str, doc: Document) -> None:  # noqa: ANN001
     """Upsert the sources row of a document that the metadata sheet does not list."""
     s = doc.source
@@ -176,7 +242,15 @@ def ingest_document(conn, source_id: str, doc: Document, rebuild: bool = False) 
 
     t0 = time.perf_counter()
     data = (DOCS_DIR / doc.file).read_bytes()
-    content_hash = hashlib.sha256(data).hexdigest()
+    pdf_hash = hashlib.sha256(data).hexdigest()
+    content_hash = pdf_hash
+    if doc.tables_of:
+        rows = table_chunks(doc, pdf_hash)
+        if not rows:  # no checked transcription for this PDF: nothing to load
+            return {"doc": source_id, "version_id": None, "status": "no transcription",
+                    "chunks": 0, "embedded_now": 0, "seconds": 0.0}  # fmt: skip
+        transcription = (tables.DIR / f"{doc.tables_of}.json").read_bytes()
+        content_hash = hashlib.sha256(data + transcription).hexdigest()
     register_source(conn, source_id, doc)
     label = conn.execute("SELECT version_label FROM sources WHERE id = %s", [source_id]).fetchone()
     if label is None:
@@ -198,7 +272,7 @@ def ingest_document(conn, source_id: str, doc: Document, rebuild: bool = False) 
         status = "new version"
     has_chunks = conn.execute("SELECT count(*) FROM chunks WHERE version_id = %s", [vid]).fetchone()
     if status == "new version" or rebuild or not has_chunks[0]:
-        chunks = chunk_pdf(doc)
+        chunks = table_chunks(doc, pdf_hash) if doc.tables_of else chunk_pdf(doc)
         store.replace_chunks(
             conn,
             vid,
@@ -230,7 +304,15 @@ def ingest_document(conn, source_id: str, doc: Document, rebuild: bool = False) 
 def dry_run(ids: list[str], out: Path | None) -> int:
     dump = {}
     for source_id in ids:
-        chunks = chunk_pdf(DOCUMENTS[source_id])
+        doc = DOCUMENTS[source_id]
+        if doc.tables_of:
+            pdf_hash = hashlib.sha256((DOCS_DIR / doc.file).read_bytes()).hexdigest()
+            chunks = table_chunks(doc, pdf_hash)
+        else:
+            chunks = chunk_pdf(doc)
+        if not chunks:
+            print(f"{source_id}: no chunks")
+            continue
         words = sorted(c.words for c in chunks)
         print(
             f"{source_id}: {len(chunks)} chunks, words median {words[len(words) // 2]},"

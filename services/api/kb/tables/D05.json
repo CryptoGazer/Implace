@@ -1,0 +1,375 @@
+{
+ "doc": "D05",
+ "file": "BAG_Bulletin_2026_RSV_Impfempfehlung.pdf",
+ "pdf_sha256": "86bf229de63b81c0b2baff89c00bedb246842d458f8b3e846e8e4b46b348149b",
+ "checked": "cells against the page text layer (automatic); human review: pending",
+ "pages": [
+  {
+   "page": 7,
+   "model": "Qwen/Qwen3.8-27B",
+   "seconds": 2.1,
+   "verified_share": 1.0,
+   "tables": [
+    {
+     "title": "A) PATIENTINNEN UND PATIENTEN MIT FOLGENDEN CHRONISCHEN ERKRANKUNGEN:",
+     "rows": [
+      {
+       "label": "Kardio-vaskuläre Erkrankungen",
+       "cells": [
+        {
+         "column": "Alter 18 bis 64 Jahre mit sehr hohem Risiko",
+         "value": "- chronische Herz-Insuffizienz ab NYHA III\n- Symptomatische chron. ischämische Kardiopathie trotz adäquater Therapie",
+         "check": "words"
+        },
+        {
+         "column": "Alter 65 bis 74 Jahre mit hohem Risiko",
+         "value": "- chronische Herz-Insuffizienz ab NYHA II\n- Symptomatische chron. ischämische Kardiopathie trotz adäquater Therapie\n- Status nach Myokardinfarkt\n- Art. Hypertonie: therapieresistent (> 160 mmHg) oder mit Endorgan-Schäden",
+         "check": "words"
+        }
+       ]
+      },
+      {
+       "label": "Lungen-Erkrankungen",
+       "cells": [
+        {
+         "column": "Alter 18 bis 64 Jahre mit sehr hohem Risiko",
+         "value": "- Chronisch obstruktive Lungenerkrankung (COPD) GOLD 3 sowie ab GOLD 1 bei häufigen Exazerbationen\n- Asthma unter kontinuierlicher Behandlung (Steroide oder Biologika) oder mit Exazerbationen in der Vorgeschichte\n- schweres Lungenemphysem",
+         "check": "words"
+        },
+        {
+         "column": "Alter 65 bis 74 Jahre mit hohem Risiko",
+         "value": "- Chronisch obstruktive Lungenerkrankung (COPD) GOLD 2 sowie ab GOLD 1 bei häufigen Exazerbationen\n- Asthma unter kontinuierlicher Behandlung (Steroide oder Biologika) oder mit Exazerbationen in der Vorgeschichte",
+         "check": "words"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "dropped": []
+  },
+  {
+   "page": 8,
+   "model": "Qwen/Qwen3.8-27B",
+   "seconds": 2.4,
+   "verified_share": 1.0,
+   "tables": [
+    {
+     "title": "Alter 18 bis 64 Jahre mit sehr hohem Risiko | Alter 65 bis 74 Jahre mit hohem Risiko",
+     "rows": [
+      {
+       "label": "Niereninsuffizienz",
+       "cells": [
+        {
+         "column": "Alter 18 bis 64 Jahre mit sehr hohem Risiko",
+         "value": "- ab Stadium 4 (GFR von < 30 ml / min / 1,73m²)",
+         "check": "words"
+        },
+        {
+         "column": "Alter 65 bis 74 Jahre mit hohem Risiko",
+         "value": "- ab Stadium 4 (GFR von < 30 ml / min / 1,73m²)",
+         "check": "words"
+        }
+       ]
+      },
+      {
+       "label": "Neuromuskuläre Erkrankungen",
+       "cells": [
+        {
+         "column": "Alter 18 bis 64 Jahre mit sehr hohem Risiko",
+         "value": "- Neuromuskuläre Erkrankung mit eingeschränkter Atemfunktion, z.B. Myasthenia Gravis, Myotone Dystrophie\n- Status nach CVI",
+         "check": "words"
+        },
+        {
+         "column": "Alter 65 bis 74 Jahre mit hohem Risiko",
+         "value": "- Neuromuskuläre Erkrankung mit eingeschränkter Atemfunktion, z.B. Myasthenia Gravis, Myotone Dystrophie\n- Status nach CVI",
+         "check": "words"
+        }
+       ]
+      },
+      {
+       "label": "Diabetes",
+       "cells": [
+        {
+         "column": "Alter 18 bis 64 Jahre mit sehr hohem Risiko",
+         "value": "-",
+         "check": "mark"
+        },
+        {
+         "column": "Alter 65 bis 74 Jahre mit hohem Risiko",
+         "value": "- Diabetes mellitus mit Endorganschäden",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Neoplasien",
+       "cells": [
+        {
+         "column": "Alter 18 bis 64 Jahre mit sehr hohem Risiko",
+         "value": "- Leukämien, Lymphome, Myelome",
+         "check": "verbatim"
+        },
+        {
+         "column": "Alter 65 bis 74 Jahre mit hohem Risiko",
+         "value": "- Leukämien, Lymphome, Myelome\n- Neoplasien / Krebs-Erkrankungen unter aktiver Therapie",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Transplantationen",
+       "cells": [
+        {
+         "column": "Alter 18 bis 64 Jahre mit sehr hohem Risiko",
+         "value": "- Solidorgan-Transplantation: Kandidatinnen / Kandidaten: ab Aufnahme in die Warteliste\n- Solidorgan-Transplantation: Empfängerinnen / Empfänger nach Transplantation",
+         "check": "words"
+        },
+        {
+         "column": "Alter 65 bis 74 Jahre mit hohem Risiko",
+         "value": "- Solidorgan-Transplantation: Kandidatinnen / Kandidaten: ab Aufnahme in die Warteliste\n- Solidorgan-Transplantation: Empfängerinnen / Empfänger nach Transplantation",
+         "check": "words"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "dropped": [
+    "row label not on the page: Lungenerkrankungen"
+   ]
+  },
+  {
+   "page": 9,
+   "model": "Qwen/Qwen3.8-27B",
+   "seconds": 2.5,
+   "verified_share": 0.857,
+   "tables": [
+    {
+     "title": "Alter 18 bis 64 Jahre mit sehr hohem Risiko | Alter 65 bis 74 Jahre mit hohem Risiko",
+     "rows": [
+      {
+       "label": "- Blut-Stammzell-Transplantation: Kandidatinnen / Kandidaten und/oder Empfängerinnen / Empfänger nach Transplantation",
+       "cells": [
+        {
+         "column": "Alter 18 bis 64 Jahre mit sehr hohem Risiko",
+         "value": "- Blut-Stammzell-Transplantation: Kandidatinnen / Kandidaten und/oder Empfängerinnen / Empfänger nach Transplantation",
+         "check": "words"
+        },
+        {
+         "column": "Alter 65 bis 74 Jahre mit hohem Risiko",
+         "value": "- Blut-Stammzell-Transplantation: Kandidatinnen / Kandidaten und/oder Empfängerinnen / Empfänger nach Transplantation",
+         "check": "words"
+        }
+       ]
+      },
+      {
+       "label": "- Kombinationstherapien mit Immunsuppressiva",
+       "cells": [
+        {
+         "column": "Alter 18 bis 64 Jahre mit sehr hohem Risiko",
+         "value": "- Kombinationstherapien mit Immunsuppressiva",
+         "check": "verbatim"
+        },
+        {
+         "column": "Alter 65 bis 74 Jahre mit hohem Risiko",
+         "value": "- Kombinationstherapien mit Immunsuppressiva",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "- HIV-Infektion ab CD4+ T Zellzahl < 200 / µL",
+       "cells": [
+        {
+         "column": "Alter 18 bis 64 Jahre mit sehr hohem Risiko",
+         "value": "- HIV-Infektion ab CD4+ T Zellzahl < 200 / µL",
+         "check": "words"
+        },
+        {
+         "column": "Alter 65 bis 74 Jahre mit hohem Risiko",
+         "value": "- HIV-Infektion ab CD4+ T Zellzahl < 200 / µL",
+         "check": "words"
+        }
+       ]
+      },
+      {
+       "label": "- Angeborene schwere Immundefekte (z.B. CVID)",
+       "cells": [
+        {
+         "column": "Alter 18 bis 64 Jahre mit sehr hohem Risiko",
+         "value": "- Angeborene schwere Immundefekte (z.B. CVID)",
+         "check": "verbatim"
+        },
+        {
+         "column": "Alter 65 bis 74 Jahre mit hohem Risiko",
+         "value": "- Angeborene schwere Immundefekte (z.B. CVID)",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Alter 18 bis 64 Jahre mit sehr hohem Risiko",
+       "cells": [
+        {
+         "column": "Alter 18 bis 64 Jahre mit sehr hohem Risiko",
+         "value": "Alter 18 bis 64 Jahre mit sehr hohem Risiko",
+         "check": "words"
+        },
+        {
+         "column": "Alter 65 bis 74 Jahre mit hohem Risiko",
+         "value": "Alter 65 bis 74 Jahre mit hohem Risiko",
+         "check": "words"
+        }
+       ]
+      },
+      {
+       "label": "---",
+       "cells": [
+        {
+         "column": "Alter 18 bis 64 Jahre mit sehr hohem Risiko",
+         "value": "---",
+         "check": "verbatim"
+        },
+        {
+         "column": "Alter 65 bis 74 Jahre mit hohem Risiko",
+         "value": "Gebrechliche Personen und Personen, die in Pflegeheimen oder anderen Langzeit-Pflegeeinrichtungen leben",
+         "check": "verbatim"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "dropped": [
+    "- Intensive langzeitige therapeutische Immunsuppression (z.B. bei immun-vermittelten entzündlichen Erkrankungen*) mittels: - hochdosierten Corticosteroiden (Prednison-Äquivalent >20 mg/Tag), - CAR-T-cells / Alter 18 bis 64 Jahre mit sehr hohem Risiko: - Intensive langzeitige therapeutische Immunsuppression (z.B. bei immun-vermittelten entzündlichen Erkrankungen*) mittels: - hochdosierten Corticosteroiden (Prednison-Äquivalent >20 mg/Tag), - CAR-T-cells",
+    "- Intensive langzeitige therapeutische Immunsuppression (z.B. bei immun-vermittelten entzündlichen Erkrankungen*) mittels: - hochdosierten Corticosteroiden (Prednison-Äquivalent >20 mg/Tag), - CAR-T-cells / Alter 65 bis 74 Jahre mit hohem Risiko: - Langzeitige therapeutische Immunsuppression (z.B. bei immun-vermittelten entzündlichen Erkrankungen*) mittels: - hochdosierten Corticosteroiden (Prednison-Äquivalent >20 mg/Tag), - CAR-T-cells - steroidsparenden Therapien - Biologika"
+   ]
+  },
+  {
+   "page": 10,
+   "model": "Qwen/Qwen3.8-27B",
+   "seconds": 2.0,
+   "verified_share": 0.917,
+   "tables": [
+    {
+     "title": "In der Schweiz 2026 zur Verfügung stehenden Produkte",
+     "rows": [
+      {
+       "label": "Monoklonaler Antikörper Clesrovimab (Enflonsia®)",
+       "cells": [
+        {
+         "column": "HERSTELLER-FIRMA",
+         "value": "MSD / Merck Sharp & Dohme",
+         "check": "words"
+        },
+        {
+         "column": "ZULASSUNG:",
+         "value": "Ab Geburt bis <12 Monate",
+         "check": "words"
+        },
+        {
+         "column": "ART DES IMPFSTOFFS",
+         "value": "Monoklonaler Antikörper zur passiven Immunisierung",
+         "check": "words"
+        }
+       ]
+      },
+      {
+       "label": "Monoklonaler Antikörper Nirsevimab (Beyfortus®)",
+       "cells": [
+        {
+         "column": "HERSTELLER-FIRMA",
+         "value": "Sanofi",
+         "check": "verbatim"
+        },
+        {
+         "column": "ZULASSUNG:",
+         "value": "Ab Geburt bis <24 Monate",
+         "check": "words"
+        },
+        {
+         "column": "ART DES IMPFSTOFFS",
+         "value": "Monoklonaler Antikörper zur passiven Immunisierung",
+         "check": "words"
+        }
+       ]
+      },
+      {
+       "label": "Impfstoff bivalent RSVpreF (Abrysvo®)",
+       "cells": [
+        {
+         "column": "HERSTELLER-FIRMA",
+         "value": "Pfizer",
+         "check": "verbatim"
+        },
+        {
+         "column": "ZULASSUNG:",
+         "value": "Ab 18 Jahren, inkl. für Schwangere.",
+         "check": "words"
+        },
+        {
+         "column": "ART DES IMPFSTOFFS",
+         "value": "Proteinbasiert, bivalent (gegen beide RSV- Untergruppen A+B)",
+         "check": "words"
+        }
+       ]
+      },
+      {
+       "label": "Impfstoff adjuvanted RSVpreF3 OA, (Arexvy®)",
+       "cells": [
+        {
+         "column": "HERSTELLER-FIRMA",
+         "value": "GSK",
+         "check": "verbatim"
+        },
+        {
+         "column": "ZULASSUNG:",
+         "value": "Ab 18 Jahren",
+         "check": "words"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "dropped": [
+    "Impfstoff adjuvanted RSVpreF3 OA, (Arexvy®) / ART DES IMPFSTOFFS: Proteinbasiert, mit wirkungsverstärkendem Adjuvans AS01E (wie in Shingrix®)"
+   ]
+  },
+  {
+   "page": 11,
+   "model": "Qwen/Qwen3.8-27B",
+   "seconds": 1.4,
+   "verified_share": 1.0,
+   "tables": [
+    {
+     "title": "Tabelle 5: In der Schweiz 2026 zugelassene Präventionsprodukte gegen RSV",
+     "rows": [
+      {
+       "label": "Impfstoff mRNA-1345 (mResvia®)",
+       "cells": [
+        {
+         "column": "HERSTELLER-FIRMA",
+         "value": "Moderna",
+         "check": "verbatim"
+        },
+        {
+         "column": "ZULASSUNG:",
+         "value": "Ab 18 Jahren",
+         "check": "words"
+        },
+        {
+         "column": "ART DES IMPFSTOFFS",
+         "value": "mRNA-basiert, Wirkungsweise (analog dem Covid-19-Impfstoff Spikevax®)",
+         "check": "words"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "dropped": []
+  }
+ ]
+}

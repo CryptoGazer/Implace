@@ -205,3 +205,56 @@ def test_embed_nothing_makes_no_call(monkeypatch) -> None:
 def test_rag_review_role_is_the_fallback_model_alone() -> None:
     s = LLMSettings(_env_file=None)
     assert route("rag_review", s) == ("moonshotai/Kimi-K3.1-Pro", "", s.rag_timeout_s)
+
+
+# ----------------------------------------------------------------------------- hedging
+
+
+def _hedge_setup(monkeypatch, delays: dict, fail: set = frozenset()) -> list[str]:
+    """Fake provider: each model answers after delays[model] seconds (or fails)."""
+    import time as _time
+
+    settings = LLMSettings(_env_file=None, rag_hedge_s=0.05, rag_timeout_s=2.0, embed_hedge_s=0.05)
+    monkeypatch.setattr(client, "get_llm_settings", lambda: settings)
+    asked: list[str] = []
+
+    def fake(url: str, key: str, body: dict, timeout: float) -> dict:
+        model = body.get("model", "")
+        asked.append(model if "messages" in body else "embed")
+        _time.sleep(delays.get(model if "messages" in body else "embed", 0))
+        if model in fail:
+            raise TimeoutError("stalled")
+        if "messages" not in body:
+            return {"data": [{"index": 0, "embedding": [0.5] * 1024}]}
+        return reply('{"ok": true}')
+
+    monkeypatch.setattr(client, "_post", fake)
+    return asked
+
+
+def test_a_slow_primary_is_hedged_and_the_first_good_answer_wins(monkeypatch) -> None:
+    deepseek, kimi = "deepseek-ai/DeepSeek-V4.1-Flash-1017", "moonshotai/Kimi-K3.1-Pro"
+    asked = _hedge_setup(monkeypatch, {deepseek: 0.5, kimi: 0.0})
+    res = chat_json("rag", MSGS, SCHEMA)
+    assert asked == [deepseek, kimi] and res.model == kimi and res.fallback_used
+
+
+def test_a_fast_primary_costs_one_call(monkeypatch) -> None:
+    asked = _hedge_setup(monkeypatch, {})
+    assert chat_json("rag", MSGS, SCHEMA).fallback_used is False and len(asked) == 1
+
+
+def test_hedged_calls_both_failing_is_an_honest_error(monkeypatch) -> None:
+    deepseek, kimi = "deepseek-ai/DeepSeek-V4.1-Flash-1017", "moonshotai/Kimi-K3.1-Pro"
+    _hedge_setup(monkeypatch, {deepseek: 0.2, kimi: 0.0}, fail={deepseek, kimi})
+    with pytest.raises(LLMUnavailable) as err:
+        chat_json("rag", MSGS, SCHEMA)
+    assert deepseek in str(err.value) and kimi in str(err.value)
+
+
+def test_a_slow_query_embedding_gets_a_second_request(monkeypatch) -> None:
+    asked = _hedge_setup(monkeypatch, {"embed": 0.15})
+    assert len(client.embed(["frage"])[0]) == 1024 and asked == ["embed", "embed"]
+    asked.clear()
+    client.embed(["batch"], timeout=30)  # ingest: never doubled
+    assert asked == ["embed"]

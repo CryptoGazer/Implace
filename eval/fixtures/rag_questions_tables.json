@@ -1,0 +1,217 @@
+{
+ "_about": "Questions answered only by a TABLE of the official documents (D01 Tabelle 1/4/6/8/9, D05 RSV tables), for eval_rag.py --questions. Written by Pasha's agent from the tables, gold = document + PDF page; a citation of a table transcription (D01T, D05T) counts for its page.",
+ "questions": [
+  {
+   "id": "t-dt45",
+   "set": "tables",
+   "lang": "de",
+   "q": "Welche Auffrischimpfung gegen Diphtherie und Tetanus sieht der Impfplan im Alter von 45 Jahren vor?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D01",
+     6
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Welche Auffrischimpfung gegen Diphtherie und Tetanus sieht der Impfplan im Alter von 45 Jahren vor?",
+    "fr": "Quel rappel contre la diphtérie et le tétanos le plan de vaccination prévoit-il à 45 ans ?"
+   }
+  },
+  {
+   "id": "t-hz-age",
+   "set": "tables",
+   "lang": "de",
+   "q": "Ab welchem Alter sieht die Synopsis des Impfplans die Impfung gegen Herpes Zoster vor?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D01",
+     6
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Ab welchem Alter sieht die Synopsis des Impfplans die Impfung gegen Herpes Zoster vor?",
+    "fr": "À partir de quel âge le tableau synoptique du plan de vaccination prévoit-il la vaccination contre le zona ?"
+   }
+  },
+  {
+   "id": "t-pcv-infant",
+   "set": "tables",
+   "lang": "de",
+   "q": "In welchem Alter erhalten Säuglinge laut Synopsis des Impfplans die Pneumokokken-Impfung (PCV)?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D01",
+     6
+    ]
+   ],
+   "q_by_lang": {
+    "de": "In welchem Alter erhalten Säuglinge laut Synopsis des Impfplans die Pneumokokken-Impfung (PCV)?",
+    "fr": "À quels âges les nourrissons reçoivent-ils le vaccin contre les pneumocoques (PCV) selon le tableau synoptique ?"
+   }
+  },
+  {
+   "id": "t-rsv-nyha",
+   "set": "tables",
+   "lang": "de",
+   "q": "Ab welchem NYHA-Stadium gilt eine chronische Herzinsuffizienz bei 65- bis 74-Jährigen als hohes Risiko für die RSV-Impfung?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D05",
+     7
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Ab welchem NYHA-Stadium gilt eine chronische Herzinsuffizienz bei 65- bis 74-Jährigen als hohes Risiko für die RSV-Impfung?",
+    "fr": "À partir de quel stade NYHA une insuffisance cardiaque chronique est-elle un risque élevé pour la vaccination VRS chez les 65 à 74 ans ?"
+   }
+  },
+  {
+   "id": "t-rsv-copd",
+   "set": "tables",
+   "lang": "de",
+   "q": "Ab welchem GOLD-Stadium gilt eine COPD bei 18- bis 64-Jährigen als sehr hohes Risiko für die RSV-Impfung?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D05",
+     7
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Ab welchem GOLD-Stadium gilt eine COPD bei 18- bis 64-Jährigen als sehr hohes Risiko für die RSV-Impfung?",
+    "fr": "À partir de quel stade GOLD une BPCO est-elle un risque très élevé pour la vaccination VRS chez les 18 à 64 ans ?"
+   }
+  },
+  {
+   "id": "t-rsv-kidney",
+   "set": "tables",
+   "lang": "de",
+   "q": "Ab welchem Stadium gilt eine chronische Niereninsuffizienz als Risiko für die RSV-Impfung?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D05",
+     8
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Ab welchem Stadium gilt eine chronische Niereninsuffizienz als Risiko für die RSV-Impfung?",
+    "fr": "À partir de quel stade une insuffisance rénale chronique est-elle un risque pour la vaccination VRS ?"
+   }
+  },
+  {
+   "id": "t-rsv-diabetes",
+   "set": "tables",
+   "lang": "de",
+   "q": "Gilt Diabetes mellitus bei 65- bis 74-Jährigen als Risiko für die RSV-Impfung?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D05",
+     8
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Gilt Diabetes mellitus bei 65- bis 74-Jährigen als Risiko für die RSV-Impfung?",
+    "fr": "Le diabète sucré est-il un facteur de risque pour la vaccination VRS chez les 65 à 74 ans ?"
+   }
+  },
+  {
+   "id": "t-abrysvo",
+   "set": "tables",
+   "lang": "de",
+   "q": "Von welchem Hersteller stammt der RSV-Impfstoff Abrysvo und ab welchem Alter ist er zugelassen?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D05",
+     10
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Von welchem Hersteller stammt der RSV-Impfstoff Abrysvo und ab welchem Alter ist er zugelassen?",
+    "fr": "Quel fabricant produit le vaccin VRS Abrysvo et à partir de quel âge est-il autorisé ?"
+   }
+  },
+  {
+   "id": "t-healthcare",
+   "set": "tables",
+   "lang": "de",
+   "q": "Welche Impfungen werden Beschäftigten im Gesundheitswesen empfohlen?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D01",
+     37
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Welche Impfungen werden Beschäftigten im Gesundheitswesen empfohlen?",
+    "fr": "Quelles vaccinations sont recommandées au personnel de santé ?"
+   }
+  },
+  {
+   "id": "t-mmr-staff",
+   "set": "tables",
+   "lang": "de",
+   "q": "Wie viele MMR-Dosen braucht eine ungeimpfte Person im Gesundheitswesen und in welchem Abstand?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D01",
+     39
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Wie viele MMR-Dosen braucht eine ungeimpfte Person im Gesundheitswesen und in welchem Abstand?",
+    "fr": "Combien de doses ROR faut-il à un professionnel de santé non vacciné et à quel intervalle ?"
+   }
+  },
+  {
+   "id": "t-preterm-pcv",
+   "set": "tables",
+   "lang": "de",
+   "q": "In welchem Alter erhalten Frühgeborene laut Impfplan die Pneumokokken-Impfung?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D01",
+     35
+    ]
+   ],
+   "q_by_lang": {
+    "de": "In welchem Alter erhalten Frühgeborene laut Impfplan die Pneumokokken-Impfung?",
+    "fr": "À quel âge les prématurés reçoivent-ils le vaccin contre les pneumocoques selon le plan de vaccination ?"
+   }
+  },
+  {
+   "id": "t-dt-unknown",
+   "set": "tables",
+   "lang": "de",
+   "q": "Was empfiehlt der Impfplan bei unbekanntem Tetanus-Impfstatus eines 30-jährigen Erwachsenen?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D01",
+     21
+    ],
+    [
+     "D01",
+     19
+    ],
+    [
+     "D01",
+     39
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Was empfiehlt der Impfplan bei unbekanntem Tetanus-Impfstatus eines 30-jährigen Erwachsenen?",
+    "fr": "Que recommande le plan de vaccination pour un adulte de 30 ans dont le statut vaccinal contre le tétanos est inconnu ?"
+   }
+  }
+ ]
+}
