@@ -12,7 +12,8 @@ Conditions stay with the model: a word list cannot see "not pregnant".
 
 Terms are matched on whole words, case and accents ignored. A trailing * also matches longer
 words (German compounds: "Grippe*" matches "Grippeimpfung"). "fr:zona" matches only when the
-question language is French ("zona" is "area" in Italian).
+question language is French ("zona" is "area" in Italian); lang="*" (booklet rows, where
+the language is unknown and "zona" can only be the vaccine) matches them all.
 """
 
 from __future__ import annotations
@@ -28,7 +29,8 @@ from contracts.questions import ParsedQuestion
 # Vaccines in our list. Key: the code(s) a term stands for ("hepa+hepb" for combinations).
 VACCINE_TERMS = {
     "influenza": "grippe*, grippa*, influenza*, flu, antigrippal*, antinfluenzal*, fluarix*, "
-    "vaxigrip*, influvac*, efluelda*, fluad*, flucelvax*, fluenz*",
+    "vaxigrip*, influvac*, efluelda*, fluad*, flucelvax*, fluenz*, agrippal*, inflexal*, "
+    "mutagrip*, begrivac*, fluvirin*, influsplit*",
     "covid19": "covid*, corona*, sars cov*, comirnaty*, spikevax*, nuvaxovid*, kostaive",
     "tbe": "fsme*, tbe, zeckenimpf*, zeckenschutzimpf*, zeckenenzephalitis, "
     "zeckenencephalitis, frühsommer meningo*, gegen zecken, encéphalite à tiques, "
@@ -40,12 +42,16 @@ VACCINE_TERMS = {
     "dtp": "tetanus*, tétanos, tetano, antitetan*, starrkrampf*, wundstarrkrampf*, diphtherie*, "
     "diphtérie*, difterite, diphtheria, keuchhusten*, pertussis*, coqueluche, pertosse, "
     "whooping cough, dt, dtp, dtpa*, dtap, tdap, td, tdpa, boostrix*, adacel*, revaxis, "
-    "repevax, tetravac, infanrix*, hexyon, vaxelis, ditanrix*",
+    "repevax, tetravac, infanrix*, ditanrix*, anatoxal*, tetanol*, pentavac*, pediacel*",
+    # Hexavalent (DTPa-IPV-Hib-HBV): the infant series counts for hepatitis B too.
+    "dtp+hepb": "infanrix hexa*, hexyon*, hexaxim*, vaxelis*",
     "pneumococcal": "pneumokokk*, pneumococ*, pneumocoq*, antipneumococ*, prevenar*, "
-    "vaxneuvance, capvaxive, pneumovax*, pcv, pcv13, pcv15, pcv20, pcv21, ppv23, ppsv23",
+    "vaxneuvance, capvaxive, pneumovax*, synflorix*, pcv, pcv13, pcv15, pcv20, pcv21, ppv23, "
+    "ppsv23",
     "men_acwy": "acwy, meningokokken acwy, meningokokken c, menacwy, men acwy, menc, "
     "méningocoque acwy, méningocoques acwy, méningocoque c, meningococco acwy, "
-    "meningococchi acwy, meningococco c, meningococcal acwy, menveo*, nimenrix*, menquadfi*",
+    "meningococchi acwy, meningococco c, meningococcal acwy, menveo*, nimenrix*, menquadfi*, "
+    "mencevax*, menactra*, menjugate*, neisvac*, meningitec*",
     "men_b": "meningokokken b, menb, men b, méningocoque b, méningocoques b, meningococco b, "
     "meningococchi b, meningococcal b, meningococcus b, bexsero*, trumenba*",
     # No serogroup named: both meningococcal vaccines (a named group above wins, see _outermost).
@@ -53,8 +59,10 @@ VACCINE_TERMS = {
     "rsv": "rsv*, rs virus, vrs, synzyt*, syncyt*, sincizi*, arexvy*, abrysvo*, mresvia*, "
     "beyfortus*, nirsevimab",
     "mmr": "mmr*, ror, mpr, masern*, mumps*, röteln*, rougeole, oreillons, rubéole, morbillo, "
-    "parotite, rosolia, measles, rubella, priorix*, m m rvaxpro, mmrvaxpro",
-    "hepb": "hepatitis b, hépatite b, epatite b, hep b, hbv, engerix*, hbvaxpro*, heplisav*",
+    "parotite, rosolia, measles, rubella, priorix*, m m rvaxpro, mmrvaxpro, m m r, triviraten*, "
+    "moru viraten*, proquad*, rouvax*, attenuvax*",
+    "hepb": "hepatitis b, hépatite b, epatite b, hep b, hbv, engerix*, hbvaxpro*, heplisav*, "
+    "hb vax*, gen h b vax*, heprecomb*",
     "hepa": "hepatitis a, hépatite a, epatite a, hep a, hav, havrix*, epaxal*, avaxim*, vaqta*",
     "hepa+hepb": "twinrix*, hepatitis a und b, hepatitis a u b, hepatitis a b, "
     "hepatitis a and b, hépatite a et b, hépatite a b, epatite a e b, epatite a b",
@@ -67,19 +75,19 @@ OTHER_TERMS = {
     "stamaril*",
     "rabies": "tollwut*, fr:rage, it:rabbia, rabies, antirabique*, antirabbic*, rabipur*, verorab*",
     "typhoid": "typhus*, typhoid*, typhoïde, tifo, tifoide*, tifoidea, typhim*, vivotif*",
-    "cholera": "cholera*, colera, choléra, dukoral*",
+    "cholera": "cholera*, colera, choléra, dukor*",
     "japanese_encephalitis": "japanische enzephalitis, japanische encephalitis, "
     "encéphalite japonaise, encefalite giapponese, japanese encephalitis, ixiaro*",
     "dengue": "dengue*, qdenga*, dengvaxia*",
     "chikungunya": "chikungunya*, ixchiq*, vimkunya*",
     "varicella": "windpocken*, varizellen*, varicelle*, varicella*, chickenpox, chicken pox, "
     "varilrix*, varivax*",
-    "polio": "polio*, kinderlähmung*",
+    "polio": "polio*, kinderlähmung*, ipv, opv",
     "tuberculosis": "bcg, tuberkulose*, tuberculose, tubercolosi, tuberculosis",
     "mpox": "mpox, affenpocken*, variole du singe, vaiolo delle scimmie, monkeypox, jynneos*, "
     "imvanex*",
     "rotavirus": "rotavirus*, rotarix*, rotateq*",
-    "hib": "hib, haemophilus*",
+    "hib": "hib, haemophilus*, hiberix*, act hib",
 }
 
 # Canton names in German, French, Italian, Romansh and English; * also matches adjectives
@@ -103,7 +111,7 @@ CANTON_TERMS = {
     "AI": "appenzell, appenzell innerrhoden, innerrhoden*, appenzell rhodes intérieures, "
     "appenzello interno",
     "SG": "st gallen, sankt gallen, st gall, saint gall, san gallo, son gagl",
-    "GR": "graubünden*, grisons, grigioni, grischun*, bündner*",
+    "GR": "graubünden*, grisons, grigioni, grischun*, bündner*, coire",
     "AG": "aargau*, argovie, argovia",
     "TG": "thurgau*, thurgovie, turgovia",
     "TI": "tessin*, ticino*, ticinese",
@@ -163,6 +171,11 @@ def _fold(text: str) -> str:
     return "".join(out)
 
 
+def fold(text: str) -> str:
+    """Lower case without accents (public form of _fold, for other readers of free text)."""
+    return _fold(text)
+
+
 def _words(text: str) -> str:
     """_fold with every non-alphanumeric character as a space, same length as the input."""
     return "".join(c if c.isalnum() else " " for c in _fold(text))
@@ -205,7 +218,7 @@ def _tables() -> dict[str, list[_Term]]:
 def _matches(kind: str, words: str, lang: str | None) -> list[tuple[int, int, str]]:
     found = []
     for term in _tables()[kind]:
-        if term.lang and term.lang != lang:
+        if term.lang and lang != "*" and term.lang != lang:  # "*": booklets, any language
             continue
         found += [(m.start(), m.end(), term.value) for m in term.pattern.finditer(words)]
     return _outermost(found)

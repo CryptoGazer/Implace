@@ -1,0 +1,210 @@
+"""Booklet photos -> ExtractResult: prepare, read all photos in parallel, rows -> records.
+
+The model only copies what is written; booklet/entries.py decides dates, vaccines and flags.
+Prompt and schema are the ones the model suite measured (docs/models.md: Qwen3.8-27B 97% of
+dates on clean photos, 90% over five photo conditions, 8/8 traps). Nothing is stored: the photos
+and the result live in memory for the request only, and the schema has no field for a name or an
+address, so the personal-data page yields the birth date and nothing else.
+
+Format-agnostic on purpose: no template per booklet layout. Any booklet is a set of pages with a
+section heading and a table of dated rows (printed sticker or handwriting); the photos can come
+in any order, a page photographed twice is counted once, and the birth date can be on any photo.
+A photo that cannot be read gives a warning; the other photos are still returned.
+"""
+
+from __future__ import annotations
+
+import time
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from datetime import date
+
+from booklet import entries
+from booklet.photos import Prepared, prepare
+from contracts.booklet import BookletEntryDraft, BookletPageDraft, ExtractResult
+from contracts.records import VaccinationRecord
+from llm.client import LLMUnavailable, chat_json
+
+MAX_PHOTOS = 12  # a booklet has a handful of spreads; more is a wrong upload
+MAX_TOKENS = 2500  # a full page of 12 rows needs ~1200
+
+SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["birth", "entries"],
+    "properties": {
+        "birth": {
+            "type": ["string", "null"],
+            "description": "Date of birth exactly as written, if visible",
+        },
+        "entries": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["sec", "d_raw", "d", "prod", "lot", "src", "note", "conf"],
+                "properties": {
+                    "sec": {
+                        "type": "string",
+                        "description": "Section heading of the page the row is on",
+                    },
+                    "d_raw": {
+                        "type": "string",
+                        "description": "Administration date exactly as written",
+                    },
+                    "d": {
+                        "type": ["string", "null"],
+                        "description": "ISO date YYYY-MM-DD, or YYYY if only a year",
+                    },
+                    "prod": {"type": "string", "description": "Vaccine / product name as written"},
+                    "lot": {"type": ["string", "null"]},
+                    "src": {"type": "string", "enum": ["label", "hand"]},
+                    "note": {
+                        "type": ["string", "null"],
+                        "description": "Extra marks: dose number, 'recopié', 'lt. Pat.', illegible",
+                    },
+                    "conf": {"type": "number", "description": "0..1 confidence for the date"},
+                },
+            },
+        },
+    },
+}
+
+
+def prompt(today: date) -> str:
+    return (
+        "You read one photo (two pages) of a Swiss vaccination booklet (German/French/Italian). "
+        "Return JSON only. One entry per filled table row; a page with an empty table gives no "
+        "entries. Copy text exactly as written; do not interpret medically. "
+        "IMPORTANT: 'EXP' and 'Lot' on stickers are NOT the administration date; the "
+        "administration date is in the Date column. "
+        "Keep each row's own section heading even if the product does not match the section. "
+        "Two-digit years: choose the century so that the date is not after today "
+        f"({today.isoformat()}). "
+        "If only a year is written, d is just YYYY. Put marks such as 'lt. Pat.', 'recopié', "
+        "'1re dose', '1/2', 'Booster' in note. "
+        "If a date or name is (partly) illegible, keep the raw text with '?', never guess the "
+        "missing digits, and lower 'conf'."
+    )
+
+
+@dataclass
+class PageTrace:
+    """How one photo was read: for logs and the eval, never shown to the pharmacist."""
+
+    index: int
+    model: str | None = None
+    seconds: float = 0.0
+    fallback: bool = False
+    error: str | None = None
+    usage: dict = field(default_factory=dict)
+    rows: int = 0
+    draft: BookletPageDraft | None = None  # what the model copied, before any decision
+
+
+def _text(value: object) -> str | None:
+    return value.strip() if isinstance(value, str) and value.strip() else None
+
+
+def draft(data: dict) -> BookletPageDraft:
+    """Model JSON -> page draft. Bad fields are dropped one by one, never the whole page."""
+    rows = []
+    for e in data.get("entries") or []:
+        if not isinstance(e, dict):
+            continue
+        try:
+            conf = min(max(float(e.get("conf")), 0.0), 1.0)
+        except (TypeError, ValueError):
+            conf = 0.5
+        src = e.get("src")
+        row = BookletEntryDraft(
+            sec=_text(e.get("sec")),
+            d_raw=_text(e.get("d_raw")),
+            d=_text(e.get("d")),
+            prod=_text(e.get("prod")),
+            lot=_text(e.get("lot")),
+            src=src if src in ("label", "hand") else None,
+            note=_text(e.get("note")),
+            conf=conf,
+        )
+        if row.d_raw or row.d or row.prod:  # an empty row is not a dose
+            rows.append(row)
+    return BookletPageDraft(birth=_text(data.get("birth")), entries=rows)
+
+
+def read_page(photo: Prepared, today: date) -> tuple[BookletPageDraft | None, PageTrace]:
+    trace = PageTrace(photo.index)
+    content = [
+        {"type": "text", "text": prompt(today)},
+        {"type": "image_url", "image_url": {"url": photo.data_url}},
+    ]
+    t0 = time.perf_counter()
+    try:
+        result = chat_json(
+            "booklet", [{"role": "user", "content": content}], SCHEMA, max_tokens=MAX_TOKENS
+        )
+    except LLMUnavailable as e:
+        trace.seconds, trace.error = time.perf_counter() - t0, str(e)
+        return None, trace
+    page = draft(result.data)
+    trace.seconds, trace.model, trace.fallback = result.seconds, result.model, result.fallback_used
+    trace.usage, trace.rows, trace.draft = result.usage, len(page.entries), page
+    return page, trace
+
+
+def assemble(pages: list[tuple[int, BookletPageDraft]], today: date) -> tuple[
+    list[VaccinationRecord], date | None, str | None, list[str]
+]:  # fmt: skip
+    """Page drafts as (photo index, draft) -> records, birth date, its raw text and warnings.
+
+    No model call: the eval re-runs it on stored drafts after a rule in entries.py changes.
+    """
+    birth, birth_raw, warnings = entries.birth_of([page.birth for _, page in pages], today)
+    records = [
+        entries.to_record(row, index, n, birth, today)
+        for index, page in pages
+        for n, row in enumerate(page.entries, start=1)
+    ]
+    records, merged = entries.dedupe(records)
+    if merged:
+        warnings.append(f"duplicates_merged:{merged}")
+    return records, birth, birth_raw, warnings
+
+
+def extract_with_trace(
+    images: list[bytes], today: date, snapshot_id: str, max_side: int | None = None
+) -> tuple[ExtractResult, list[PageTrace]]:
+    photos = [prepare(data, i + 1, max_side) for i, data in enumerate(images[:MAX_PHOTOS])]
+    warnings = [w for p in photos for w in p.warnings]
+    if len(images) > MAX_PHOTOS:
+        warnings.append("too_many_photos")
+    readable = [p for p in photos if p.data_url]
+    with ThreadPoolExecutor(max_workers=max(1, len(readable))) as pool:
+        pages = list(pool.map(lambda p: read_page(p, today), readable))
+    traces = [trace for _, trace in pages]
+    for trace in traces:
+        if trace.error:
+            warnings.append(f"page_unreadable:{trace.index}")
+            if "timed out" in trace.error or "no answer within" in trace.error:
+                warnings.append(f"timeout_page:{trace.index}")
+
+    records, birth, birth_raw, more = assemble(
+        [(photo.index, page) for photo, (page, _) in zip(readable, pages, strict=True) if page],
+        today,
+    )
+    warnings += more
+    if readable and not records and not any(t.error for t in traces):
+        warnings.append("no_entries")
+    result = ExtractResult(
+        entries=records,
+        birth_date=birth,
+        birth_date_raw=birth_raw,
+        warnings=warnings,
+        snapshot_id=snapshot_id,
+    )
+    return result, traces
+
+
+def extract(images: list[bytes], today: date, snapshot_id: str) -> ExtractResult:
+    """Never raises for a bad photo or a model outage: those come back as warnings."""
+    return extract_with_trace(images, today, snapshot_id)[0]

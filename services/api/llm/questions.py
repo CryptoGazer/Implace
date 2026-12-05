@@ -13,7 +13,7 @@ from __future__ import annotations
 from contracts.enums import AskTopic, Condition, Intent, Lang, VaccineId
 from contracts.questions import ParsedQuestion
 from llm import glossary
-from llm.client import LLMResult, chat_json, get_llm_settings
+from llm.client import LLMResult, chat_json
 
 CANTONS = sorted(glossary.CANTON_CODES)
 
@@ -64,11 +64,6 @@ PROMPT = (
     "Return JSON only.\n"
     "Question: "
 )
-
-
-def live() -> bool:
-    """True when a Nebius key is configured; without one the seam keeps the B2 mock."""
-    return bool(get_llm_settings().nebius_api_key)
 
 
 def _codes(values: object, allowed: type) -> list:
