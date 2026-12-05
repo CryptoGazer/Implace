@@ -55,6 +55,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/booklet/text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * From Text
+         * @description The vaccinations typed from the booklet when its photos were not (fully) read.
+         */
+        post: operations["from_text_api_booklet_text_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/booklet/demo": {
         parameters: {
             query?: never;
@@ -390,6 +410,17 @@ export interface components {
         Body_extract_api_booklet_extract_post: {
             /** Images */
             images: string[];
+        };
+        /**
+         * BookletTextRequest
+         * @description What POST /api/booklet/text takes: the vaccinations typed from the booklet, one per line,
+         *     when the photos were not (fully) read. Answered with an ExtractResult, like the photos.
+         */
+        BookletTextRequest: {
+            /** Text */
+            text: string;
+            /** @default de */
+            lang: components["schemas"]["Lang"];
         };
         /**
          * CalcStep
@@ -906,6 +937,39 @@ export interface operations {
         requestBody: {
             content: {
                 "multipart/form-data": components["schemas"]["Body_extract_api_booklet_extract_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtractResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    from_text_api_booklet_text_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookletTextRequest"];
             };
         };
         responses: {

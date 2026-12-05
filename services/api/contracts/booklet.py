@@ -6,10 +6,11 @@ Field names are short on purpose: they are output tokens, and output tokens are 
 """
 
 from datetime import date
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+from contracts.enums import Lang
 from contracts.records import VaccinationRecord
 
 
@@ -49,3 +50,17 @@ class ExtractResult(BaseModel):
     # Codes, e.g. page_unreadable:2, birth_date_unclear, timeout_page:3.
     warnings: list[str] = []
     snapshot_id: str
+
+
+# A booklet holds a few dozen entries; a few thousand characters is far more than any.
+MAX_TEXT_CHARS = 4000
+
+
+class BookletTextRequest(BaseModel):
+    """What POST /api/booklet/text takes: the vaccinations typed from the booklet, one per line,
+    when the photos were not (fully) read. Answered with an ExtractResult, like the photos."""
+
+    text: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_TEXT_CHARS)
+    ]
+    lang: Lang = Lang.DE

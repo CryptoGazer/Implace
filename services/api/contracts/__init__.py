@@ -17,7 +17,12 @@ from contracts.assess import (
     FollowUpQuestion,
     VaccineAssessment,
 )
-from contracts.booklet import BookletEntryDraft, BookletPageDraft, ExtractResult
+from contracts.booklet import (
+    BookletEntryDraft,
+    BookletPageDraft,
+    BookletTextRequest,
+    ExtractResult,
+)
 from contracts.cantons import (
     CantonConditions,
     CantonData,
@@ -73,6 +78,7 @@ __all__ = [
     "Evidence",
     "ExplainerResult",
     "ExtractResult",
+    "BookletTextRequest",
     "FollowUpQuestion",
     "Lang",
     "NationalRule",

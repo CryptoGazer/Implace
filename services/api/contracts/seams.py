@@ -64,6 +64,15 @@ def extract_booklet(images: list[bytes]) -> ExtractResult:
     return reader.extract(images, today=as_of(), snapshot_id=load_snapshot().id)
 
 
+def extract_booklet_text(text: str, lang: Lang, as_of: date) -> ExtractResult:
+    """Vaccinations typed from the booklet, one per line (design: BookletText), for when the
+    photos were not read. Same result as extract_booklet; the records have source 'manual'.
+    The B2 mock until the text reader is connected (proposed in chat 2026-12-05 12:10)."""
+    return ExtractResult(
+        entries=load_b2().request.records, warnings=[], snapshot_id=MOCK_SNAPSHOT_ID
+    )
+
+
 def parse_question(text: str, lang: Lang) -> ParsedQuestion:
     """Raises llm.client.LLMUnavailable if the parse model and its fallback both fail."""
     from llm import client, questions  # the AI layer imports contracts
