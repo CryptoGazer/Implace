@@ -1,0 +1,32 @@
+vaccine: "*"
+rules:
+  - id: safety.immunodeficiency
+    title: Immunodeficiency -> vaccination in the pharmacy only on medical order
+    sources:
+      - doc: D03
+        page: 3
+        section: "2.1 Art. 4a Abs. 1bis KLV"
+        quote: "Versicherte mit Immunschwäche (z.B. angeborene Immundefekte oder bei Krankheiten wie Leukämie, Lymphom, oder HIV oder bei immunsuppressiven Therapien wie Chemotherapie)"
+  - id: safety.unknown_status
+    title: Unknown vaccination status (no booklet) -> medical order
+    sources:
+      - doc: D03
+        page: 3
+        section: "2.1 Art. 4a Abs. 1bis KLV"
+        quote: "Versicherte mit unbekanntem Impfstatus: wenn kein Impfausweis oder sonstige Dokumentation vorliegt, benötigt es eine medizinische Abklärung"
+  - id: safety.pregnancy
+    title: Pregnancy -> medical order
+    # Our call, not from a source: pregnancy is only asked about up to this age.
+    params: {ask_until_age: 50}
+    sources:
+      - doc: D03
+        page: 4
+        section: "2.1 Art. 4a Abs. 1bis KLV"
+        quote: "Im Hinblick auf die Kohärenz der Versorgung sollen Impfungen bei Schwangeren ärztlich angeordnet werden."
+  - id: safety.min_age_16
+    title: OKP pays pharmacy vaccinations from age 16
+    sources:
+      - doc: D03
+        page: 3
+        section: "2.1 Art. 4a Abs. 1bis KLV"
+        quote: "Für die Kostenübernahme gilt das Mindestalter der Versicherten von 16 Jahren."

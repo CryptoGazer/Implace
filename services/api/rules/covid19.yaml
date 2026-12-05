@@ -1,0 +1,29 @@
+vaccine: covid19
+rules:
+  - id: covid19.indication.age_65
+    title: Yearly COVID-19 dose in autumn/winter from 65
+    params: {min_age: 65}
+    sources:
+      - doc: D01
+        page: 16
+        section: "1.5 e) SARS-CoV-2 (Covid-19)"
+        quote: "Die Impfung gegen Covid-19 wird jährlich im Herbst / Winter (idealerweise zwischen Mitte Oktober und Dezember) für alle Personen ab 65 Jahren als ergänzende Impfung empfohlen"
+  - id: covid19.indication.risk
+    title: From 16 with certain pre-existing conditions, and pregnant women (2nd/3rd trimester)
+    params: {min_age: 16}
+    sources:
+      - doc: D01
+        page: 29
+        section: "3.1 k) SARS-CoV-2 (Covid-19)"
+        quote: "Personen im Alter von ≥ 16 Jahren mit bestimmten Vorerkrankungen"
+  - id: covid19.schedule.min_interval
+    title: One dose, at the earliest 6 months after the last dose or infection
+    params:
+      min_interval_months: 6
+      season_start: {month: 9, day: 1}
+      recommended_from: {month: 10, day: 15}
+    sources:
+      - doc: D01
+        page: 16
+        section: "1.5 e) SARS-CoV-2 (Covid-19)"
+        quote: "Die Impfung umfasst eine Dosis und erfolgt frühestens sechs Monate nach der letzten Impfung gegen Covid-19 oder bestätigten Infektion mit SARS-CoV-2."

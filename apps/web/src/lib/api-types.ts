@@ -266,6 +266,13 @@ export interface components {
             as_of: string;
             /** Pharmacy Canton */
             pharmacy_canton: string;
+            /**
+             * Facts
+             * @default {}
+             */
+            facts: {
+                [key: string]: boolean;
+            };
         };
         /** AssessResult */
         AssessResult: {

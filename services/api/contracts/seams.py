@@ -1,6 +1,6 @@
 """Functions where the team's parts meet. Owners replace bodies only, never signatures.
 
-All bodies return the B2 mock for now.
+`assess` runs the rules engine; the AI seams still return the B2 mock.
 """
 
 from datetime import date
@@ -26,7 +26,9 @@ class Snapshot(BaseModel):
 
 
 def load_snapshot() -> Snapshot:
-    return Snapshot(id=MOCK_SNAPSHOT_ID)
+    from engine.assess import snapshot_id
+
+    return Snapshot(id=snapshot_id())
 
 
 def assess(
@@ -35,8 +37,12 @@ def assess(
     as_of: date,
     pharmacy_canton: str,
     snapshot: Snapshot | None = None,
+    facts: dict[str, bool] | None = None,
 ) -> AssessResult:
-    return load_b2().assess
+    """Rules engine. `facts` holds the answers to earlier follow-up questions."""
+    from engine.assess import assess as run_engine  # the engine imports contracts
+
+    return run_engine(profile, records, as_of, pharmacy_canton, facts)
 
 
 # --- Pasha: AI and knowledge base ------------------------------------------

@@ -1,0 +1,42 @@
+vaccine: influenza
+rules:
+  - id: influenza.indication.age_65
+    title: Annual flu vaccination recommended from 65
+    params: {min_age: 65}
+    sources:
+      - doc: D01
+        page: 15
+        section: "1.5 c) Influenza, saisonal"
+        quote: "Die jährliche Impfung gegen saisonale Influenza wird Personen im Alter von ≥ 65 Jahre als ergänzende Impfung primär für den individuellen Schutz empfohlen."
+  - id: influenza.indication.risk
+    title: Recommended for risk groups and their contacts (chronic disease, pregnancy, immunodeficiency, contact with risk persons or infants < 6 months)
+    sources:
+      - doc: D01
+        page: 24
+        section: "3.1 e) Saisonale Influenza"
+        quote: "Die saisonale Grippeimpfung wird empfohlen für Personen mit erhöhtem Komplikationsrisiko und / oder erhöhtem Übertragungsrisiko im Vergleich zu Allgemeinbevölkerung"
+  - id: influenza.on_request
+    title: Anyone may choose the flu vaccination
+    sources:
+      - doc: D01
+        page: 25
+        section: "3.1 e) Saisonale Influenza"
+        quote: "Die Grippeimpfung kann auch für alle Personen in Betracht gezogen werden, die ihr Risiko für eine Grippe aus privaten und / oder beruflichen Gründen vermindern möchten."
+  - id: influenza.schedule.annual
+    title: One dose every season, preferably from mid-October
+    params:
+      season_start: {month: 9, day: 1}  # a dose from this day on counts for the season
+      recommended_from: {month: 10, day: 15}
+    sources:
+      - doc: D01
+        page: 25
+        section: "3.1 e) Saisonale Influenza"
+        quote: "Impfung jährlich wiederholen, vorzugsweise zwischen Mitte Oktober und dem Beginn der Grippewelle."
+  - id: influenza.high_dose
+    title: High-dose vaccine preferred from 75 (or 65 with a risk factor); no brand is named
+    params: {age: 75, age_with_risk: 65}
+    sources:
+      - doc: D01
+        page: 24
+        section: "3.1 e) Saisonale Influenza"
+        quote: "Deshalb ist für Personen ab 75 Jahren und für Personen ab 65 Jahren mit einem zusätzlichen Risikofaktor ein Hoch-Dosisimpfstoff gegenüber einem Standardimpfstoff vorzuziehen."

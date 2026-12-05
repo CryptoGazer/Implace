@@ -1,0 +1,26 @@
+vaccine: rsv
+rules:
+  - id: rsv.indication.age_75
+    title: One RSV dose for everyone from 75
+    params: {min_age: 75}
+    sources:
+      - doc: D05
+        page: 6
+        section: "Empfehlungen zur Impfung gegen RSV für Erwachsene"
+        quote: "1. Als ergänzende Impfung für alle Personen ab 75 Jahren."
+  - id: rsv.indication.risk
+    title: 65–74 with a high risk; 18–64 with a very high risk
+    params: {high_risk_from: 65, very_high_risk_from: 18}
+    sources:
+      - doc: D05
+        page: 6
+        section: "Empfehlungen zur Impfung gegen RSV für Erwachsene"
+        quote: "2. Als Risikogruppenimpfung für Personen zwischen 65 und 74 Jahren mit einem hohen Risiko für eine schwere RSV-Erkrankung."
+  - id: rsv.single_dose
+    title: A single dose, ideally mid-October to mid-November
+    params: {recommended_from: {month: 10, day: 15}, season_start: {month: 9, day: 1}}
+    sources:
+      - doc: D05
+        page: 6
+        section: "Empfehlungen zur Impfung gegen RSV für Erwachsene"
+        quote: "Eine einzelne Dosis mit einem zugelassenen Impfstoff gegen RSV, präferentiell vor oder zu Beginn einer RSV-Welle."
