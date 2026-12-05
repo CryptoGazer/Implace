@@ -16,7 +16,7 @@ from contracts.assess import (
     FollowUpQuestion,
     VaccineAssessment,
 )
-from contracts.booklet import BookletEntryDraft, ExtractResult
+from contracts.booklet import BookletEntryDraft, BookletPageDraft, ExtractResult
 from contracts.cantons import (
     CantonConditions,
     CantonData,
@@ -29,19 +29,27 @@ from contracts.cantons import (
 )
 from contracts.citations import Citation
 from contracts.enums import (
+    AskTopic,
+    Condition,
     Coverage,
     DatePrecision,
     DoctorReason,
     Evidence,
+    Intent,
     Lang,
     Permission,
     VaccinationStatus,
     VaccineId,
 )
-from contracts.questions import AskRequest, AskResult, ParsedQuestion
+from contracts.questions import AskRequest, AskResult, Claim, ParsedQuestion
 from contracts.records import Profile, VaccinationRecord
 
 __all__ = [
+    "Intent",
+    "Condition",
+    "Claim",
+    "BookletPageDraft",
+    "AskTopic",
     "AskRequest",
     "AskResult",
     "AssessRequest",

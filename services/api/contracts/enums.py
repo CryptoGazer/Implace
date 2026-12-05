@@ -79,3 +79,32 @@ class Evidence(StrEnum):
     DOCUMENTED = "documented"
     SELF_REPORTED = "self_reported"
     TRANSCRIBED = "transcribed"
+
+
+class Condition(StrEnum):
+    """Conditions that change the decision; parsed from questions or entered in the profile."""
+
+    PREGNANCY = "pregnancy"
+    IMMUNODEFICIENCY = "immunodeficiency"
+    IMMUNOSUPPRESSIVE_THERAPY = "immunosuppressive_therapy"
+    CHRONIC_DISEASE = "chronic_disease"
+    ANAPHYLAXIS = "anaphylaxis"
+    AUTOIMMUNE = "autoimmune"
+
+
+class Intent(StrEnum):
+    """What a counter question is about; decides between the rules engine and RAG."""
+
+    DECISION = "decision"  # about vaccinating this patient -> rules engine
+    REFERENCE = "reference"  # general knowledge -> RAG over the official documents
+    OUT_OF_SCOPE = "out_of_scope"  # not about vaccination -> polite refusal
+
+
+class AskTopic(StrEnum):
+    """What the pharmacist wants to know."""
+
+    INDICATION = "indication"
+    COADMINISTRATION = "coadministration"
+    COVERAGE = "coverage"
+    PHARMACY_PERMISSION = "pharmacy_permission"
+    SCHEDULE = "schedule"
