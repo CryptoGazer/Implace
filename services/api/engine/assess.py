@@ -155,10 +155,19 @@ def assess(
                 conflicts=out.conflicts,
             )
         )
-    questions = [
-        FollowUpQuestion(id=fact, fact=fact, priority=prio, vaccines=affected)
-        for fact, prio, affected in followup.questions(run, answers, outcomes)
-    ]
+    questions = []
+    for fact, prio, affected in followup.questions(run, answers, outcomes):
+        conditions, cite = followup.checklist(book, fact)
+        questions.append(
+            FollowUpQuestion(
+                id=fact,
+                fact=fact,
+                priority=prio,
+                vaccines=affected,
+                conditions=conditions,
+                citation=cite,
+            )
+        )
     return AssessResult(
         vaccines=vaccines,
         questions=questions,

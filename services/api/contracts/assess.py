@@ -51,6 +51,9 @@ class FollowUpQuestion(BaseModel):
     fact: str
     priority: int
     vaccines: list[VaccineId] = []
+    # The concrete conditions the question is about, verbatim from `citation`: yes if any applies.
+    conditions: list[str] = []
+    citation: str | None = None
 
 
 class Conflict(BaseModel):

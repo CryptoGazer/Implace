@@ -24,7 +24,8 @@
     "doctor": "Arzt nötig",
     "records": "{count} Einträge gelesen",
     "questions": "Offene Fragen (nur wenn die Antwort etwas ändert)",
-    "conflict": "Quellenkonflikt"
+    "conflict": "Quellenkonflikt",
+    "conditions": "Ja, wenn einer dieser Punkte zutrifft (Wortlaut der Quelle):"
   },
   "details": {
     "title": "Details",
@@ -96,11 +97,11 @@
     "chronic_disease": "Besteht eine chronische Krankheit (z. B. Herz, Lunge, Diabetes)?",
     "risk_contact": "Regelmässiger Kontakt mit Risikopersonen oder Säuglingen unter 6 Monaten?",
     "infant_contact": "Regelmässiger Kontakt mit Säuglingen unter 6 Monaten?",
-    "rsv_high_risk": "Besteht ein hohes Risiko für eine schwere RSV-Erkrankung (z. B. chronische Herz- oder Lungenkrankheit)?",
+    "rsv_high_risk": "Trifft einer der folgenden Punkte zu (hohes Risiko für eine schwere RSV-Erkrankung)?",
     "tbe_risk_area": "Hält sich die Person zeitweise in einem FSME-Risikogebiet auf (ganze Schweiz ausser Tessin)?",
     "tbe_other_doses": "Gibt es FSME-Impfungen, die nicht in diesem Ausweis stehen?",
     "dtp_basic_complete": "Wurden insgesamt mindestens 3 Impfungen gegen Diphtherie/Tetanus erhalten?",
-    "rsv_very_high_risk": "Besteht ein sehr hohes Risiko für eine schwere RSV-Erkrankung (BAG-Bulletin RSV, Tabelle 3, linke Spalte)?"
+    "rsv_very_high_risk": "Trifft einer der folgenden Punkte zu (sehr hohes Risiko für eine schwere RSV-Erkrankung)?"
   },
   "answer": {
     "yes": "Ja",

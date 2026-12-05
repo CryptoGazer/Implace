@@ -500,6 +500,13 @@ export interface components {
              * @default []
              */
             vaccines: components["schemas"]["VaccineId"][];
+            /**
+             * Conditions
+             * @default []
+             */
+            conditions: string[];
+            /** Citation */
+            citation?: string | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {

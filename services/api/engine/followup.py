@@ -9,6 +9,7 @@ from collections.abc import Callable
 
 from engine import facts as F
 from engine.outcome import Outcome
+from engine.rulebook import RuleBook
 
 PRIORITY = {
     F.PREGNANT: 1,
@@ -54,3 +55,12 @@ def questions(
             affected = [v for v in current if v in changed]
             found.append((fact, PRIORITY.get(fact, DETAIL), affected))
     return sorted(found, key=lambda q: (q[1], q[0]))
+
+
+def checklist(book: RuleBook, fact: str) -> tuple[list[str], str | None]:
+    """The conditions a question is about, from the rule that lists them for `fact`, and the
+    citation of that list; ([], None) for a plain yes/no question."""
+    for rule in book.rules.values():
+        if rule.params.get("fact") == fact and rule.params.get("conditions"):
+            return list(rule.params["conditions"]), f"{rule.id}:0"
+    return [], None

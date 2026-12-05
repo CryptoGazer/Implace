@@ -28,3 +28,76 @@ rules:
         page: 6
         section: "Empfehlungen zur Impfung gegen RSV für Erwachsene"
         quote: "Eine einzelne Dosis mit einem zugelassenen Impfstoff gegen RSV, präferentiell vor oder zu Beginn einer RSV-Welle."
+  # D05 Table 3, one list per age band: the pharmacy asks about these concrete conditions
+  # (GSK mentor, chat.md 2026-12-05 09:50); `fact` is the follow-up question the list belongs to.
+  - id: rsv.risk.high_65_74
+    title: "65–74: conditions with a high risk (Table 3, right column)"
+    params:
+      fact: rsv_high_risk
+      conditions:
+        - "chronische Herz-Insuffizienz ab NYHA II"
+        - "Symptomatische chron. ischämische Kardiopathie trotz adäquater Therapie"
+        - "Status nach Myokardinfarkt"
+        - "Art. Hypertonie: therapieresistent (> 160 mmHg) oder mit Endorgan-Schäden"
+        - "Chronisch obstruktive Lungenerkrankung (COPD) GOLD 2 sowie ab GOLD 1 bei häufigen Exazerbationen"
+        - "Asthma unter kontinuierlicher Behandlung (Steroide oder Biologika) oder mit Exazerbationen in der Vorgeschichte"
+        - "schweres Lungenemphysem"
+        - "schwere Bronchiektasen"
+        - "Zystische Fibrose"
+        - "interstitielle Lungenerkrankung / Lungenfibrose"
+        - "Krankheiten mit einer schwer verminderten Lungenkapazität"
+        - "Schwere, chronische Nieren-Insuffizienz ab Stadium 4 (GFR von < 30 ml / min / 1,73m²)"
+        - "Neuromuskuläre Erkrankung mit eingeschränkter Atemfunktion, z.B. Myasthenia Gravis, Myotone Dystrophie"
+        - "Status nach CVI"
+        - "Diabetes mellitus mit Endorganschäden"
+        - "Leukämien, Lymphome, Myelome"
+        - "Neoplasien / Krebs-Erkrankungen unter aktiver Therapie"
+        - "Solidorgan-Transplantation: Kandidatinnen / Kandidaten: ab Aufnahme in die Warteliste"
+        - "Solidorgan-Transplantation: Empfängerinnen / Empfänger nach Transplantation"
+        - "Blut-Stammzell-Transplantation: Kandidatinnen / Kandidaten und/oder Empfängerinnen / Empfänger nach Transplantation"
+        - "Langzeitige therapeutische Immunsuppression (z.B. bei immun-vermittelten entzündlichen Erkrankungen*) mittels: hochdosierten Corticosteroiden (Prednisolon-Äquivalent >20 mg/Tag), CAR-T-cells, steroidsparenden Therapien, Biologika, Kombinationstherapien mit Immunsuppressiva"
+        - "HIV-Infektion ab CD4+ T Zellzahl < 200 / µL"
+        - "Angeborene schwere Immundefekte (z.B. CVID)"
+        - "Gebrechliche Personen und Personen, die in Pflegeheimen oder anderen Langzeit-Pflegeeinrichtungen leben"
+    sources:
+      - doc: D05
+        page: 7
+        section: "Tabelle 3: Impfempfehlungen gegen RSV für Personen mit hohem und sehr hohem Risiko für schwere RSV-Erkrankungen"
+        quote: "Alter 65 bis 74 Jahre mit hohem Risiko"
+      - doc: D05
+        page: 6
+        section: "Empfehlungen zur Impfung gegen RSV für Erwachsene"
+        quote: "Dazu gehören: siehe Tabelle 3 (rechte Spalte)."
+  - id: rsv.risk.very_high_18_64
+    title: "18–64: conditions with a very high risk (Table 3, left column)"
+    params:
+      fact: rsv_very_high_risk
+      conditions:
+        - "chronische Herz-Insuffizienz ab NYHA III"
+        - "Symptomatische chron. ischämische Kardiopathie trotz adäquater Therapie"
+        - "Chronisch obstruktive Lungenerkrankung (COPD) GOLD 3 sowie ab GOLD 1 bei häufigen Exazerbationen"
+        - "Asthma unter kontinuierlicher Behandlung (Steroide oder Biologika) oder mit Exazerbationen in der Vorgeschichte"
+        - "schweres Lungenemphysem"
+        - "schwere Bronchiektasen"
+        - "Zystische Fibrose"
+        - "interstitielle Lungenerkrankung / Lungenfibrose"
+        - "Krankheiten mit einer schwer verminderten Lungenkapazität"
+        - "Schwere, chronische Nieren-Insuffizienz ab Stadium 4 (GFR von < 30 ml / min / 1,73m²)"
+        - "Neuromuskuläre Erkrankung mit eingeschränkter Atemfunktion, z.B. Myasthenia Gravis, Myotone Dystrophie"
+        - "Status nach CVI"
+        - "Leukämien, Lymphome, Myelome"
+        - "Solidorgan-Transplantation: Kandidatinnen / Kandidaten: ab Aufnahme in die Warteliste"
+        - "Solidorgan-Transplantation: Empfängerinnen / Empfänger nach Transplantation"
+        - "Blut-Stammzell-Transplantation: Kandidatinnen / Kandidaten und/oder Empfängerinnen / Empfänger nach Transplantation"
+        - "Intensive langzeitige therapeutische Immunsuppression (z.B. bei immun-vermittelten entzündlichen Erkrankungen*) mittels: hochdosierten Corticosteroiden (Prednisolon-Äquivalent >20 mg/Tag), CAR-T-cells, Kombinationstherapien mit Immunsuppressiva"
+        - "HIV-Infektion ab CD4+ T Zellzahl < 200 / µL"
+        - "Angeborene schwere Immundefekte (z.B. CVID)"
+    sources:
+      - doc: D05
+        page: 7
+        section: "Tabelle 3: Impfempfehlungen gegen RSV für Personen mit hohem und sehr hohem Risiko für schwere RSV-Erkrankungen"
+        quote: "Alter 18 bis 64 Jahre mit sehr hohem Risiko"
+      - doc: D05
+        page: 6
+        section: "Empfehlungen zur Impfung gegen RSV für Erwachsene"
+        quote: "Dazu gehören: siehe Tabelle 3 (linke Spalte)."

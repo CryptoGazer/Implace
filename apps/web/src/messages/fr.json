@@ -24,7 +24,8 @@
     "doctor": "Médecin nécessaire",
     "records": "{count} entrées lues",
     "questions": "Questions ouvertes (seulement si la réponse change le résultat)",
-    "conflict": "Conflit de sources"
+    "conflict": "Conflit de sources",
+    "conditions": "Oui si l'un de ces points s'applique (texte original de la source, en allemand) :"
   },
   "details": {
     "title": "Détails",
@@ -96,11 +97,11 @@
     "chronic_disease": "Existe-t-il une maladie chronique (p. ex. cœur, poumons, diabète) ?",
     "risk_contact": "Contact régulier avec des personnes à risque ou des nourrissons de moins de 6 mois ?",
     "infant_contact": "Contact régulier avec des nourrissons de moins de 6 mois ?",
-    "rsv_high_risk": "La personne présente-t-elle un risque élevé de forme grave de VRS (p. ex. maladie cardiaque ou pulmonaire chronique) ?",
+    "rsv_high_risk": "L'un des points suivants s'applique-t-il (risque élevé de forme grave de VRS) ?",
     "tbe_risk_area": "La personne séjourne-t-elle parfois dans une zone à risque FSME (toute la Suisse sauf le Tessin) ?",
     "tbe_other_doses": "Existe-t-il des vaccinations FSME hors de ce carnet ?",
     "dtp_basic_complete": "Au moins 3 vaccinations contre diphtérie/tétanos au total ?",
-    "rsv_very_high_risk": "La personne présente-t-elle un risque très élevé de forme grave de VRS (bulletin OFSP VRS, tableau 3, colonne de gauche) ?"
+    "rsv_very_high_risk": "L'un des points suivants s'applique-t-il (risque très élevé de forme grave de VRS) ?"
   },
   "answer": {
     "yes": "Oui",

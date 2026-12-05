@@ -1093,6 +1093,25 @@
       "type": "array",
       "title": "Vaccines",
       "default": []
+     },
+     "conditions": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Conditions",
+      "default": []
+     },
+     "citation": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Citation"
      }
     },
     "type": "object",

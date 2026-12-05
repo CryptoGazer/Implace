@@ -8,6 +8,8 @@ from engine.outcome import Outcome
 AGE = "rsv.indication.age_75"
 RISK = "rsv.indication.risk"
 DOSE = "rsv.single_dose"
+HIGH = "rsv.risk.high_65_74"  # D05 Table 3, right column
+VERY_HIGH = "rsv.risk.very_high_18_64"  # D05 Table 3, left column
 
 
 def evaluate(ctx: Ctx) -> Outcome:
@@ -31,14 +33,14 @@ def evaluate(ctx: Ctx) -> Outcome:
         high = ctx.age >= risk["high_risk_from"]
         fact = F.RSV_HIGH_RISK if high else F.RSV_VERY_HIGH_RISK
         at_risk = ctx.fact(fact)
-        if at_risk is None:
-            out.use(RISK)
-            out.reason("RISK_UNKNOWN")
-            return out
-        if not at_risk:
+        if at_risk is False:
             out.status = VaccinationStatus.NOT_INDICATED
             return out
         out.use(RISK)
+        out.use(HIGH if high else VERY_HIGH)
+        if at_risk is None:
+            out.reason("RISK_UNKNOWN")
+            return out
         out.reason("HIGH_RISK_65_74" if high else "VERY_HIGH_RISK_18_64")
         out.indicated = True
     out.use(DOSE)
