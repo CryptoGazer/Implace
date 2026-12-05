@@ -8,6 +8,8 @@ from fastapi.testclient import TestClient
 
 from app.main import create_app
 from contracts import AskResult, ParsedQuestion, seams
+from contracts.enums import AskTopic, Lang
+from llm import rag
 from llm.client import LLMUnavailable
 
 
@@ -51,7 +53,7 @@ def post(client: TestClient, path: str, **body) -> dict:
         ({"vaccines": ["influenza", "zoster"]}, "rules+rag"),
         ({"intent": "reference", "vaccines": ["zoster"]}, "rag"),
         ({"intent": "out_of_scope"}, "unknown"),
-        ({"other_vaccines": ["Gelbfieber"]}, "unknown"),
+        ({"other_vaccines": ["Gelbfieber"]}, "rag"),
     ],
     ids=["one vaccine", "none named", "two vaccines", "reference", "out of scope", "outside"],
 )
@@ -133,3 +135,22 @@ def test_the_mock_parse_is_never_taken_for_the_question(client, path) -> None:
     res = client.post(path, json={"question": "Braucht sie eine FSME-Impfung?", "lang": "de"})
     assert res.status_code == 503
     assert res.json() == {"detail": "Language model unavailable"}
+
+
+def test_a_vaccine_outside_our_codes_is_looked_up_in_the_documents(client, monkeypatch) -> None:
+    # Timur 2026-12-05: D01 answers many of them (BCG, rotavirus); the engine stays out of it.
+    fake_parse(monkeypatch, other_vaccines=["BCG"])
+    fake_rag(monkeypatch, "D01 says")
+    data = post(client, "/api/ask")
+    assert data["kind"] == "rag" and data["answer"] == "D01 says"
+
+
+def test_when_the_documents_do_not_say_the_answer_tells_where_to_check(client, monkeypatch) -> None:
+    # Timur 2026-12-05: an honest "not in the documents" with where to look, not an empty answer.
+    forbid(monkeypatch, "parse_question")
+    nothing = AskResult(kind="unknown", answer="", snapshot_id="snap-1")
+    monkeypatch.setattr(seams, "answer_rag", lambda q, lang, chunks: nothing)
+    given = parsed(intent="reference", vaccines=["zoster"], asks=["coverage"])
+    data = post(client, "/api/reference", parsed=given.model_dump(mode="json"), lang="fr")
+    assert data["kind"] == "unknown"
+    assert data["answer"] == rag.dont_know(Lang.FR, [AskTopic.COVERAGE])

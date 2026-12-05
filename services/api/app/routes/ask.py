@@ -4,9 +4,10 @@ In steps, so the screen can hide the waiting: /api/parse reads the question (and
 steps follow) while the pharmacist drops the booklet; /api/decide runs the engine, again after
 every follow-up answer; /api/reference fetches the documents' answer once. /api/ask is all three.
 
-plan "unknown": out of scope, or only vaccines outside our sources ("not in our sources")
+plan "unknown": out of scope
      "rules":   DECISION, rules engine with the session context (booklet, canton, answers)
-     "rag":     REFERENCE, search_kb + answer_rag
+     "rag":     REFERENCE, or only vaccines outside our codes: search_kb + answer_rag;
+                "not in the documents" comes with where to check (llm.rag.dont_know)
      "rules+rag": DECISION about two or more vaccines: engine plus the documents' answer
 The model never produces a status, date, permission or coverage: those come from the engine.
 """
@@ -29,6 +30,7 @@ from contracts import (
 )
 from contracts.fixtures import MOCK_SNAPSHOT_ID, load_b2
 from llm.client import LLMUnavailable
+from llm.rag import dont_know
 
 router = APIRouter()
 
@@ -81,16 +83,18 @@ def _rag(req: AskRequest, parsed: ParsedQuestion, today: date) -> AskResult:
         # Knowledge base not connected yet: like the booklet mock, the B2 fixture never passes
         # for an answer to this question.
         return AskResult(kind="unknown", answer="", snapshot_id=result.snapshot_id)
+    if result.kind == "unknown" and not result.answer:
+        # Not in the documents: say where to check instead (Timur, 2026-12-05).
+        return result.model_copy(update={"answer": dont_know(req.lang, parsed.asks)})
     return result
 
 
 def plan(parsed: ParsedQuestion) -> Plan:
     if parsed.intent == Intent.OUT_OF_SCOPE:
         return "unknown"
-    if parsed.other_vaccines and not parsed.vaccines:
-        # Only vaccines outside our sources: say so instead of guessing (brief: "I don't know").
-        return "unknown"
-    if parsed.intent == Intent.REFERENCE:
+    if parsed.intent == Intent.REFERENCE or (parsed.other_vaccines and not parsed.vaccines):
+        # Only vaccines outside our codes (BCG, rotavirus...): the engine has no rules for them,
+        # but D01 answers many; RAG says "not in the documents" otherwise (Timur, 2026-12-05).
         return "rag"
     # Two or more vaccines also get the documents' answer (giving them together). Decided by the
     # count, not by the parser's `asks`, so the same question in DE and FR gets the same answer.

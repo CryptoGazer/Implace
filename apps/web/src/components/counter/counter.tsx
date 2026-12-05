@@ -595,9 +595,16 @@ export function Counter() {
       {step === "6" && (
         <main className="ct-stage is-top" key="s6">
           {p?.intent === "out_of_scope" && <p className="lead">{t("assistant.outOfScope")}</p>}
-          {others.length > 0 && <p className="lead">{t("assistant.notInSources", { list: others.join(", ") })}</p>}
-          {((parsed?.plan === "unknown" && p?.intent !== "out_of_scope" && others.length === 0) ||
-            (parsed?.plan === "rag" && !docs?.answer)) && <p className="lead">{t("assistant.dontKnow")}</p>}
+          {/* Vaccines outside our codes go to the documents; without an answer from them, say so. */}
+          {others.length > 0 && !docs?.answer && (
+            <p className="lead">{t("assistant.notInSources", { list: others.join(", ") })}</p>
+          )}
+          {((parsed?.plan === "unknown" && p?.intent !== "out_of_scope") ||
+            (parsed?.plan === "rag" && !docs?.answer && others.length === 0)) && (
+            <p className="lead">{t("assistant.dontKnow")}</p>
+          )}
+          {/* "Not in the documents, check here": a plain line, not an answer from the documents. */}
+          {docs?.kind === "unknown" && docs.answer && <p className="lead">{docs.answer}</p>}
 
           {result && (
             <Answer
@@ -610,7 +617,7 @@ export function Counter() {
             />
           )}
 
-          {docs?.answer && (
+          {docs?.answer && docs.kind !== "unknown" && (
             <section className="ct-docs">
               <h2 className="ui-label">{t("counter.fromDocuments")}</h2>
               <p className="body ct-docs-text">{docs.answer}</p>

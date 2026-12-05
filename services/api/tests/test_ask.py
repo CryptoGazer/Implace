@@ -114,11 +114,15 @@ def test_out_of_scope_is_refused(client, monkeypatch) -> None:
     assert data["kind"] == "unknown" and data["assessment"] is None
 
 
-def test_vaccine_outside_our_sources_is_unknown(client, monkeypatch) -> None:
+def test_vaccine_outside_our_codes_goes_to_the_documents_not_the_engine(
+    client, monkeypatch
+) -> None:
     fake_parse(monkeypatch, other_vaccines=["Gelbfieber"], age=40, canton="ZH")
-    forbid_rag(monkeypatch)
+    nothing = AskResult(kind="unknown", answer="", snapshot_id="snap-1")
+    monkeypatch.setattr(seams, "answer_rag", lambda q, lang, chunks: nothing)
     data = ask(client)
     assert data["kind"] == "unknown" and data["assessment"] is None
+    assert data["answer"]  # where to check instead
     assert data["parsed"]["other_vaccines"] == ["Gelbfieber"]
 
 
