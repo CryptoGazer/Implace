@@ -32,7 +32,6 @@ import {
   authMe,
   bookletText,
   decide,
-  demoBooklet,
   extractBooklet,
   parse,
   reference,
@@ -537,19 +536,6 @@ export function Counter() {
     }
   };
 
-  const loadDemo = async () => {
-    const s = session.current;
-    setProblem(null);
-    try {
-      const { data } = await demoBooklet();
-      photos.current = [];
-      setPhotoCount(0);
-      if (s === session.current) takeBooklet(data, 0);
-    } catch (e) {
-      if (s === session.current) fail(e, () => void loadDemo());
-    }
-  };
-
   /** The birth date is set: on to the engine, in the session it was chosen in. */
   const confirmBirth = async (date: BirthDate, delay: number, decided = false) => {
     const s = session.current;
@@ -831,25 +817,17 @@ export function Counter() {
               e.target.value = "";
             }}
           />
-          {!reading && !typingOpen && !confirming && (
+          {!reading && !typingOpen && !confirming && !notice && (
             <p className="ct-demo body-sm">
-              {!notice && (
-                <>
-                  <button
-                    type="button"
-                    className="im-textbtn"
-                    onClick={() => {
-                      setTypeError(null);
-                      setTypingOpen(true);
-                    }}
-                  >
-                    {t("counter.typeBooklet")}
-                  </button>
-                  {" · "}
-                </>
-              )}
-              <button type="button" className="im-textbtn" onClick={() => void loadDemo()}>
-                {t("counter.demo")}
+              <button
+                type="button"
+                className="im-textbtn"
+                onClick={() => {
+                  setTypeError(null);
+                  setTypingOpen(true);
+                }}
+              >
+                {t("counter.typeBooklet")}
               </button>
             </p>
           )}
@@ -1061,14 +1039,6 @@ export function Counter() {
           <button type="button" className="im-textbtn control" onClick={problem.retry}>
             {t("form.retry")}
           </button>
-          {problem.kind === "readerOff" && step === "1.5" && (
-            <>
-              {" · "}
-              <button type="button" className="im-textbtn control" onClick={() => void loadDemo()}>
-                {t("counter.demo")}
-              </button>
-            </>
-          )}
         </p>
       )}
     </div>
