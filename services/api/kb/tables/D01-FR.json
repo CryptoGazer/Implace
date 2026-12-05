@@ -1,0 +1,2511 @@
+{
+ "doc": "D01-FR",
+ "file": "BAG_Plan_de_vaccination_2026_FR.pdf",
+ "pdf_sha256": "bb589c75fdcb86ebabadebd351460cc1465c29099eb6364c568fd62c498e26bf",
+ "checked": "cells against the page text layer (automatic); human review: pending",
+ "pages": [
+  {
+   "page": 6,
+   "model": "Qwen/Qwen3.8-27B",
+   "seconds": 3.1,
+   "verified_share": 0.902,
+   "tables": [
+    {
+     "title": "Tableau 1: Synopsis Plan de vaccination suisse 2026",
+     "rows": [
+      {
+       "label": "VRS",
+       "cells": [
+        {
+         "column": "Mois",
+         "value": "Dose unique d'AcM en l'absence de vaccination maternelle 1)",
+         "check": "words"
+        }
+       ]
+      },
+      {
+       "label": "DTP",
+       "cells": [
+        {
+         "column": "45",
+         "value": "dT 13) 14)",
+         "check": "verbatim"
+        },
+        {
+         "column": "≥ 65",
+         "value": "dT 13) 14)",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Hib",
+       "cells": [
+        {
+         "column": "2",
+         "value": "Hib",
+         "check": "verbatim"
+        },
+        {
+         "column": "4",
+         "value": "Hib",
+         "check": "verbatim"
+        },
+        {
+         "column": "12 ***",
+         "value": "Hib",
+         "check": "verbatim"
+        },
+        {
+         "column": "12–18",
+         "value": "✓ 6)",
+         "check": "words"
+        }
+       ]
+      },
+      {
+       "label": "Hépatite B",
+       "cells": [
+        {
+         "column": "Mois",
+         "value": "2)",
+         "check": "verbatim"
+        },
+        {
+         "column": "2",
+         "value": "HBV",
+         "check": "verbatim"
+        },
+        {
+         "column": "4",
+         "value": "HBV",
+         "check": "verbatim"
+        },
+        {
+         "column": "12 ***",
+         "value": "HBV",
+         "check": "verbatim"
+        },
+        {
+         "column": "11–14 /15",
+         "value": "(HBV) 11)",
+         "check": "verbatim"
+        },
+        {
+         "column": "25",
+         "value": "✓ 15)",
+         "check": "words"
+        },
+        {
+         "column": "45",
+         "value": "✓ 15)",
+         "check": "words"
+        },
+        {
+         "column": "≥ 65",
+         "value": "✓ 15)",
+         "check": "words"
+        }
+       ]
+      },
+      {
+       "label": "Pneumocoques",
+       "cells": [
+        {
+         "column": "2",
+         "value": "PCV 3)",
+         "check": "verbatim"
+        },
+        {
+         "column": "4",
+         "value": "PCV 3)",
+         "check": "verbatim"
+        },
+        {
+         "column": "12 ***",
+         "value": "PCV 3)",
+         "check": "verbatim"
+        },
+        {
+         "column": "12–18",
+         "value": "✓ 6)",
+         "check": "words"
+        },
+        {
+         "column": "≥ 65",
+         "value": "PCV 16)",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Rotavirus",
+       "cells": [
+        {
+         "column": "2",
+         "value": "RV 4)",
+         "check": "verbatim"
+        },
+        {
+         "column": "4",
+         "value": "RV 4)",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Mén. B",
+       "cells": [
+        {
+         "column": "2–3 **",
+         "value": "B",
+         "check": "verbatim"
+        },
+        {
+         "column": "4–5 **",
+         "value": "B",
+         "check": "verbatim"
+        },
+        {
+         "column": "12–18",
+         "value": "B 7)",
+         "check": "verbatim"
+        },
+        {
+         "column": "11–14 /15",
+         "value": "B 7)",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Mén. ACWY",
+       "cells": [
+        {
+         "column": "12–18",
+         "value": "ACWY 7)",
+         "check": "verbatim"
+        },
+        {
+         "column": "11–14 /15",
+         "value": "ACWY 7)",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "ROR",
+       "cells": [
+        {
+         "column": "9",
+         "value": "ROR 5)",
+         "check": "verbatim"
+        },
+        {
+         "column": "12 ***",
+         "value": "ROR 5)",
+         "check": "verbatim"
+        },
+        {
+         "column": "12–18",
+         "value": "✓ 8)",
+         "check": "words"
+        },
+        {
+         "column": "4 – 7",
+         "value": "✓ 8)",
+         "check": "words"
+        },
+        {
+         "column": "11–14 /15",
+         "value": "✓ 8)",
+         "check": "words"
+        },
+        {
+         "column": "25",
+         "value": "✓ 8)",
+         "check": "words"
+        },
+        {
+         "column": "45",
+         "value": "✓ 8)",
+         "check": "words"
+        }
+       ]
+      },
+      {
+       "label": "Varicelle",
+       "cells": [
+        {
+         "column": "9",
+         "value": "VZV",
+         "check": "verbatim"
+        },
+        {
+         "column": "12 ***",
+         "value": "VZV",
+         "check": "verbatim"
+        },
+        {
+         "column": "12–18",
+         "value": "✓ 9)",
+         "check": "words"
+        },
+        {
+         "column": "4 – 7",
+         "value": "✓ 9)",
+         "check": "words"
+        },
+        {
+         "column": "11–14 /15",
+         "value": "✓ 9)",
+         "check": "words"
+        },
+        {
+         "column": "25",
+         "value": "✓ 9)",
+         "check": "words"
+        },
+        {
+         "column": "45",
+         "value": "✓ 9)",
+         "check": "words"
+        }
+       ]
+      },
+      {
+       "label": "HPV",
+       "cells": [
+        {
+         "column": "11–14 /15",
+         "value": "HPV 12)",
+         "check": "verbatim"
+        },
+        {
+         "column": "25",
+         "value": "(HPV) 12)",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Zona",
+       "cells": [
+        {
+         "column": "≥ 65",
+         "value": "HZV 17)",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Influenza",
+       "cells": [
+        {
+         "column": "≥ 65",
+         "value": "annuel 18)",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "COVID-19",
+       "cells": [
+        {
+         "column": "≥ 65",
+         "value": "annuel",
+         "check": "verbatim"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "dropped": [
+    "DTP / 2: DTPₐ",
+    "DTP / 4: DTPₐ",
+    "DTP / 12 ***: DTPₐ",
+    "DTP / 4 – 7: DTPₐ / dTPₐ",
+    "DTP / 11–14 /15: dTPₐ",
+    "DTP / 25: dTPₐ 13) 14)",
+    "row label not on the page: Poliomylélite"
+   ]
+  },
+  {
+   "page": 21,
+   "model": "Qwen/Qwen3.8-27B",
+   "seconds": 5.4,
+   "verified_share": 1.0,
+   "tables": [
+    {
+     "title": "Tableau 4 Schémas pour les vaccinations de rattrapage dT(p<sub>a</sub>)-IPV chez les adultes incomplètement vaccinés ou au statut vaccinal inconnu",
+     "rows": [
+      {
+       "label": "Anamnèse inconnue",
+       "cells": [
+        {
+         "column": "Âge 16–24 ans",
+         "value": "1× dT-IPV*, puis sérologie 3)",
+         "check": "words"
+        },
+        {
+         "column": "Âge 25 ans",
+         "value": "1× dTpa-IPV, puis sérologie 3)",
+         "check": "words"
+        },
+        {
+         "column": "Âge 26–64 ans",
+         "value": "1× dT-IPV*, puis sérologie 3)",
+         "check": "words"
+        },
+        {
+         "column": "Âge ≥65 ans",
+         "value": "1× dT-IPV*, puis sérologie 3)",
+         "check": "words"
+        }
+       ]
+      },
+      {
+       "label": "Anamnèse (d)T connue 4), âge à la 1re dose › <1 an",
+       "cells": [
+        {
+         "column": "total",
+         "value": "≥ 6 doses",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <10 ans",
+         "value": "0*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥10 ans",
+         "value": "0*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <2 ans",
+         "value": "0*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥2 ans",
+         "value": "1× dTpa",
+         "check": "words"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <20 ans",
+         "value": "0*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥20 ans",
+         "value": "1× dT*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <10 ans",
+         "value": "0*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥10 ans",
+         "value": "1× dT 2)*",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Anamnèse (d)T connue 4), âge à la 1re dose › <1 an",
+       "cells": [
+        {
+         "column": "total",
+         "value": "5 doses",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <10 ans",
+         "value": "0*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥10 ans",
+         "value": "1× dT*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <2 ans",
+         "value": "0*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥2 ans",
+         "value": "1× dTpa",
+         "check": "words"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <20 ans",
+         "value": "0*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥20 ans",
+         "value": "1× dT*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <10 ans",
+         "value": "0*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥10 ans",
+         "value": "1× dT*",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Anamnèse (d)T connue 4), âge à la 1re dose › <1 an",
+       "cells": [
+        {
+         "column": "total",
+         "value": "4 doses**",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <10 ans",
+         "value": "1× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥10 ans",
+         "value": "1× dT-IPV*, 1× dT",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <2 ans",
+         "value": "1× dTpa-IPV",
+         "check": "words"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥2 ans",
+         "value": "1× dTpa-IPV, 1×-dT",
+         "check": "words"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <20 ans",
+         "value": "1× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥20 ans",
+         "value": "1× dT-IPV* 1×-dT",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <10 ans",
+         "value": "1× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥10 ans",
+         "value": "1× dT-IPV*, 1×-dT",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Anamnèse (d)T connue 4), âge à la 1re dose › <1 an",
+       "cells": [
+        {
+         "column": "total",
+         "value": "3 doses**",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <10 ans",
+         "value": "2× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥10 ans",
+         "value": "2× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <2 ans",
+         "value": "1× dTpa-IPV, 1× dT-IPV",
+         "check": "words"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥2 ans",
+         "value": "1× dTpa-IPV, 1× dT-IPV",
+         "check": "words"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <20 ans",
+         "value": "2× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥20 ans",
+         "value": "2× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <10 ans",
+         "value": "2× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥10 ans",
+         "value": "2× dT-IPV*",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Anamnèse (d)T connue 4), âge à la 1re dose › <1 an",
+       "cells": [
+        {
+         "column": "total",
+         "value": "0–2 doses",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <10 ans",
+         "value": "1× dTpa-IPV, 2× dT-IPV",
+         "check": "words"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥10 ans",
+         "value": "1× dTpa-IPV, 2× dT-IPV",
+         "check": "words"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <2 ans",
+         "value": "1× dTpa-IPV, 2× dT-IPV",
+         "check": "words"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥2 ans",
+         "value": "1× dTpa-IPV, 2× dT-IPV",
+         "check": "words"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <20 ans",
+         "value": "3× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥20 ans",
+         "value": "3× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <10 ans",
+         "value": "3× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥10 ans",
+         "value": "3× dT-IPV*",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Anamnèse (d)T connue 4), âge à la 1re dose › 1–6 ans",
+       "cells": [
+        {
+         "column": "total",
+         "value": "≥ 4 doses",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <10 ans",
+         "value": "0*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥10 ans",
+         "value": "1× dT*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <2 ans",
+         "value": "0*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥2 ans",
+         "value": "1× dTpa",
+         "check": "words"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <20 ans",
+         "value": "0*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥20 ans",
+         "value": "1× dT*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <10 ans",
+         "value": "0*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥10 ans",
+         "value": "1× dT*",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Anamnèse (d)T connue 4), âge à la 1re dose › 1–6 ans",
+       "cells": [
+        {
+         "column": "total",
+         "value": "3 doses**",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <10 ans",
+         "value": "1× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥10 ans",
+         "value": "1× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <2 ans",
+         "value": "1× dTpa-IPV",
+         "check": "words"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥2 ans",
+         "value": "1× dTpa-IPV",
+         "check": "words"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <20 ans",
+         "value": "1× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥20 ans",
+         "value": "1× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <10 ans",
+         "value": "1× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥10 ans",
+         "value": "1× dT-IPV*",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Anamnèse (d)T connue 4), âge à la 1re dose › 1–6 ans",
+       "cells": [
+        {
+         "column": "total",
+         "value": "2 doses**",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <10 ans",
+         "value": "2× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥10 ans",
+         "value": "2× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <2 ans",
+         "value": "1× dTpa-IPV, 1× dT-IPV",
+         "check": "words"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥2 ans",
+         "value": "1× dTpa-IPV, 1× dT-IPV",
+         "check": "words"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <20 ans",
+         "value": "2× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥20 ans",
+         "value": "2× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <10 ans",
+         "value": "2× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥10 ans",
+         "value": "2× dT-IPV*",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Anamnèse (d)T connue 4), âge à la 1re dose › 1–6 ans",
+       "cells": [
+        {
+         "column": "total",
+         "value": "0–1 dose",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <10 ans",
+         "value": "1× dTpa-IPV, 2× dT-IPV",
+         "check": "words"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥10 ans",
+         "value": "1× dTpa-IPV, 2× dT-IPV",
+         "check": "words"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <2 ans",
+         "value": "1× dTpa-IPV, 2× dT-IPV",
+         "check": "words"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥2 ans",
+         "value": "1× dTpa-IPV, 2× dT-IPV",
+         "check": "words"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <20 ans",
+         "value": "3× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥20 ans",
+         "value": "3× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <10 ans",
+         "value": "3× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥10 ans",
+         "value": "3× dT-IPV*",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Anamnèse (d)T connue 4), âge à la 1re dose › > 6 ans",
+       "cells": [
+        {
+         "column": "total",
+         "value": "≥ 3 doses",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <10 ans",
+         "value": "0*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥10 ans",
+         "value": "1× dT*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <2 ans",
+         "value": "0*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥2 ans",
+         "value": "1× dTpa",
+         "check": "words"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <20 ans",
+         "value": "0*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥20 ans",
+         "value": "1× dT*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <10 ans",
+         "value": "0*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥10 ans",
+         "value": "1× dT*",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Anamnèse (d)T connue 4), âge à la 1re dose › > 6 ans",
+       "cells": [
+        {
+         "column": "total",
+         "value": "2 doses",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <10 ans",
+         "value": "1× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥10 ans",
+         "value": "1× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <2 ans",
+         "value": "1× dTpa-IPV",
+         "check": "words"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥2 ans",
+         "value": "1× dTpa-IPV",
+         "check": "words"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <20 ans",
+         "value": "1× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥20 ans",
+         "value": "1× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <10 ans",
+         "value": "1× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥10 ans",
+         "value": "1× dT-IPV*",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Anamnèse (d)T connue 4), âge à la 1re dose › > 6 ans",
+       "cells": [
+        {
+         "column": "total",
+         "value": "1 dose",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <10 ans",
+         "value": "2× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥10 ans",
+         "value": "2× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <2 ans",
+         "value": "1× dTpa-IPV, 1× dT-IPV",
+         "check": "words"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥2 ans",
+         "value": "1× dTpa-IPV, 1× dT-IPV",
+         "check": "words"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <20 ans",
+         "value": "2× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥20 ans",
+         "value": "2× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <10 ans",
+         "value": "2× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥10 ans",
+         "value": "2× dT-IPV*",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Anamnèse (d)T connue 4), âge à la 1re dose › > 6 ans",
+       "cells": [
+        {
+         "column": "total",
+         "value": "0 dose",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <10 ans",
+         "value": "1× dTpa-IPV, 2× dT-IPV",
+         "check": "words"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥10 ans",
+         "value": "1× dTpa-IPV, 2× dT-IPV",
+         "check": "words"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <2 ans",
+         "value": "1× dTpa-IPV, 2× dT-IPV",
+         "check": "words"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥2 ans",
+         "value": "1× dTpa-IPV, 2× dT-IPV",
+         "check": "words"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <20 ans",
+         "value": "3× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥20 ans",
+         "value": "3× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T <10 ans",
+         "value": "3× dT-IPV*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle depuis la dernière dose de T ≥10 ans",
+         "value": "3× dT-IPV*",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Prochain rappel 2)",
+       "cells": [
+        {
+         "column": "Vaccination de base",
+         "value": "dTpa à 25 ans",
+         "check": "words"
+        },
+        {
+         "column": "Vaccination de base",
+         "value": "dT dans 10 ans si rappel a eu lieu à <25 ans dT dans 20 ans si rappel a eu lieu à ≥25 ans",
+         "check": "words"
+        },
+        {
+         "column": "Vaccination de base",
+         "value": "dT dans 20 ans si rappel a eu lieu à <65 ans, dT dans 10 ans si rappel a eu lieu à ≥65 ans",
+         "check": "words"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "dropped": []
+  },
+  {
+   "page": 33,
+   "model": "Qwen/Qwen3.8-27B",
+   "seconds": 3.6,
+   "verified_share": 1.0,
+   "tables": [
+    {
+     "title": "Tableau 5 Aperçu des vaccinations recommandées pour les personnes à risque en raison d'une maladie chronique ou d'un facteur de risque augmentant le risque de complications et de maladies invasives",
+     "rows": [
+      {
+       "label": "Cardio-vasculaire › Insuffisance cardiaque (*selon le stade de la maladie)",
+       "cells": [
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Covid-19",
+         "value": "×*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Pneumocoques",
+         "value": "×*",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Cardio-vasculaire › Maladies cardiovasculaires (*selon le stade de la maladie), malformation congénitale",
+       "cells": [
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Covid-19",
+         "value": "×*",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Pneumo › Pneumopathie chronique obstructive (*selon le stade de la maladie)",
+       "cells": [
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Covid-19",
+         "value": "×*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Pneumocoques",
+         "value": "×*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Zona/h. zoster",
+         "value": "×*",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Pneumo › Asthme sévère : en cas de traitement prolongé ou fréquent avec des corticoïdes oraux",
+       "cells": [
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Covid-19",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Pneumocoques",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Zona/h. zoster",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Pneumo › Bronchiectasies sur carences en anticorps",
+       "cells": [
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Covid-19",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Pneumocoques",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Pneumo › Autres maladies pulmonaires (p. ex.: mucoviscidose, asthme traité par aérosols)",
+       "cells": [
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Covid-19",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Foie › Maladie hépatique chronique",
+       "cells": [
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Hépatite A",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Hépatite B",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Foie › Cirrhose hépatique",
+       "cells": [
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Covid-19",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Pneumocoques",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Hépatite A",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Hépatite B",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Reins › Insuffisance rénale (*selon le stade de la maladie)",
+       "cells": [
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Covid-19",
+         "value": "×*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Pneumocoques",
+         "value": "×*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Zona/h. zoster",
+         "value": "×*",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Reins › Syndrome néphrotique",
+       "cells": [
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Pneumocoques",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Neuro-musculaire › Si répercussion sur la fonction cardiaque, pulmonaire ou rénale",
+       "cells": [
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Métabolisme › Diabète avec répercussion sur la fonction cardiaque, pulmonaire ou rénale",
+       "cells": [
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Covid-19",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Pneumocoques",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Zona/h. zoster",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Métabolisme › Obésité (selon BMI)",
+       "cells": [
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Covid-19",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Neoplasies › Lymphome, leucémie, myélome, tumeur maligne solide sous chimiothérapie cytotoxique active",
+       "cells": [
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Covid-19",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Pneumocoques",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Zona/h. zoster",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Transplantations › Candidats à une transplantation d'organe solide",
+       "cells": [
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Covid-19",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Pneumocoques",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Zona/h. zoster",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Hépatite B",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Transplantations › Receveurs d'une transplantation d'organe solide",
+       "cells": [
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Covid-19",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Pneumocoques",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Zona/h. zoster",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Hépatite A",
+         "value": "×1)",
+         "check": "verbatim"
+        },
+        {
+         "column": "Hépatite B",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Transplantations › Receveurs de cellules souches hématopoïétiques",
+       "cells": [
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Covid-19",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Pneumocoques",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Zona/h. zoster",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "dropped": [
+    "row label not on the page: Cardio-vasculaire › Accident vasculaire cérébral et/ou vasculopathie symptomatique ; Hypertension artérielle avec atteinte des organes terminaux, Hypertension artérielle résistante au traitement ; Hypertension artérielle pulmonaire",
+    "row label not on the page: Rate › Asplénie anatomique ou fonctionnelle",
+    "row label not on the page: Métabolisme › Coeliaque (nouvellement diagnostiquée chez les adultes)"
+   ]
+  },
+  {
+   "page": 34,
+   "model": "Qwen/Qwen3.8-27B",
+   "seconds": 3.5,
+   "verified_share": 0.71,
+   "tables": [
+    {
+     "title": "Tableau 5 (suite)",
+     "rows": [
+      {
+       "label": "Immuno-suppression médicamenteuse › Maladie auto-immune nécessitant une immuno-suppression",
+       "cells": [
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Covid-19",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Pneumocoques",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Zona/h. zoster",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Hépatite B",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Immuno-suppression médicamenteuse › Immunosuppression médicamenteuse (y compris en cas de corticothérapie de longue durée par voie générale et radiothérapie)",
+       "cells": [
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Covid-19",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Pneumocoques",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Zona/h. zoster",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Hépatite B",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "VIH › Infection à VIH avec CD4 ≥ 15 % (Adultes : ≥200/µl)",
+       "cells": [
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Pneumocoques",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Zona/h. zoster",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Hépatite B",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "VIH › Infection à VIH avec CD4 < 15 % (Adultes : < 200/µl)",
+       "cells": [
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Covid-19",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Pneumocoques",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Zona/h. zoster",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Hépatite B",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Immunodéficiences congénitales (inborn errors of immunity) › Immunodéficience congénitale; Immunodéficience commune variable",
+       "cells": [
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Covid-19",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Pneumocoques",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Zona/h. zoster",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Immunodéficiences congénitales (inborn errors of immunity) › Déficit en facteurs de la voie alterne ou terminale du complément",
+       "cells": [
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Covid-19",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Pneumocoques",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Meningocoques A,C, W, Y et B",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Immunodéficiences congénitales (inborn errors of immunity) › Déficit en lectine liant le mannose; Réponse déficitaire aux polysaccharides",
+       "cells": [
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Covid-19",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Pneumocoques",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Meningocoques A,C, W, Y et B",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "ORL › Implan cochléaire, in situ ou planifié",
+       "cells": [
+        {
+         "column": "Pneumocoques",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Anomalie chromosomique › Trisomie 21",
+       "cells": [
+        {
+         "column": "Covid-19",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Grossesse › Protection directe de la femme enceinte (*selon la semaine de grossesse)",
+       "cells": [
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Covid-19",
+         "value": "×*",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Grossesse › Pour l’immunisation passive des nouveau-nés (*selon la semaine de grossesse)",
+       "cells": [
+        {
+         "column": "VRS",
+         "value": "×*",
+         "check": "verbatim"
+        },
+        {
+         "column": "Coqueluche",
+         "value": "×*",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Grossesse › Post-partum, si pas vaccinée durant la grossesse",
+       "cells": [
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Coqueluche",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Nouveau-né › Mère Ag HBsAg positive",
+       "cells": [
+        {
+         "column": "Hépatite B",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "dropped": [
+    "5a) Maladie chronique / facteur de risque clinique / Influenza: Influenza",
+    "5a) Maladie chronique / facteur de risque clinique / Covid-19: Covid-19",
+    "5a) Maladie chronique / facteur de risque clinique / Pneumocoques: Pneumocoques",
+    "5a) Maladie chronique / facteur de risque clinique / VRS: VRS",
+    "5a) Maladie chronique / facteur de risque clinique / Coqueluche: Coqueluche",
+    "5a) Maladie chronique / facteur de risque clinique / Meningocoques A,C, W, Y et B: Meningocoques A,C, W, Y et B",
+    "5a) Maladie chronique / facteur de risque clinique / Zona/h. zoster: Zona/h. zoster",
+    "5a) Maladie chronique / facteur de risque clinique / Hépatite A: Hépatite A",
+    "5a) Maladie chronique / facteur de risque clinique / Hépatite B: Hépatite B",
+    "row label not on the page: Crâne › Fracture ou malformation de la base du crâne; Fistule de liquide céphalo-rachidien",
+    "5b) Grossesse, prématurité et nouveau-nés : vaccinations recommandées pour une protection directe ou une immunisation passive de la personne à risque / Influenza: Influenza",
+    "5b) Grossesse, prématurité et nouveau-nés : vaccinations recommandées pour une protection directe ou une immunisation passive de la personne à risque / Covid-19: Covid-19",
+    "5b) Grossesse, prématurité et nouveau-nés : vaccinations recommandées pour une protection directe ou une immunisation passive de la personne à risque / Pneumocoques: Pneumocoques",
+    "5b) Grossesse, prématurité et nouveau-nés : vaccinations recommandées pour une protection directe ou une immunisation passive de la personne à risque / VRS: VRS",
+    "5b) Grossesse, prématurité et nouveau-nés : vaccinations recommandées pour une protection directe ou une immunisation passive de la personne à risque / Coqueluche: Coqueluche",
+    "5b) Grossesse, prématurité et nouveau-nés : vaccinations recommandées pour une protection directe ou une immunisation passive de la personne à risque / Meningocoques A,C, W, Y et B: Meningocoques A,C, W, Y et B",
+    "5b) Grossesse, prématurité et nouveau-nés : vaccinations recommandées pour une protection directe ou une immunisation passive de la personne à risque / Zona/h. zoster: Zona/h. zoster",
+    "5b) Grossesse, prématurité et nouveau-nés : vaccinations recommandées pour une protection directe ou une immunisation passive de la personne à risque / Hépatite A: Hépatite A",
+    "5b) Grossesse, prématurité et nouveau-nés : vaccinations recommandées pour une protection directe ou une immunisation passive de la personne à risque / Hépatite B: Hépatite B",
+    "row label not on the page: Prématurité › Naissance avant 32 + 0/7 SG ou poids de naissance < 1500g"
+   ]
+  },
+  {
+   "page": 35,
+   "model": "Qwen/Qwen3.8-27B",
+   "seconds": 2.5,
+   "verified_share": 0.955,
+   "tables": [
+    {
+     "title": "Tableau 6 Vaccination des enfants nés prématurément (<32+0/7 SG ou avec un poids de naissance <1500g) État: 2026",
+     "rows": [
+      {
+       "label": "Naissance",
+       "cells": [
+        {
+         "column": "VRS (anticorps monoclonal à longue durée d'action; AcM)",
+         "value": "1 dose AcM",
+         "check": "verbatim"
+        },
+        {
+         "column": "Autres",
+         "value": "HBV 6)",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "2 mois",
+       "cells": [
+        {
+         "column": "Diphtérie (D), Tétanos (T), Coqueluche (P.), Polio (IPV), Hib, Hépatite B (HBV) (vaccin combiné)",
+         "value": "DTPa-IPV-Hib-HBV",
+         "check": "verbatim"
+        },
+        {
+         "column": "Pneumocoques (PCV)",
+         "value": "PCV",
+         "check": "verbatim"
+        },
+        {
+         "column": "Rotavirus",
+         "value": "RV",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "3 mois",
+       "cells": [
+        {
+         "column": "VRS (anticorps monoclonal à longue durée d'action; AcM)",
+         "value": "Calendrier vaccinal selon le mois de naissance 1)",
+         "check": "words"
+        },
+        {
+         "column": "Diphtérie (D), Tétanos (T), Coqueluche (P.), Polio (IPV), Hib, Hépatite B (HBV) (vaccin combiné)",
+         "value": "DTPa-IPV-Hib-HBV",
+         "check": "verbatim"
+        },
+        {
+         "column": "Pneumocoques (PCV)",
+         "value": "PCV",
+         "check": "verbatim"
+        },
+        {
+         "column": "Autres",
+         "value": "4CMenB 5)",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "4 mois",
+       "cells": [
+        {
+         "column": "VRS (anticorps monoclonal à longue durée d'action; AcM)",
+         "value": "Calendrier vaccinal selon le mois de naissance 1)",
+         "check": "words"
+        },
+        {
+         "column": "Diphtérie (D), Tétanos (T), Coqueluche (P.), Polio (IPV), Hib, Hépatite B (HBV) (vaccin combiné)",
+         "value": "DTPa-IPV-Hib-HBV",
+         "check": "verbatim"
+        },
+        {
+         "column": "Pneumocoques (PCV)",
+         "value": "PCV",
+         "check": "verbatim"
+        },
+        {
+         "column": "Rotavirus",
+         "value": "RV",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "5 mois",
+       "cells": [
+        {
+         "column": "Autres",
+         "value": "4CMenB 5)",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "6 mois",
+       "cells": [
+        {
+         "column": "Influenza 4)",
+         "value": "Influenza 3)",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "9 mois",
+       "cells": [
+        {
+         "column": "Rougeole (R) 5) Oreillons (O) Rubéole (R) Varicelle (VZV) (vaccin combiné)",
+         "value": "RORV 4)",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "12 mois",
+       "cells": [
+        {
+         "column": "Pneumocoques (PCV)",
+         "value": "PCV",
+         "check": "verbatim"
+        },
+        {
+         "column": "Rougeole (R) 5) Oreillons (O) Rubéole (R) Varicelle (VZV) (vaccin combiné)",
+         "value": "RORV",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "12–24 mois",
+       "cells": [
+        {
+         "column": "VRS (anticorps monoclonal à longue durée d'action; AcM)",
+         "value": "1 dose AcM en octobre ou dès que possible par après 2)",
+         "check": "words"
+        },
+        {
+         "column": "Influenza 4)",
+         "value": "Influenza 3)",
+         "check": "verbatim"
+        },
+        {
+         "column": "Autres",
+         "value": "12–18 mois: 4CMenB + MenACWY 5)",
+         "check": "words"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "dropped": [
+    "12 mois / Diphtérie (D), Tétanos (T), Coqueluche (P.), Polio (IPV), Hib, Hépatite B (HBV) (vaccin combiné): DTPa-IPV-Hib-HBV 3)"
+   ]
+  },
+  {
+   "page": 37,
+   "model": "Qwen/Qwen3.8-27B",
+   "seconds": 3.2,
+   "verified_share": 1.0,
+   "tables": [
+    {
+     "title": "Tableau 8: Vaccinations recommandées pour les groupes de population à risque accru d'exposition et/ou de transmission à des agents pathogènes spécifiques",
+     "rows": [
+      {
+       "label": "Personnel médical et soignant 1)",
+       "cells": [
+        {
+         "column": "Hépatite A",
+         "value": "× 2)",
+         "check": "verbatim"
+        },
+        {
+         "column": "Hépatite B",
+         "value": "× 3)",
+         "check": "verbatim"
+        },
+        {
+         "column": "Varicelle",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Coqueluche",
+         "value": "× 4)",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Personnes en contact professionnel ou familial régulier avec des nourrissons de <6 mois",
+       "cells": [
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Coqueluche",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Personnel de laboratoire susceptible d'être exposé",
+       "cells": [
+        {
+         "column": "Hépatite A",
+         "value": "× 2)",
+         "check": "verbatim"
+        },
+        {
+         "column": "Hépatite B",
+         "value": "× 2)",
+         "check": "verbatim"
+        },
+        {
+         "column": "Varicelle",
+         "value": "× 2)",
+         "check": "verbatim"
+        },
+        {
+         "column": "Pneumocoques",
+         "value": "× 2)",
+         "check": "verbatim"
+        },
+        {
+         "column": "Méningocoques A, C, W, Y et B",
+         "value": "× 2)",
+         "check": "verbatim"
+        },
+        {
+         "column": "Rage",
+         "value": "× 2)",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Entourage familial des personnes à risque accru",
+       "cells": [
+        {
+         "column": "Varicelle",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Coqueluche",
+         "value": "× 4)",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Personnes en contact étroit avec des personnes infectées",
+       "cells": [
+        {
+         "column": "Hépatite A",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Hépatite B",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Méningocoques A, C, W, Y et B",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Personnes résidantes et personnel des maisons de soins ou des établissements pour malades chroniques",
+       "cells": [
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Personnes atteintes de troubles physiques et/ou de déficiences intellectuelles en institution et personnel d'encadrement",
+       "cells": [
+        {
+         "column": "Hépatite B",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Usagers de drogues et personnes à leur contact",
+       "cells": [
+        {
+         "column": "Hépatite A",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Hépatite B",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Personnes changeant souvent de partenaires sexuels",
+       "cells": [
+        {
+         "column": "Hépatite B",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Hommes ayant des relations sexuelles avec d'autres hommes 1)",
+       "cells": [
+        {
+         "column": "Hépatite A",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Hépatite B",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Personnes ayant une maladie sexuellement transmissible",
+       "cells": [
+        {
+         "column": "Hépatite B",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Personnes dialysées",
+       "cells": [
+        {
+         "column": "Hépatite B",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Influenza",
+         "value": "×",
+         "check": "verbatim"
+        },
+        {
+         "column": "Pneumocoques",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Personnes hémophiles",
+       "cells": [
+        {
+         "column": "Hépatite B",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Travailleurs sociaux, personnel des prisons et de la police en contact fréquent avec des usagers de drogues",
+       "cells": [
+        {
+         "column": "Hépatite B",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Personnes incarcérées",
+       "cells": [
+        {
+         "column": "Hépatite B",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Personnes provenant de pays de moyenne ou haute endémicité pour l'hépatite B (Prévalence AgHBs: ≥5 %)",
+       "cells": [
+        {
+         "column": "Hépatite B",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Enfants originaires de pays de moyenne ou haute endémicité vivant en Suisse et retournant dans leurs pays pour des séjours temporaires",
+       "cells": [
+        {
+         "column": "Hépatite A",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Personnes en contact étroit avec des personnes en provenance de pays de haute endémicité",
+       "cells": [
+        {
+         "column": "Hépatite A",
+         "value": "× 2)",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Travailleurs des canalisations et des stations d'épuration",
+       "cells": [
+        {
+         "column": "Hépatite A",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Recrues",
+       "cells": [
+        {
+         "column": "Méningocoques A, C, W, Y et B",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Adultes et enfants (de manière générale dès 3 ans) qui résident ou séjournent temporairement dans une zone à risque et s'exposent aux tiques",
+       "cells": [
+        {
+         "column": "FSME",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Vétérinaires (étudiants; assistants vétérinaires); personnels de laboratoire qui diagnostiquent la rage, mènent des recherches sur la rage ou produisent des vaccins antirabiques",
+       "cells": [
+        {
+         "column": "Rage",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Personnes qui soignent des animaux, marchands d'animaux; personnel engagé dans la lutte contre les épizooties",
+       "cells": [
+        {
+         "column": "Rage",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Scientifiques effectuant des recherches sur les chiroptères, protecteurs des chauves-souris",
+       "cells": [
+        {
+         "column": "Rage",
+         "value": "×",
+         "check": "verbatim"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "dropped": []
+  },
+  {
+   "page": 39,
+   "model": "Qwen/Qwen3.8-27B",
+   "seconds": 2.6,
+   "verified_share": 1.0,
+   "tables": [
+    {
+     "title": "Tableau 9 Schéma de vaccination pour le personnel de santé non ou incomplètement vacciné État : 2026",
+     "rows": [
+      {
+       "label": "Rougeole, oreillons, rubéole 4)",
+       "cells": [
+        {
+         "column": "Doses déjà reçues",
+         "value": "0",
+         "check": "verbatim"
+        },
+        {
+         "column": "Doses nécessaires 1)",
+         "value": "2",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle (mois)",
+         "value": "0, ≥ 1",
+         "check": "verbatim"
+        },
+        {
+         "column": "Doses déjà reçues",
+         "value": "1",
+         "check": "verbatim"
+        },
+        {
+         "column": "Doses nécessaires 1)",
+         "value": "1",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle (mois)",
+         "value": "0",
+         "check": "verbatim"
+        },
+        {
+         "column": "Doses déjà reçues",
+         "value": "2",
+         "check": "verbatim"
+        },
+        {
+         "column": "Doses nécessaires 1)",
+         "value": "0 5)",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Varicelle",
+       "cells": [
+        {
+         "column": "Doses déjà reçues",
+         "value": "0",
+         "check": "verbatim"
+        },
+        {
+         "column": "Doses nécessaires 1)",
+         "value": "2",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle (mois)",
+         "value": "0, 1–2",
+         "check": "verbatim"
+        },
+        {
+         "column": "Doses déjà reçues",
+         "value": "1",
+         "check": "verbatim"
+        },
+        {
+         "column": "Doses nécessaires 1)",
+         "value": "1",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle (mois)",
+         "value": "0",
+         "check": "verbatim"
+        },
+        {
+         "column": "Doses déjà reçues",
+         "value": "2",
+         "check": "verbatim"
+        },
+        {
+         "column": "Doses nécessaires 1)",
+         "value": "0",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Influenza",
+       "cells": [
+        {
+         "column": "Doses déjà reçues",
+         "value": "Vaccination annuelle (de préférence entre mi-octobre et le début de la vague de grippe)",
+         "check": "verbatim"
+        },
+        {
+         "column": "Doses nécessaires 1)",
+         "value": "Vaccination annuelle (de préférence entre mi-octobre et le début de la vague de grippe)",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle (mois)",
+         "value": "Vaccination annuelle (de préférence entre mi-octobre et le début de la vague de grippe)",
+         "check": "verbatim"
+        },
+        {
+         "column": "Prochain rappel",
+         "value": "Vaccination annuelle (de préférence entre mi-octobre et le début de la vague de grippe)",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Hépatite B",
+       "cells": [
+        {
+         "column": "Doses déjà reçues",
+         "value": "cf. texte ci-après et figure 2",
+         "check": "verbatim"
+        },
+        {
+         "column": "Doses nécessaires 1)",
+         "value": "cf. texte ci-après et figure 2",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle (mois)",
+         "value": "cf. texte ci-après et figure 2",
+         "check": "verbatim"
+        },
+        {
+         "column": "Prochain rappel",
+         "value": "cf. texte ci-après et figure 2",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Hépatite A",
+       "cells": [
+        {
+         "column": "Doses déjà reçues",
+         "value": "0",
+         "check": "verbatim"
+        },
+        {
+         "column": "Doses nécessaires 1)",
+         "value": "2",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle (mois)",
+         "value": "0, 6 6)",
+         "check": "verbatim"
+        },
+        {
+         "column": "Doses déjà reçues",
+         "value": "1",
+         "check": "verbatim"
+        },
+        {
+         "column": "Doses nécessaires 1)",
+         "value": "1",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle (mois)",
+         "value": "0 6)",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Méningocoques ACWY 8)",
+       "cells": [
+        {
+         "column": "Doses déjà reçues",
+         "value": "0",
+         "check": "verbatim"
+        },
+        {
+         "column": "Doses nécessaires 1)",
+         "value": "1 MCV-ACWY 7)",
+         "check": "verbatim"
+        },
+        {
+         "column": "Prochain rappel",
+         "value": "tous les 5 ans (MCV-ACWY) 9)",
+         "check": "verbatim"
+        },
+        {
+         "column": "Doses déjà reçues",
+         "value": "1 MCV-ACWY 7)",
+         "check": "verbatim"
+        },
+        {
+         "column": "Doses nécessaires 1)",
+         "value": "0 MCV-ACWY",
+         "check": "verbatim"
+        },
+        {
+         "column": "Prochain rappel",
+         "value": "tous les 5 ans (MCV-ACWY) 9)",
+         "check": "verbatim"
+        }
+       ]
+      },
+      {
+       "label": "Méningocoques B 8)",
+       "cells": [
+        {
+         "column": "Doses déjà reçues",
+         "value": "0",
+         "check": "verbatim"
+        },
+        {
+         "column": "Doses nécessaires 1)",
+         "value": "2× 4CMenB7)",
+         "check": "verbatim"
+        },
+        {
+         "column": "Intervalle (mois)",
+         "value": "0, 1",
+         "check": "verbatim"
+        },
+        {
+         "column": "Prochain rappel",
+         "value": "tous les 5 ans (4CMenB) 9)",
+         "check": "verbatim"
+        },
+        {
+         "column": "Doses déjà reçues",
+         "value": "1",
+         "check": "verbatim"
+        },
+        {
+         "column": "Doses nécessaires 1)",
+         "value": "1× 4CMenB7)",
+         "check": "verbatim"
+        },
+        {
+         "column": "Prochain rappel",
+         "value": "tous les 5 ans (4CMenB) 9)",
+         "check": "verbatim"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "dropped": []
+  }
+ ]
+}
