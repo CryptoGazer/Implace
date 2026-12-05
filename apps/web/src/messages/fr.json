@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "Navigateur vaccinal",
+    "title": "Implace",
     "subtitle": "Assistant de vaccination en pharmacie · règles sourcées · rien n'est enregistré",
     "snapshot": "Base de connaissances : snapshot {id}",
     "answeredIn": "Répondu en {seconds} s"

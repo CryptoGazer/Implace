@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "Impf-Navigator",
+    "title": "Implace",
     "subtitle": "Assistent für die Impfabklärung in der Apotheke · Regeln mit Quellen · nichts wird gespeichert",
     "snapshot": "Wissensstand: Snapshot {id}",
     "answeredIn": "Beantwortet in {seconds} s"

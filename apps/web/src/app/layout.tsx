@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Vaccine Navigator",
-  description: "Trusted Vaccine Navigator prototype",
+  title: "Implace",
+  description: "Implace – Impfnavigator für die Apotheke · assistant de vaccination en pharmacie",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
