@@ -276,6 +276,13 @@
     "ageConflict": "Im Ausweis: {date} ({age} J.), in der Frage: {asked} J. – was stimmt?",
     "useBooklet": "Ausweis: {date}",
     "useQuestion": "Frage: {asked} J.",
-    "signOut": "Abmelden"
+    "signOut": "Abmelden",
+    "wheel": {
+      "year": "Jahr ändern",
+      "month": "Monat ändern"
+    },
+    "birthPicked": "Geburtsdatum: {date}",
+    "typeBooklet": "Impfungen eintippen",
+    "fromCanton": "Kantonale Regel"
   }
 }

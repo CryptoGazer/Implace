@@ -276,6 +276,13 @@
     "ageConflict": "Dans le carnet : {date} ({age} ans), dans la question : {asked} ans – qu’est-ce qui est juste ?",
     "useBooklet": "Carnet : {date}",
     "useQuestion": "Question : {asked} ans",
-    "signOut": "Se déconnecter"
+    "signOut": "Se déconnecter",
+    "wheel": {
+      "year": "Changer l’année",
+      "month": "Changer le mois"
+    },
+    "birthPicked": "Date de naissance : {date}",
+    "typeBooklet": "Saisir les vaccins",
+    "fromCanton": "Règle cantonale"
   }
 }

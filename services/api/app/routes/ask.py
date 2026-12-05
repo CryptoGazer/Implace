@@ -17,6 +17,7 @@ from datetime import date
 from dateutil.relativedelta import relativedelta
 from fastapi import APIRouter
 
+from app.canton_answer import canton_answer, canton_question, named_male
 from app.settings import as_of
 from contracts import (
     AskRequest,
@@ -29,6 +30,7 @@ from contracts import (
     seams,
 )
 from contracts.fixtures import MOCK_SNAPSHOT_ID, load_b2
+from engine.assess import rulebook
 from llm.client import LLMUnavailable
 from llm.rag import dont_know
 
@@ -36,9 +38,16 @@ router = APIRouter()
 
 
 def _profile(req: AskRequest, parsed: ParsedQuestion, today: date) -> Profile | None:
+    # A man named as such ("Mann 55", "homme") is not asked about a pregnancy.
+    male = "m" if named_male(req.question, req.lang) else None
     if req.profile is not None:
         conditions = list(dict.fromkeys([*req.profile.conditions, *parsed.conds]))
-        return req.profile.model_copy(update={"conditions": conditions})
+        # A canton or town in the question is where the person lives (TBE risk area).
+        residence = req.profile.residence_canton or parsed.canton
+        return req.profile.model_copy(
+            update={"conditions": conditions, "sex": req.profile.sex or male,
+                    "residence_canton": residence}
+        )  # fmt: skip
     if parsed.age is None:
         return None
     # Only the age is known: any birth date that gives this completed age on `today` will do.
@@ -46,12 +55,30 @@ def _profile(req: AskRequest, parsed: ParsedQuestion, today: date) -> Profile | 
         birth_date=today - relativedelta(years=parsed.age),
         residence_canton=parsed.canton,
         conditions=parsed.conds,
+        sex=male,
     )
+
+
+def pharmacy_canton(req: AskRequest, parsed: ParsedQuestion) -> str | None:
+    """The canton whose rules decide what the pharmacy may give: the pharmacy's own (the screen
+    always sends it). A canton named in the question is where the person lives, except in a
+    question about a canton's rule with no person in it ("may a pharmacy in GE give RSV?").
+    Without a pharmacy canton (other API clients) the named one is the best guess."""
+    about_a_person = parsed.age is not None or req.profile is not None
+    if parsed.canton and canton_question(parsed) and not about_a_person:
+        return parsed.canton
+    return req.pharmacy_canton or parsed.canton
 
 
 def _decide(req: AskRequest, parsed: ParsedQuestion, today: date) -> AskResult:
     profile = _profile(req, parsed, today)
-    canton = parsed.canton or req.pharmacy_canton
+    canton = pharmacy_canton(req, parsed)
+    if profile is None and canton and canton_question(parsed):
+        # "May a pharmacy in GE give RSV?": the cantonal table answers; no birth date needed.
+        snapshot = seams.load_snapshot()
+        found = canton_answer(parsed, canton, req.lang, rulebook(), snapshot.id)
+        if found is not None:
+            return found
     missing = [name for name, value in (("age", profile), ("canton", canton)) if value is None]
     if missing:
         return AskResult(
@@ -148,7 +175,8 @@ def ask(req: AskRequest) -> AskResult:
     if steps == "rag":
         return _rag(req, parsed, today).model_copy(update={"parsed": parsed})
     decision = _decide(req, parsed, today)
-    if steps == "rules+rag":
+    if steps == "rules+rag" and not (decision.answer and decision.assessment is None):
+        # (A canton question already has its answer from the table: no documents' answer over it.)
         rag = _rag(req, parsed, today)
         decision = decision.model_copy(
             update={"answer": rag.answer, "citations": rag.citations, "claims": rag.claims}

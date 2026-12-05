@@ -51,6 +51,7 @@ import {
   ageOn,
   doubt,
   needsCheck,
+  needsConfirm,
   noticeCodes,
   recordDate,
   recordLabel,
@@ -130,7 +131,15 @@ export function Counter() {
   const [typeError, setTypeError] = useState<string | null>(null);
   // A birth date read from the booklet waits for the pharmacist's confirmation.
   const [pendingBirth, setPendingBirth] = useState<BirthDate | null>(null);
+  // The wheel's step, for the visible "Jahr ändern / Monat ändern" buttons under it.
+  const [wheelPhase, setWheelPhase] = useState<"year" | "month" | "day">("year");
+  const [wheelBack, setWheelBack] = useState<{ to: "year" | "month"; key: number } | null>(null);
   const [photoCount, setPhotoCount] = useState(0);
+
+  // The same person: once the booklet step is done (read, typed or skipped), a further question
+  // goes straight to the answer, with the age the first question gave if no birth date was set.
+  const bookletDone = useRef(false);
+  const knownAge = useRef<number | null>(null);
 
   // Late answers of an earlier person or question are dropped: every reset starts a new session,
   // and every request and timer carries the session it was started in.
@@ -171,7 +180,7 @@ export function Counter() {
   ): AskRequest => ({
     question: q,
     lang,
-    parsed: p.parsed,
+    parsed: { ...p.parsed, age: p.parsed.age ?? knownAge.current },
     profile: born ? { birth_date: born, conditions: [] } : null,
     records,
     pharmacy_canton: canton,
@@ -219,6 +228,7 @@ export function Counter() {
       const p = await parsing.current!;
       if (s !== session.current) return;
       setParsed(p);
+      if (p.parsed.age != null) knownAge.current = p.parsed.age;
       if (p.plan === "unknown") return void finish(s);
       const req = request(p, q, born, given);
       if (p.plan !== "rules" && !documents.current) {
@@ -228,6 +238,12 @@ export function Counter() {
       if (p.plan === "rag") return void finish(s);
       const { data } = await decide(req);
       if (s !== session.current) return;
+      if (!data.assessment && data.answer) {
+        // The cantonal table answered on its own: no documents' answer to wait for.
+        documents.current = null;
+        setDecision(data);
+        return void finish(s);
+      }
       if (data.missing.includes("age")) return setStep("2");
       setDecision(data);
       if (open(data, skip).length > 0) setStep("4");
@@ -243,6 +259,8 @@ export function Counter() {
 
   const reset = () => {
     session.current += 1;
+    bookletDone.current = false;
+    knownAge.current = null;
     window.clearTimeout(birthTimer.current);
     parsing.current = null;
     documents.current = null;
@@ -291,14 +309,19 @@ export function Counter() {
     documents.current = null;
     parsing.current = parse(question0(q)).then((r) => r.data);
     parsing.current.catch(() => undefined); // reported when awaited in run()
-    // The same person, a further question: booklet and birth date are already known.
-    if (birth) return void run(q, birth, facts, []);
+    // The same person, a further question: booklet (or its skip) and age are already known.
+    if (birth || bookletDone.current) {
+      setNotice(null);
+      setTypingOpen(false);
+      return void run(q, birth, facts, []);
+    }
     if (s === session.current) setStep("1.5");
   };
 
   /** After the booklet (or its skip): the birth date from the booklet, the question or the wheel. */
   const afterBooklet = async (read: ExtractResult | null) => {
     const s = session.current;
+    bookletDone.current = true;
     if (read?.birth_date) {
       const [year, month, day] = read.birth_date.split("-").map(Number);
       setTarget({ year, month, day });
@@ -312,7 +335,11 @@ export function Counter() {
       if (s !== session.current) return;
       setParsed(p);
       // An age in the question ("Patientin 55") is enough; a reference question needs none.
-      const needsAge = (p.plan === "rules" || p.plan === "rules+rag") && p.parsed.age == null;
+      // A question only about the canton ("may a pharmacy in GE give RSV?") needs no age either.
+      const cantonOnly =
+        p.parsed.vaccines.length > 0 && p.parsed.asks.length === 1 && p.parsed.asks[0] === "pharmacy_permission";
+      const needsAge =
+        (p.plan === "rules" || p.plan === "rules+rag") && p.parsed.age == null && knownAge.current == null && !cantonOnly;
       if (needsAge) setStep("2");
       else void run(question, null, facts, []);
     } catch (e) {
@@ -341,10 +368,10 @@ export function Counter() {
   /** Uncertain entries first (one Clarify question each), then on as after any booklet. */
   const confirmThen = (read: ExtractResult) => {
     setBooklet(read);
-    if (read.entries.some(needsCheck)) {
+    if (read.entries.some(needsConfirm)) {
       if (!confirming) {
         setCheckHistory([]);
-        setCheckTotal(read.entries.filter(needsCheck).length);
+        setCheckTotal(read.entries.filter(needsConfirm).length);
       }
       return setConfirming(true);
     }
@@ -498,9 +525,14 @@ export function Counter() {
 
   const onBirth = (date: BirthDate) => {
     if (step !== "2") return;
-    // Read from the booklet, the wheel spins to it by itself: the pharmacist confirms or corrects.
-    if (target) return setPendingBirth(date);
-    confirmBirth(date, 350); // let the chosen day be seen before the next step
+    // Read from the booklet or picked by hand: nothing moves on until "Bestätigen", so a wrong
+    // year or month can still be changed with the buttons under the wheel.
+    setPendingBirth(date);
+  };
+
+  const stepBack = (to: "year" | "month") => {
+    setPendingBirth(null);
+    setWheelBack((b) => ({ to, key: (b?.key ?? 0) + 1 }));
   };
 
   // The age the question gave ("Patientin 55"), checked against the booklet's birth date.
@@ -542,8 +574,8 @@ export function Counter() {
     }
   };
 
-  const currentCheck = confirming ? booklet?.entries.find(needsCheck) : undefined;
-  const openChecks = booklet?.entries.filter(needsCheck).length ?? 0;
+  const currentCheck = confirming ? booklet?.entries.find(needsConfirm) : undefined;
+  const openChecks = booklet?.entries.filter(needsConfirm).length ?? 0;
   // The answered line in EntryCheck's history, as the design writes it: "Diphtherie / Tetanus · 1977".
   const checkQuestion = (r: VaccinationRecord) => `${recordLabel(r, t)} · ${recordDate(r)}`;
   const asWritten = (r: VaccinationRecord) =>
@@ -605,6 +637,8 @@ export function Counter() {
     current?.citation && decision?.assessment ? decision.assessment.citations[current.citation] : undefined;
 
   const result = decision?.assessment ?? null;
+  // An answer from the cantonal table alone (no person, no cards): see services/api/app/canton_answer.py.
+  const cantonAnswer = !result && decision?.answer ? decision : null;
   const p = parsed?.parsed;
   const others = p?.other_vaccines ?? [];
   const warnings = booklet?.warnings ?? [];
@@ -746,6 +780,21 @@ export function Counter() {
           />
           {!reading && !typingOpen && !confirming && (
             <p className="ct-demo body-sm">
+              {!notice && (
+                <>
+                  <button
+                    type="button"
+                    className="im-textbtn"
+                    onClick={() => {
+                      setTypeError(null);
+                      setTypingOpen(true);
+                    }}
+                  >
+                    {t("counter.typeBooklet")}
+                  </button>
+                  {" · "}
+                </>
+              )}
               <button type="button" className="im-textbtn" onClick={() => void loadDemo()}>
                 {t("counter.demo")}
               </button>
@@ -763,8 +812,22 @@ export function Counter() {
             minYear={wheelMin}
             maxYear={wheelMax}
             onChange={onBirth}
+            onPhaseChange={setWheelPhase}
+            goBack={wheelBack}
             autoFocus
           />
+          {wheelPhase !== "year" && (
+            <p className="ct-wheel-back body-sm">
+              {wheelPhase === "day" && (
+                <button type="button" className="im-textbtn control" onClick={() => stepBack("month")}>
+                  ‹ {t("counter.wheel.month")}
+                </button>
+              )}
+              <button type="button" className="im-textbtn control" onClick={() => stepBack("year")}>
+                ‹ {t("counter.wheel.year")}
+              </button>
+            </p>
+          )}
           {pendingBirth && askedAge != null && Math.abs(ageOn(pendingBirth.iso, asOf) - askedAge) > 1 ? (
             // The booklet and the question disagree: the pharmacist decides, nothing is taken silently.
             <div className="ct-confirm" role="alert">
@@ -786,7 +849,11 @@ export function Counter() {
             </div>
           ) : pendingBirth ? (
             <div className="ct-confirm">
-              <p className="body-sm">{t("counter.birthFromBooklet", { date: swissDate(pendingBirth.iso) })}</p>
+              <p className="body-sm">
+                {target
+                  ? t("counter.birthFromBooklet", { date: swissDate(pendingBirth.iso) })
+                  : t("counter.birthPicked", { date: swissDate(pendingBirth.iso) })}
+              </p>
               <button type="button" className="im-tile control is-primary" onClick={() => confirmBirth(pendingBirth, 0)}>
                 {t("counter.confirm")}
               </button>
@@ -841,12 +908,41 @@ export function Counter() {
           {others.length > 0 && !docs?.answer && (
             <p className="lead">{t("assistant.notInSources", { list: others.join(", ") })}</p>
           )}
-          {((parsed?.plan === "unknown" && p?.intent !== "out_of_scope") ||
+          {!cantonAnswer && ((parsed?.plan === "unknown" && p?.intent !== "out_of_scope") ||
             (parsed?.plan === "rag" && !docs?.answer && others.length === 0)) && (
             <p className="lead">{t("assistant.dontKnow")}</p>
           )}
           {/* "Not in the documents, check here": a plain line, not an answer from the documents. */}
-          {docs?.kind === "unknown" && docs.answer && <p className="lead">{docs.answer}</p>}
+          {!cantonAnswer && docs?.kind === "unknown" && docs.answer && <p className="lead">{docs.answer}</p>}
+
+          {cantonAnswer && (
+            // "May a pharmacy in GE give RSV?": the cantonal table answers, with its source.
+            <section className="ct-docs">
+              <h2 className="ui-label">{t("counter.fromCanton")}</h2>
+              <p className="body ct-docs-text">{cantonAnswer.answer}</p>
+              {(cantonAnswer.citations ?? []).map((c) => {
+                const src = source(c);
+                return (
+                  <figure key={c.id} className="im-source">
+                    <blockquote className="quote" lang="en">
+                      „{src.quote}“
+                    </blockquote>
+                    <figcaption className="caption">
+                      {[src.document, src.date].filter(Boolean).join(" · ")}
+                      {src.url && (
+                        <>
+                          {" · "}
+                          <a className="im-link" href={src.url} target="_blank" rel="noreferrer noopener">
+                            {t("details.open")}
+                          </a>
+                        </>
+                      )}
+                    </figcaption>
+                  </figure>
+                );
+              })}
+            </section>
+          )}
 
           {result && (
             <Answer
@@ -859,7 +955,7 @@ export function Counter() {
             />
           )}
 
-          {docs?.answer && docs.kind !== "unknown" && (
+          {!cantonAnswer && docs?.answer && docs.kind !== "unknown" && (
             <section className="ct-docs">
               <h2 className="ui-label">{t("counter.fromDocuments")}</h2>
               <p className="body ct-docs-text">{docs.answer}</p>

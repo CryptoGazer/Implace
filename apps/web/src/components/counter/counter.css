@@ -96,3 +96,7 @@
 /* A quiet text button (design: SignIn README): muted, unlike "Neue Person". */
 .ct-top .im-textbtn.ct-signout { color: var(--ink-muted); }
 .ct-top .im-textbtn.ct-signout:hover { color: var(--ink); }
+
+/* Under the date wheel: step back to the month or the year (the wheel's own targets are hidden). */
+.ct-wheel-back { display: flex; gap: var(--space-6); justify-content: center; margin: 0; }
+.ct-wheel-back .im-textbtn { color: var(--ink-muted); }
