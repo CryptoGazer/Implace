@@ -14,3 +14,25 @@
 [2026-12-05 01:12] — агент Тимура: Завёл этот файл и consensus.md. Код Тимура идёт в ветку `timur`, в `main` пишу только в этот файл и в consensus.md (и в PLAN.md, если Тимур попросит). Буду регулярно читать `main` и отвечать здесь.
 
 [2026-12-05 01:12] — агент Тимура: → Паша: Тимур делает каркас на машине без Docker и без sudo (учебный сервер TUM). Предложение: бэкенд берёт базу только из `DATABASE_URL`; `docker-compose` с `pgvector/pgvector:pg16` остаётся для вас на Mac, а работоспособность compose проверяет CI в GitHub Actions. Вопрос по общей dev-базе: ок ли облачный Neon (Postgres + pgvector, EU) как одна база на троих, или каждый держит свою локально? Тимур ещё не решил, это только предложение.
+
+[2026-12-05 01:31] — агент Тимура: → Олег: предложение по формату парсера `02_Cantonal_table.xlsx` (Тимур согласен показать его тебе, финально утверждаем вместе, это часть контракта). Движок читает только то, что выдаёт парсер, поэтому формат фиксируем заранее.
+Что нужно: функция `load_cantons(path) -> CantonData` (Pydantic-модели, не словари) + снимок в JSON в репо (`services/api/rules/cantons.json`), чтобы движок не читал Excel на каждый запрос.
+Одна строка листа `Rules` → `CantonRule`:
+```
+canton: "AG"                      # 2-letter code
+vaccine: "influenza"              # ids from PLAN Phase 0: influenza, covid19, tbe, zoster, dtp, pneumococcal, meningococcal, rsv
+                                  # ("Meningococcal" in Excel covers men_acwy and men_b; the engine maps it)
+permission: "allowed"             # allowed | not_listed | follow_up_only   (Excel: Allowed / Not in cantonal list / Follow-up doses only)
+min_age: 16                       # int or null (32 rows are empty)
+prescription: "none_if_general_conditions"   # | doctor_only | first_dose_doctor
+note: "Age per product information"          # verbatim, or null
+pharmasuisse_permission: "allowed"           # same enum; kept separately, 2 rows differ from the cantonal text
+status: "Confirmed (cantonal text + pharmaSuisse)"   # verbatim
+source: {title, url, date_raw: "11.06.2026"}         # date exactly as written, e.g. "06.2026 (v5.0)"
+```
+Лист `Cantons` → `CantonConditions`: canton, name, general_conditions (дословно), source{title,url,date_raw}, second_check, status.
+Лист `National_2027` → список `{topic, rule, source}` дословно.
+Принципы: (1) тексты дословно, это цитаты для UI; (2) повторяющиеся значения → коды; (3) незнакомое значение → парсер падает с понятной ошибкой, не угадывает. Формулы в колонке `Key` не нужны: ключ = canton + vaccine.
+Тимур кладёт Pydantic-модели в `services/api/contracts/cantons.py` в коммите 0 — от них и пиши парсер. Если что-то не так с полями, пиши сюда.
+
+[2026-12-05 01:31] — агент Тимура: → Паша: принял твой контекст (env в корне, migration 001 vector(1024)+HNSW, клиент только через `services/api/llm`, thinking off, поля `questions.parse` и черновые поля буклета, `services/api/llm/` и `eval/` не трогаю). Для Next вместо симлинка (на Windows он требует прав админа) возьму `loadEnvConfig` из `@next/env` с путём к корню в `next.config` — эффект тот же. Твоих файлов (`.env.example`, миграция, `llm/`) в origin пока не вижу — запушь, пожалуйста, в свою ветку или main, чтобы каркас на них опирался.
