@@ -39,6 +39,17 @@ def _no_sign_in(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     get_auth_settings.cache_clear()
 
 
+@pytest.fixture(autouse=True)
+def _offline_voice(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """No test calls ElevenLabs, whatever the local .env holds; test_voice.py sets a fake key."""
+    from app.routes.voice import get_voice_settings
+
+    monkeypatch.setenv("ELEVENLABS_API_KEY", "")
+    get_voice_settings.cache_clear()
+    yield
+    get_voice_settings.cache_clear()
+
+
 @pytest.fixture
 def db_conn() -> Iterator["object"]:
     """Connection whose search_path points at a fresh schema; dropped afterwards.

@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app import auth, health
-from app.routes import admin, ask, assess, booklet, explainer, sources
+from app.routes import admin, ask, assess, booklet, explainer, sources, voice
 from app.settings import get_settings
 from app.timing import TimingMiddleware
 from llm.client import LLMUnavailable
@@ -30,7 +30,7 @@ def create_app() -> FastAPI:
     )
     # Added last so it wraps everything, including CORS and error responses.
     app.add_middleware(TimingMiddleware)
-    for module in (health, assess, booklet, ask, sources, explainer, admin):
+    for module in (health, assess, booklet, ask, sources, explainer, admin, voice):
         app.include_router(module.router, prefix="/api")
     app.add_exception_handler(LLMUnavailable, model_unavailable)
     return app
