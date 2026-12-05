@@ -33,7 +33,11 @@ def test_b2_booster_overdue_after_dose_at_45() -> None:
 def test_self_reported_entries_count_towards_basic_series() -> None:
     out = dtp(
         person("1948-06-11"),
-        [dose("dtp", "1968", "self_reported"), dose("dtp", "1990-07-02"), dose("dtp", "2010-03-16")],
+        [
+            dose("dtp", "1968", "self_reported"),
+            dose("dtp", "1990-07-02"),
+            dose("dtp", "2010-03-16"),
+        ],
     )
     assert "dtp_basic_complete" not in out.asked
 
