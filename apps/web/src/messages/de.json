@@ -1,0 +1,24 @@
+{
+  "app": { "title": "Impf-Navigator", "subtitle": "Prototyp · Daten: Booklet B2 (Mock)", "snapshot": "Wissensstand: Snapshot {id}", "answeredIn": "Beantwortet in {seconds} s" },
+  "form": {
+    "title": "Neue Abklärung",
+    "birthDate": "Geburtsdatum",
+    "pharmacyCanton": "Kanton der Apotheke",
+    "asOf": "Stichtag",
+    "booklet": "Impfausweis (Foto)",
+    "demo": "Demo: Booklet B2 laden",
+    "submit": "Abklären",
+    "loading": "Wird gelesen und geprüft …",
+    "retry": "Erneut versuchen",
+    "error": "Der Server antwortet nicht. Läuft die API auf {url}?",
+    "clear": "Sitzung beenden"
+  },
+  "overview": { "title": "Übersicht", "due": "Fällig ab {date}", "doctor": "Arzt nötig", "records": "{count} Einträge gelesen", "questions": "Offene Fragen" },
+  "details": { "title": "Details", "why": "Warum", "sources": "Quellen", "calc": "Berechnung anzeigen", "hideCalc": "Berechnung ausblenden", "page": "S. {page}", "close": "Schliessen" },
+  "vaccine": { "influenza": "Grippe", "covid19": "COVID-19", "tbe": "FSME", "zoster": "Gürtelrose (Herpes zoster)", "dtp": "Diphtherie-Tetanus(-Pertussis)", "pneumococcal": "Pneumokokken", "men_acwy": "Meningokokken ACWY", "men_b": "Meningokokken B", "rsv": "RSV", "mmr": "MMR", "hepb": "Hepatitis B", "hepa": "Hepatitis A", "hpv": "HPV" },
+  "status": { "UP_TO_DATE": "Aktuell", "BOOSTER_DUE": "Auffrischung fällig", "CATCH_UP_NEEDED": "Nachholimpfung nötig", "SERIES_IN_PROGRESS": "Serie läuft", "NOT_INDICATED": "Nicht empfohlen", "INFO_MISSING": "Angaben fehlen", "UNREADABLE_ENTRY": "Eintrag unleserlich" },
+  "permission": { "ALLOWED": "In dieser Apotheke möglich", "ALLOWED_WITH_CONDITIONS": "Möglich mit Bedingungen", "FOLLOW_UP_ONLY": "Nur Folgedosen", "NOT_ALLOWED": "Nicht in der Apotheke – Arzt", "CONFLICT": "Quellen widersprechen sich – Arzt", "UNKNOWN": "Unklar" },
+  "coverage": { "COVERED": "OKP bezahlt", "COVERED_ONLY_WITH_MEDICAL_ORDER": "OKP nur mit ärztlicher Verordnung", "NOT_COVERED": "Nicht von der OKP bezahlt", "UNKNOWN": "Kostenübernahme unklar" },
+  "step": { "last_dose": "Letzte Dosis", "dose_1": "1. Dosis", "age_at_last_dose": "Alter bei letzter Dosis", "add_interval": "Intervall", "due": "Fällig ab" },
+  "question": { "rsv_high_risk": "Hat die Person ein hohes Risiko (z. B. chronische Herz- oder Lungenkrankheit)?", "tbe_history": "Gibt es FSME-Impfungen ausserhalb dieses Ausweises?" }
+}

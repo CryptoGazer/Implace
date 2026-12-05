@@ -1,0 +1,80 @@
+{
+  "snapshot_id": "mock-b2",
+  "vaccines": [
+    {"vaccine": "dtp", "status": "BOOSTER_DUE", "due_date": "2024-09-07", "permission": "ALLOWED",
+     "coverage": "COVERED", "doctor_required": false, "reasons": ["DTP_BOOSTER_20Y_DOSE_BEFORE_65", "BASIC_SERIES_NOT_DOCUMENTED"],
+     "rule_ids": ["dtp.booster.interval_by_age_at_last_dose", "canton.NE.dtp"],
+     "calculation": [
+       {"step": "last_dose", "value": "2004-09-07", "rule_id": "dtp.booster.interval_by_age_at_last_dose"},
+       {"step": "age_at_last_dose", "value": "45"},
+       {"step": "add_interval", "value": "+20y", "rule_id": "dtp.booster.interval_by_age_at_last_dose"},
+       {"step": "due", "value": "2024-09-07"}
+     ],
+     "citations": ["D01:p15:1.5a", "D01:p14:1.4a"]},
+    {"vaccine": "influenza", "status": "BOOSTER_DUE", "due_date": "2026-10-15", "permission": "ALLOWED",
+     "coverage": "COVERED", "doctor_required": false, "reasons": ["INFLUENZA_SEASON_2026_27", "AGE_65_PLUS"],
+     "rule_ids": ["influenza.annual", "canton.NE.influenza"], "citations": []},
+    {"vaccine": "covid19", "status": "BOOSTER_DUE", "due_date": "2026-05-03", "permission": "ALLOWED",
+     "coverage": "COVERED", "doctor_required": false, "reasons": ["COVID_65_PLUS_6M_SINCE_LAST"],
+     "rule_ids": ["covid19.autumn_dose", "canton.NE.covid19"],
+     "calculation": [
+       {"step": "last_dose", "value": "2025-11-03", "rule_id": "covid19.autumn_dose"},
+       {"step": "add_interval", "value": "+6m", "rule_id": "covid19.autumn_dose"},
+       {"step": "due", "value": "2026-05-03"}
+     ],
+     "citations": []},
+    {"vaccine": "zoster", "status": "SERIES_IN_PROGRESS", "due_date": "2026-12-15", "permission": "ALLOWED",
+     "coverage": "COVERED", "doctor_required": false, "reasons": ["ZOSTER_DOSE_2_AFTER_2M", "CANTON_MIN_AGE_65_MET"],
+     "rule_ids": ["zoster.series.dose2_interval", "canton.NE.zoster"],
+     "calculation": [
+       {"step": "dose_1", "value": "2026-10-15", "rule_id": "zoster.series.dose2_interval"},
+       {"step": "add_interval", "value": "+2m", "rule_id": "zoster.series.dose2_interval"},
+       {"step": "due", "value": "2026-12-15"}
+     ],
+     "citations": ["T01:NE|zoster"]},
+    {"vaccine": "pneumococcal", "status": "CATCH_UP_NEEDED", "due_date": "2026-12-05", "permission": "CONFLICT",
+     "coverage": "COVERED", "doctor_required": true, "doctor_reasons": ["SOURCE_CONFLICT"],
+     "reasons": ["PCV_ONE_DOSE_65_PLUS"], "rule_ids": ["pneumococcal.pcv_65", "canton.NE.pneumococcal"],
+     "citations": ["T01:NE|pneumococcal", "D04:NE"], "conflicts": ["NE-pneumococcal"]},
+    {"vaccine": "rsv", "status": "INFO_MISSING", "permission": "NOT_ALLOWED", "coverage": "NOT_COVERED",
+     "doctor_required": true, "doctor_reasons": ["CANTON_NOT_ALLOWED"], "reasons": ["RSV_65_74_HIGH_RISK_ONLY"],
+     "rule_ids": ["rsv.age_65_74_risk", "canton.NE.rsv"], "citations": ["T01:NE|rsv"]},
+    {"vaccine": "tbe", "status": "INFO_MISSING", "permission": "ALLOWED", "coverage": "COVERED",
+     "doctor_required": false, "reasons": ["NO_TBE_SECTION", "RISK_AREA_ALL_EXCEPT_TI"],
+     "rule_ids": ["tbe.indication", "canton.NE.tbe"], "citations": []}
+  ],
+  "questions": [
+    {"id": "rsv_high_risk", "fact": "high_risk_condition", "priority": 2, "vaccines": ["rsv"]},
+    {"id": "tbe_history", "fact": "tbe_doses_known", "priority": 3, "vaccines": ["tbe"]}
+  ],
+  "conflicts": [
+    {"id": "NE-pneumococcal", "vaccine": "pneumococcal", "sources": ["T01:NE|pneumococcal", "D04:NE"],
+     "resolution": "CANTONAL_TEXT_PREVAILS"}
+  ],
+  "citations": {
+    "D01:p15:1.5a": {"id": "D01:p15:1.5a", "doc": "D01", "title": "Schweizerischer Impfplan 2026",
+      "version": "Stand Februar 2026", "date": "2026-02", "page": 15, "section": "1.5 a)",
+      "quote": "Wenn eine Impfdosis vor dem Alter von 65 Jahren verabreicht wurde, gilt ein Intervall von 20 Jahren bis zur nächsten Auffrischimpfung."},
+    "D01:p14:1.4a": {"id": "D01:p14:1.4a", "doc": "D01", "title": "Schweizerischer Impfplan 2026",
+      "version": "Stand Februar 2026", "date": "2026-02", "page": 14, "section": "1.4 a) Diphtherie, Tetanus und Pertussis",
+      "quote": "Dabei bestimmt das Alter bei Verabreichung einer Auffrischimpfung das Intervall zur nächsten Impfung"},
+    "T01:NE|zoster": {"id": "T01:NE|zoster", "doc": "T01",
+      "title": "Arrêté fixant la liste des vaccins pouvant être administrés par les pharmaciens (05.09.2023)",
+      "version": "Freeze date 02.12.2026", "date": "05.09.2023",
+      "quote": "Only persons over 65 (arrêté 05.09.2023); pharmaSuisse overview shows no age limit, cantonal text prevails",
+      "url": "https://www.ne.ch/sites/default/files/2025-10/ArreteCE_ListeVaccinsAutorises.pdf"},
+    "T01:NE|pneumococcal": {"id": "T01:NE|pneumococcal", "doc": "T01",
+      "title": "Arrêté fixant la liste des vaccins pouvant être administrés par les pharmaciens (05.09.2023)",
+      "version": "Freeze date 02.12.2026", "date": "05.09.2023",
+      "quote": "Not on the cantonal list (arrêté 05.09.2023). The pharmaSuisse overview (11.11.2026) shows it as allowed; cantonal text prevails",
+      "url": "https://www.ne.ch/sites/default/files/2025-10/ArreteCE_ListeVaccinsAutorises.pdf"},
+    "D04:NE": {"id": "D04:NE", "doc": "D04", "title": "Erlaubte Impfungen in der Apotheke nach Kantonen",
+      "version": "Stand 11.11.2026", "date": "11.11.2026", "section": "via T01 column pharmaSuisse 11.11.2026, row NE|Pneumococcal", "quote": "Allowed",
+      "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf"},
+    "T01:NE|rsv": {"id": "T01:NE|rsv", "doc": "T01",
+      "title": "Arrêté fixant la liste des vaccins pouvant être administrés par les pharmaciens (05.09.2023)",
+      "version": "Freeze date 02.12.2026", "date": "05.09.2023",
+      "quote": "Not on the cantonal list (arrêté 05.09.2023)",
+      "url": "https://www.ne.ch/sites/default/files/2025-10/ArreteCE_ListeVaccinsAutorises.pdf"}
+  }
+}

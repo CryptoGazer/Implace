@@ -1,0 +1,37 @@
+"use client";
+
+import { NextIntlClientProvider } from "next-intl";
+import { createContext, useContext, useState, type ReactNode } from "react";
+
+import de from "@/messages/de.json";
+import fr from "@/messages/fr.json";
+
+export const LOCALES = ["de", "fr"] as const;
+export type Locale = (typeof LOCALES)[number];
+
+const MESSAGES = { de, fr } satisfies Record<Locale, typeof de>;
+
+const LocaleContext = createContext<{ locale: Locale; setLocale: (l: Locale) => void } | null>(
+  null,
+);
+
+/**
+ * Locale lives in client state, not in the URL: switching language re-renders the same
+ * result without a new request, and patient data never leaves the tab's memory.
+ */
+export function LocaleProvider({ children }: { children: ReactNode }) {
+  const [locale, setLocale] = useState<Locale>("de");
+  return (
+    <LocaleContext value={{ locale, setLocale }}>
+      <NextIntlClientProvider locale={locale} messages={MESSAGES[locale]} timeZone="Europe/Zurich">
+        {children}
+      </NextIntlClientProvider>
+    </LocaleContext>
+  );
+}
+
+export function useLocaleSwitch() {
+  const ctx = useContext(LocaleContext);
+  if (!ctx) throw new Error("useLocaleSwitch must be used inside LocaleProvider");
+  return ctx;
+}

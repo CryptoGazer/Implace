@@ -1,0 +1,8 @@
+{
+  "parsed": {"intent": "can_vaccinate_here", "vaccines": ["pneumococcal"], "age": 67, "canton": "NE",
+             "conds": [], "asks": ["permission", "coverage"],
+             "q_de": "Darf die Apotheke in NE einem 67-Jährigen die Pneumokokken-Impfung geben?"},
+  "answer": {"kind": "rules", "snapshot_id": "mock-b2",
+             "answer": "In NE the cantonal text does not list pneumococcal vaccination for pharmacies; a doctor is needed. OKP covers one PCV dose from 65.",
+             "citations": []}
+}

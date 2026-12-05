@@ -1,0 +1,29 @@
+"""Shared fixtures. DB tests need TEST_DATABASE_URL and run in a throwaway schema."""
+
+import os
+import uuid
+from collections.abc import Iterator
+
+import pytest
+
+TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL", "")
+
+requires_db = pytest.mark.skipif(not TEST_DATABASE_URL, reason="TEST_DATABASE_URL not set")
+
+
+@pytest.fixture
+def db_conn() -> Iterator["object"]:
+    """Connection whose search_path points at a fresh schema; dropped afterwards.
+
+    Never touches existing tables, so it is safe even against a shared dev database.
+    """
+    import psycopg
+
+    schema = f"test_{uuid.uuid4().hex[:12]}"
+    with psycopg.connect(TEST_DATABASE_URL, autocommit=True) as conn:
+        conn.execute(f'CREATE SCHEMA "{schema}"')
+        conn.execute(f'SET search_path TO "{schema}", public')
+        try:
+            yield conn
+        finally:
+            conn.execute(f'DROP SCHEMA "{schema}" CASCADE')
