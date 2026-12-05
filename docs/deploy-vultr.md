@@ -201,10 +201,25 @@ curl -s -o /dev/null -w '%{http_code}\n' -X POST https://implace.xyz/api/parse \
 
 ## 8. Обновление и откат
 
+Одна команда с Mac (SSH через Tailscale, запись `implace` в `~/.ssh/config`):
+
 ```bash
-ssh deploy@<IP>
-cd /opt/implace && git pull && cd deploy && docker compose up -d --build
+ssh implace /opt/implace/deploy/update.sh
 ```
+
+Что делает [deploy/update.sh](../deploy/update.sh):
+- `git pull` ветки `main`;
+- сборка;
+- пересоздание **всех** контейнеров, включая Caddy;
+- удаление старых образов;
+- проверка `/api/health` и коммита, который реально отдаёт сайт (заголовок `X-Implace-Commit`).
+
+Если коммит не совпал, скрипт завершится с ошибкой.
+
+**Кэш.**
+- Next.js помечает страницу как кэшируемую на год, поэтому старая страница грузила старые скрипты. Теперь Caddy отдаёт страницы с `Cache-Control: no-cache, must-revalidate`: браузер при каждой загрузке сверяется с сервером, и новая версия видна при обычной перезагрузке, без Cmd+Shift+R. Это работает и с иконкой на iPad.
+- Скрипты в `/_next/static/` кэшируются навсегда, потому что их имена меняются при каждой сборке.
+- Проверка, какой коммит живой: `curl -sI https://implace.xyz | grep -i x-implace-commit`.
 
 - **Откат кода:** `git checkout <коммит>` и та же команда.
 - **Откат базы знаний** (с Mac, без пересборки): `DATABASE_URL=<demo> .venv/bin/python -m kb.ingest --activate snap-0001`.

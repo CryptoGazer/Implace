@@ -2,6 +2,21 @@
 # Caddy gets and renews the Let's Encrypt certificate by itself (ports 80 and 443 must be open).
 implace.xyz {
 	encode zstd gzip
+
+	# Caching, so that a deploy shows at the next reload (no hard refresh, also on an iPad home
+	# screen icon). Next.js marks its prerendered page "s-maxage=31536000" and the old page keeps
+	# loading the old scripts; pages are now revalidated on every load (ETag, a few bytes when
+	# nothing changed). Scripts and styles under /_next/static carry a content hash in their
+	# name, so they stay cached for good. The API is never cached. ">" overrides upstream headers.
+	@static path /_next/static/*
+	header @static >Cache-Control "public, max-age=31536000, immutable"
+	@api path /api/*
+	header @api >Cache-Control "no-store"
+	@pages not path /_next/static/* /api/*
+	header @pages >Cache-Control "no-cache, must-revalidate"
+	# Which commit is live: curl -sI https://implace.xyz | grep -i x-implace-commit
+	header >X-Implace-Commit "{env.IMPLACE_COMMIT}"
+
 	handle /api/* {
 		reverse_proxy api:8000
 	}

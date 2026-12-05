@@ -1,4 +1,4 @@
-# Demo server: `docker compose up -d --build` in this folder (guide: docs/deploy-vultr.md).
+# Demo server: `./update.sh` in this folder deploys main (guide: docs/deploy-vultr.md).
 name: implace
 
 services:
@@ -19,6 +19,9 @@ services:
 
   caddy:
     image: caddy:2
+    environment:
+      # Shown as the X-Implace-Commit header (deploy/update.sh sets it).
+      - IMPLACE_COMMIT=${IMPLACE_COMMIT:-unknown}
     ports:
       - "80:80"
       - "443:443"
