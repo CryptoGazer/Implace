@@ -46,6 +46,9 @@ class AskRequest(BaseModel):
     facts: dict[str, bool | None] = {}  # None: explicitly unknown
     # From an earlier /api/parse: given, the question is not parsed again (and no model is called).
     parsed: ParsedQuestion | None = None
+    # The screen already holds this question's doses (AskResult.told, after the pharmacist chose
+    # between them and the booklet): the question is not read for doses again.
+    question_doses_given: bool = False
 
 
 # What the assistant does with a question: "unknown" (out of scope, or only vaccines outside our

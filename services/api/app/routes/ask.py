@@ -93,7 +93,8 @@ def _decide(req: AskRequest, parsed: ParsedQuestion, today: date) -> AskResult:
             missing=missing,
             snapshot_id=seams.load_snapshot().id,
         )
-    told = told_doses(req.records, req.question, req.lang, today)
+    given = req.question_doses_given
+    told = [] if given else told_doses(req.records, req.question, req.lang, today)
     result = seams.assess(
         profile, [*req.records, *told], today, canton, facts={**req.facts, **parsed.fact_updates}
     )

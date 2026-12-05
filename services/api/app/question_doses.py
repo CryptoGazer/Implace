@@ -43,13 +43,26 @@ def _same(a: VaccinationRecord, b: VaccinationRecord) -> bool:
     return a0 <= b1 and b0 <= a1
 
 
+# A question's dose of a vaccine the records also hold, on another date ("letzte dT 2021", the
+# booklet says 2015): the screen shows both and asks which is right, or both (bugs.md task 4).
+DIFFERS = "differs_from_records"
+
+
 def told_doses(
     records: list[VaccinationRecord], question: str, lang: Lang, today: date
 ) -> list[VaccinationRecord]:
     """The question's doses the records do not already hold. The answer returns them (AskResult
     .told) so that the screen sends them with the next question about the same person (CTX-2):
-    "letzte dT am 18.10.2021", then "Und die Grippe?" still knows the dT."""
-    return [d for d in read(question, lang, today) if not any(_same(d, r) for r in records)]
+    "letzte dT am 18.10.2021", then "Und die Grippe?" still knows the dT. A dose of a vaccine the
+    records hold on another date is marked DIFFERS: never counted silently from the later one."""
+    out = []
+    for d in read(question, lang, today):
+        if any(_same(d, r) for r in records):
+            continue
+        if any(r.date is not None and set(r.antigens) & set(d.antigens) for r in records):
+            d = d.model_copy(update={"flags": [*d.flags, DIFFERS]})
+        out.append(d)
+    return out
 
 
 def with_question_doses(

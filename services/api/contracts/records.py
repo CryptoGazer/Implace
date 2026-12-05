@@ -21,7 +21,8 @@ class VaccinationRecord(BaseModel):
 
     Common flags: year_only, month_only, illegible_date, low_confidence_date, section_mismatch
     (e.g. COVID written on the flu page), self_reported ('lt. Pat.'), transcribed ('recopié'),
-    unknown_product, not_tracked (vaccine outside VaccineId, e.g. cholera).
+    unknown_product, not_tracked (vaccine outside VaccineId, e.g. cholera), differs_from_records
+    (a dose the question named, on another date than the records of the same vaccine).
     """
 
     id: str
