@@ -121,7 +121,7 @@ export function Counter() {
   const [retryAfter, setRetryAfter] = useState<number | undefined>(undefined);
   const [caret, setCaret] = useState<CaretRect | null>(null);
   // Signed in on a server with sign-in on: only then is there an "Abmelden".
-  // Right after sign-in or the splash, the syringe and the microphone show their hints for 3 s.
+  // Right after sign-in or the splash, the syringe and the microphone show their hints for 2.5 s.
   const [introHint, setIntroHint] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
   // The step a lapsed session interrupted: after signing in again the pharmacist is back there.
@@ -699,7 +699,7 @@ export function Counter() {
 
       <header className="ct-top">
         <span>
-          {step !== "0" && step !== "in" && step !== "1" && (
+          {step !== "0" && step !== "in" && step !== "1" && step !== "6" && (
             <button type="button" className="im-textbtn control" onClick={reset}>
               {t("counter.newPerson")}
             </button>
@@ -752,7 +752,7 @@ export function Counter() {
             listening={dictation.listening}
             onMic={dictation.supported ? (on) => (on ? dictation.start() : dictation.stop()) : undefined}
             from={caret}
-            hintFor={introHint ? 3000 : 0}
+            hintFor={introHint ? 2500 : 0}
             autoFocus
           />
         </main>
@@ -940,7 +940,8 @@ export function Counter() {
       )}
 
       {step === "6" && (
-        <main className="ct-stage is-top" key="s6">
+        <main className="ct-scroll" key="s6">
+          <div className="ct-col">
           {p?.intent === "out_of_scope" && <p className="lead">{t("assistant.outOfScope")}</p>}
           {/* Vaccines outside our codes go to the documents; without an answer from them, say so. */}
           {others.length > 0 && !docs?.answer && (
@@ -1024,18 +1025,27 @@ export function Counter() {
             </section>
           )}
 
-          <div className="ct-next">
-            <QueryField
-              lang={lang}
-              value={text}
-              onChange={setText}
-              onSubmit={submit}
-              listening={dictation.listening}
-              onMic={dictation.supported ? (on) => (on ? dictation.start() : dictation.stop()) : undefined}
-              placeholder={t("counter.nextQuestion")}
-            />
           </div>
         </main>
+      )}
+
+      {/* Beside the answer, level with its summary: a further question about the same person and
+          "Neue Person". Outside the scroll, so they stay put while the answer moves (design: WeitereFragen). */}
+      {step === "6" && (
+        <aside className="ct-side" key="s6-side">
+          <QueryField
+            lang={lang}
+            value={text}
+            onChange={setText}
+            onSubmit={submit}
+            listening={dictation.listening}
+            onMic={dictation.supported ? (on) => (on ? dictation.start() : dictation.stop()) : undefined}
+            placeholder={t("counter.nextQuestion")}
+          />
+          <button type="button" className="im-tile vaccine-name ct-new" onClick={reset}>
+            {t("counter.newPerson")}
+          </button>
+        </aside>
       )}
 
       {problem && step !== "in" && (

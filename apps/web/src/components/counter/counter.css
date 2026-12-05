@@ -36,7 +36,7 @@
   animation: ct-in 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 .ct-stage.is-top { justify-content: flex-start; padding-top: 112px; }
-.ct-stage > .im-field, .ct-next { width: min(100%, var(--measure-field)); }
+.ct-stage > .im-field { width: min(100%, var(--measure-field)); }
 @keyframes ct-in { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } }
 @media (prefers-reduced-motion: reduce) { .ct-stage { animation: none; } }
 
@@ -71,7 +71,34 @@
 .ct-rec-date { font-variant-numeric: tabular-nums; min-width: 6.5em; }
 .ct-check { color: var(--ink); font-family: var(--font-display); font-weight: 600; }
 .ct-notes { list-style: none; margin: 0; padding: 0; color: var(--ink); display: grid; gap: var(--space-1); font-family: var(--font-text); }
-.ct-next { margin-top: var(--space-6); }
+/* Step 6 (design: WeitereFragen). The answer scrolls below the header, never under it, its top edge
+   fading out; beside it, level with the summary, the further-question field and "Neue Person" stay
+   put. A free right margin of 320px or more (1920 screens): the 1040px column stays centred and the
+   block takes that margin (40px to the column, 40px to the edge). Less: the column moves to the left
+   edge (48px) and narrows, the block takes about 28% of the screen, 320–400px. */
+.ct-root { --ct-side-w: clamp(320px, 28vw, 400px); --ct-col-l: 48px; --ct-col-w: calc(100vw - var(--ct-col-l) - 80px - var(--ct-side-w)); }
+@media (min-width: 1840px) {
+  .ct-root { --ct-col-l: calc((100vw - var(--measure-answer)) / 2); --ct-col-w: var(--measure-answer); --ct-side-w: calc((100vw - var(--measure-answer)) / 2 - 80px); }
+}
+.ct-scroll {
+  position: fixed; inset: 64px 0 0; z-index: 2; overflow-y: auto; box-sizing: border-box; padding: 40px 0 72px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 28px); mask-image: linear-gradient(to bottom, transparent 0, #000 28px);
+}
+.ct-col {
+  margin-left: var(--ct-col-l); width: var(--ct-col-w); box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-6);
+  animation: ct-in 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.ct-col .im-answer { max-width: none; }
+.ct-side {
+  position: fixed; z-index: 4; top: 104px; left: calc(var(--ct-col-l) + var(--ct-col-w) + 40px); width: var(--ct-side-w);
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4);
+  animation: ct-in 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s both;
+}
+.ct-side .im-field { max-width: none; }
+/* "Neue Person": a tile on mist as wide as the field, its word in the vaccine-name style, on the field text's line. */
+.ct-new { width: 100%; min-height: 60px; padding-left: var(--space-6); color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .ct-col, .ct-side { animation: none; } }
 
 .ct-problem {
   position: fixed; left: 50%; bottom: var(--space-12); transform: translateX(-50%); z-index: 6;
