@@ -245,7 +245,7 @@
       "too_many_photos": "12 photos au maximum à la fois.",
       "birth_date_conflict": "Veuillez saisir vous-même la date de naissance.",
       "birth_date_unclear": "Veuillez saisir vous-même la date de naissance.",
-      "duplicates_merged": "Photo {n} : page en double – fusionnée."
+      "duplicates_merged": "{n} entrées en double fusionnées."
     },
     "text": {
       "off": "La lecture du texte n’est pas encore disponible.",

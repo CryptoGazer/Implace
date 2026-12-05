@@ -245,7 +245,7 @@
       "too_many_photos": "Höchstens 12 Fotos auf einmal.",
       "birth_date_conflict": "Geburtsdatum bitte selbst eingeben.",
       "birth_date_unclear": "Geburtsdatum bitte selbst eingeben.",
-      "duplicates_merged": "Foto {n}: Seite doppelt – zusammengeführt."
+      "duplicates_merged": "{n} doppelte Einträge zusammengeführt."
     },
     "text": {
       "off": "Das Einlesen von Text ist noch nicht verfügbar.",

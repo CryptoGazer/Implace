@@ -245,7 +245,7 @@
       "too_many_photos": "12 photos at most at a time.",
       "birth_date_conflict": "Please enter the date of birth yourself.",
       "birth_date_unclear": "Please enter the date of birth yourself.",
-      "duplicates_merged": "Photo {n}: page taken twice – merged."
+      "duplicates_merged": "{n} duplicate entries merged."
     },
     "text": {
       "off": "Reading typed text is not available yet.",

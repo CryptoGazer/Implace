@@ -1,6 +1,7 @@
-"""Vaccinations typed from the booklet (design: BookletText), for when the photos were not read:
-POST /api/booklet/text goes through seams.extract_booklet_text and returns the same
-ExtractResult as the photos, so the rest of the flow does not care where the records came from."""
+"""The route for vaccinations typed from the booklet (design: BookletText), for when the
+photos were not read: POST /api/booklet/text goes through seams.extract_booklet_text and returns
+the same ExtractResult as the photos, so the rest of the flow does not care where records came
+from. The reader itself is tested in test_booklet_text.py (Pasha)."""
 
 from datetime import date
 
