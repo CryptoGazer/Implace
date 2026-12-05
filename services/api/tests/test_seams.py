@@ -38,11 +38,21 @@ def test_b2_citations_resolve() -> None:
             assert cid in result.citations
 
 
-def test_assess_stub_returns_b2() -> None:
-    b2 = load_b2()
-    req = b2.request
+def test_assess_seam_runs_the_engine() -> None:
+    req = load_b2().request
     result = seams.assess(req.profile, req.records, req.as_of, req.pharmacy_canton)
-    assert result == b2.assess
+    assert result.snapshot_id.startswith("rules-")
+    v = _by_vaccine(result)
+    assert v["pneumococcal"].permission == Permission.CONFLICT
+    assert v["zoster"].due_date == date(2026, 12, 15)
+
+
+def test_assess_seam_takes_answers() -> None:
+    req = load_b2().request
+    result = seams.assess(
+        req.profile, req.records, req.as_of, req.pharmacy_canton, facts={"rsv_high_risk": False}
+    )
+    assert _by_vaccine(result)["rsv"].status == VaccinationStatus.NOT_INDICATED
 
 
 def test_ask_and_parse_stubs_return_models() -> None:

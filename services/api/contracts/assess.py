@@ -55,6 +55,8 @@ class AssessRequest(BaseModel):
     records: list[VaccinationRecord] = []
     as_of: date
     pharmacy_canton: str = Field(min_length=2, max_length=2)
+    # Answers to follow-up questions: fact id -> yes/no (ids from AssessResult.questions).
+    facts: dict[str, bool] = {}
 
 
 class AssessResult(BaseModel):
