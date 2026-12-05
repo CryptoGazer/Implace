@@ -1,0 +1,24 @@
+{
+  "app": { "title": "Navigateur vaccinal", "subtitle": "Prototype · Données : carnet B2 (mock)", "snapshot": "Base de connaissances : snapshot {id}", "answeredIn": "Répondu en {seconds} s" },
+  "form": {
+    "title": "Nouvelle évaluation",
+    "birthDate": "Date de naissance",
+    "pharmacyCanton": "Canton de la pharmacie",
+    "asOf": "Date de référence",
+    "booklet": "Carnet de vaccination (photo)",
+    "demo": "Démo : charger le carnet B2",
+    "submit": "Évaluer",
+    "loading": "Lecture et vérification …",
+    "retry": "Réessayer",
+    "error": "Le serveur ne répond pas. L'API tourne-t-elle sur {url} ?",
+    "clear": "Terminer la session"
+  },
+  "overview": { "title": "Aperçu", "due": "Dû dès le {date}", "doctor": "Médecin nécessaire", "records": "{count} entrées lues", "questions": "Questions ouvertes" },
+  "details": { "title": "Détails", "why": "Pourquoi", "sources": "Sources", "calc": "Afficher le calcul", "hideCalc": "Masquer le calcul", "page": "p. {page}", "close": "Fermer" },
+  "vaccine": { "influenza": "Grippe", "covid19": "COVID-19", "tbe": "Encéphalite à tiques (FSME)", "zoster": "Zona (herpès zoster)", "dtp": "Diphtérie-tétanos(-coqueluche)", "pneumococcal": "Pneumocoques", "men_acwy": "Méningocoques ACWY", "men_b": "Méningocoques B", "rsv": "VRS", "mmr": "ROR", "hepb": "Hépatite B", "hepa": "Hépatite A", "hpv": "HPV" },
+  "status": { "UP_TO_DATE": "À jour", "BOOSTER_DUE": "Rappel dû", "CATCH_UP_NEEDED": "Rattrapage nécessaire", "SERIES_IN_PROGRESS": "Schéma en cours", "NOT_INDICATED": "Non recommandé", "INFO_MISSING": "Informations manquantes", "UNREADABLE_ENTRY": "Entrée illisible" },
+  "permission": { "ALLOWED": "Possible dans cette pharmacie", "ALLOWED_WITH_CONDITIONS": "Possible sous conditions", "FOLLOW_UP_ONLY": "Doses suivantes seulement", "NOT_ALLOWED": "Pas en pharmacie – médecin", "CONFLICT": "Sources contradictoires – médecin", "UNKNOWN": "Incertain" },
+  "coverage": { "COVERED": "Pris en charge par l'AOS", "COVERED_ONLY_WITH_MEDICAL_ORDER": "AOS seulement sur prescription médicale", "NOT_COVERED": "Non pris en charge par l'AOS", "UNKNOWN": "Prise en charge incertaine" },
+  "step": { "last_dose": "Dernière dose", "dose_1": "1re dose", "age_at_last_dose": "Âge à la dernière dose", "add_interval": "Intervalle", "due": "Dû dès le" },
+  "question": { "rsv_high_risk": "La personne présente-t-elle un risque élevé (p. ex. maladie cardiaque ou pulmonaire chronique) ?", "tbe_history": "Existe-t-il des vaccinations FSME hors de ce carnet ?" }
+}

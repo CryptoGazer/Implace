@@ -1,0 +1,1446 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Trusted Vaccine Navigator API",
+  "version": "0.1.0"
+ },
+ "paths": {
+  "/api/health": {
+   "get": {
+    "summary": "Health",
+    "operationId": "health_api_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Health"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/assess": {
+   "post": {
+    "summary": "Assess",
+    "operationId": "assess_api_assess_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AssessRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AssessResult"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/booklet/extract": {
+   "post": {
+    "summary": "Extract",
+    "operationId": "extract_api_booklet_extract_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_extract_api_booklet_extract_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExtractResult"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/ask": {
+   "post": {
+    "summary": "Ask",
+    "operationId": "ask_api_ask_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AskRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AskResult"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/source/{chunk_id}": {
+   "get": {
+    "summary": "Source",
+    "operationId": "source_api_source__chunk_id__get",
+    "parameters": [
+     {
+      "name": "chunk_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Chunk Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SourceChunk"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/explainer/{vaccine}": {
+   "get": {
+    "summary": "Explainer",
+    "operationId": "explainer_api_explainer__vaccine__get",
+    "parameters": [
+     {
+      "name": "vaccine",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/VaccineId"
+      }
+     },
+     {
+      "name": "lang",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "$ref": "#/components/schemas/Lang",
+       "default": "de"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExplainerResult"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/sources": {
+   "get": {
+    "summary": "Sources",
+    "operationId": "sources_api_admin_sources_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/SourceInfo"
+         },
+         "type": "array",
+         "title": "Response Sources Api Admin Sources Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/sources/{source_id}/check": {
+   "post": {
+    "summary": "Check",
+    "operationId": "check_api_admin_sources__source_id__check_post",
+    "parameters": [
+     {
+      "name": "source_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Source Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CheckResult"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/versions": {
+   "post": {
+    "summary": "Upload Version",
+    "operationId": "upload_version_api_admin_versions_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CheckResult"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/changes/{change_id}": {
+   "get": {
+    "summary": "Change",
+    "operationId": "change_api_admin_changes__change_id__get",
+    "parameters": [
+     {
+      "name": "change_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Change Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/changes/{change_id}/approve": {
+   "post": {
+    "summary": "Approve",
+    "operationId": "approve_api_admin_changes__change_id__approve_post",
+    "parameters": [
+     {
+      "name": "change_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Change Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SnapshotRef"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/snapshots/{snapshot_id}/activate": {
+   "post": {
+    "summary": "Activate",
+    "operationId": "activate_api_admin_snapshots__snapshot_id__activate_post",
+    "parameters": [
+     {
+      "name": "snapshot_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Snapshot Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SnapshotRef"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "AskRequest": {
+    "properties": {
+     "question": {
+      "type": "string",
+      "title": "Question"
+     },
+     "lang": {
+      "$ref": "#/components/schemas/Lang"
+     },
+     "profile": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Profile"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "question",
+     "lang"
+    ],
+    "title": "AskRequest"
+   },
+   "AskResult": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "rules",
+       "rag",
+       "unknown"
+      ],
+      "title": "Kind"
+     },
+     "answer": {
+      "type": "string",
+      "title": "Answer"
+     },
+     "citations": {
+      "items": {
+       "$ref": "#/components/schemas/Citation"
+      },
+      "type": "array",
+      "title": "Citations",
+      "default": []
+     },
+     "snapshot_id": {
+      "type": "string",
+      "title": "Snapshot Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "answer",
+     "snapshot_id"
+    ],
+    "title": "AskResult"
+   },
+   "AssessRequest": {
+    "properties": {
+     "profile": {
+      "$ref": "#/components/schemas/Profile"
+     },
+     "records": {
+      "items": {
+       "$ref": "#/components/schemas/VaccinationRecord"
+      },
+      "type": "array",
+      "title": "Records",
+      "default": []
+     },
+     "as_of": {
+      "type": "string",
+      "format": "date",
+      "title": "As Of"
+     },
+     "pharmacy_canton": {
+      "type": "string",
+      "maxLength": 2,
+      "minLength": 2,
+      "title": "Pharmacy Canton"
+     }
+    },
+    "type": "object",
+    "required": [
+     "profile",
+     "as_of",
+     "pharmacy_canton"
+    ],
+    "title": "AssessRequest"
+   },
+   "AssessResult": {
+    "properties": {
+     "vaccines": {
+      "items": {
+       "$ref": "#/components/schemas/VaccineAssessment"
+      },
+      "type": "array",
+      "title": "Vaccines"
+     },
+     "questions": {
+      "items": {
+       "$ref": "#/components/schemas/FollowUpQuestion"
+      },
+      "type": "array",
+      "title": "Questions"
+     },
+     "conflicts": {
+      "items": {
+       "$ref": "#/components/schemas/Conflict"
+      },
+      "type": "array",
+      "title": "Conflicts"
+     },
+     "citations": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/Citation"
+      },
+      "type": "object",
+      "title": "Citations"
+     },
+     "snapshot_id": {
+      "type": "string",
+      "title": "Snapshot Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "vaccines",
+     "questions",
+     "conflicts",
+     "citations",
+     "snapshot_id"
+    ],
+    "title": "AssessResult"
+   },
+   "Body_extract_api_booklet_extract_post": {
+    "properties": {
+     "images": {
+      "items": {
+       "type": "string",
+       "format": "binary",
+       "contentMediaType": "application/octet-stream"
+      },
+      "type": "array",
+      "title": "Images"
+     }
+    },
+    "type": "object",
+    "required": [
+     "images"
+    ],
+    "title": "Body_extract_api_booklet_extract_post"
+   },
+   "CalcStep": {
+    "properties": {
+     "step": {
+      "type": "string",
+      "title": "Step"
+     },
+     "value": {
+      "type": "string",
+      "title": "Value"
+     },
+     "rule_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rule Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "step",
+     "value"
+    ],
+    "title": "CalcStep",
+    "description": "One line of the \"Show calculation\" trace."
+   },
+   "ChangeDetail": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "diff": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Diff"
+     },
+     "summary": {
+      "type": "string",
+      "title": "Summary"
+     },
+     "impact": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Impact"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "diff",
+     "summary",
+     "impact"
+    ],
+    "title": "ChangeDetail"
+   },
+   "CheckResult": {
+    "properties": {
+     "changed": {
+      "type": "boolean",
+      "title": "Changed"
+     },
+     "change_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Change Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "changed"
+    ],
+    "title": "CheckResult"
+   },
+   "Citation": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "doc": {
+      "type": "string",
+      "title": "Doc"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     },
+     "version": {
+      "type": "string",
+      "title": "Version"
+     },
+     "date": {
+      "type": "string",
+      "title": "Date"
+     },
+     "page": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Page"
+     },
+     "section": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Section"
+     },
+     "quote": {
+      "type": "string",
+      "title": "Quote"
+     },
+     "url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Url"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "doc",
+     "version",
+     "date",
+     "quote"
+    ],
+    "title": "Citation",
+    "description": "An exact passage: document, version, date, location and the quote itself."
+   },
+   "Conflict": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "vaccine": {
+      "$ref": "#/components/schemas/VaccineId"
+     },
+     "sources": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Sources"
+     },
+     "resolution": {
+      "type": "string",
+      "title": "Resolution"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "vaccine",
+     "sources",
+     "resolution"
+    ],
+    "title": "Conflict"
+   },
+   "Coverage": {
+    "type": "string",
+    "enum": [
+     "COVERED",
+     "COVERED_ONLY_WITH_MEDICAL_ORDER",
+     "NOT_COVERED",
+     "UNKNOWN"
+    ],
+    "title": "Coverage",
+    "description": "Basic health insurance (OKP) coverage."
+   },
+   "DatePrecision": {
+    "type": "string",
+    "enum": [
+     "day",
+     "month",
+     "year"
+    ],
+    "title": "DatePrecision"
+   },
+   "DoctorReason": {
+    "type": "string",
+    "enum": [
+     "PREGNANCY",
+     "IMMUNODEFICIENCY",
+     "UNKNOWN_STATUS",
+     "CATCH_UP_BASIC_DTP",
+     "CANTON_EXCLUSION_AUTOIMMUNE",
+     "ANAPHYLAXIS_HISTORY",
+     "CANTON_NOT_ALLOWED",
+     "SOURCE_CONFLICT"
+    ],
+    "title": "DoctorReason"
+   },
+   "Evidence": {
+    "type": "string",
+    "enum": [
+     "documented",
+     "self_reported",
+     "transcribed"
+    ],
+    "title": "Evidence"
+   },
+   "ExplainerResult": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "audio_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Audio Url"
+     },
+     "snapshot_id": {
+      "type": "string",
+      "title": "Snapshot Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "text",
+     "snapshot_id"
+    ],
+    "title": "ExplainerResult"
+   },
+   "ExtractResult": {
+    "properties": {
+     "entries": {
+      "items": {
+       "$ref": "#/components/schemas/VaccinationRecord"
+      },
+      "type": "array",
+      "title": "Entries"
+     },
+     "warnings": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Warnings",
+      "default": []
+     },
+     "snapshot_id": {
+      "type": "string",
+      "title": "Snapshot Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "entries",
+     "snapshot_id"
+    ],
+    "title": "ExtractResult"
+   },
+   "FollowUpQuestion": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "fact": {
+      "type": "string",
+      "title": "Fact"
+     },
+     "priority": {
+      "type": "integer",
+      "title": "Priority"
+     },
+     "vaccines": {
+      "items": {
+       "$ref": "#/components/schemas/VaccineId"
+      },
+      "type": "array",
+      "title": "Vaccines",
+      "default": []
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "fact",
+     "priority"
+    ],
+    "title": "FollowUpQuestion",
+    "description": "A question asked only if its answer changes the result."
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "Health": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "const": "ok",
+      "title": "Status"
+     },
+     "db": {
+      "type": "string",
+      "enum": [
+       "ok",
+       "unconfigured",
+       "error"
+      ],
+      "title": "Db"
+     },
+     "vector": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vector"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status",
+     "db",
+     "vector"
+    ],
+    "title": "Health"
+   },
+   "Lang": {
+    "type": "string",
+    "enum": [
+     "de",
+     "fr",
+     "it",
+     "rm",
+     "en"
+    ],
+    "title": "Lang"
+   },
+   "Permission": {
+    "type": "string",
+    "enum": [
+     "ALLOWED",
+     "ALLOWED_WITH_CONDITIONS",
+     "FOLLOW_UP_ONLY",
+     "NOT_ALLOWED",
+     "CONFLICT",
+     "UNKNOWN"
+    ],
+    "title": "Permission",
+    "description": "May this pharmacy give the vaccine (pharmacy canton decides)."
+   },
+   "Profile": {
+    "properties": {
+     "birth_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Birth Date"
+     },
+     "sex": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "f",
+         "m",
+         "x"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sex"
+     },
+     "residence_canton": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2,
+        "minLength": 2
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Residence Canton"
+     },
+     "conditions": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Conditions",
+      "default": []
+     },
+     "pregnant": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pregnant"
+     }
+    },
+    "type": "object",
+    "required": [
+     "birth_date"
+    ],
+    "title": "Profile"
+   },
+   "SnapshotRef": {
+    "properties": {
+     "snapshot_id": {
+      "type": "string",
+      "title": "Snapshot Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "snapshot_id"
+    ],
+    "title": "SnapshotRef"
+   },
+   "SourceChunk": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "doc": {
+      "type": "string",
+      "title": "Doc"
+     },
+     "version": {
+      "type": "string",
+      "title": "Version"
+     },
+     "date": {
+      "type": "string",
+      "title": "Date"
+     },
+     "page": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Page"
+     },
+     "section": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Section"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "doc",
+     "version",
+     "date",
+     "text"
+    ],
+    "title": "SourceChunk"
+   },
+   "SourceInfo": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "version": {
+      "type": "string",
+      "title": "Version"
+     },
+     "date": {
+      "type": "string",
+      "title": "Date"
+     },
+     "last_checked_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Checked At"
+     },
+     "badge": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Badge"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "title",
+     "version",
+     "date"
+    ],
+    "title": "SourceInfo"
+   },
+   "VaccinationRecord": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "antigens": {
+      "items": {
+       "$ref": "#/components/schemas/VaccineId"
+      },
+      "type": "array",
+      "title": "Antigens"
+     },
+     "product_raw": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Product Raw"
+     },
+     "date_raw": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Raw"
+     },
+     "date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date"
+     },
+     "date_precision": {
+      "$ref": "#/components/schemas/DatePrecision",
+      "default": "day"
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "label",
+       "handwritten",
+       "manual"
+      ],
+      "title": "Source",
+      "default": "manual"
+     },
+     "evidence": {
+      "$ref": "#/components/schemas/Evidence",
+      "default": "documented"
+     },
+     "confidence": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Confidence",
+      "default": 1.0
+     },
+     "page": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Page"
+     },
+     "bbox": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "number"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bbox"
+     },
+     "flags": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Flags",
+      "default": []
+     },
+     "confirmed_by_user": {
+      "type": "boolean",
+      "title": "Confirmed By User",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "antigens"
+    ],
+    "title": "VaccinationRecord",
+    "description": "One dose, read from a booklet or entered by hand."
+   },
+   "VaccinationStatus": {
+    "type": "string",
+    "enum": [
+     "UP_TO_DATE",
+     "BOOSTER_DUE",
+     "CATCH_UP_NEEDED",
+     "SERIES_IN_PROGRESS",
+     "NOT_INDICATED",
+     "INFO_MISSING",
+     "UNREADABLE_ENTRY"
+    ],
+    "title": "VaccinationStatus"
+   },
+   "VaccineAssessment": {
+    "properties": {
+     "vaccine": {
+      "$ref": "#/components/schemas/VaccineId"
+     },
+     "status": {
+      "$ref": "#/components/schemas/VaccinationStatus"
+     },
+     "due_date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due Date"
+     },
+     "permission": {
+      "$ref": "#/components/schemas/Permission"
+     },
+     "coverage": {
+      "$ref": "#/components/schemas/Coverage"
+     },
+     "doctor_required": {
+      "type": "boolean",
+      "title": "Doctor Required"
+     },
+     "doctor_reasons": {
+      "items": {
+       "$ref": "#/components/schemas/DoctorReason"
+      },
+      "type": "array",
+      "title": "Doctor Reasons",
+      "default": []
+     },
+     "reasons": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Reasons",
+      "default": []
+     },
+     "rule_ids": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Rule Ids",
+      "default": []
+     },
+     "calculation": {
+      "items": {
+       "$ref": "#/components/schemas/CalcStep"
+      },
+      "type": "array",
+      "title": "Calculation",
+      "default": []
+     },
+     "citations": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Citations",
+      "default": []
+     },
+     "conflicts": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Conflicts",
+      "default": []
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "vaccine",
+     "status",
+     "permission",
+     "coverage",
+     "doctor_required"
+    ],
+    "title": "VaccineAssessment"
+   },
+   "VaccineId": {
+    "type": "string",
+    "enum": [
+     "influenza",
+     "covid19",
+     "tbe",
+     "zoster",
+     "dtp",
+     "pneumococcal",
+     "men_acwy",
+     "men_b",
+     "rsv",
+     "mmr",
+     "hepb",
+     "hepa",
+     "hpv"
+    ],
+    "title": "VaccineId"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   }
+  }
+ }
+}
