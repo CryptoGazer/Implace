@@ -246,6 +246,15 @@
       "birth_date_conflict": "Veuillez saisir vous-même la date de naissance.",
       "birth_date_unclear": "Veuillez saisir vous-même la date de naissance.",
       "duplicates_merged": "Photo {n} : page en double – fusionnée."
-    }
+    },
+    "text": {
+      "off": "La lecture du texte n’est pas encore disponible.",
+      "nothing": "Aucun vaccin reconnu – un par ligne, avec la date.",
+      "tooLong": "4000 caractères au maximum.",
+      "failed": "Le texte n’a pas pu être lu (erreur {status}).",
+      "skip": "Passer"
+    },
+    "birthFromBooklet": "Lu dans le carnet : {date} – veuillez vérifier.",
+    "confirm": "Confirmer"
   }
 }

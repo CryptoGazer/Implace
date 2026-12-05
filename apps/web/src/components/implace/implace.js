@@ -2,7 +2,8 @@
 /* eslint-disable */
 // Implace design system: the reference bundle from docs/design/implace/bundle.js, ported to an ES
 // module (React from the app, exports instead of window.Implace). Changes to the reference:
-// BookletDrop takes several photos (onFiles); Clarify shows `extra` under the current question.
+// BookletDrop takes several photos (onFiles); Clarify shows `extra` under the current question;
+// BookletText's reading line is a <div>, since it holds Thinking's <div> (a <p> cannot).
 // Types: implace.d.ts.
 import * as React from "react";
   // src/util.js
@@ -156,32 +157,58 @@ void main(){
   vec3 col = uMid; float a = 0.0;
 
   if (uVariant < 0.5) {
-    // A — fog of condensate droplets: sparse, airy, each droplet jumps on its own nervous tick
+    // A — fog of condensate droplets: sparse, airy, each droplet jumps on its own nervous tick.
+    // Two grids: fine dust (4.5 px) and large droplets (13.5 px, three dust cells). The denser it
+    // gets, the more the dust gathers into large droplets, so step 5 reads as heavy condensate
+    // and never as a field of pixels. Droplets stay inside their cell, so none is cut square.
     if (uv.y > level + 0.3) { gl_FragColor = vec4(0.0); return; }
-    float cellPx = 4.0 * uPx;
-    vec2 gp = frag / cellPx;
+    float bigPx = 13.5 * uPx;
+    vec2 bcell = floor(frag / bigPx);
+    vec2 buv = (bcell + 0.5) * bigPx / uRes;
+    vec2 p = vec2(buv.x * asp, buv.y) * 1.4 + uSeed;
+    float tt = uTime * 0.3 + drv * 0.25;
+    float qn = fbm(p + vec2(tt * 0.12, -tt * 0.07));
+    float f = fbm(p * 1.7 + 2.0 * qn + vec2(-tt * 0.05, tt * 0.09));
+    float edge = level + (noise(vec2(buv.x * asp * 3.0, tt * 0.4)) - 0.5) * 0.16 + (f - 0.5) * 0.12;
+    float body = 1.0 - smoothstep(edge - 0.32, edge + 0.03, buv.y);
+    float ink = body * (0.35 + 0.65 * smoothstep(0.25, 0.75, f));
+    // dust thins out as it gathers into droplets
+    float dustAmt = amount < 0.42 ? amount : mix(0.42, 0.2, smoothstep(0.42, 0.92, amount));
+    float bigAmt = smoothstep(0.3, 0.95, amount);
+    float deep = 0.35 + 0.65 * uDensity;
+
+    // fine dust
+    float fPx = bigPx / 3.0;
+    vec2 gp = frag / fPx;
     vec2 cell = floor(gp);
     vec2 fr = fract(gp) - 0.5;
     float h0 = hash(cell + uSeed);
     float tick = mod(floor(drv * (1.2 + 2.6 * uDensity) + h0 * 17.0), 997.0);
-    vec2 jit = (vec2(hash(cell + tick * 1.37), hash(cell + tick * 2.11 + 3.1)) - 0.5) * 0.55;
     float hr = hash(cell + tick * 0.73 + 5.7);
-    float rad = 0.15 + 0.22 * hr * hr + 0.14 * step(0.965, hr);
-    vec2 cuv = (cell + 0.5 + jit) * cellPx / uRes;
-    vec2 p = vec2(cuv.x * asp, cuv.y) * 1.4 + uSeed;
-    float tt = uTime * 0.3 + drv * 0.25;
-    float qn = fbm(p + vec2(tt * 0.12, -tt * 0.07));
-    float f = fbm(p * 1.7 + 2.0 * qn + vec2(-tt * 0.05, tt * 0.09));
-    float edge = level + (noise(vec2(cuv.x * asp * 3.0, tt * 0.4)) - 0.5) * 0.16 + (f - 0.5) * 0.12;
-    float body = 1.0 - smoothstep(edge - 0.32, edge + 0.03, cuv.y);
-    float ink = body * (0.35 + 0.65 * smoothstep(0.25, 0.75, f));
-    float prob = ink * ink * (0.08 + 0.6 * amount) + body * 0.015 * amount;
+    float rad = 0.22 + 0.14 * hr * hr;
+    vec2 jit = (vec2(hash(cell + tick * 1.37), hash(cell + tick * 2.11 + 3.1)) - 0.5) * 2.0 * (0.48 - rad);
+    float prob = ink * ink * (0.08 + 0.6 * dustAmt) + body * 0.015 * dustAmt;
     float on = step(hash(cell + tick * 3.3 + 9.2), prob);
-    float d = length(fr - jit);
-    float drop = on * (1.0 - smoothstep(rad - 0.07, rad + 0.05, d));
-    a = drop * (0.55 + 0.4 * ink);
-    col = mix(uMid, uDeep, step(0.72, hash(cell + 4.4)) * (0.35 + 0.65 * uDensity));
-    col = mix(uFog, col, 0.55 + 0.45 * ink);
+    float d = length(fr - jit) * fPx;
+    float aF = on * (1.0 - smoothstep(rad * fPx - 0.6, rad * fPx + 0.6, d)) * (0.55 + 0.4 * ink);
+    vec3 cF = mix(uFog, mix(uMid, uDeep, step(0.72, hash(cell + 4.4)) * deep), 0.55 + 0.45 * ink);
+
+    // large droplets: a lens — slightly lighter middle, denser rim
+    float b0 = hash(bcell + uSeed + 31.0);
+    float btick = mod(floor(drv * (0.8 + 1.9 * uDensity) + b0 * 13.0), 997.0);
+    float bhr = hash(bcell + btick * 0.61 + 2.3);
+    float brad = 0.13 + 0.27 * bhr * bhr;
+    vec2 bjit = (vec2(hash(bcell + btick * 1.91 + 7.0), hash(bcell + btick * 2.73 + 1.7)) - 0.5) * 2.0 * (0.48 - brad);
+    float bprob = (ink * ink * 0.75 + body * 0.03) * bigAmt;
+    float bon = step(hash(bcell + btick * 3.7 + 4.1), bprob);
+    float bd = length(frag / bigPx - bcell - 0.5 - bjit) * bigPx;
+    float br = brad * bigPx;
+    float lens = 0.82 + 0.18 * smoothstep(0.25 * br, br, bd);
+    float aB = bon * (1.0 - smoothstep(br - 0.7, br + 0.7, bd)) * (0.5 + 0.42 * ink) * lens;
+    vec3 cB = mix(uFog, mix(uMid, uDeep, step(0.62, hash(bcell + 8.8)) * deep), 0.6 + 0.4 * ink);
+
+    a = aB + aF * (1.0 - aB);
+    col = a > 0.0 ? (cB * aB + cF * aF * (1.0 - aB)) / a : uMid;
   }
   gl_FragColor = vec4(col * a, a);
 }`;
@@ -381,7 +408,7 @@ void main(){
     let pxScale = 1;
     const size = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      pxScale = 0.7 * dpr;
+      pxScale = Math.min(dpr, 1.5);
       const w = Math.max(2, Math.round(canvas.clientWidth * pxScale));
       const h = Math.max(2, Math.round(canvas.clientHeight * pxScale));
       if (canvas.width !== w || canvas.height !== h) {
@@ -747,6 +774,37 @@ void main(){
       collapse: "einklappen",
       lang: "Sprache",
       skipIntro: "Klicken zum Überspringen",
+      booklet: {
+        partialHead: "Gelesen, mit Lücken.",
+        failedHead: "Der Impfausweis konnte nicht gelesen werden.",
+        dateHead: "Geburtsdatum bitte selbst eingeben",
+        photo: {
+          photo_small: (n) => `Foto ${n}: zu klein – einzelne Zeilen fehlen vielleicht.`,
+          photo_blurry: (n) => `Foto ${n}: unscharf – einzelne Zeilen fehlen vielleicht.`,
+          photo_dark: (n) => `Foto ${n}: zu dunkel – einzelne Zeilen fehlen vielleicht.`,
+          page_unreadable: (n) => `Foto ${n}: nicht lesbar – die übrigen Fotos sind gelesen.`,
+          not_an_image: (n) => `Datei ${n} ist kein Bild.`
+        },
+        reason: {
+          no_entries: "Auf den Fotos sind keine Impfeinträge zu finden.",
+          too_many_photos: "Höchstens 12 Fotos pro Ausweis.",
+          service_unavailable: "Das Einlesen ist gerade nicht verfügbar.",
+          all_unreadable: "Keines der Fotos ist lesbar.",
+          birth_date_conflict: "Im Ausweis stehen zwei verschiedene Daten.",
+          birth_date_unclear: "Das Datum im Ausweis ist nicht eindeutig."
+        },
+        retake: "Neu aufnehmen",
+        typeMissing: "Fehlende Impfungen eintippen",
+        type: "Impfungen eintippen",
+        otherPhoto: "Anderes Foto",
+        continueRead: "Mit dem Gelesenen weiter",
+        toDate: "Weiter zum Geburtsdatum",
+        textHint: "Impfungen aus dem Ausweis eintippen – eine pro Zeile, Datum so genau wie bekannt.",
+        textPlaceholder: "Tetanus/Diphtherie 03.2015 · Gürtelrose 2023, 2 Dosen · Grippe Okt. 2025",
+        textSend: "Senden (Ctrl/⌘ + Enter)",
+        textKeys: "Enter – neue Zeile · Ctrl/⌘ + Enter – senden",
+        textReading: "Eingaben werden gelesen …"
+      },
       quote: ["„", "“"]
     },
     fr: {
@@ -790,6 +848,37 @@ void main(){
       collapse: "replier",
       lang: "Langue",
       skipIntro: "Cliquez pour passer",
+      booklet: {
+        partialHead: "Lu, avec des lacunes.",
+        failedHead: "Le carnet de vaccination n’a pas pu être lu.",
+        dateHead: "Veuillez saisir vous-même la date de naissance",
+        photo: {
+          photo_small: (n) => `Photo ${n} : trop petite – des lignes manquent peut-être.`,
+          photo_blurry: (n) => `Photo ${n} : floue – des lignes manquent peut-être.`,
+          photo_dark: (n) => `Photo ${n} : trop sombre – des lignes manquent peut-être.`,
+          page_unreadable: (n) => `Photo ${n} : illisible – les autres photos ont été lues.`,
+          not_an_image: (n) => `Le fichier ${n} n’est pas une image.`
+        },
+        reason: {
+          no_entries: "Aucune vaccination ne figure sur les photos.",
+          too_many_photos: "12 photos au maximum par carnet.",
+          service_unavailable: "La lecture n’est pas disponible pour le moment.",
+          all_unreadable: "Aucune des photos n’est lisible.",
+          birth_date_conflict: "Le carnet indique deux dates différentes.",
+          birth_date_unclear: "La date dans le carnet n’est pas claire."
+        },
+        retake: "Reprendre la photo",
+        typeMissing: "Saisir les vaccins manquants",
+        type: "Saisir les vaccins",
+        otherPhoto: "Autre photo",
+        continueRead: "Continuer avec ce qui a été lu",
+        toDate: "Continuer vers la date de naissance",
+        textHint: "Saisissez les vaccins du carnet – un par ligne, date aussi précise que connue.",
+        textPlaceholder: "Tétanos/diphtérie 03.2015 · Zona 2023, 2 doses · Grippe oct. 2025",
+        textSend: "Envoyer (Ctrl/⌘ + Entrée)",
+        textKeys: "Entrée – nouvelle ligne · Ctrl/⌘ + Entrée – envoyer",
+        textReading: "Lecture de la saisie …"
+      },
       quote: ["« ", " »"]
     },
     en: {
@@ -833,6 +922,37 @@ void main(){
       collapse: "collapse",
       lang: "Language",
       skipIntro: "Click to skip",
+      booklet: {
+        partialHead: "Read, with gaps.",
+        failedHead: "The vaccination booklet could not be read.",
+        dateHead: "Please enter the date of birth yourself",
+        photo: {
+          photo_small: (n) => `Photo ${n}: too small – some lines may be missing.`,
+          photo_blurry: (n) => `Photo ${n}: blurry – some lines may be missing.`,
+          photo_dark: (n) => `Photo ${n}: too dark – some lines may be missing.`,
+          page_unreadable: (n) => `Photo ${n}: unreadable – the other photos were read.`,
+          not_an_image: (n) => `File ${n} is not an image.`
+        },
+        reason: {
+          no_entries: "No vaccination entries were found in the photos.",
+          too_many_photos: "12 photos at most per booklet.",
+          service_unavailable: "Reading is not available right now.",
+          all_unreadable: "None of the photos is readable.",
+          birth_date_conflict: "The booklet shows two different dates.",
+          birth_date_unclear: "The date in the booklet is unclear."
+        },
+        retake: "Retake",
+        typeMissing: "Type the missing vaccinations",
+        type: "Type the vaccinations",
+        otherPhoto: "Another photo",
+        continueRead: "Continue with what was read",
+        toDate: "Continue to date of birth",
+        textHint: "Type the vaccinations from the booklet – one per line, date as precise as known.",
+        textPlaceholder: "Tetanus/diphtheria 03.2015 · Shingles 2023, 2 doses · Flu Oct 2025",
+        textSend: "Send (Ctrl/⌘ + Enter)",
+        textKeys: "Enter – new line · Ctrl/⌘ + Enter – send",
+        textReading: "Reading your entries …"
+      },
       quote: ["“", "”"]
     }
   };
@@ -1713,6 +1833,105 @@ void main(){
     );
   }
 
+  // src/Booklet.jsx
+  var PHOTO_SOFT = ["photo_small", "photo_blurry", "photo_dark"];
+  var PHOTO_HARD = ["page_unreadable", "not_an_image"];
+  var WHOLE = ["no_entries", "too_many_photos", "service_unavailable"];
+  var DATE = ["birth_date_conflict", "birth_date_unclear"];
+  function readWarnings(warnings = [], photos) {
+    const perPhoto = {};
+    const flags = [];
+    warnings.forEach((w) => {
+      const [code, n] = String(w).split(":");
+      if (n) (perPhoto[n] = perPhoto[n] || []).push(code);
+      else flags.push(code);
+    });
+    const numbers = Object.keys(perPhoto).map(Number).sort((a, b) => a - b);
+    const hardPhotos = numbers.filter((n) => perPhoto[n].some((c) => PHOTO_HARD.includes(c)));
+    const allUnreadable = photos != null && photos > 0 && hardPhotos.length >= photos;
+    const whole = flags.filter((f) => WHOLE.includes(f));
+    const failed = whole.length > 0 || allUnreadable;
+    const date = flags.find((f) => DATE.includes(f)) || null;
+    const lines = numbers.map((n) => {
+      const codes = perPhoto[n];
+      const code = codes.find((c) => PHOTO_HARD.includes(c)) || codes.find((c) => PHOTO_SOFT.includes(c)) || codes[0];
+      return { n, code, hard: PHOTO_HARD.includes(code) };
+    });
+    return { failed, whole, allUnreadable, lines, date };
+  }
+  function BookletNotice({ lang = "de", warnings = [], photos, onRetake, onType, onOtherPhoto, onSkip, onContinue }) {
+    const s = t(lang).booklet;
+    const st = t(lang);
+    const r = readWarnings(warnings, photos);
+    const go = onContinue || onSkip;
+    const lineText = (l) => s.photo[l.code] ? s.photo[l.code](l.n) : `${l.code} ${l.n}`;
+    return /* @__PURE__ */ React.createElement("section", { className: "im-notice im-step-in", lang, "aria-live": "polite" }, r.failed ? /* @__PURE__ */ React.createElement("div", { className: "im-notice-block" }, /* @__PURE__ */ React.createElement("p", { className: "im-notice-h heading" }, /* @__PURE__ */ React.createElement(Icon, { name: "missing", size: 16, className: "is-hard" }), s.failedHead), /* @__PURE__ */ React.createElement("ul", { className: "im-notice-list body" }, r.whole.map((c) => /* @__PURE__ */ React.createElement("li", { key: c, className: "im-notice-item" }, s.reason[c] || c)), r.allUnreadable && !r.whole.length && /* @__PURE__ */ React.createElement("li", { className: "im-notice-item" }, s.reason.all_unreadable), !r.whole.length && r.lines.map((l) => /* @__PURE__ */ React.createElement("li", { key: l.n, className: "im-notice-item" }, lineText(l)))), /* @__PURE__ */ React.createElement("div", { className: "im-notice-actions" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-tile control is-primary", onClick: () => onType && onType() }, s.type), /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-textbtn control", onClick: () => onOtherPhoto && onOtherPhoto() }, s.otherPhoto), /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-textbtn control", onClick: () => onSkip && onSkip() }, st.skip))) : r.lines.length > 0 ? /* @__PURE__ */ React.createElement("div", { className: "im-notice-block" }, /* @__PURE__ */ React.createElement("p", { className: "im-notice-h heading" }, s.partialHead), /* @__PURE__ */ React.createElement("ul", { className: "im-notice-list" }, r.lines.map((l) => /* @__PURE__ */ React.createElement("li", { key: l.n, className: "im-notice-item" }, /* @__PURE__ */ React.createElement(Icon, { name: l.hard ? "missing" : "illegible", size: 16, className: l.hard ? "is-hard" : void 0 }), /* @__PURE__ */ React.createElement("span", { className: "im-notice-text body" }, lineText(l)), /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-textbtn control", onClick: () => onRetake && onRetake(l.n) }, s.retake)))), /* @__PURE__ */ React.createElement("div", { className: "im-notice-actions" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-tile control", onClick: () => onType && onType() }, s.typeMissing), !r.date && go && /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-textbtn control", onClick: () => go() }, s.continueRead))) : null, r.date && !r.failed && /* @__PURE__ */ React.createElement("div", { className: "im-notice-block" }, /* @__PURE__ */ React.createElement("p", { className: "im-notice-h heading" }, /* @__PURE__ */ React.createElement(Icon, { name: "missing", size: 16 }), s.dateHead), /* @__PURE__ */ React.createElement("p", { className: "im-notice-item body" }, s.reason[r.date]), /* @__PURE__ */ React.createElement("div", { className: "im-notice-actions" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-tile control is-primary", onClick: () => go && go() }, s.toDate))));
+  }
+  function BookletText({ lang = "de", value, defaultValue = "", onChange, onSubmit, reading = false, error = null, placeholder, autoFocus = false }) {
+    const s = t(lang).booklet;
+    const [inner, setInner] = useState(defaultValue);
+    const v = value != null ? value : inner;
+    const [pressed, setPressed] = useState(false);
+    const ta = useRef(null);
+    const tm = useRef(0);
+    const rm = useReducedMotion();
+    useLayoutEffect(() => {
+      const el = ta.current;
+      if (!el) return;
+      el.style.height = "auto";
+      el.style.height = el.scrollHeight + "px";
+    }, [v, lang]);
+    useEffect(() => {
+      if (autoFocus && ta.current) ta.current.focus({ preventScroll: true });
+      return () => clearTimeout(tm.current);
+    }, []);
+    const set = (x) => {
+      if (value == null) setInner(x);
+      onChange && onChange(x);
+    };
+    const submit = () => {
+      const text = v.trim();
+      if (!text || reading) return;
+      setPressed(true);
+      clearTimeout(tm.current);
+      tm.current = setTimeout(() => setPressed(false), rm ? 0 : 320);
+      onSubmit && onSubmit(text);
+    };
+    const empty = !v.trim();
+    return /* @__PURE__ */ React.createElement("div", { className: "im-btext-wrap", lang }, error ? /* @__PURE__ */ React.createElement("p", { className: "im-btext-msg is-error body-sm", role: "alert" }, /* @__PURE__ */ React.createElement(Icon, { name: "missing", size: 16, className: "is-hard" }), error) : reading ? /* @__PURE__ */ React.createElement("div", { className: "im-btext-msg body-sm", role: "status" }, /* @__PURE__ */ React.createElement(Thinking, { lang, className: "is-small" }), s.textReading) : /* @__PURE__ */ React.createElement("p", { className: "im-btext-msg body-sm" }, s.textHint), /* @__PURE__ */ React.createElement(
+      "form",
+      {
+        className: cx("im-field", "im-btext", reading && "is-reading"),
+        onSubmit: (e) => {
+          e.preventDefault();
+          submit();
+        }
+      },
+      /* @__PURE__ */ React.createElement(
+        "textarea",
+        {
+          ref: ta,
+          className: "im-field-input im-btext-input body",
+          rows: 3,
+          value: v,
+          readOnly: reading,
+          "aria-busy": reading || void 0,
+          "aria-invalid": error ? true : void 0,
+          placeholder: placeholder || s.textPlaceholder,
+          "aria-label": s.textHint,
+          onChange: (e) => set(e.target.value),
+          onKeyDown: (e) => {
+            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+              e.preventDefault();
+              submit();
+            }
+          }
+        }
+      ),
+      /* @__PURE__ */ React.createElement("div", { className: "im-field-actions" }, /* @__PURE__ */ React.createElement("button", { type: "submit", className: cx("im-iconbtn", "im-send", (empty || reading) && "is-empty"), "aria-label": s.textSend, disabled: empty || reading }, /* @__PURE__ */ React.createElement(SendSyringe, { pressed: pressed || reading })))
+    ), /* @__PURE__ */ React.createElement("p", { className: "im-btext-keys caption" }, s.textKeys));
+  }
+
   // src/Clarify.jsx
   function Clarify({ lang = "de", history = [], question, options = [], extra, onAnswer, height = 440, anchor = 0.52, hotkeys = true, reducedMotion }) {
     const rm = useReducedMotion(reducedMotion);
@@ -2362,6 +2581,9 @@ void main(){
     LangSwitch,
     QueryField,
     BookletDrop,
+    BookletNotice,
+    BookletText,
+    readWarnings,
     DateWheel,
     Thinking,
     Clarify,

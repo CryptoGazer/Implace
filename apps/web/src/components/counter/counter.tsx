@@ -6,10 +6,13 @@ import { useRef, useState } from "react";
 import {
   Answer,
   BookletDrop,
+  BookletNotice,
+  BookletText,
   Clarify,
   DateWheel,
   LangSwitch,
   QueryField,
+  readWarnings,
   Splash,
   Texture,
   TEXTURE_STEPS,
@@ -20,6 +23,7 @@ import {
 import { useLocaleSwitch } from "@/components/locale-provider";
 import {
   ApiError,
+  bookletText,
   decide,
   demoBooklet,
   extractBooklet,
@@ -34,7 +38,16 @@ import {
 
 import { CantonSwitch } from "./canton-switch";
 import { useDictation } from "./dictation";
-import { needsCheck, recordLabel, source, summary, swissDate, vaccineCard, warningText } from "./present";
+import {
+  needsCheck,
+  noticeCodes,
+  recordLabel,
+  source,
+  summary,
+  swissDate,
+  vaccineCard,
+  warningText,
+} from "./present";
 
 /**
  * The counter, step by step (design system Implace, docs/design/implace/README.md):
@@ -80,11 +93,25 @@ export function Counter() {
   const [problem, setProblem] = useState<Problem | null>(null);
   const [absorb, setAbsorb] = useState(0);
   const [showRecords, setShowRecords] = useState(false);
+  // Step 1.5 when the booklet was not (fully) read: the design's BookletNotice, then BookletText.
+  const [notice, setNotice] = useState<string[] | null>(null);
+  const [typingOpen, setTypingOpen] = useState(false);
+  const [typing, setTyping] = useState(false);
+  const [typeError, setTypeError] = useState<string | null>(null);
+  // A birth date read from the booklet waits for the pharmacist's confirmation.
+  const [pendingBirth, setPendingBirth] = useState<BirthDate | null>(null);
+  const [photoCount, setPhotoCount] = useState(0);
 
-  // Late answers of an earlier person or question are dropped: every reset starts a new session.
+  // Late answers of an earlier person or question are dropped: every reset starts a new session,
+  // and every request and timer carries the session it was started in.
   const session = useRef(0);
   const parsing = useRef<Promise<ParseResult> | null>(null);
   const documents = useRef<Promise<AskResult> | null>(null);
+  const birthTimer = useRef<number | undefined>(undefined);
+  // The photos of this booklet, in upload order, so one of them can be retaken (in memory only).
+  const photos = useRef<File[]>([]);
+  const retakeAt = useRef(0);
+  const retakeInput = useRef<HTMLInputElement>(null);
 
   const dictation = useDictation(lang, setText);
   const records = booklet?.entries ?? [];
@@ -141,8 +168,14 @@ export function Counter() {
   };
 
   /** Steps 3 → 4/5: the plan from the parse decides what runs; the engine answers at once. */
-  const run = async (q: string, born: string | null, given: Record<string, boolean>, skip: string[]) => {
-    const s = session.current;
+  const run = async (
+    q: string,
+    born: string | null,
+    given: Record<string, boolean>,
+    skip: string[],
+    s: number = session.current,
+  ) => {
+    if (s !== session.current) return; // started for a person who has been reset since
     setStep("3");
     setProblem(null);
     try {
@@ -173,8 +206,16 @@ export function Counter() {
 
   const reset = () => {
     session.current += 1;
+    window.clearTimeout(birthTimer.current);
     parsing.current = null;
     documents.current = null;
+    photos.current = [];
+    setPhotoCount(0);
+    setNotice(null);
+    setTypingOpen(false);
+    setTyping(false);
+    setTypeError(null);
+    setPendingBirth(null);
     setQuestion("");
     setText("");
     setParsed(null);
@@ -238,23 +279,90 @@ export function Counter() {
     }
   };
 
-  const takeBooklet = (read: ExtractResult) => {
+  /** A birth date the reader was unsure of is not taken: the pharmacist enters it (design). */
+  const dateUnclear = (read: ExtractResult) => read.warnings.some((w) => w.startsWith("birth_date_"));
+  const withoutUnclearDate = (read: ExtractResult): ExtractResult =>
+    dateUnclear(read) ? { ...read, birth_date: null } : read;
+
+  /** Anything the reader could not do stops at BookletNotice; a clean reading goes straight on. */
+  const takeBooklet = (read: ExtractResult, count: number) => {
     setBooklet(read);
-    if (read.entries.length === 0) return; // stay on the drop zone: another photo, or skip
+    const codes = noticeCodes(read, count);
+    const r = readWarnings(codes, count);
+    if (r.failed || r.lines.length > 0 || r.date) return setNotice(codes);
     void afterBooklet(read);
   };
 
   const readPhotos = async (files: File[]) => {
     const s = session.current;
+    photos.current = files;
+    setPhotoCount(files.length);
+    setNotice(null);
     setReading(true);
     setProblem(null);
     try {
       const { data } = await extractBooklet(files);
-      if (s === session.current) takeBooklet(data);
+      if (s === session.current) takeBooklet(data, files.length);
     } catch (e) {
-      if (s === session.current) fail(e, () => void readPhotos(files));
+      if (s !== session.current) return;
+      // The reader is off: the notice offers typing the vaccinations instead.
+      if (e instanceof ApiError && e.status === 503) setNotice(["service_unavailable"]);
+      else fail(e, () => void readPhotos(files));
     } finally {
       if (s === session.current) setReading(false);
+    }
+  };
+
+  /** "Neu aufnehmen": photo n (1-based) is replaced, the others stay, all are read again. */
+  const retake = (file: File | undefined) => {
+    if (!file) return;
+    const list = [...photos.current];
+    list[retakeAt.current - 1] = file;
+    void readPhotos(list);
+  };
+
+  /** Go on with what was read ("Mit dem Gelesenen weiter", "Weiter zum Geburtsdatum"). */
+  const continueRead = () => {
+    setNotice(null);
+    setTypingOpen(false);
+    void afterBooklet(booklet && booklet.entries.length > 0 ? withoutUnclearDate(booklet) : null);
+  };
+
+  const skipBooklet = () => {
+    setNotice(null);
+    setTypingOpen(false);
+    setBooklet(null);
+    void afterBooklet(null);
+  };
+
+  /** BookletText: the typed entries join what the photos gave, then the flow goes on as after a scan. */
+  const submitTyped = async (typed: string) => {
+    const s = session.current;
+    setTyping(true);
+    setTypeError(null);
+    try {
+      const { data } = await bookletText(typed, lang);
+      if (s !== session.current) return;
+      if (data.entries.length === 0) return setTypeError(t("counter.text.nothing"));
+      const before = booklet ? withoutUnclearDate(booklet) : null;
+      const merged: ExtractResult = {
+        entries: [...(before?.entries ?? []), ...data.entries],
+        birth_date: before?.birth_date ?? data.birth_date ?? null,
+        birth_date_raw: before?.birth_date_raw ?? data.birth_date_raw ?? null,
+        warnings: [...(before?.warnings ?? []), ...data.warnings],
+        snapshot_id: data.snapshot_id,
+      };
+      setBooklet(merged);
+      setTypingOpen(false);
+      void afterBooklet(merged);
+    } catch (e) {
+      if (s !== session.current) return;
+      if (!(e instanceof ApiError)) setTypeError(t("counter.problem.offline"));
+      else if (e.status === 503) setTypeError(t("counter.text.off"));
+      else if (e.status === 422) setTypeError(t("counter.text.tooLong"));
+      else setTypeError(t("counter.text.failed", { status: e.status }));
+    } finally {
+      if (s === session.current) setTyping(false);
     }
   };
 
@@ -263,18 +371,34 @@ export function Counter() {
     setProblem(null);
     try {
       const { data } = await demoBooklet();
-      if (s === session.current) takeBooklet(data);
+      photos.current = [];
+      setPhotoCount(0);
+      if (s === session.current) takeBooklet(data, 0);
     } catch (e) {
       if (s === session.current) fail(e, () => void loadDemo());
     }
   };
 
+  /** The birth date is set: on to the engine, in the session it was chosen in. */
+  const confirmBirth = (date: BirthDate, delay: number) => {
+    const s = session.current;
+    setPendingBirth(null);
+    setBirth(date.iso);
+    window.clearTimeout(birthTimer.current);
+    birthTimer.current = window.setTimeout(() => void run(question, date.iso, facts, skipped, s), delay);
+  };
+
   const onBirth = (date: BirthDate) => {
     if (step !== "2") return;
-    setBirth(date.iso);
-    // Let the chosen day be seen before the next step.
-    window.setTimeout(() => void run(question, date.iso, facts, skipped), target ? 700 : 350);
+    // Read from the booklet, the wheel spins to it by itself: the pharmacist confirms or corrects.
+    if (target) return setPendingBirth(date);
+    confirmBirth(date, 350); // let the chosen day be seen before the next step
   };
+
+  // The wheel ends 16 years ago by default; a booklet date outside that must not be moved silently.
+  const thisYear = Number(asOf.slice(0, 4));
+  const wheelMax = Math.min(thisYear, Math.max(thisYear - 16, target?.year ?? 0));
+  const wheelMin = Math.min(thisYear - 110, target?.year ?? thisYear);
 
   const current = step === "4" ? open(decision, skipped)[0] : undefined;
 
@@ -353,9 +477,51 @@ export function Counter() {
       {step === "1.5" && (
         <main className="ct-stage" key="s15">
           <p className="ct-asked body">{question}</p>
-          <BookletDrop lang={lang} onFiles={(files) => void readPhotos(files)} onSkip={() => void afterBooklet(null)} reading={reading} />
-          {booklet && booklet.entries.length === 0 && <Notes lines={warnings.map((w) => warningText(w, t))} />}
-          {!reading && (
+          {typingOpen ? (
+            <div className="ct-typed">
+              <BookletText lang={lang} onSubmit={(typed) => void submitTyped(typed)} reading={typing} error={typeError} autoFocus />
+              <p className="body-sm">
+                <button type="button" className="im-textbtn control" onClick={continueRead}>
+                  {t("counter.text.skip")}
+                </button>
+              </p>
+            </div>
+          ) : notice ? (
+            <BookletNotice
+              lang={lang}
+              warnings={notice}
+              photos={photoCount || undefined}
+              onRetake={(n) => {
+                retakeAt.current = n;
+                retakeInput.current?.click();
+              }}
+              onType={() => {
+                setTypeError(null);
+                setTypingOpen(true);
+              }}
+              onOtherPhoto={() => {
+                setNotice(null);
+                setBooklet(null);
+                photos.current = [];
+                setPhotoCount(0);
+              }}
+              onSkip={skipBooklet}
+              onContinue={continueRead}
+            />
+          ) : (
+            <BookletDrop lang={lang} onFiles={(files) => void readPhotos(files)} onSkip={skipBooklet} reading={reading} />
+          )}
+          <input
+            ref={retakeInput}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(e) => {
+              retake(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+          {!reading && !typingOpen && (
             <p className="ct-demo body-sm">
               <button type="button" className="im-textbtn" onClick={() => void loadDemo()}>
                 {t("counter.demo")}
@@ -367,7 +533,23 @@ export function Counter() {
 
       {step === "2" && (
         <main className="ct-stage" key="s2">
-          <DateWheel lang={lang} today={asOf} target={target} onChange={onBirth} autoFocus />
+          <DateWheel
+            lang={lang}
+            today={asOf}
+            target={target}
+            minYear={wheelMin}
+            maxYear={wheelMax}
+            onChange={onBirth}
+            autoFocus
+          />
+          {pendingBirth && (
+            <div className="ct-confirm">
+              <p className="body-sm">{t("counter.birthFromBooklet", { date: swissDate(pendingBirth.iso) })}</p>
+              <button type="button" className="im-tile control is-primary" onClick={() => confirmBirth(pendingBirth, 0)}>
+                {t("counter.confirm")}
+              </button>
+            </div>
+          )}
         </main>
       )}
 
@@ -465,8 +647,8 @@ export function Counter() {
               </button>
               {showRecords && (
                 <ul className="body-sm">
-                  {records.map((r) => (
-                    <li key={r.id}>
+                  {records.map((r, i) => (
+                    <li key={`${i}-${r.id}`}>
                       <span className="ct-rec-date">{r.date ? swissDate(r.date) : (r.date_raw ?? "—")}</span>
                       <span>{recordLabel(r, t)}</span>
                       {needsCheck(r) && <span className="ct-check">{t("assistant.check")}</span>}
@@ -521,7 +703,7 @@ export function Counter() {
   );
 }
 
-/** Reading notes, one line each (until the design's BookletNotice arrives). */
+/** Reading notes under the booklet's records in the answer, one line each. */
 function Notes({ lines }: { lines: string[] }) {
   if (!lines.length) return null;
   return (

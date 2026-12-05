@@ -246,6 +246,15 @@
       "birth_date_conflict": "Geburtsdatum bitte selbst eingeben.",
       "birth_date_unclear": "Geburtsdatum bitte selbst eingeben.",
       "duplicates_merged": "Foto {n}: Seite doppelt – zusammengeführt."
-    }
+    },
+    "text": {
+      "off": "Das Einlesen von Text ist noch nicht verfügbar.",
+      "nothing": "Keine Impfung erkannt – bitte eine pro Zeile, mit Datum.",
+      "tooLong": "Höchstens 4000 Zeichen.",
+      "failed": "Der Text konnte nicht gelesen werden (Fehler {status}).",
+      "skip": "Überspringen"
+    },
+    "birthFromBooklet": "Aus dem Ausweis gelesen: {date} – bitte prüfen.",
+    "confirm": "Bestätigen"
   }
 }

@@ -5,7 +5,7 @@
 import type { useTranslations } from "next-intl";
 
 import type { Source, Status, VaccineCardProps } from "@/components/implace/implace";
-import type { AssessResult, Citation, VaccinationRecord } from "@/lib/api";
+import type { AssessResult, Citation, ExtractResult, VaccinationRecord } from "@/lib/api";
 
 type T = ReturnType<typeof useTranslations>;
 type Vaccine = AssessResult["vaccines"][number];
@@ -142,6 +142,25 @@ const CHECK_BELOW = 0.85;
 export function needsCheck(r: VaccinationRecord): boolean {
   const informative = new Set(["self_reported", "transcribed", "not_tracked"]);
   return r.confidence < CHECK_BELOW || (r.flags ?? []).some((f) => !informative.has(f));
+}
+
+const WHOLE = new Set(["no_entries", "too_many_photos", "service_unavailable"]);
+
+/**
+ * The reader's warnings in the codes the design's BookletNotice knows: a photo that timed out was
+ * not read (page_unreadable); merged duplicate pages are no problem. An empty reading with no
+ * reason of its own says so (no_entries), unless every photo was unreadable.
+ */
+export function noticeCodes(read: ExtractResult, photos: number): string[] {
+  const codes = read.warnings.flatMap((w) => {
+    const [kind, n] = w.split(":");
+    if (kind === "duplicates_merged") return [];
+    return kind === "timeout_page" ? [`page_unreadable:${n}`] : [w];
+  });
+  const hard = new Set(codes.filter((c) => /^(page_unreadable|not_an_image):/.test(c)).map((c) => c.split(":")[1]));
+  const allUnreadable = photos > 0 && hard.size >= photos;
+  if (read.entries.length === 0 && !allUnreadable && !codes.some((c) => WHOLE.has(c))) codes.push("no_entries");
+  return codes;
 }
 
 /** Booklet warning codes ("photo_blurry:2") as sentences; unknown codes are shown as they are. */

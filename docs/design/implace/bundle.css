@@ -125,6 +125,32 @@
 .im-textbtn:hover { color: var(--ink); }
 .im-textbtn:focus-visible { outline: 2px solid var(--glass-ink); outline-offset: 2px; }
 
+/* ---------- step 1.5: reading problems, typing the log ---------- */
+.im-step-in { animation: im-step-in 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes im-step-in { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } }
+.im-notice { box-sizing: border-box; width: 100%; max-width: var(--measure-field); display: flex; flex-direction: column; gap: var(--space-12); }
+.im-notice-block { display: flex; flex-direction: column; gap: var(--space-4); }
+.im-notice-h { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--ink); }
+.im-notice-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.im-notice-item { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: 0; color: var(--ink-soft); }
+.im-notice-text { flex: 1 1 18em; min-width: 0; }
+.im-notice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); padding-top: var(--space-2); }
+.im-icon.is-hard .im-i-unclear { fill: var(--ink); }
+.im-tile.is-primary { background: var(--glass-ink); color: var(--paper); }
+.im-tile.is-primary:hover { background: var(--ink); }
+.im-btext-wrap { box-sizing: border-box; width: 100%; max-width: var(--measure-field); display: flex; flex-direction: column; gap: var(--space-2); }
+.im-btext-msg { display: flex; align-items: center; gap: var(--space-2); min-height: 1.6em; margin: 0; color: var(--ink-muted); }
+.im-btext-msg.is-error { color: var(--ink); }
+.im-btext { align-items: flex-end; }
+.im-btext-input { max-height: calc(1.55em * 8); font-variant-numeric: tabular-nums; }
+.im-btext.is-reading .im-btext-input { color: var(--ink-soft); }
+.im-btext-keys { margin: 0; color: var(--ink-muted); text-align: right; }
+.im-thinking.is-small { height: 16px; gap: 5px; }
+.im-thinking.is-small .im-dot { width: 5px; height: 5px; }
+.im-thinking.is-small .im-dot { animation-name: im-bounce-s; }
+.im-thinking.is-small.is-still .im-dot { animation-name: im-pulse; }
+@keyframes im-bounce-s { 0%, 70%, 100% { transform: translateY(0); } 35% { transform: translateY(-6px); } }
+
 /* ---------- steps 3 and 5: thinking ---------- */
 .im-thinking { display: inline-flex; align-items: flex-end; gap: 10px; height: 30px; }
 .im-dot { width: 10px; height: 10px; border-radius: var(--radius-full); background: var(--glass); animation: im-bounce 1.1s ease-in-out infinite; }
@@ -260,7 +286,7 @@
 @keyframes im-open { from { opacity: 0; transform: translateY(-4px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .im-key, .im-cq.is-current, .im-vcard-details, .im-mic.is-on { animation: none; }
+  .im-key, .im-cq.is-current, .im-vcard-details, .im-mic.is-on, .im-step-in { animation: none; }
   .im-cq, .im-drop, .im-send-plunger { transition-duration: 0.01s; }
   .im-dot { animation: im-pulse 1.4s ease-in-out infinite; }
 }

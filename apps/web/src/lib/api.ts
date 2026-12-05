@@ -42,6 +42,11 @@ export function demoBooklet() {
   return request<ExtractResult>("/api/booklet/demo", { method: "GET" });
 }
 
+/** The vaccinations typed from the booklet, one per line (when its photos were not read). */
+export function bookletText(text: string, lang: string) {
+  return post<ExtractResult>("/api/booklet/text", { text, lang });
+}
+
 /** Today in Zurich as YYYY-MM-DD: every assessment is as of the day it runs. */
 export function today(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Zurich" }).format(new Date());

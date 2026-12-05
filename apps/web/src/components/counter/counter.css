@@ -79,3 +79,11 @@
   margin: 0; padding: var(--space-3) var(--space-4); background: var(--mist); color: var(--ink);
   max-width: min(90vw, var(--measure-field)); font-family: var(--font-text);
 }
+
+/* Step 1.5, typing the booklet (BookletText) with a quiet way on below it. */
+.ct-typed { width: min(100%, var(--measure-field)); display: grid; gap: var(--space-3); }
+.ct-typed > p { margin: 0; }
+
+/* Step 2: a birth date read from the booklet waits for the pharmacist's confirmation. */
+.ct-confirm { display: grid; justify-items: center; gap: var(--space-3); }
+.ct-confirm p { margin: 0; color: var(--ink-soft); }
