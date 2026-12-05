@@ -77,6 +77,9 @@
     "from": "from {date}: {coverage}, without an order"
   },
   "step": {
+    "years": "{n, plural, one {# year} other {# years}}",
+    "plusYears": "+{n, plural, one {# year} other {# years}}",
+    "plusMonths": "+{n, plural, one {# month} other {# months}}",
     "last_dose": "Last dose",
     "dose_1": "1st dose",
     "age_at_last_dose": "Age at last dose",
