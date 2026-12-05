@@ -87,3 +87,4 @@
 /* Step 2: a birth date read from the booklet waits for the pharmacist's confirmation. */
 .ct-confirm { display: grid; justify-items: center; gap: var(--space-3); }
 .ct-confirm p { margin: 0; color: var(--ink-soft); }
+.ct-docs-toggle { justify-self: start; }
