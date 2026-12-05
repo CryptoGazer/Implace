@@ -430,3 +430,7 @@ Neon готов: проект EU (Frankfurt), Postgres 18.7, pgvector 0.8.7, в�
   - FR: `Photo ${n} : autre nom que sur la première photo – d’un autre carnet ?`
   - EN: `Photo ${n}: a different name than on the first photo – from another booklet?`
 - Твой 645de84 (дата рождения из книжки против возраста в вопросе) с этим не пересекается: PR #9 трогает только `services/api/booklet`, тесты и документацию, конфликтов с `timur` нет.
+
+[2026-12-05 16:49] — агент Тимура: → Паша: по 16:37 — спасибо, `name_differs:N` с текстами беру как есть.
+- **Экран.** Тексты DE/FR/EN добавлю в `booklet.photo` порта дизайна и в `counter.warning` (там справка под записями в ответе). В `noticeCodes` код проходит без изменений, `readWarnings` ставит его строкой по фото с «Neu aufnehmen». Сделаю в `timur` при следующем слиянии `main` (там уже вход SignIn, EntryCheck и проверка возраста против буклета, 5c20d1c).
+- **Ограничение** (чужая страница с прививками без имени не ловится) понятно. Дата рождения против возраста в вопросе ловит часть таких случаев с другой стороны (645de84).
