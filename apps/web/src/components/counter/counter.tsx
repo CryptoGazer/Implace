@@ -108,8 +108,6 @@ export function Counter() {
   const [problem, setProblem] = useState<Problem | null>(null);
   const [absorb, setAbsorb] = useState(0);
   const [showRecords, setShowRecords] = useState(false);
-  // The documents' quotes fold like a vaccine card's sources: the answer first, proof on demand.
-  const [showQuotes, setShowQuotes] = useState(false);
   // Step 1.5 when the booklet was not (fully) read: the design's BookletNotice, then BookletText.
   const [notice, setNotice] = useState<string[] | null>(null);
   const [typingOpen, setTypingOpen] = useState(false);
@@ -323,7 +321,6 @@ export function Counter() {
     setDocs(null);
     setProblem(null);
     setShowRecords(false);
-    setShowQuotes(false);
     setStep("1");
   };
 
@@ -986,7 +983,9 @@ export function Counter() {
                       „{src.quote}“
                     </blockquote>
                     <figcaption className="caption">
-                      {[src.document, src.date].filter(Boolean).join(" · ")}
+                      {[src.document, src.version && t("details.version", { version: src.version })]
+                        .filter(Boolean)
+                        .join(" · ")}
                       {src.url && (
                         <>
                           {" · "}
@@ -1017,39 +1016,6 @@ export function Counter() {
             <section className="ct-docs">
               <h2 className="ui-label">{t("counter.fromDocuments")}</h2>
               <p className="body ct-docs-text">{docs.answer}</p>
-              {(docs.citations ?? []).length > 0 && (
-                <button
-                  type="button"
-                  className="im-textbtn control ct-docs-toggle"
-                  aria-expanded={showQuotes}
-                  onClick={() => setShowQuotes(!showQuotes)}
-                >
-                  {t("details.sources")} ({(docs.citations ?? []).length})
-                </button>
-              )}
-              {showQuotes && (docs.citations ?? []).map((c) => {
-                const src = source(c);
-                return (
-                  <figure key={c.id} className="im-source">
-                    <blockquote className="quote" lang={src.lang}>
-                      „{src.quote}“
-                    </blockquote>
-                    <figcaption className="caption">
-                      {[src.document, src.version, src.date, c.page != null && t("details.page", { page: c.page })]
-                        .filter(Boolean)
-                        .join(" · ")}
-                      {src.url && (
-                        <>
-                          {" · "}
-                          <a className="im-link" href={src.url} target="_blank" rel="noreferrer noopener">
-                            {t("details.open")}
-                          </a>
-                        </>
-                      )}
-                    </figcaption>
-                  </figure>
-                );
-              })}
             </section>
           )}
 

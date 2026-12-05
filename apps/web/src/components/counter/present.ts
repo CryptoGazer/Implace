@@ -50,6 +50,33 @@ function value(v: string | number | null | undefined): string | undefined {
   return ISO_DATE.test(s) ? swissDate(s) : s;
 }
 
+/**
+ * The calculation on the card leads to its due line ("fällig seit ..."), which says the result:
+ * the "due" step is left out, and so is a lone step that only repeats that date (flu: "season
+ * from 15.10.2026"); with more steps it stays, it explains the jump (COVID: earliest 03.05.2026,
+ * season from 15.10.2026). Intervals and ages read as words ("+20y" -> "+20 Jahre", "45" ->
+ * "45 Jahre"), a date with a note as a Swiss date ("2019-05-15 (PPV23)" -> "15.05.2019 (PPV23)").
+ */
+function steps(v: Vaccine, t: T): VaccineCardProps["calculation"] {
+  const kept = (v.calculation ?? []).filter((s) => s.step !== "due");
+  const lone = kept.length === 1 && !!v.due_date && kept[0].value === v.due_date;
+  return (lone ? [] : kept).map((s) => ({
+    label: t.has(`step.${s.step}`) ? t(`step.${s.step}`) : s.step,
+    value:
+      s.step === "age_at_last_dose"
+        ? t("step.years", { n: Number(s.value) })
+        : stepValue(String(s.value ?? ""), t),
+  }));
+}
+
+function stepValue(raw: string, t: T): string | undefined {
+  const interval = /^\+(\d+)([ym])$/.exec(raw);
+  if (interval) return t(interval[2] === "y" ? "step.plusYears" : "step.plusMonths", { n: Number(interval[1]) });
+  const dated = /^(\d{4}-\d{2}-\d{2}) (.+)$/.exec(raw);
+  if (dated) return `${swissDate(dated[1])} ${dated[2]}`;
+  return value(raw || null);
+}
+
 /** "hier erlaubt" / "Arzt nötig" are the design's own words; the other permissions get ours. */
 function place(v: Vaccine, t: T): VaccineCardProps["place"] {
   if (v.status === "NOT_INDICATED") return null;
@@ -81,14 +108,22 @@ function why(v: Vaccine, t: T): string | undefined {
   return all.length ? `${all.join(". ")}.` : undefined;
 }
 
+/** A title that ends in its own date ("… (Stand 11.11.2026)") loses it: the version shows it. */
+function withoutOwnDate(title: string, date: string | null | undefined): string {
+  const tail = date ? ` (Stand ${swissDate(date)})` : null;
+  return tail && title.endsWith(tail) ? title.slice(0, -tail.length) : title;
+}
+
 export function source(c: Citation): Source {
   return {
     // Verbatim, in the language of the document; never translated or shortened.
     quote: c.quote,
-    document: c.title ? `${c.doc} · ${c.title}` : c.doc,
-    // The component already prints "Version"; some registry values start with it too.
-    version: c.version?.replace(/^version\s+/i, "") || undefined,
-    date: c.date ? swissDate(c.date) : undefined,
+    document: c.title ? `${c.doc} · ${withoutOwnDate(c.title, c.date)}` : c.doc,
+    // Version and date once, as "Version 02.2026" (the brief asks for both): every document's
+    // version label only restates its date ("Stand Februar 2026", "Published 29.09.2026"), D03's
+    // amendment date is in its title, and the cantonal rows carry a status ("Confirmed") there.
+    version: c.date ? swissDate(c.date) : undefined,
+    date: undefined,
     page: c.page ?? undefined,
     url: c.url ?? undefined,
     lang: quoteLang(c.doc),
@@ -116,10 +151,7 @@ export function vaccineCard(
     place: place(v, t),
     payment: payment(v, t),
     why: why(v, t),
-    calculation: (v.calculation ?? []).map((s) => ({
-      label: t.has(`step.${s.step}`) ? t(`step.${s.step}`) : s.step,
-      value: value(s.value as string | number | null | undefined),
-    })),
+    calculation: steps(v, t),
     sources: (v.citations ?? []).flatMap((id) => (citations[id] ? [source(citations[id])] : [])),
   };
 }

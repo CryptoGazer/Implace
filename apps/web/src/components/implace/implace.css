@@ -353,6 +353,8 @@
 .im-vsec p { margin: 0; color: var(--ink-soft); }
 .im-calc { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--space-4); row-gap: var(--space-2); align-items: baseline; }
 .im-calc-step { display: contents; }
+/* On the card, inside its head (a button: phrasing content only): the steps lead to the due line. */
+.im-vcard-calc { margin: var(--space-1) 0 var(--space-2); row-gap: 2px; max-width: 40ch; }
 .im-calc-n { color: var(--glass-ink); }
 .im-calc-l { color: var(--ink-soft); }
 .im-calc-v { color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
