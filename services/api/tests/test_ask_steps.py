@@ -48,8 +48,8 @@ def post(client: TestClient, path: str, **body) -> dict:
 @pytest.mark.parametrize(
     "kw,plan",
     [
-        ({"vaccines": ["zoster"]}, "rules"),
-        ({}, "rules"),
+        ({"vaccines": ["zoster"]}, "rules+rag"),
+        ({}, "rules+rag"),
         ({"vaccines": ["influenza", "zoster"]}, "rules+rag"),
         ({"intent": "reference", "vaccines": ["zoster"]}, "rag"),
         ({"intent": "out_of_scope"}, "unknown"),
@@ -113,10 +113,11 @@ def test_two_vaccines_get_the_documents_answer_whatever_the_parser_put_in_asks(
     assert data["kind"] == "rules" and data["answer"] == "RAG text"
 
 
-def test_one_vaccine_stays_with_the_engine(client, monkeypatch) -> None:
-    fake_parse(monkeypatch, vaccines=["zoster"], age=70, canton="ZH", asks=["coadministration"])
-    forbid(monkeypatch, "answer_rag")
-    assert post(client, "/api/ask")["answer"] == ""
+def test_one_vaccine_also_gets_the_documents_answer(client, monkeypatch) -> None:
+    fake_parse(monkeypatch, vaccines=["zoster"], age=70, canton="ZH")
+    fake_rag(monkeypatch)
+    data = post(client, "/api/ask")
+    assert data["kind"] == "rules" and data["answer"] == "RAG text"
 
 
 def test_the_mock_documents_answer_is_never_shown(client, monkeypatch) -> None:

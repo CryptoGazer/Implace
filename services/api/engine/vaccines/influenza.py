@@ -4,6 +4,7 @@ from contracts import VaccinationStatus
 from engine import facts as F
 from engine.context import Ctx
 from engine.dates import record_range
+from engine.history import season_dose_reported
 from engine.outcome import Outcome
 from engine.season import in_season, recommended_from
 
@@ -53,6 +54,11 @@ def evaluate(ctx: Ctx) -> Outcome:
         out.status = VaccinationStatus.UP_TO_DATE
         out.reason("DOSE_THIS_SEASON")
         out.step("dose_this_season", record_range(this_season[-1])[0].isoformat())
+    elif (reported := season_dose_reported(ctx, out)) is None:
+        out.reason("SEASON_UNKNOWN")  # INFO_MISSING: no booklet, nobody asked yet
+    elif reported:
+        out.status = VaccinationStatus.UP_TO_DATE
+        out.reason("DOSE_THIS_SEASON_REPORTED")
     else:
         out.status = VaccinationStatus.BOOSTER_DUE
         out.due_date = start

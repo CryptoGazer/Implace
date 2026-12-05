@@ -96,6 +96,8 @@ def test_basic_series_incomplete_means_catch_up_with_doctor() -> None:
     assert DoctorReason.CATCH_UP_BASIC_DTP in out.doctor_reasons
 
 
-def test_no_dtp_record_is_info_missing() -> None:
+def test_no_dtp_record_is_an_unknown_status_per_d01() -> None:
+    # D01 2.3: one dose, then tetanus antibodies, or count as unvaccinated; D03: doctor.
     out = dtp(person("1980-01-01"), [dose("tbe", "2020-04-02")])
-    assert out.status == VaccinationStatus.INFO_MISSING
+    assert out.status == VaccinationStatus.CATCH_UP_NEEDED
+    assert "DTP_STATUS_UNKNOWN" in out.reasons

@@ -8,6 +8,7 @@ from contracts import VaccinationRecord, VaccinationStatus
 from engine import facts as F
 from engine.context import Ctx
 from engine.dates import add, record_range
+from engine.history import no_doses_known
 from engine.outcome import Outcome
 
 AGE = "pneumococcal.indication.age_65"
@@ -42,6 +43,8 @@ def evaluate(ctx: Ctx) -> Outcome:
     p = ctx.book.params(PRIOR)
     doses = ctx.doses("pneumococcal")
     if not doses:
+        if not no_doses_known(ctx, out):
+            return out
         out.status = VaccinationStatus.CATCH_UP_NEEDED
         out.reason("NO_PCV")
         return out

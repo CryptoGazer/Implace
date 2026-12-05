@@ -40,7 +40,8 @@ def test_b1_flu_not_indicated_and_asks_about_risks() -> None:
 
 
 def test_flu_indicated_with_chronic_disease() -> None:
-    out = ev("influenza", person("1971-01-01", "m"), [], {"chronic_disease": True})
+    booklet = [dose("dtp", "2020-03-01")]  # documented, no flu dose this season
+    out = ev("influenza", person("1971-01-01", "m"), booklet, {"chronic_disease": True})
     assert out.indicated and out.status == VaccinationStatus.BOOSTER_DUE
 
 

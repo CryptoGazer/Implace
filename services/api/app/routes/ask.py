@@ -8,7 +8,7 @@ plan "unknown": out of scope
      "rules":   DECISION, rules engine with the session context (booklet, canton, answers)
      "rag":     REFERENCE, or only vaccines outside our codes: search_kb + answer_rag;
                 "not in the documents" comes with where to check (llm.rag.dont_know)
-     "rules+rag": DECISION about two or more vaccines: engine plus the documents' answer
+     "rules+rag": DECISION: engine plus the documents' answer ("rules" is no longer planned)
 The model never produces a status, date, permission or coverage: those come from the engine.
 """
 
@@ -96,9 +96,9 @@ def plan(parsed: ParsedQuestion) -> Plan:
         # Only vaccines outside our codes (BCG, rotavirus...): the engine has no rules for them,
         # but D01 answers many; RAG says "not in the documents" otherwise (Timur, 2026-12-05).
         return "rag"
-    # Two or more vaccines also get the documents' answer (giving them together). Decided by the
-    # count, not by the parser's `asks`, so the same question in DE and FR gets the same answer.
-    return "rules+rag" if len(parsed.vaccines) >= 2 else "rules"
+    # Every decision also gets the documents' answer, fetched while the pharmacist answers the
+    # follow-up questions, so the wait does not grow (Pasha's proposal (d), Timur 2026-12-05).
+    return "rules+rag"
 
 
 def _parsed(req: AskRequest) -> ParsedQuestion:

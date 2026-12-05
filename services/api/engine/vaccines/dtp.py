@@ -9,6 +9,7 @@ from engine.outcome import Outcome
 INTERVAL = "dtp.booster.interval_by_age_at_last_dose"
 BASIC = "dtp.basic.documented_doses"
 CATCH_UP = "dtp.catch_up_basic.doctor"
+UNKNOWN = "dtp.unknown_status"
 
 
 def _interval_years(intervals: list[dict], age: int) -> int:
@@ -22,7 +23,12 @@ def evaluate(ctx: Ctx) -> Outcome:
     out = Outcome("dtp", indicated=True)
     doses = ctx.doses("dtp")
     if not doses:
-        out.reason("NO_RECORDS")
+        # D01 2.3: one dose, then tetanus antibodies decide 0-2 more, or count as unvaccinated;
+        # a catch-up of the basic immunization needs a medical assessment (D03).
+        out.use(UNKNOWN)
+        out.status = VaccinationStatus.CATCH_UP_NEEDED
+        out.reason("DTP_STATUS_UNKNOWN")
+        out.doctor(DoctorReason.CATCH_UP_BASIC_DTP, CATCH_UP)
         return out
 
     # Earliest possible day of the latest dose: a booster is never reported late.

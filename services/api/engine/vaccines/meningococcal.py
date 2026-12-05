@@ -4,6 +4,7 @@ birthday (D01 1.3 d). Risk-group indications (D01 3.1) are left to the doctor.""
 from contracts import VaccinationStatus
 from engine.context import Ctx
 from engine.dates import add, record_range
+from engine.history import no_doses_known
 from engine.outcome import Outcome
 from engine.series import has_valid_pair, too_short
 
@@ -26,6 +27,8 @@ def _evaluate(ctx: Ctx, vaccine: str) -> Outcome:
     doses = ctx.doses(vaccine)
     out.use(rule)
     if not doses:
+        if not no_doses_known(ctx, out):
+            return out
         out.status = VaccinationStatus.CATCH_UP_NEEDED
         out.reason("NO_DOSES")
     elif len(doses) < s["doses"]:

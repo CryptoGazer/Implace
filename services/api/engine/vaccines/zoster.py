@@ -5,6 +5,7 @@ from contracts import VaccinationStatus
 from engine import facts as F
 from engine.context import Ctx
 from engine.dates import add, record_range
+from engine.history import no_doses_known
 from engine.outcome import Outcome
 from engine.series import has_valid_pair, too_short
 
@@ -31,6 +32,8 @@ def evaluate(ctx: Ctx) -> Outcome:
     doses = ctx.doses("zoster")
     out.use(SERIES)
     if not doses:
+        if not no_doses_known(ctx, out):
+            return out
         out.status = VaccinationStatus.CATCH_UP_NEEDED
         out.reason("NO_DOSES")
     elif len(doses) < p["doses"]:
