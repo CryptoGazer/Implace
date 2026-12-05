@@ -10,6 +10,8 @@ export interface TextureProps {
   variant?: 'fog' | 'lines';
   /** 0..1 — use TEXTURE_STEPS[step]. */
   density?: number;
+  /** Fog only: large droplets per dust droplet on the light steps — use TEXTURE_BIG[step] || 0. */
+  bigMix?: number;
   /** 0..1 — optional short surge of the band. Not used in the scenario. */
   flood?: number;
   /** Step 6: pass a new truthy value and the fog's points fly into the needles of the syringes
@@ -23,10 +25,19 @@ export interface TextureProps {
 }
 
 /** Step 0: the name types itself, holds, erases. Click or any key skips. */
+/** Where the splash caret stood when it finished, in viewport pixels. Hand it to QueryField `from`. */
+export interface CaretRect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
 export interface SplashProps {
   text?: string;
   lang?: Lang;
-  onDone?: () => void;
+  /** Called once the word is gone; the caret stays solid on screen. `caret` is null under reduced motion. */
+  onDone?: (caret: CaretRect | null) => void;
   /** Fill the parent instead of the viewport. */
   contained?: boolean;
   reducedMotion?: boolean;
@@ -52,6 +63,33 @@ export interface QueryFieldProps {
   placeholder?: string;
   autoFocus?: boolean;
   disabled?: boolean;
+  /** Grow the field out of this caret (Splash `onDone`) instead of appearing: ~580 ms, glass → mist. Read once, on mount. */
+  from?: CaretRect | Element | null;
+  reducedMotion?: boolean;
+  /** Hover hint on the syringe: it leans, the plunger gives, the send word pops out onto a half circle cupped around its foot. Default "arc"; false = none. */
+  sendHint?: SendHint | false;
+  /** Hover hint on the microphone: the capsule lifts and turns glass, the speak word bursts out onto a half circle above. Default true. */
+  micHint?: boolean;
+}
+
+/** The syringe's hover hint: the send word cupped around its foot, mirroring the microphone's arch. */
+export type SendHint = 'arc';
+
+/** The syringe send button with its hover hint; QueryField renders it. */
+export interface SendButtonProps {
+  lang?: Lang;
+  /** aria-label; default the language's send word. */
+  label?: string;
+  /** The word that hops out; default the language's send word. */
+  hintText?: string;
+  pressed?: boolean;
+  disabled?: boolean;
+  /** Nothing to send: not pressable, no hint. */
+  empty?: boolean;
+  hint?: SendHint | false;
+  reducedMotion?: boolean;
+  type?: 'submit' | 'button';
+  onClick?: (e: unknown) => void;
 }
 
 /** Step 1.5: drop zone for the vaccination booklet, skippable. */
@@ -112,6 +150,53 @@ export interface BookletTextProps {
   error?: string | null;
   placeholder?: string;
   autoFocus?: boolean;
+  /** The line above the field; default: one vaccination per line. */
+  hint?: string;
+  /** Initial height in lines; default 3. */
+  rows?: number;
+}
+
+/** Sign-in: QueryField's field with login and password lines; a padlock in the syringe's place opens and morphs into the send syringe. Success = busy ends with no error. */
+export interface SignInProps {
+  lang?: Lang;
+  onSubmit?(login: string, password: string): void;
+  busy?: boolean;
+  error?: 'failed' | 'tooMany' | 'expired' | null;
+  /** Seconds, with error 'tooMany'. */
+  retryAfter?: number;
+  /** After the padlock has become the syringe: show QueryField in its place. */
+  onUnlocked?(): void;
+  /** The splash caret to grow out of, as QueryField. */
+  from?: CaretRect | Element | null;
+  autoFocus?: boolean;
+  reducedMotion?: boolean;
+}
+
+/** Step 1.5: the pharmacist confirms an entry the booklet reader was unsure of, one at a time. */
+export interface EntryCheckProps {
+  lang?: Lang;
+  /** As read: the disease (never a product or brand), the date as precisely as it was read ("1977", "06.2013", "14.05.2019"), the line as written, and what made it unsure. */
+  entry: { label: string; date: string; asWritten?: string; doubt: 'date' | 'product' | 'other' };
+  /** Crop of the photo with this booklet line, about 3:1, up to 560px wide; none: no image block. */
+  image?: string;
+  /** 1-based; shown as "1 von 3". */
+  index: number;
+  total: number;
+  /** Entries already answered; they rise, blur and fade as in Clarify. */
+  history?: { question: string; answer: string }[];
+  /** "Stimmt", 240ms after the tile is chosen. */
+  onConfirm?(): void;
+  /** "Unleserlich", 240ms after the tile is chosen. */
+  onIllegible?(): void;
+  /** "Korrigieren" opens BookletText in place, prefilled with the entry; this gets its text. */
+  onCorrect?(text: string): void;
+  /** The server is reading the correction (as BookletText). */
+  reading?: boolean;
+  /** One line above the correction field (as BookletText). */
+  error?: string | null;
+  /** Keys 1–3 pick a tile; default true. */
+  hotkeys?: boolean;
+  reducedMotion?: boolean;
 }
 
 export interface ReadWarnings {
@@ -278,16 +363,35 @@ export declare function readWarnings(warnings: string[], photos?: number): ReadW
 export declare function DateWheel(props: DateWheelProps): ReactElement;
 export declare function Thinking(props: ThinkingProps): ReactElement;
 export declare function Clarify(props: ClarifyProps): ReactElement;
+export declare function EntryCheck(props: EntryCheckProps): ReactElement;
+export declare function SignIn(props: SignInProps): ReactElement;
 export declare function Syringe(props: SyringeProps): ReactElement;
 export declare function VaccineCard(props: VaccineCardProps): ReactElement;
 export declare function Answer(props: AnswerProps): ReactElement;
 export declare function Icon(props: IconProps): ReactElement | null;
 export declare function SendSyringe(props: { pressed?: boolean }): ReactElement;
+export declare function SendButton(props: SendButtonProps): ReactElement;
+export declare const SEND_HINTS: SendHint[];
+
+/** The dictation button with its hover hint; QueryField renders it. */
+export interface MicButtonProps {
+  lang?: Lang;
+  listening?: boolean;
+  disabled?: boolean;
+  onMic?: (on: boolean) => void;
+  hint?: boolean;
+  /** The word that bursts out; default the language's speak word. */
+  hintText?: string;
+  reducedMotion?: boolean;
+}
+export declare function MicButton(props: MicButtonProps): ReactElement;
 /** Compact microphone (16 × 24, the height of the syringe's barrel); stacked above the syringe in QueryField. */
 export declare function MicCompact(props: { on?: boolean }): ReactElement;
 
 /** Texture density per scenario step. */
 export declare const TEXTURE_STEPS: Record<'0' | '1' | '1.5' | '2' | '3' | '4' | '5' | '6', number>;
+/** Large-droplet share on the light steps (1 and 1.5). */
+export declare const TEXTURE_BIG: Partial<Record<'1' | '1.5', number>>;
 export declare const STATUS_LOOK: Record<Status, { level: number | null; storm: number; murky?: boolean }>;
 export declare const ACTION_STATUSES: Status[];
 export declare const STATUS_ORDER: Status[];

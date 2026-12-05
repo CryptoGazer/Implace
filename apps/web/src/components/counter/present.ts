@@ -161,6 +161,25 @@ const CHECK_BELOW = 0.85;
 /** Flags that describe an entry but cast no doubt on it ('lt. Pat.', 'recopié', not our vaccine). */
 export const INFORMATIVE = new Set(["self_reported", "transcribed", "not_tracked"]);
 
+const DATE_FLAGS = new Set([
+  "illegible_date",
+  "low_confidence_date",
+  "future_date",
+  "before_birth",
+  "exp_as_date",
+  "year_only",
+  "month_only",
+]);
+const PRODUCT_FLAGS = new Set(["unknown_product", "fuzzy_product"]);
+
+/** What made the reader unsure of an entry, in the design's words (EntryCheck `doubt`). */
+export function doubt(r: VaccinationRecord): "date" | "product" | "other" {
+  const flags = r.flags ?? [];
+  if (flags.some((f) => PRODUCT_FLAGS.has(f))) return "product";
+  if (flags.some((f) => DATE_FLAGS.has(f)) || r.confidence < CHECK_BELOW) return "date";
+  return "other";
+}
+
 /** Flagged or uncertain entries are marked "prüfen" (Pasha's reader: any flag or confidence < 0.85). */
 export function needsCheck(r: VaccinationRecord): boolean {
   return r.confidence < CHECK_BELOW || (r.flags ?? []).some((f) => !INFORMATIVE.has(f));

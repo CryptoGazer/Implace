@@ -46,10 +46,15 @@
   display: grid; place-items: center;
   background: var(--paper); color: var(--ink);
   cursor: pointer; outline: none;
-  transition: opacity 0.32s ease;
+  transition: opacity 0.2s ease, background-color 0.32s ease;
 }
 .im-splash.is-contained { position: absolute; }
-.im-splash.is-out { opacity: 0; pointer-events: none; }
+/* leaving: the paper, the letters and the hint fade; the caret stays, solid, for the field to grow out of */
+.im-splash.is-out { background-color: transparent; pointer-events: none; }
+.im-splash.is-out .im-key { color: transparent; transition: color 0.2s ease; }
+.im-splash.is-out .im-splash-hint { opacity: 0; transition: opacity 0.2s ease; }
+.im-splash.is-out .im-caret { animation: none; opacity: 1; }
+.im-splash.is-gone { opacity: 0; }
 .im-splash-word { display: flex; align-items: center; min-height: 1em; white-space: pre; }
 .im-key { display: inline-block; animation: im-press 160ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .im-key.is-still { animation: none; }
@@ -75,13 +80,62 @@
 
 /* ---------- step 1: question field ---------- */
 .im-field {
+  position: relative; isolation: isolate;
   box-sizing: border-box; display: flex; align-items: center; gap: var(--space-2);
   width: 100%; max-width: var(--measure-field); margin: 0;
-  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-6);
-  background: var(--mist); border-radius: var(--radius-lg);
-  transition: background 0.2s;
+  padding: var(--im-pad-t, var(--space-2)) var(--im-pad-r, var(--space-3)) var(--im-pad-b, var(--space-2)) var(--space-6);
+  border-radius: var(--radius-lg);
 }
-.im-field:focus-within { background: var(--mist-strong); }
+/* the hints' arcs live inside the field, which is a little taller for them — it never moves */
+.im-field:has(.im-mic-hint) { --im-pad-t: 26px; --im-pad-r: 20px; --im-pad-b: 14px; }
+.im-field:has(.im-send-hint[data-arc]) { --im-pad-b: 18px; }
+/* the tonal backplate is its own layer, so the field can grow out of the splash caret */
+.im-field::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--mist); border-radius: inherit;
+  transition: background-color 0.2s;
+}
+.im-field:focus-within::before { background-color: var(--mist-strong); }
+
+/* step 0 → 1: the field grows out of the splash caret (QueryField `from` sets the four --im-from-*).
+   The caret is pulled out to both sides — past the width, thinning and pinching in the middle —
+   then fills back to its height; its glass cools to the field's mist on the way. ~580 ms. */
+.im-field.is-emerging::before {
+  transform-origin: 50% 50%;
+  transition: none;
+  animation:
+    im-emerge 580ms linear both,
+    im-emerge-tint 300ms cubic-bezier(0.4, 0, 0.2, 1) 100ms both;
+}
+.im-field.is-emerging > * { animation: im-emerge-content 220ms cubic-bezier(0.2, 0.7, 0.2, 1) 380ms both; }
+@keyframes im-emerge {
+  0% {
+    transform: translate(var(--im-from-x), var(--im-from-y)) scale(var(--im-from-sx), var(--im-from-sy));
+    clip-path: polygon(0 0, 50% 0, 100% 0, 100% 100%, 50% 100%, 0 100%);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1);
+  }
+  14% {
+    transform: translate(var(--im-from-x), var(--im-from-y)) scale(calc(var(--im-from-sx) * 2.4), calc(var(--im-from-sy) * 1.05));
+    clip-path: polygon(0 0, 50% 0, 100% 0, 100% 100%, 50% 100%, 0 100%);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.25, 1);
+  }
+  54% {
+    transform: translate(0px, 0px) scale(1.025, calc(var(--im-from-sy) * 0.66));
+    clip-path: polygon(0 0, 50% 16%, 100% 0, 100% 100%, 50% 84%, 0 100%);
+    animation-timing-function: cubic-bezier(0.25, 0, 0.3, 1);
+  }
+  80% {
+    transform: translate(0px, 0px) scale(0.997, 1.03);
+    clip-path: polygon(0 0, 50% 0, 100% 0, 100% 100%, 50% 100%, 0 100%);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
+  }
+  100% {
+    transform: translate(0px, 0px) scale(1, 1);
+    clip-path: polygon(0 0, 50% 0, 100% 0, 100% 100%, 50% 100%, 0 100%);
+  }
+}
+@keyframes im-emerge-tint { from { background-color: var(--glass); } }
+@keyframes im-emerge-content { from { opacity: 0; } }
 .im-field-input {
   flex: 1; min-width: 0; margin: 0; padding: 6px 0; border: 0; outline: none; resize: none;
   background: transparent; color: var(--ink); max-height: 6.6em; overflow-y: auto;
@@ -102,8 +156,45 @@
 .im-send { height: 50px; }
 .im-mic.is-on { color: var(--glass-ink); background: var(--glass-fog); animation: im-listen 1.6s ease-in-out infinite; }
 .im-send-plunger { transition: transform 0.18s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.im-send:not(.is-empty):hover .im-send-plunger { transform: translateY(-1.5px); }
-.im-send-svg.is-pressed .im-send-plunger { transform: translateY(-5px); }
+/* the content shrinks from below exactly as far as the plunger goes in (barrel 15.4 units tall) */
+.im-send-content { transform-box: view-box; transform-origin: 0 11.6px; transition: transform 0.18s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.im-send:not(.is-empty):not([data-hint]):hover .im-send-plunger { transform: translateY(-1.5px); }
+.im-send:not(.is-empty):not([data-hint]):hover .im-send-content { transform: scaleY(0.9026); }
+/* hover hint (SendButton): the syringe leans on its flange, the plunger gives a little with a spring */
+.im-send-wrap { position: relative; display: grid; place-items: center; }
+.im-send-svg { transform-origin: 50% 100%; overflow: visible; }
+.im-send.is-hint .im-send-plunger { transform: translateY(-2.5px); transition: transform 0.24s cubic-bezier(0.3, 1.8, 0.5, 1) 0.08s; }
+.im-send.is-hint .im-send-content { transform: scaleY(0.8377); transition: transform 0.24s cubic-bezier(0.3, 1.8, 0.5, 1) 0.08s; }
+.im-send-svg.is-pressed .im-send-plunger { transform: translateY(-5px); transition: transform 0.18s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.im-send-svg.is-pressed .im-send-content { transform: scaleY(0.6753); transition: transform 0.18s cubic-bezier(0.2, 0.7, 0.2, 1); }
+/* the word lives just under the field's edge, below the syringe; small and grey */
+.im-send-hint {
+  position: absolute; left: 50%; top: calc(100% + var(--im-pad-b, var(--space-2)) + 6px); transform: translateX(-50%);
+  white-space: nowrap; pointer-events: none; user-select: none; color: var(--ink-muted);
+}
+.im-send-hint-in { display: inline-block; opacity: 0; transform-origin: 50% 100%; }
+.im-send-hint-l { display: inline-block; transform-origin: 50% 100%; }
+/* Д: the word on a curve under the syringe's foot; layArc places the letters, SendButton sets the
+   centre so the word keeps the microphone arch's gap from the pressed plunger */
+.im-send-hint[data-arc] { top: calc(100% - 14px); }
+.im-send-hint[data-arc] .im-send-hint-in { display: block; position: relative; width: 0; height: 0; }
+.im-send-hint[data-arc] .im-send-hint-l { position: absolute; white-space: pre; }
+
+/* microphone hover hint (MicButton): the capsule lifts out of its holder and turns glass,
+   the speak word bursts out of it onto a half circle over the microphone */
+.im-mic-wrap { position: relative; display: grid; place-items: center; }
+.im-mic-head { transition: transform 0.3s cubic-bezier(0.3, 1.7, 0.5, 1), fill 0.18s ease; }
+.im-mic.is-hint .im-mic-head { transform: translateY(-3px); fill: var(--glass); }
+.im-mic-svg { overflow: visible; }
+.im-mic-hint {
+  position: absolute; left: 50%; top: 8.5px; width: 0; height: 0;
+  white-space: nowrap; pointer-events: none; user-select: none; color: var(--ink-muted);
+}
+.im-mic-hint-in { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.im-arc-l { position: absolute; white-space: pre; }
+.im-arc-g { display: inline-block; opacity: 0; transform-origin: 50% 50%; }
+.im-mic-hint[data-v="fade"] .im-mic-hint-in { opacity: 0; }
+.im-mic-hint[data-v="fade"] .im-arc-g { opacity: 1; }
 @keyframes im-listen { 50% { background: var(--mist-strong); } }
 
 /* ---------- step 1.5: booklet drop ---------- */
@@ -285,9 +376,82 @@
 .im-rest:hover .im-rest-more { color: var(--ink); }
 @keyframes im-open { from { opacity: 0; transform: translateY(-4px); } }
 
+/* ---------- step 1.5: confirming an unsure booklet entry ---------- */
+.im-ec { position: relative; box-sizing: border-box; width: 100%; max-width: var(--measure-field); }
+.im-ec-past { position: absolute; left: 0; right: 0; bottom: 100%; display: flex; flex-direction: column; gap: var(--space-4); padding-bottom: var(--space-8); pointer-events: none; }
+.im-ec-past-item { transition: opacity 0.6s, filter 0.6s; }
+.im-ec-past-item.d1 { opacity: var(--fade-1); filter: blur(var(--blur-1)); }
+.im-ec-past-item.d2 { opacity: var(--fade-2); filter: blur(var(--blur-2)); }
+.im-ec-past-item.d3 { opacity: var(--fade-3); filter: blur(var(--blur-3)); }
+.im-ec-past-item.is-new { animation: im-ec-lift 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.im-ec-past-q { margin: 0 0 var(--space-1); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.im-ec-past-a { margin: 0; color: var(--glass-ink); }
+@keyframes im-ec-lift { from { opacity: 1; filter: blur(0); transform: translateY(var(--space-12)); } }
+.im-ec-cur { display: flex; flex-direction: column; animation: im-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.im-ec-count { align-self: flex-end; margin: 0 0 var(--space-3); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+/* the crop of the booklet line: no frame, its edge melts into paper */
+.im-ec-img {
+  display: block; width: 100%; max-width: 560px; aspect-ratio: 3 / 1; object-fit: cover; margin: 0 0 var(--space-4);
+  border-radius: 0;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+  mask-composite: intersect;
+}
+.im-ec-read { display: flex; flex-direction: column; gap: var(--space-2); }
+.im-ec-entry { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); margin: 0; color: var(--ink); }
+.im-ec-date { font-variant-numeric: tabular-nums; }
+.im-ec-written { margin: 0; color: var(--ink-muted); hyphens: auto; }
+.im-ec-doubt { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--ink-soft); }
+.im-ec-q { margin: var(--space-6) 0 var(--space-4); color: var(--ink); }
+.im-ec-fix { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.im-ec-fix .im-btext-wrap { max-width: none; }
+.im-ec.is-still .im-ec-cur, .im-ec.is-still .im-ec-past-item.is-new { animation: none; }
+
+/* ---------- sign-in: QueryField's field with two lines and a padlock where the syringe stands ---------- */
+/* the same plate as QueryField with its hints on, so the swap to it moves nothing */
+.im-signin { --im-pad-t: 26px; --im-pad-r: 20px; --im-pad-b: 18px; }
+.im-signin-lines { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.im-signin-input {
+  appearance: none; -webkit-appearance: none; box-sizing: border-box; width: 100%; margin: 0; padding: 2px 0;
+  border: 0; border-radius: 0; outline: none; background: transparent; color: var(--ink);
+  transition: opacity 0.2s ease;
+}
+.im-signin-input::placeholder { color: var(--ink-muted); opacity: 1; }
+.im-signin-input:focus-visible { outline: none; }
+.im-signin-input:disabled { color: var(--ink); -webkit-text-fill-color: currentColor; }
+/* the question's placeholder, where QueryField's textarea will show it */
+/* QueryField's textarea is centred with its text at the top of a box one padding taller than the line, so the ghost sits 6px above centre */
+.im-signin-ghost { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(calc(-50% - 6px)); padding: 6px 0; color: var(--ink-muted); white-space: nowrap; overflow: hidden; opacity: 0; pointer-events: none; transition: opacity 0.22s ease; }
+.im-signin-mic { display: grid; place-items: center; width: 44px; height: 34px; color: var(--ink); opacity: 0; transition: opacity 0.22s ease; }
+.im-signin.is-morph .im-signin-input, .im-signin.is-field .im-signin-input { opacity: 0; }
+.im-signin.is-field .im-signin-ghost, .im-signin.is-field .im-signin-mic { opacity: 1; }
+/* the padlock: grey like a quiet text button; its parts are the syringe's */
+.im-lock { cursor: pointer; }
+.im-lock-svg { overflow: visible; transition: opacity 0.2s ease; }
+.im-lock.is-empty .im-lock-svg { opacity: 0.5; }
+.im-lock-body { fill: var(--ink-muted); transition: fill 0.18s ease; }
+.im-lock-shackle { fill: var(--ink-muted); transition: fill 0.2s ease; }
+.im-lock-key { fill: var(--paper); }
+.im-lock-plunger { fill: var(--needle); }
+.im-signin.is-open .im-lock-body, .im-signin.is-morph .im-lock-body, .im-signin.is-field .im-lock-body { fill: var(--glass); }
+.im-signin.is-morph .im-lock-shackle, .im-signin.is-field .im-lock-shackle { fill: var(--needle); }
+/* checking: the shackle twitches on its own nervous tick */
+.im-signin.is-busy .im-lock-shackle-g { animation: im-lock-wait 0.9s steps(1) infinite; }
+@keyframes im-lock-wait {
+  0% { transform: translateY(0); } 18% { transform: translateY(-0.9px); } 31% { transform: translateY(0); }
+  52% { transform: translateY(-0.5px); } 64% { transform: translateY(-1.1px); } 77% { transform: translateY(0); } 90% { transform: translateY(-0.4px); }
+}
+/* refused: the closed padlock gives one short shudder */
+.im-lock.is-shake .im-lock-svg { animation: im-lock-shake 0.34s cubic-bezier(0.3, 0, 0.3, 1); }
+@keyframes im-lock-shake { 15% { transform: translateX(-2px); } 35% { transform: translateX(1.8px); } 55% { transform: translateX(-1.2px); } 75% { transform: translateX(0.6px); } 100% { transform: none; } }
+/* a quiet text button in the top bar (sign out) */
+.im-textbtn.is-quiet { color: var(--ink-muted); }
+.im-textbtn.is-quiet:hover { color: var(--ink); }
+
 @media (prefers-reduced-motion: reduce) {
-  .im-key, .im-cq.is-current, .im-vcard-details, .im-mic.is-on, .im-step-in { animation: none; }
-  .im-cq, .im-drop, .im-send-plunger { transition-duration: 0.01s; }
+  .im-key, .im-cq.is-current, .im-vcard-details, .im-mic.is-on, .im-step-in, .im-field.is-emerging::before, .im-field.is-emerging > *, .im-ec-cur, .im-ec-past-item.is-new, .im-signin.is-busy .im-lock-shackle-g, .im-lock.is-shake .im-lock-svg { animation: none; }
+  .im-cq, .im-drop, .im-send-plunger, .im-send-content, .im-send.is-hint .im-send-plunger, .im-send-svg.is-pressed .im-send-plunger, .im-mic-head, .im-signin-input, .im-signin-ghost, .im-signin-mic, .im-lock-body, .im-lock-shackle { transition-duration: 0.01s; transition-delay: 0s; }
   .im-dot { animation: im-pulse 1.4s ease-in-out infinite; }
 }
 
