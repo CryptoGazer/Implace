@@ -121,6 +121,8 @@ export function Counter() {
   const [retryAfter, setRetryAfter] = useState<number | undefined>(undefined);
   const [caret, setCaret] = useState<CaretRect | null>(null);
   // Signed in on a server with sign-in on: only then is there an "Abmelden".
+  // Right after sign-in or the splash, the syringe and the microphone show their hints for 3 s.
+  const [introHint, setIntroHint] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
   // The step a lapsed session interrupted: after signing in again the pharmacist is back there.
   const resume = useRef<Step>("1");
@@ -289,6 +291,7 @@ export function Counter() {
 
   const reset = () => {
     session.current += 1;
+    setIntroHint(false); // "Neue Person": the hints were shown once already
     bookletDone.current = false;
     knownAge.current = null;
     window.clearTimeout(birthTimer.current);
@@ -326,6 +329,7 @@ export function Counter() {
   /** Step 1: the parse starts now and runs while the pharmacist drops the booklet. */
   const submit = (q: string) => {
     dictation.stop();
+    setIntroHint(false);
     // Answers still in flight for the previous question (a follow-up, a decide) are dropped.
     session.current += 1;
     window.clearTimeout(birthTimer.current);
@@ -633,6 +637,7 @@ export function Counter() {
     splashShown = true;
     setCaret(from);
     resume.current = "1";
+    if (!needSignIn.current) setIntroHint(true);
     setStep(needSignIn.current ? "in" : "1");
   };
 
@@ -729,6 +734,7 @@ export function Counter() {
             onSubmit={(login, password) => void signIn(login, password)}
             onUnlocked={() => {
               setCaret(null);
+              setIntroHint(true);
               setStep(resume.current);
             }}
             autoFocus
@@ -746,6 +752,7 @@ export function Counter() {
             listening={dictation.listening}
             onMic={dictation.supported ? (on) => (on ? dictation.start() : dictation.stop()) : undefined}
             from={caret}
+            hintFor={introHint ? 3000 : 0}
             autoFocus
           />
         </main>
