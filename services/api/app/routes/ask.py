@@ -27,7 +27,8 @@ from contracts import (
     Profile,
     seams,
 )
-from contracts.fixtures import MOCK_SNAPSHOT_ID
+from contracts.fixtures import MOCK_SNAPSHOT_ID, load_b2
+from llm.client import LLMUnavailable
 
 router = APIRouter()
 
@@ -97,7 +98,14 @@ def plan(parsed: ParsedQuestion) -> Plan:
 
 
 def _parsed(req: AskRequest) -> ParsedQuestion:
-    return req.parsed or seams.parse_question(req.question, req.lang)
+    if req.parsed:
+        return req.parsed
+    parsed = seams.parse_question(req.question, req.lang)
+    # Without the model key the seam hands back the cached B2 fixture for any question; that is
+    # the parse of another question, so it is a model outage, not an answer (as for the booklet).
+    if parsed is load_b2().parsed:
+        raise LLMUnavailable("question parser not connected")
+    return parsed
 
 
 def _unknown(parsed: ParsedQuestion) -> AskResult:

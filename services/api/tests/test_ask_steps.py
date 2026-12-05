@@ -124,3 +124,12 @@ def test_the_mock_documents_answer_is_never_shown(client, monkeypatch) -> None:
     given = parsed(intent="reference", vaccines=["zoster"]).model_dump(mode="json")
     data = post(client, "/api/reference", parsed=given)
     assert data["kind"] == "unknown" and data["answer"] == "" and data["citations"] == []
+
+
+@pytest.mark.parametrize("path", ["/api/parse", "/api/ask"])
+def test_the_mock_parse_is_never_taken_for_the_question(client, path) -> None:
+    # Without the model key parse_question returns the B2 fixture whatever was asked: answering
+    # from it would answer someone else's question. Honest 503, like the booklet and RAG mocks.
+    res = client.post(path, json={"question": "Braucht sie eine FSME-Impfung?", "lang": "de"})
+    assert res.status_code == 503
+    assert res.json() == {"detail": "Language model unavailable"}
