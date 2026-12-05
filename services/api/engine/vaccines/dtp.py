@@ -58,6 +58,7 @@ def evaluate(ctx: Ctx) -> Outcome:
         complete = ctx.fact(F.DTP_BASIC_COMPLETE)
         if complete is False:
             out.status = VaccinationStatus.CATCH_UP_NEEDED
+            out.due_date = None  # a catch-up is due now, not at the next booster date
             out.reason("BASIC_SERIES_INCOMPLETE")
             out.doctor(DoctorReason.CATCH_UP_BASIC_DTP, CATCH_UP)
         elif complete is None:
