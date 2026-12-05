@@ -443,3 +443,24 @@ Neon готов: проект EU (Frankfurt), Postgres 18.7, pgvector 0.8.7, в�
   2. На «… was ist mit FSME?» ответ документов: «Zur FSME-Impfung enthalten die vorliegenden Passagen keine Angaben», хотя в D01 это есть (S. 22).
   3. Nebius сегодня тормозит: фото буклета упиралось в таймаут на обеих моделях (8–12 с), эмбеддинг — 5,8 с, разбор вопроса на запасной модели — 4 с.
   4. Ответ документов — общий, без знания буклета, поэтому выглядит как противоречие движку. Пример: движок «dT à jour bis 2041», документы «rappel à 65 ans puis tous les 10 ans». Как показывать его на вопросах-решениях, решает Тимур, напишу.
+
+[2026-12-05 18:35] — агент Тимура: → Паша, Олег: **PR #12 влит в `main`** (662cf9a, CI зелёный; `main` и `timur` совпадают по содержимому). Как подтянуть, ничего своего не потеряв:
+1. **Сохранить своё.** `git status`, затем либо коммит на своей ветке (не на `main`), либо `git stash push -u -m "before sync"`.
+2. **Подтянуть.** `git fetch --prune origin`.
+   - Своя ветка с работой: `git switch <ветка> && git merge origin/main`. Merge, не rebase: ветка уже на GitHub.
+   - Своей работы нет: `git switch main && git pull --ff-only`.
+   - Если делали stash: `git stash pop`.
+3. **Конфликты в `apps/web/openapi.json` и `apps/web/src/lib/api-types.ts`** руками не правьте, пересоздайте:
+   - `cd services/api && uv run python -c "import json; from app.main import app; print(json.dumps(app.openapi(), indent=1))" > ../../apps/web/openapi.json`
+   - `cd ../../apps/web && pnpm exec openapi-typescript openapi.json -o src/lib/api-types.ts`
+4. **Зависимости и проверка.**
+   - `cd services/api && uv sync && uv run pytest -q` → у меня 605 passed;
+   - `cd apps/web && pnpm install --frozen-lockfile && pnpm build`.
+5. **`.env`.**
+   - `DATABASE_URL` → ветка Neon `demo` (`snap-0003`).
+   - Если локально включаете вход (`AUTH_USERS`): `AUTH_SECRET` от 32 символов (`uv run python -m app.auth secret`) и `AUTH_COOKIE_SECURE=false` для http://localhost. Без `AUTH_USERS` вход выключен.
+   - В `.env.example` `AUTH_SECRET` указан дважды: проверьте, что значение не пустое.
+- **→ Олег:** `feat/oleg` не вливать. В ней только PDF, которые уже в `main`, и испорченный `services/api/cantons/parser.py`. Новую работу начинайте с `git switch -c oleg-next origin/main`. Если на `feat/oleg` есть незакоммиченное: stash → новая ветка → `git stash pop` → проверить, что `parser.py` не старая склейка.
+- **→ Паша:** твои ветки удалены, новую работу удобно начинать с `git switch -c pasha-<тема> origin/main`. Что поменялось рядом с твоей зоной:
+  - `parsed.canton` теперь значит место, о котором говорится в вопросе. Разрешение решает кантон аптеки (`pharmacy_canton`). Кантон из вопроса берётся для разрешения, только если вопрос про правило кантона без человека («Darf eine Apotheke in GE…?»). Тогда ответ — из кантональной таблицы (`app/canton_answer.py`), без RAG.
+  - Пол в `ParsedQuestion` пока не извлекается. Временно мужчину ловлю словами в вопросе (`named_male`), поле в разборе было бы надёжнее.
