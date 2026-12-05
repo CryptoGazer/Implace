@@ -1,0 +1,125 @@
+"""Question parser (Pasha): model JSON -> ParsedQuestion, glossary on top, seam wiring. No network.
+
+The model replies below are the real failure modes from the eval (docs/models.md).
+"""
+
+import pytest
+
+from contracts import Lang, seams
+from contracts.fixtures import load_b2
+from llm import client, questions
+from llm.client import LLMResult
+from llm.glossary import apply
+from llm.questions import PROMPT, SCHEMA, parse_with_trace, to_parsed
+
+
+def model(**kw) -> dict:
+    base = {
+        "intent": "decision",
+        "vaccines": [],
+        "other_vaccines": [],
+        "age": None,
+        "canton": None,
+        "conds": [],
+        "asks": [],
+        "q_de": "Frage",
+    }
+    return {**base, **kw}
+
+
+def final(text: str, lang: str = "de", **kw):
+    return apply(to_parsed(model(**kw), text), text, lang)
+
+
+def test_yellow_fever_is_not_mapped_to_one_of_our_codes() -> None:
+    # Inkling: "Gelbfieber" -> influenza, in all five languages.
+    p = final("Kunde fliegt nach Brasilien und braucht Gelbfieber.", vaccines=["influenza"])
+    assert p.vaccines == [] and p.other_vaccines == ["Gelbfieber"]
+
+
+def test_tetanus_read_as_tbe_is_corrected() -> None:
+    # DeepSeek: "Starrkrampf" / "tétanos" / "tetanus" -> tbe, in all five languages.
+    p = final("Customer, 40, wants a tetanus booster.", "en", vaccines=["tbe", "tbe"], age=40)
+    assert p.vaccines == ["dtp"] and p.age == 40
+
+
+def test_without_known_vaccine_words_the_model_decides() -> None:
+    p = final("Welche Impfungen braucht ein 70-jähriger Kunde?", age=70)
+    assert p.vaccines == []
+    p = final("Impfung gegen Lungenentzündung?", vaccines=["pneumococcal"])
+    assert p.vaccines == ["pneumococcal"]
+
+
+def test_model_only_other_vaccine_drops_its_codes() -> None:
+    # A vaccine the glossary does not know: the model names it, so its codes are a guess.
+    p = final("Braucht er die Q-Fieber-Impfung?", vaccines=["dtp"], other_vaccines=["Q-Fieber"])
+    assert p.vaccines == [] and p.other_vaccines == ["Q-Fieber"]
+
+
+def test_model_others_that_are_ours_or_duplicates_are_dropped() -> None:
+    p = final(
+        "Gelbfieber und Tetanus vor der Reise?",
+        other_vaccines=["Tetanus", "gelbfieber", "Gelbfieber-Impfung"],
+    )
+    assert p.vaccines == ["dtp"] and p.other_vaccines == ["Gelbfieber"]
+
+
+def test_canton_from_town_overrides_model_only_when_unambiguous() -> None:
+    assert final("Kundin in Rapperswil-Jona", canton="ZH").canton == "SG"
+    assert final("Kundin aus Genf, Apotheke in Lausanne", canton="VD").canton == "VD"
+    assert final("Kundin in Näfels", canton="GL").canton == "GL"  # unknown town: model
+
+
+def test_turns_65_tomorrow_is_64() -> None:
+    assert final("Kunde wird morgen 65, in St. Gallen: Grippe?", age=65).age == 64
+
+
+def test_invalid_model_values_are_dropped_not_guessed() -> None:
+    p = to_parsed(
+        model(
+            intent="maybe",
+            vaccines=["influenza", "yellow_fever", "influenza"],
+            age=True,
+            canton="XX",
+            conds=["pregnancy", "tired"],
+            asks=["coverage", "coverage"],
+            q_de="",
+            other_vaccines=[" ", "Gelbfieber", 3],
+        ),
+        "Frage im Original",
+    )
+    assert p.intent == "reference" and p.vaccines == ["influenza"] and p.age is None
+    assert p.canton is None and p.conds == ["pregnancy"] and p.asks == ["coverage"]
+    assert p.q_de == "Frage im Original" and p.other_vaccines == ["Gelbfieber"]
+
+
+def test_prompt_stays_short_and_schema_requires_every_field() -> None:
+    # A long prompt (glossary inside) made the fast model miss its timeout in 83 of 145 calls.
+    assert len(PROMPT) < 1500
+    assert set(SCHEMA["required"]) == set(SCHEMA["properties"])
+
+
+def test_parse_with_trace_sends_question_and_applies_glossary(monkeypatch) -> None:
+    sent: list = []
+
+    def fake_chat(role, messages, schema, max_tokens):
+        sent.append((role, messages[0]["content"]))
+        return LLMResult(model(vaccines=["influenza"]), "m", 0.5, False)
+
+    monkeypatch.setattr(questions, "chat_json", fake_chat)
+    p, r = parse_with_trace("Braucht er Gelbfieber?", Lang.DE)
+    assert sent == [("parse", PROMPT + "Braucht er Gelbfieber?")]
+    assert p.vaccines == [] and p.other_vaccines == ["Gelbfieber"] and r.model == "m"
+
+
+def test_seam_keeps_the_mock_without_a_key() -> None:
+    assert seams.parse_question("x", Lang.DE) == load_b2().parsed
+
+
+def test_seam_runs_the_parser_with_a_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("NEBIUS_API_KEY", "test-key")
+    client.get_llm_settings.cache_clear()
+    monkeypatch.setattr(
+        questions, "chat_json", lambda *a, **k: LLMResult(model(age=70), "m", 0.1, False)
+    )
+    assert seams.parse_question("Kunde, 70, in Chur", Lang.DE).canton == "GR"

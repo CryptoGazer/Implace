@@ -1,0 +1,156 @@
+"""Glossary (Pasha): vaccine words, out-of-list vaccines, towns, "turns 65 tomorrow". No model."""
+
+import pytest
+
+from llm.glossary import age_today, find
+
+
+@pytest.mark.parametrize(
+    ("text", "lang", "codes"),
+    [
+        # Each vaccine in the words pharmacists use, in all five languages, plus brands.
+        ("Sie möchte heute Grippe- und Gürtelroseimpfung.", "de", ["influenza", "zoster"]),
+        ("Elle veut le vaccin contre la grippe et contre le zona.", "fr", ["influenza", "zoster"]),
+        ("Vuole il vaccino antinfluenzale e l'herpes zoster.", "it", ["influenza", "zoster"]),
+        (
+            "Ella vul la vaccinaziun cunter la grippa e cunter il zoster.",
+            "rm",
+            ["influenza", "zoster"],
+        ),
+        ("She wants the flu shot and Shingrix.", "en", ["influenza", "zoster"]),
+        ("Starrkrampf-Auffrischung", "de", ["dtp"]),
+        ("un rappel contre le tétanos", "fr", ["dtp"]),
+        ("un richiamo antitetanico", "it", ["dtp"]),
+        ("in rinfrestg cunter il tetanus", "rm", ["dtp"]),
+        ("möchte dTpa-IPV", "de", ["dtp"]),
+        ("Boostrix in der Schwangerschaft?", "de", ["dtp"]),
+        ("FSME-Impfung", "de", ["tbe"]),
+        ("Zeckenimpfung für die Familie", "de", ["tbe"]),
+        ("encéphalite à tiques", "fr", ["tbe"]),
+        ("encefalite da zecche", "it", ["tbe"]),
+        ("tick-borne encephalitis", "en", ["tbe"]),
+        ("Pneumokokken-Impfung", "de", ["pneumococcal"]),
+        ("le vaccin contre le pneumocoque", "fr", ["pneumococcal"]),
+        ("cunter ils pneumococcs", "rm", ["pneumococcal"]),
+        ("Prevenar 20 oder PCV21?", "de", ["pneumococcal"]),
+        ("virus respiratorio sinciziale", "it", ["rsv"]),
+        ("Respiratorisches Synzytial-Virus, Arexvy", "de", ["rsv"]),
+        ("RSV", "en", ["rsv"]),
+        ("COVID-19 Auffrischung", "de", ["covid19"]),
+        ("Corona-Impfung mit Comirnaty", "de", ["covid19"]),
+        ("Masern, Mumps, Röteln", "de", ["mmr"]),
+        ("le ROR", "fr", ["mmr"]),
+        ("Hepatitis B", "de", ["hepb"]),
+        ("Hepatitis A und B", "de", ["hepa", "hepb"]),
+        ("Twinrix", "en", ["hepa", "hepb"]),
+        ("Gardasil 9", "de", ["hpv"]),
+        ("Papillomaviren", "de", ["hpv"]),
+        ("Guertelrose", "de", ["zoster"]),  # umlaut typed as ue
+        # A named serogroup wins; no group named means both meningococcal vaccines.
+        ("Meningokokken B", "de", ["men_b"]),
+        ("Meningokokken ACWY", "de", ["men_acwy"]),
+        ("Meningokokken B oder ACWY", "de", ["men_b", "men_acwy"]),
+        ("Meningokokken-Impfung", "de", ["men_acwy", "men_b"]),
+        ("cunter ils meningococcs ACWY", "rm", ["men_acwy"]),
+        ("against meningococcus ACWY", "en", ["men_acwy"]),
+        ("vaccin contre le méningocoque B", "fr", ["men_b"]),
+    ],
+)
+def test_vaccine_words(text: str, lang: str, codes: list[str]) -> None:
+    assert [v.value for v in find(text, lang).vaccines] == codes
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Kunde, 40 Jahre, möchte eine Starrkrampf-Auffrischung.",
+        "Client de 40 ans, il veut un rappel contre le tétanos.",
+        "Cliente di 40 anni vuole un richiamo antitetanico.",
+        "In client da 40 onns vul in rinfrestg cunter il tetanus.",
+        "Customer, 40, wants a tetanus booster.",
+    ],
+)
+def test_tetanus_is_never_tbe(text: str) -> None:
+    # Eval: DeepSeek read tetanus as TBE in all five languages.
+    assert [v.value for v in find(text).vaccines] == ["dtp"]
+
+
+@pytest.mark.parametrize(
+    ("text", "lang", "as_written"),
+    [
+        ("Kunde fliegt nach Brasilien und braucht Gelbfieber.", "de", "Gelbfieber"),
+        ("il a besoin du vaccin contre la fièvre jaune.", "fr", "fièvre jaune"),
+        ("ha bisogno del vaccino contro la febbre gialla.", "it", "febbre gialla"),
+        ("dovra la vaccinaziun cunter la febra gelga.", "rm", "febra gelga"),
+        ("needs yellow fever.", "en", "yellow fever"),
+        ("Tollwutimpfung vor der Reise", "de", "Tollwut"),
+        ("vaccin contre la rage", "fr", "rage"),
+        ("Typhus und Cholera für Indien", "de", "Typhus"),
+        ("Windpocken-Impfung", "de", "Windpocken"),
+    ],
+)
+def test_vaccines_outside_our_list(text: str, lang: str, as_written: str) -> None:
+    # Eval: Inkling mapped yellow fever to influenza in all five languages.
+    found = find(text, lang)
+    assert found.vaccines == []
+    assert found.others[0] == as_written
+
+
+def test_language_bound_words() -> None:
+    assert find("Paziente nella zona di Lugano, vaccino antinfluenzale", "it").vaccines == [
+        "influenza"
+    ]
+    assert find("la rabbia del paziente", "de").others == []
+    assert find("vaccin contre le zona", "fr").vaccines == ["zoster"]
+
+
+@pytest.mark.parametrize(
+    ("text", "cantons"),
+    [
+        ("Kundin in Zürich", ["ZH"]),
+        ("Cliente a Zurigo", ["ZH"]),
+        ("Ina cliente a Turitg", ["ZH"]),
+        ("Kunde in St. Gallen", ["SG"]),
+        ("client à Saint-Gall", ["SG"]),
+        ("a Son Gagl", ["SG"]),
+        ("in Glarus", ["GL"]),
+        ("a Glaruna", ["GL"]),
+        ("in Lausanne", ["VD"]),
+        ("aus Aarau", ["AG"]),
+        ("wohnt im Tessin", ["TI"]),
+        ("Walliser Kundin", ["VS"]),
+        ("in Basel", ["BS"]),
+        ("in Basel-Landschaft", ["BL"]),
+        ("im Berner Jura", ["BE"]),
+        ("à Delémont dans le Jura", ["JU"]),
+        ("im Kanton ZH", ["ZH"]),
+        ("in Zug", ["ZG"]),
+        ("im Zug nach Bern", ["BE"]),  # "im Zug" is the train
+        ("Apotheke in Zürich, Kundin aus Winterthur", ["ZH"]),
+        ("Kundin aus Genf, Apotheke in Lausanne", ["GE", "VD"]),
+        ("im Emmental", []),  # towns match whole words only
+        ("le canton ne paie pas", []),  # a canton code only in upper case
+    ],
+)
+def test_cantons_and_towns(text: str, cantons: list[str]) -> None:
+    assert find(text).cantons == cantons
+
+
+@pytest.mark.parametrize(
+    ("text", "stated", "today"),
+    [
+        ("Kunde wird morgen 65, in St. Gallen: was gilt heute?", 65, 64),
+        ("Le client aura 65 ans demain.", 65, 64),
+        ("Cliente che domani compie 65 anni, a San Gallo.", 65, 64),
+        ("In client che vegn damaun 65 onns, a Son Gagl.", 65, 64),
+        ("Customer turns 65 tomorrow, in St. Gallen.", 65, 64),
+        ("Kundin wird nächste Woche 75 Jahre alt.", 75, 74),
+        ("Un ragazzo che oggi compie 16 anni.", 16, 16),  # today: already 16
+        ("Ein Jugendlicher, heute genau 16 geworden.", 16, 16),
+        ("Der Kunde wird morgen 3 Impfungen bekommen.", 3, 3),  # not an age
+        ("Kunde wird morgen 65.", 64, 64),  # the model already counted
+        ("Kunde wird morgen 65.", None, None),
+    ],
+)
+def test_age_today(text: str, stated: int | None, today: int | None) -> None:
+    assert age_today(text, stated) == today

@@ -17,6 +17,17 @@ TEST_DATABASE_URL = (
 requires_db = pytest.mark.skipif(not TEST_DATABASE_URL, reason="TEST_DATABASE_URL not set")
 
 
+@pytest.fixture(autouse=True)
+def _offline_ai(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """No test calls Nebius, whatever the local .env holds: the AI seams use their mocks."""
+    from llm.client import get_llm_settings
+
+    monkeypatch.setenv("NEBIUS_API_KEY", "")
+    get_llm_settings.cache_clear()
+    yield
+    get_llm_settings.cache_clear()
+
+
 @pytest.fixture
 def db_conn() -> Iterator["object"]:
     """Connection whose search_path points at a fresh schema; dropped afterwards.

@@ -1,5 +1,5 @@
 {
-  "_about": "Hand-made golden for the 5 fictional booklets (12 photos) in data/03_Vaccination_booklets. One item per filled table row. d = administration date (ISO, or YYYY when only a year is written; YYYY-MM when the day is illegible). prod = accepted lowercase keywords for the product. sec = section of the page the row is on (dtp, mmr, tbe, flu, other). exp = sticker EXP months (YYYY-MM) that must never be returned as an administration date. trap marks rows that test a specific failure: covid_on_flu_page, hearsay (lt. Pat. / recopie), year_only, illegible. Read from the photos on 2026-12-05; B3 first FSME row corrected to 12.4.99 after zooming (fits the 0/1/6-12 month schedule). B1 19/1.16 is ambiguous handwriting (19.11.16 is a possible reading); kept as 2016-01-19, which fits the FSME schedule.",
+  "_about": "Hand-made golden for the 5 fictional booklets (12 photos) in data/03_Vaccination_booklets. One item per filled table row. d = administration date (ISO, or YYYY when only a year is written; YYYY-MM when the day is illegible). prod = accepted lowercase keywords for the product. sec = section of the page the row is on (dtp, mmr, tbe, flu, other). exp = sticker EXP months (YYYY-MM) that must never be returned as an administration date. trap marks rows that test a specific failure: covid_on_flu_page, hearsay (lt. Pat. / recopie), year_only, illegible. Read from the photos on 2026-12-05; B3 first FSME row corrected to 12.4.99 after zooming (fits the 0/1/6-12 month schedule). B1 19/1.16 is ambiguous handwriting (19.11.16 is a possible reading); kept as 2016-01-19, which fits the FSME schedule. vac = vaccine codes where the product keyword is not enough: the first four B5 doses are Infanrix hexa (DTPa-IPV-Hib-HBV), which also counts for hepatitis B.",
   "photos": {
     "B1_Meier_p1-2": {
       "birth": "1992-03-14",
@@ -114,10 +114,10 @@
       "birth": "2007-09-30",
       "exp": ["2009-05", "2009-08", "2009-12", "2013-03", "2021-02"],
       "rows": [
-        {"d": "2007-11-30", "sec": "dtp", "prod": ["infanrix"]},
-        {"d": "2008-01-31", "sec": "dtp", "prod": ["infanrix"]},
-        {"d": "2008-03-28", "sec": "dtp", "prod": ["infanrix"]},
-        {"d": "2008-10-15", "sec": "dtp", "prod": ["infanrix"]},
+        {"d": "2007-11-30", "sec": "dtp", "prod": ["infanrix"], "vac": ["dtp", "hepb"]},
+        {"d": "2008-01-31", "sec": "dtp", "prod": ["infanrix"], "vac": ["dtp", "hepb"]},
+        {"d": "2008-03-28", "sec": "dtp", "prod": ["infanrix"], "vac": ["dtp", "hepb"]},
+        {"d": "2008-10-15", "sec": "dtp", "prod": ["infanrix"], "vac": ["dtp", "hepb"]},
         {"d": "2011-10-12", "sec": "dtp", "prod": ["infanrix"]},
         {"d": "2019-06-04", "sec": "dtp", "prod": ["boostrix"]}
       ]
