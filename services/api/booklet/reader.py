@@ -3,8 +3,9 @@
 The model only copies what is written; booklet/entries.py decides dates, vaccines and flags.
 Prompt and schema are the ones the model suite measured (docs/models.md: Qwen3.8-27B 97% of
 dates on clean photos, 90% over five photo conditions, 8/8 traps). Nothing is stored: the photos
-and the result live in memory for the request only, and the schema has no field for a name or an
-address, so the personal-data page yields the birth date and nothing else.
+and the result live in memory for the request only. From the personal-data page the result keeps
+the birth date and nothing else: the holder's name is read only to check that all photos come
+from one booklet (booklet/holder.py) and is dropped in the request; the address is never read.
 
 Format-agnostic on purpose: no template per booklet layout. Any booklet is a set of pages with a
 section heading and a table of dated rows (printed sticker or handwriting); the photos can come
@@ -19,7 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import date
 
-from booklet import entries
+from booklet import entries, holder
 from booklet.photos import Prepared, prepare
 from contracts.booklet import BookletEntryDraft, BookletPageDraft, ExtractResult
 from contracts.records import VaccinationRecord
@@ -71,6 +72,22 @@ SCHEMA = {
 }
 
 
+# The photo schema adds the holder's name, read only for the one-booklet check (booklet/holder.py).
+# Typed text (booklet/text.py) uses SCHEMA: it has no personal-data page.
+PHOTO_SCHEMA = {
+    **SCHEMA,
+    "required": ["holder", *SCHEMA["required"]],
+    "properties": {
+        "holder": {
+            "type": ["string", "null"],
+            "description": "Booklet holder's own name (surname and first name fields of the "
+            "personal-data page) exactly as written, or null if this photo does not show it",
+        },
+        **SCHEMA["properties"],
+    },
+}
+
+
 def prompt(today: date) -> str:
     return (
         "You read one photo (two pages) of a Swiss vaccination booklet (German/French/Italian). "
@@ -84,7 +101,10 @@ def prompt(today: date) -> str:
         "If only a year is written, d is just YYYY. Put marks such as 'lt. Pat.', 'recopié', "
         "'1re dose', '1/2', 'Booster' in note. "
         "If a date or name is (partly) illegible, keep the raw text with '?', never guess the "
-        "missing digits, and lower 'conf'."
+        "missing digits, and lower 'conf'. "
+        "'holder' is the booklet holder's own name from the personal-data page (Name/Nom/Cognome "
+        "and Vorname/Prénom/Nome); null if this photo does not show that page. Never a doctor's "
+        "or stamp name."
     )
 
 
@@ -132,7 +152,11 @@ def draft(data: dict) -> BookletPageDraft:
     return BookletPageDraft(birth=_text(data.get("birth")), entries=rows)
 
 
-def read_page(photo: Prepared, today: date) -> tuple[BookletPageDraft | None, PageTrace]:
+def read_page(
+    photo: Prepared, today: date
+) -> tuple[BookletPageDraft | None, PageTrace, str | None]:
+    """The page draft, how it was read, and the holder's name if the photo shows it. The name
+    is for holder.warnings only: it is kept out of the draft and the trace (eval stores both)."""
     trace = PageTrace(photo.index)
     content = [
         {"type": "text", "text": prompt(today)},
@@ -141,15 +165,15 @@ def read_page(photo: Prepared, today: date) -> tuple[BookletPageDraft | None, Pa
     t0 = time.perf_counter()
     try:
         result = chat_json(
-            "booklet", [{"role": "user", "content": content}], SCHEMA, max_tokens=MAX_TOKENS
+            "booklet", [{"role": "user", "content": content}], PHOTO_SCHEMA, max_tokens=MAX_TOKENS
         )
     except LLMUnavailable as e:
         trace.seconds, trace.error = time.perf_counter() - t0, str(e)
-        return None, trace
+        return None, trace, None
     page = draft(result.data)
     trace.seconds, trace.model, trace.fallback = result.seconds, result.model, result.fallback_used
     trace.usage, trace.rows, trace.draft = result.usage, len(page.entries), page
-    return page, trace
+    return page, trace, _text(result.data.get("holder"))
 
 
 def assemble(pages: list[tuple[int, BookletPageDraft]], today: date) -> tuple[
@@ -181,7 +205,7 @@ def extract_with_trace(
     readable = [p for p in photos if p.data_url]
     with ThreadPoolExecutor(max_workers=max(1, len(readable))) as pool:
         pages = list(pool.map(lambda p: read_page(p, today), readable))
-    traces = [trace for _, trace in pages]
+    traces = [trace for _, trace, _ in pages]
     for trace in traces:
         if trace.error:
             # One code per photo, so the screen shows one sentence: the model was too slow
@@ -190,10 +214,14 @@ def extract_with_trace(
             warnings.append(f"{'timeout_page' if slow else 'page_unreadable'}:{trace.index}")
 
     records, birth, birth_raw, more = assemble(
-        [(photo.index, page) for photo, (page, _) in zip(readable, pages, strict=True) if page],
+        [(photo.index, page) for photo, (page, _, _) in zip(readable, pages, strict=True) if page],
         today,
     )
     warnings += more
+    # Photos of two booklets (a couple's): the screen asks to retake the photo named here.
+    warnings += holder.warnings(
+        [(photo.index, name) for photo, (_, _, name) in zip(readable, pages, strict=True)]
+    )
     if readable and not records and not any(t.error for t in traces):
         warnings.append("no_entries")
     result = ExtractResult(
