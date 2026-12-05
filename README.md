@@ -10,6 +10,8 @@ Needs [uv](https://docs.astral.sh/uv/) and `make` (Windows: `winget install ezwi
 make api      # http://localhost:8000/docs
 make test
 make lint
+make dev-web  # http://localhost:3000 (needs pnpm: npm i -g pnpm)
+make api-types  # after changing contracts
 ```
 
 No database is needed yet: endpoints answer with the booklet B2 mock and `/api/health`
@@ -17,6 +19,7 @@ reports `db: "unconfigured"` until `DATABASE_URL` is set in the root `.env`.
 
 ## Layout
 
+- `apps/web` — Next.js UI (Timur). Locale (DE/FR) lives in client state; types come from `make api-types`.
 - `services/api/contracts` — shared models and seam functions (`seams.py`); change only together.
 - `services/api/app` — FastAPI routes, settings, timing.
 - `services/api/engine`, `rules`, `updater` — rules engine (Timur).

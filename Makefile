@@ -1,7 +1,7 @@
 # Dev commands. Run from the repo root. Windows: make via winget (ezwinports.make) or WSL.
 API := services/api
 
-.PHONY: api test lint fmt dev-web migrate seed ingest
+.PHONY: api test lint fmt dev-web migrate seed ingest api-types
 
 api:  ## FastAPI with auto-reload on :8000
 	cd $(API) && uv run uvicorn app.main:app --reload --port 8000
@@ -26,3 +26,7 @@ seed:
 
 ingest:
 	@echo "ingest: not implemented yet (owner: Pasha, services/api/kb)"
+
+api-types:  ## Regenerate apps/web TS types from the FastAPI OpenAPI schema
+	cd $(API) && uv run python -c "import json; from app.main import app; print(json.dumps(app.openapi(), indent=1))" > ../../apps/web/openapi.json
+	pnpm --dir apps/web exec openapi-typescript openapi.json -o src/lib/api-types.ts
