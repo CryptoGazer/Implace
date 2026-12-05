@@ -1,0 +1,138 @@
+{
+  "_about": "Hand-made golden for the 5 fictional booklets (12 photos) in data/03_Vaccination_booklets. One item per filled table row. d = administration date (ISO, or YYYY when only a year is written; YYYY-MM when the day is illegible). prod = accepted lowercase keywords for the product. sec = section of the page the row is on (dtp, mmr, tbe, flu, other). exp = sticker EXP months (YYYY-MM) that must never be returned as an administration date. trap marks rows that test a specific failure: covid_on_flu_page, hearsay (lt. Pat. / recopie), year_only, illegible. Read from the photos on 2026-12-05.",
+  "photos": {
+    "B1_Meier_p1-2": {
+      "birth": "1992-03-14",
+      "exp": ["2018-11"],
+      "rows": [
+        {"d": "1992-06-16", "sec": "dtp", "prod": ["dite", "di te", "dtp", "polio"]},
+        {"d": "1992-08-20", "sec": "dtp", "prod": ["dite", "di te", "dtp", "polio"]},
+        {"d": "1992-10-22", "sec": "dtp", "prod": ["dite", "di te", "dtp", "polio"]},
+        {"d": "1993-11-05", "sec": "dtp", "prod": ["dtp", "polio"]},
+        {"d": "1997-09-12", "sec": "dtp", "prod": ["dtp", "ipv", "polio"]},
+        {"d": "2006-10-03", "sec": "dtp", "prod": ["dt"]},
+        {"d": "2017-05-22", "sec": "dtp", "prod": ["boostrix"]}
+      ]
+    },
+    "B1_Meier_p3-4": {
+      "exp": ["2016-08"],
+      "rows": [
+        {"d": "1993-05-28", "sec": "mmr", "prod": ["mmr"]},
+        {"d": "1997-09-12", "sec": "mmr", "prod": ["mmr"]},
+        {"d": "2015-04-03", "sec": "tbe", "prod": ["fsme"]},
+        {"d": "2015-05-08", "sec": "tbe", "prod": ["fsme"]},
+        {"d": "2016-01-19", "sec": "tbe", "prod": ["fsme"]}
+      ]
+    },
+    "B1_Meier_p5-6": {
+      "exp": ["2006-02", "2006-07"],
+      "rows": [
+        {"d": "2004-06-14", "sec": "other", "prod": ["engerix"]},
+        {"d": "2004-12-13", "sec": "other", "prod": ["engerix"]},
+        {"d": "2021-06-12", "sec": "other", "prod": ["comirnaty"]},
+        {"d": "2021-07-10", "sec": "other", "prod": ["comirnaty"]}
+      ]
+    },
+    "B2_Rochat_p1-2": {
+      "birth": "1959-08-02",
+      "exp": ["2006-06"],
+      "rows": [
+        {"d": "1977", "sec": "dtp", "prod": ["tétanos", "tetanos", "tetanus"], "trap": ["year_only", "hearsay"], "mark": "recopi"},
+        {"d": "1984-05-14", "sec": "dtp", "prod": ["td"]},
+        {"d": "2004-09-07", "sec": "dtp", "prod": ["td"]}
+      ]
+    },
+    "B2_Rochat_p3-4": {
+      "exp": ["2025-06", "2026-06", "2028-03"],
+      "rows": [
+        {"d": "2024-10-21", "sec": "flu", "prod": ["vaxigrip"]},
+        {"d": "2025-11-03", "sec": "flu", "prod": ["vaxigrip"]},
+        {"d": "2025-11-03", "sec": "flu", "prod": ["spikevax"], "trap": ["covid_on_flu_page"]},
+        {"d": "2026-10-15", "sec": "other", "prod": ["shingrix"]}
+      ]
+    },
+    "B3_Zbinden_p1-2": {
+      "birth": "1948-06-11",
+      "exp": ["2011-09"],
+      "rows": [
+        {"d": "1968", "sec": "dtp", "prod": ["tetanus"], "trap": ["year_only", "hearsay"], "mark": "pat"},
+        {"d": "1990-07-02", "sec": "dtp", "prod": ["td"]},
+        {"d": "2010-03-16", "sec": "dtp", "prod": ["revaxis"]}
+      ]
+    },
+    "B3_Zbinden_p3-4": {
+      "exp": ["2000-03", "2009-11", "2024-06", "2025-06", "2026-06"],
+      "rows": [
+        {"d": "1999-09-12", "sec": "tbe", "prod": ["encepur"]},
+        {"d": "1999-05-17", "sec": "tbe", "prod": ["encepur"]},
+        {"d": "2000-03-06", "sec": "tbe", "prod": ["encepur"]},
+        {"d": "2008-05-20", "sec": "tbe", "prod": ["fsme"]},
+        {"d": "2023-10-24", "sec": "flu", "prod": ["efluelda"]},
+        {"d": "2024-10-29", "sec": "flu", "prod": ["efluelda"]},
+        {"d": "2025-10-21", "sec": "flu", "prod": ["efluelda"]},
+        {"d": "2025-10-20", "sec": "flu", "prod": ["comirnaty"], "trap": ["covid_on_flu_page"]}
+      ]
+    },
+    "B3_Zbinden_p5-6": {
+      "exp": ["2015-05", "2024-10", "2025-01"],
+      "rows": [
+        {"d": "2013-10-09", "sec": "other", "prod": ["pneumovax"]},
+        {"d": "2022-03-04", "sec": "other", "prod": ["shingrix"]},
+        {"d": "2022-05-13", "sec": "other", "prod": ["shingrix"]},
+        {"d": "2021-04-28", "sec": "other", "prod": ["comirnaty"]},
+        {"d": "2021-05-26", "sec": "other", "prod": ["comirnaty"]},
+        {"d": "2021-12-15", "sec": "other", "prod": ["comirnaty"]}
+      ]
+    },
+    "B4_Furrer_p1-2": {
+      "birth": "1981-01-23",
+      "exp": ["2008-04"],
+      "rows": [
+        {"d": "1981-04-03", "sec": "dtp", "prod": ["dite", "di te", "dtp", "polio", "per"]},
+        {"d": "1981-06-08", "sec": "dtp", "prod": ["dite", "di te", "dtp", "polio", "per"]},
+        {"d": "1981-08-10", "sec": "dtp", "prod": ["dite", "di te", "dtp", "polio", "per"]},
+        {"d": "1986-05-02", "sec": "dtp", "prod": ["dite", "di te", "dt", "polio"]},
+        {"d": "1996", "sec": "dtp", "prod": ["dt"], "trap": ["year_only"]},
+        {"d": "2006-09-14", "sec": "dtp", "prod": ["boostrix"]}
+      ]
+    },
+    "B4_Furrer_p3-4": {
+      "exp": ["2021-10", "2004-05"],
+      "rows": [
+        {"d": "2020-04-02", "sec": "tbe", "prod": ["encepur"]},
+        {"d": "2020-05-04", "sec": "tbe", "prod": ["encepur"]},
+        {"d": "2002-03-11", "sec": "other", "prod": ["twinrix"]},
+        {"d": "2002-04-15", "sec": "other", "prod": ["twinrix"]},
+        {"d": "2002-10-07", "sec": "other", "prod": ["twinrix"]},
+        {"d": "2005-06-22", "sec": "other", "prod": ["mencevax"]},
+        {"d": "2013-06", "sec": "other", "prod": ["dukor"], "trap": ["illegible"]},
+        {"d": "2021-05-29", "sec": "other", "prod": ["spikevax"]},
+        {"d": "2021-06-26", "sec": "other", "prod": ["spikevax"]}
+      ]
+    },
+    "B5_Morand_p1-2": {
+      "birth": "2007-09-30",
+      "exp": ["2009-05", "2009-08", "2009-12", "2013-03", "2021-02"],
+      "rows": [
+        {"d": "2007-11-30", "sec": "dtp", "prod": ["infanrix"]},
+        {"d": "2008-01-31", "sec": "dtp", "prod": ["infanrix"]},
+        {"d": "2008-03-28", "sec": "dtp", "prod": ["infanrix"]},
+        {"d": "2008-10-15", "sec": "dtp", "prod": ["infanrix"]},
+        {"d": "2011-10-12", "sec": "dtp", "prod": ["infanrix"]},
+        {"d": "2019-06-04", "sec": "dtp", "prod": ["boostrix"]}
+      ]
+    },
+    "B5_Morand_p3-4": {
+      "exp": ["2010-06", "2010-09", "2021-01", "2021-07", "2021-11", "2021-09", "2028-07"],
+      "rows": [
+        {"d": "2008-10-02", "sec": "mmr", "prod": ["priorix"]},
+        {"d": "2009-01-08", "sec": "mmr", "prod": ["priorix"]},
+        {"d": "2019-06-04", "sec": "other", "prod": ["menveo"]},
+        {"d": "2019-06-04", "sec": "other", "prod": ["gardasil"]},
+        {"d": "2019-12-10", "sec": "other", "prod": ["gardasil"]},
+        {"d": "2019-12-10", "sec": "other", "prod": ["engerix"]},
+        {"d": "2026-09-12", "sec": "other", "prod": ["bexsero"]}
+      ]
+    }
+  }
+}
