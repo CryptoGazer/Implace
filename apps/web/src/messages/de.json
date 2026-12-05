@@ -163,6 +163,7 @@
     "INTERVAL_TOO_SHORT": "Abstand zwischen den Dosen zu kurz – Einträge prüfen",
     "SEASON_UNKNOWN": "Ohne Ausweis unklar, ob diese Saison schon geimpft",
     "DOSE_THIS_SEASON_REPORTED": "Laut Person diese Saison schon geimpft",
+    "SELF_REPORTED_DOSE": "Dosis laut Person, ohne Nachweis: zählt für den Zeitplan, nicht als Dokumentation",
     "DTP_STATUS_UNKNOWN": "Impfstatus unbekannt: eine Dosis, danach Tetanus-Antikörper bestimmen – oder als ungeimpft betrachten"
   },
   "assistant": {

@@ -163,6 +163,7 @@
     "INTERVAL_TOO_SHORT": "Intervalle entre les doses trop court – vérifier les entrées",
     "SEASON_UNKNOWN": "Sans carnet, on ignore si la personne est déjà vaccinée cette saison",
     "DOSE_THIS_SEASON_REPORTED": "Déjà vaccinée cette saison selon la personne",
+    "SELF_REPORTED_DOSE": "Dose selon la personne, sans justificatif : compte pour le calendrier, pas comme documentation",
     "DTP_STATUS_UNKNOWN": "Statut vaccinal inconnu : une dose, puis doser les anticorps antitétaniques – ou considérer comme non vaccinée"
   },
   "assistant": {
