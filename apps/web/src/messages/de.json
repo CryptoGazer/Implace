@@ -204,5 +204,48 @@
     "chronic_disease": "Chronische Krankheit",
     "anaphylaxis": "Anaphylaxie",
     "autoimmune": "Autoimmunerkrankung"
+  },
+  "counter": {
+    "pharmacy": "Apotheke",
+    "newPerson": "Neue Person",
+    "nextQuestion": "Weitere Frage zur gleichen Person …",
+    "dontKnow": "Weiss nicht",
+    "demo": "Demo-Ausweis B2 laden",
+    "fromDocuments": "Aus den Quellen",
+    "records": "{count, plural, one {# Eintrag} other {# Einträge}} aus dem Ausweis",
+    "dueSince": "fällig seit {date}",
+    "dueFrom": "fällig ab {date}",
+    "place": {
+      "ALLOWED_WITH_CONDITIONS": "hier erlaubt, mit Auflagen",
+      "FOLLOW_UP_ONLY": "hier nur Folgedosis",
+      "CONFLICT": "Quellen widersprechen – prüfen",
+      "UNKNOWN": "Regel unklar – prüfen"
+    },
+    "pay": {
+      "COVERED": "Kasse übernimmt",
+      "COVERED_ONLY_WITH_MEDICAL_ORDER": "Kasse nur mit Verordnung",
+      "NOT_COVERED": "Selbstzahlung",
+      "UNKNOWN": "Kostenübernahme unklar",
+      "from": "ab {date} ohne Verordnung"
+    },
+    "problem": {
+      "model": "Das Sprachmodell antwortet gerade nicht.",
+      "offline": "Der Server antwortet nicht.",
+      "readerOff": "Fotos lesen ist gerade nicht verfügbar.",
+      "tooLarge": "Foto zu gross (höchstens 20 MB)."
+    },
+    "warning": {
+      "photo_small": "Foto {n}: zu klein – einzelne Zeilen fehlen vielleicht.",
+      "photo_blurry": "Foto {n}: unscharf – einzelne Zeilen fehlen vielleicht.",
+      "photo_dark": "Foto {n}: zu dunkel – einzelne Zeilen fehlen vielleicht.",
+      "page_unreadable": "Foto {n} konnte nicht gelesen werden.",
+      "timeout_page": "Foto {n} konnte nicht rechtzeitig gelesen werden.",
+      "not_an_image": "Datei {n} ist kein Bild.",
+      "no_entries": "Im Ausweis wurden keine Einträge gefunden.",
+      "too_many_photos": "Höchstens 12 Fotos auf einmal.",
+      "birth_date_conflict": "Geburtsdatum bitte selbst eingeben.",
+      "birth_date_unclear": "Geburtsdatum bitte selbst eingeben.",
+      "duplicates_merged": "Foto {n}: Seite doppelt – zusammengeführt."
+    }
   }
 }

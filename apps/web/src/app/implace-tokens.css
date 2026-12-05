@@ -1,0 +1,68 @@
+/* Implace — generated from docs/design/implace/tokens.json by scripts/implace-tokens.mjs */
+:root {
+  --paper: #f8f9fb;
+  --mist: #e9eeec;
+  --mist-strong: #dde5e2;
+  --barrel: #dde8e4;
+  --ink: #0b0f0e;
+  --ink-soft: #38433f;
+  --ink-muted: #56635e;
+  --ink-disabled: #a3b0ab;
+  --glass-1: #2e8a5f;
+  --glass-2: #2f8a68;
+  --glass-3: #3a977f;
+  --glass: #2f8a68;
+  --glass-ink: #1e6b4e;
+  --glass-deep: #0f4a39;
+  --glass-fog: #cfe5dc;
+  --murky: #9aaea7;
+  --needle: #0b0f0e;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --radius-xs: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-full: 999px;
+  --fade-1: 0.88;
+  --fade-2: 0.4;
+  --fade-3: 0;
+  --blur-1: 0.3px;
+  --blur-2: 1.5px;
+  --blur-3: 3px;
+  --measure-field: 720px;
+  --measure-answer: 1040px;
+  --wheel-size: 400px;
+  --font-display: "Jost", "League Spartan", system-ui, sans-serif;
+  --font-text: "Source Serif 4", "Literata", Georgia, serif;
+  --font-display-b: "League Spartan", "Jost", system-ui, sans-serif;
+  --font-text-b: "Literata", "Source Serif 4", Georgia, serif;
+}
+
+.wordmark { font-family: var(--font-display); font-size: 112px; line-height: 0.92; font-weight: 800; letter-spacing: -0.02em; }
+.title { font-family: var(--font-display); font-size: 40px; line-height: 1.08; font-weight: 700; letter-spacing: -0.01em; }
+.heading { font-family: var(--font-display); font-size: 26px; line-height: 1.15; font-weight: 700; }
+.vaccine-name { font-family: var(--font-display); font-size: 20px; line-height: 1.2; font-weight: 700; }
+.status { font-family: var(--font-display); font-size: 15px; line-height: 1.25; font-weight: 600; }
+.control { font-family: var(--font-display); font-size: 17px; line-height: 1.25; font-weight: 500; }
+.ui-label { font-family: var(--font-display); font-size: 14px; line-height: 1.2; font-weight: 600; letter-spacing: 0.04em; }
+.year-center { font-family: var(--font-display); font-size: 60px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.clock-month { font-family: var(--font-display); font-size: 30px; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
+.day { font-family: var(--font-display); font-size: 22px; line-height: 1; font-weight: 500; font-variant-numeric: tabular-nums; }
+.query { font-family: var(--font-text); font-size: 26px; line-height: 1.3; font-weight: 400; }
+.lead { font-family: var(--font-text); font-size: 22px; line-height: 1.35; font-weight: 400; }
+.question { font-family: var(--font-text); font-size: 22px; line-height: 1.3; font-weight: 500; }
+.body { font-family: var(--font-text); font-size: 17px; line-height: 1.55; font-weight: 400; }
+.body-sm { font-family: var(--font-text); font-size: 15px; line-height: 1.5; font-weight: 400; }
+.quote { font-family: var(--font-text); font-size: 16px; line-height: 1.55; font-weight: 400; font-style: italic; }
+.caption { font-family: var(--font-text); font-size: 13px; line-height: 1.4; font-weight: 400; }
+.title-b { font-family: var(--font-display-b); font-size: 40px; line-height: 1.08; font-weight: 700; letter-spacing: -0.01em; }
+.heading-b { font-family: var(--font-display-b); font-size: 26px; line-height: 1.15; font-weight: 700; }
+.lead-b { font-family: var(--font-text-b); font-size: 22px; line-height: 1.35; font-weight: 400; }
+.body-b { font-family: var(--font-text-b); font-size: 17px; line-height: 1.55; font-weight: 400; }

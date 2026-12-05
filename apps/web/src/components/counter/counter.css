@@ -1,0 +1,81 @@
+/* Counter layout around the Implace components: the stage, the top bar and the app's own bits.
+   Same principles as the design system: no lines or frames, sharp corners, air between groups. */
+
+.ct-root {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-display);
+}
+
+.ct-top {
+  position: absolute;
+  left: var(--space-8);
+  right: var(--space-8);
+  top: 22px;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ct-top-right { display: flex; align-items: center; gap: var(--space-6); }
+
+.ct-stage {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  padding: 96px var(--space-16) var(--space-12);
+  box-sizing: border-box;
+  animation: ct-in 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.ct-stage.is-top { justify-content: flex-start; padding-top: 112px; }
+.ct-stage > .im-field, .ct-next { width: min(100%, var(--measure-field)); }
+@keyframes ct-in { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } }
+@media (prefers-reduced-motion: reduce) { .ct-stage { animation: none; } }
+
+.ct-asked { color: var(--ink-soft); max-width: var(--measure-field); text-align: center; margin: 0; }
+.ct-demo { margin: 0; color: var(--ink-muted); }
+.ct-demo .im-textbtn { color: var(--glass-ink); }
+
+/* Pharmacy canton: a quiet select beside the languages, no frame (tonal hover like the tiles). */
+.im-canton { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--ink-muted); }
+.im-canton-select {
+  appearance: none; -webkit-appearance: none; border: 0; border-radius: 0; margin: 0;
+  background: transparent; color: var(--ink); padding: 6px 4px; cursor: pointer;
+}
+.im-canton-select:hover { background: var(--mist); }
+.im-canton-select:focus-visible { outline: 2px solid var(--glass-ink); outline-offset: 3px; }
+
+/* The concrete conditions under an RSV question (D05 Table 3), scrolling inside the step. */
+.ct-conditions { display: grid; gap: var(--space-2); max-width: var(--measure-field); }
+.ct-conditions ul {
+  margin: 0; padding-left: 1.1em; max-height: 220px; overflow-y: auto;
+  columns: 2; column-gap: var(--space-8); hyphens: auto;
+}
+.ct-conditions li { break-inside: avoid; margin-bottom: var(--space-1); }
+.ct-conditions .caption { color: var(--ink-muted); margin: 0; }
+
+.ct-docs, .ct-records, .ct-meta { width: min(100%, var(--measure-answer)); }
+.ct-docs { display: grid; gap: var(--space-3); }
+.ct-docs h2 { margin: 0; color: var(--ink-muted); }
+.ct-docs-text { margin: 0; white-space: pre-line; font-family: var(--font-text); }
+.ct-records ul { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-1); }
+.ct-records li { display: flex; gap: var(--space-4); color: var(--ink-soft); font-family: var(--font-text); }
+.ct-rec-date { font-variant-numeric: tabular-nums; min-width: 6.5em; }
+.ct-check { color: var(--ink); font-family: var(--font-display); font-weight: 600; }
+.ct-notes { list-style: none; margin: 0; padding: 0; color: var(--ink); display: grid; gap: var(--space-1); font-family: var(--font-text); }
+.ct-meta { color: var(--ink-muted); margin: 0; }
+.ct-next { margin-top: var(--space-6); }
+
+.ct-problem {
+  position: fixed; left: 50%; bottom: var(--space-12); transform: translateX(-50%); z-index: 6;
+  margin: 0; padding: var(--space-3) var(--space-4); background: var(--mist); color: var(--ink);
+  max-width: min(90vw, var(--measure-field)); font-family: var(--font-text);
+}

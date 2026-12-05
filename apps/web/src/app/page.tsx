@@ -1,5 +1,5 @@
-import { Assistant } from "@/components/assistant/assistant";
+import { CounterLoader } from "@/components/counter/counter-loader";
 
 export default function Home() {
-  return <Assistant />;
+  return <CounterLoader />;
 }

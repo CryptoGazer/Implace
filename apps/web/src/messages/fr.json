@@ -204,5 +204,48 @@
     "chronic_disease": "Maladie chronique",
     "anaphylaxis": "Anaphylaxie",
     "autoimmune": "Maladie auto-immune"
+  },
+  "counter": {
+    "pharmacy": "Pharmacie",
+    "newPerson": "Nouvelle personne",
+    "nextQuestion": "Autre question sur la même personne …",
+    "dontKnow": "Je ne sais pas",
+    "demo": "Charger le carnet de démo B2",
+    "fromDocuments": "Selon les sources",
+    "records": "{count, plural, one {# inscription} other {# inscriptions}} du carnet",
+    "dueSince": "à faire depuis le {date}",
+    "dueFrom": "à faire dès le {date}",
+    "place": {
+      "ALLOWED_WITH_CONDITIONS": "autorisé ici, sous conditions",
+      "FOLLOW_UP_ONLY": "ici seulement les doses suivantes",
+      "CONFLICT": "sources contradictoires – vérifier",
+      "UNKNOWN": "règle peu claire – vérifier"
+    },
+    "pay": {
+      "COVERED": "pris en charge par la caisse",
+      "COVERED_ONLY_WITH_MEDICAL_ORDER": "caisse seulement sur ordonnance",
+      "NOT_COVERED": "à la charge du patient",
+      "UNKNOWN": "prise en charge incertaine",
+      "from": "dès le {date} sans ordonnance"
+    },
+    "problem": {
+      "model": "Le modèle de langage ne répond pas pour le moment.",
+      "offline": "Le serveur ne répond pas.",
+      "readerOff": "La lecture des photos n’est pas disponible pour le moment.",
+      "tooLarge": "Photo trop grande (20 Mo au maximum)."
+    },
+    "warning": {
+      "photo_small": "Photo {n} : trop petite – des lignes manquent peut-être.",
+      "photo_blurry": "Photo {n} : floue – des lignes manquent peut-être.",
+      "photo_dark": "Photo {n} : trop sombre – des lignes manquent peut-être.",
+      "page_unreadable": "La photo {n} n’a pas pu être lue.",
+      "timeout_page": "La photo {n} n’a pas pu être lue à temps.",
+      "not_an_image": "Le fichier {n} n’est pas une image.",
+      "no_entries": "Aucune inscription trouvée dans le carnet.",
+      "too_many_photos": "12 photos au maximum à la fois.",
+      "birth_date_conflict": "Veuillez saisir vous-même la date de naissance.",
+      "birth_date_unclear": "Veuillez saisir vous-même la date de naissance.",
+      "duplicates_merged": "Photo {n} : page en double – fusionnée."
+    }
   }
 }

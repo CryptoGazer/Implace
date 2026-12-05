@@ -10,6 +10,8 @@ export type ExtractResult = Schemas["ExtractResult"];
 export type Citation = Schemas["Citation"];
 export type AskRequest = Schemas["AskRequest"];
 export type AskResult = Schemas["AskResult"];
+export type ParseResult = Schemas["ParseResult"];
+export type ParsedQuestion = Schemas["ParsedQuestion"];
 
 export const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 
@@ -53,10 +55,29 @@ export function assess(body: AssessRequest) {
   });
 }
 
-export function ask(body: AskRequest) {
-  return request<AskResult>("/api/ask", {
+function post<T>(path: string, body: unknown) {
+  return request<T>(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+}
+
+export function ask(body: AskRequest) {
+  return post<AskResult>("/api/ask", body);
+}
+
+/** Step one of the assistant: what the question says and which steps follow (`plan`). */
+export function parse(body: AskRequest) {
+  return post<ParseResult>("/api/parse", body);
+}
+
+/** The rules engine for the parsed question; called again after every follow-up answer. */
+export function decide(body: AskRequest) {
+  return post<AskResult>("/api/decide", body);
+}
+
+/** The documents' answer (RAG), fetched once per question. */
+export function reference(body: AskRequest) {
+  return post<AskResult>("/api/reference", body);
 }

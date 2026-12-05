@@ -1,0 +1,152 @@
+/**
+ * Engine results in the design's terms. Everything decided here is wording: statuses, dates,
+ * permission and coverage come from the server, the screen never computes them.
+ */
+import type { useTranslations } from "next-intl";
+
+import type { Source, Status, VaccineCardProps } from "@/components/implace/implace";
+import type { AssessResult, Citation, VaccinationRecord } from "@/lib/api";
+
+type T = ReturnType<typeof useTranslations>;
+type Vaccine = AssessResult["vaccines"][number];
+
+const STATUS: Record<Vaccine["status"], Status> = {
+  UP_TO_DATE: "current",
+  SERIES_IN_PROGRESS: "series",
+  BOOSTER_DUE: "booster",
+  CATCH_UP_NEEDED: "catchup",
+  INFO_MISSING: "missing",
+  UNREADABLE_ENTRY: "illegible",
+  NOT_INDICATED: "notRecommended",
+};
+
+/** 14.06.1958 in every language (design: one date format for DE, FR and EN). */
+export function swissDate(iso: string): string {
+  const [y, m, d] = iso.slice(0, 10).split("-");
+  if (d && m && y) return `${d}.${m}.${y}`;
+  return m && y ? `${m}.${y}` : iso; // a month-only date ("2026-02")
+}
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+function value(v: string | number | null | undefined): string | undefined {
+  if (v == null) return undefined;
+  const s = String(v);
+  return ISO_DATE.test(s) ? swissDate(s) : s;
+}
+
+/** "hier erlaubt" / "Arzt nötig" are the design's own words; the other permissions get ours. */
+function place(v: Vaccine, t: T): VaccineCardProps["place"] {
+  if (v.status === "NOT_INDICATED") return null;
+  if (v.doctor_required || v.permission === "NOT_ALLOWED") return "doctor";
+  if (v.permission === "ALLOWED") return "here";
+  return t(`counter.place.${v.permission}`);
+}
+
+function payment(v: Vaccine, t: T): VaccineCardProps["payment"] {
+  if (v.status === "NOT_INDICATED") return null;
+  const now =
+    v.coverage === "COVERED" ? "insurance" : v.coverage === "NOT_COVERED" ? "self" : t(`counter.pay.${v.coverage}`);
+  if (!v.coverage_change) return now;
+  // The coverage changes on a date (D03: pharmacy without medical order from 1 Jan 2027).
+  const head = now === "insurance" ? t("counter.pay.COVERED") : now === "self" ? t("counter.pay.NOT_COVERED") : now;
+  return `${head} · ${t("counter.pay.from", { date: swissDate(v.coverage_change.valid_from) })}`;
+}
+
+function due(v: Vaccine, today: string, t: T): string | undefined {
+  if (!v.due_date) return undefined;
+  const date = swissDate(v.due_date);
+  return v.due_date <= today ? t("counter.dueSince", { date }) : t("counter.dueFrom", { date });
+}
+
+function why(v: Vaccine, t: T): string | undefined {
+  const reasons = (v.reasons ?? []).map((r) => (t.has(`reason.${r}`) ? t(`reason.${r}`) : r));
+  const doctor = (v.doctor_reasons ?? []).map((r) => t(`doctor.${r}`));
+  const all = [...reasons, ...doctor];
+  return all.length ? `${all.join(". ")}.` : undefined;
+}
+
+export function source(c: Citation): Source {
+  return {
+    // Verbatim, in the language of the document; never translated or shortened.
+    quote: c.quote,
+    document: c.title ? `${c.doc} · ${c.title}` : c.doc,
+    // The component already prints "Version"; some registry values start with it too.
+    version: c.version?.replace(/^version\s+/i, "") || undefined,
+    date: c.date ? swissDate(c.date) : undefined,
+    page: c.page ?? undefined,
+    url: c.url ?? undefined,
+    lang: "de",
+  };
+}
+
+export function vaccineCard(
+  v: Vaccine,
+  citations: AssessResult["citations"],
+  today: string,
+  t: T,
+): VaccineCardProps & { id: string } {
+  return {
+    id: v.vaccine,
+    name: t(`vaccine.${v.vaccine}`),
+    status: STATUS[v.status],
+    due: due(v, today, t),
+    place: place(v, t),
+    payment: payment(v, t),
+    why: why(v, t),
+    calculation: (v.calculation ?? []).map((s) => ({
+      label: t.has(`step.${s.step}`) ? t(`step.${s.step}`) : s.step,
+      value: value(s.value as string | number | null | undefined),
+    })),
+    sources: (v.citations ?? []).flatMap((id) => (citations[id] ? [source(citations[id])] : [])),
+  };
+}
+
+/** Due today: a booster or catch-up, or the next dose of a series whose date has come. */
+function dueNow(v: Vaccine, today: string): boolean {
+  if (v.status === "BOOSTER_DUE" || v.status === "CATCH_UP_NEEDED") return !v.due_date || v.due_date <= today;
+  return v.status === "SERIES_IN_PROGRESS" && !!v.due_date && v.due_date <= today;
+}
+
+const INCOMPLETE = new Set(["INFO_MISSING", "UNREADABLE_ENTRY"]);
+
+/**
+ * The one-line summary above the syringes. "Nothing due" only when nothing is missing and no
+ * question was skipped: an incomplete answer never reassures.
+ */
+export function summary(result: AssessResult, today: string, open: number, t: T): string {
+  const names = (vs: Vaccine[]) => vs.map((v) => t(`vaccine.${v.vaccine}`)).join(", ");
+  const dueList = result.vaccines.filter((v) => dueNow(v, today));
+  const incomplete = result.vaccines.filter((v) => INCOMPLETE.has(v.status));
+  const doctor = result.vaccines.filter((v) => v.doctor_required);
+  return [
+    dueList.length > 0 && t("assistant.summaryDue", { list: names(dueList) }),
+    dueList.length === 0 && incomplete.length === 0 && open === 0 && t("assistant.summaryNothing"),
+    incomplete.length > 0 && t("assistant.summaryIncomplete", { list: names(incomplete) }),
+    doctor.length > 0 && t("assistant.summaryDoctor", { count: doctor.length }),
+    open > 0 && t("assistant.summaryQuestions", { count: open }),
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+/** A booklet entry as the pharmacist reads it: vaccines outside our list show what was printed. */
+export function recordLabel(r: VaccinationRecord, t: T): string {
+  if (r.antigens.length) return r.antigens.map((a) => t(`vaccine.${a}`)).join(" + ");
+  return r.product_raw ?? r.section_raw ?? "?";
+}
+
+const CHECK_BELOW = 0.85;
+
+/** Flagged or uncertain entries are marked "prüfen" (Pasha's reader: any flag or confidence < 0.85). */
+export function needsCheck(r: VaccinationRecord): boolean {
+  const informative = new Set(["self_reported", "transcribed", "not_tracked"]);
+  return r.confidence < CHECK_BELOW || (r.flags ?? []).some((f) => !informative.has(f));
+}
+
+/** Booklet warning codes ("photo_blurry:2") as sentences; unknown codes are shown as they are. */
+export function warningText(code: string, t: T): string {
+  const [kind, n] = code.split(":");
+  const key = `counter.warning.${kind}`;
+  return t.has(key) ? t(key, { n: n ?? "" }) : code;
+}
