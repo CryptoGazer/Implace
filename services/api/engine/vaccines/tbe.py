@@ -2,6 +2,7 @@
 
 from contracts import VaccinationStatus
 from engine import facts as F
+from engine.canton import known_canton
 from engine.context import Ctx
 from engine.dates import add, record_range
 from engine.outcome import Outcome
@@ -13,7 +14,7 @@ BOOSTER = "tbe.booster.10y"
 
 def _in_risk_area(ctx: Ctx) -> bool | None:
     canton = (ctx.profile.residence_canton or "").upper()
-    if canton and canton not in ctx.book.params(AREA)["excluded_cantons"]:
+    if known_canton(canton) and canton not in ctx.book.params(AREA)["excluded_cantons"]:
         return True
     return ctx.fact(F.TBE_RISK_AREA)  # Ticino or unknown residence: ask about stays
 

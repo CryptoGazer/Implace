@@ -5,6 +5,7 @@ from contracts import VaccinationStatus
 from engine.context import Ctx
 from engine.dates import add, record_range
 from engine.outcome import Outcome
+from engine.series import has_valid_pair, too_short
 
 INDICATION = "meningococcal.indication.adolescents"
 SERIES = {"men_acwy": "men_acwy.single_dose", "men_b": "men_b.series"}
@@ -36,6 +37,8 @@ def _evaluate(ctx: Ctx, vaccine: str) -> Outcome:
         out.due_date = due
         out.status = VaccinationStatus.SERIES_IN_PROGRESS
         out.reason("NEXT_DOSE_DUE")
+    elif s["doses"] > 1 and not has_valid_pair(doses, s["interval_months"]):
+        too_short(out, doses, s["interval_months"], rule)
     else:
         out.status = VaccinationStatus.UP_TO_DATE
         out.reason("SERIES_COMPLETE")

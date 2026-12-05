@@ -69,7 +69,9 @@ class RuleBook:
     @classmethod
     def load(cls, directory: Path = RULES_DIR) -> "RuleBook":
         files = sorted(directory.glob("*.yaml"))
-        digest = hashlib.sha256(b"".join(f.read_bytes() for f in files)).hexdigest()[:8]
+        # Everything that decides an answer goes into the snapshot id, cantonal rules included.
+        inputs = files + sorted(directory.glob("*.json"))
+        digest = hashlib.sha256(b"".join(f.read_bytes() for f in inputs)).hexdigest()[:8]
         docs_raw = yaml.safe_load((directory / "documents.yaml").read_text(encoding="utf-8"))
         documents = {k: Document(id=k, **v) for k, v in docs_raw.items()}
         rules: dict[str, Rule] = {}

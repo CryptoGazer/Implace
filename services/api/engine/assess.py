@@ -77,15 +77,29 @@ def evaluate_full(
     """Indication and schedule, then referral, canton permission and coverage."""
     ctx = Ctx.build(profile, records, as_of, canton_code, rulebook(), answers)
     out = EVALUATORS[vaccine](ctx)
-    mine = [r for r in records if vaccine in r.antigens]
+    mine = [r for r in ctx.records if vaccine in r.antigens]
     if mine and not ctx.doses(vaccine) and out.indicated and out.actionable:
         out.status = VaccinationStatus.UNREADABLE_ENTRY  # entries exist but carry no date
         out.reason("UNDATED_ENTRY")
     safety.apply(ctx, out)
-    canton.apply(ctx, out, has_doses=bool(mine))
+    canton.apply(ctx, out, has_doses=bool(ctx.doses(vaccine)))
     coverage.apply(ctx, out)
     out.asked = set(ctx.asked)
     return out
+
+
+def find_citation(chunk_id: str) -> Citation | None:
+    """The citation behind an id from an assessment: `<rule_id>:<n>` of a rule or a canton."""
+    base, _, _ = chunk_id.rpartition(":")
+    book = rulebook()
+    if base in book.rules:
+        return next((c for c in book.citations(base) if c.id == chunk_id), None)
+    parts = base.split(".")
+    if len(parts) == 3 and parts[0] == "canton":
+        rule = canton.find_rule(parts[1], parts[2])
+        if rule is not None and chunk_id == f"{base}:0":
+            return canton.citation(book, rule)
+    return None
 
 
 def _shown(vaccine: str, out: Outcome, records: list[VaccinationRecord]) -> bool:

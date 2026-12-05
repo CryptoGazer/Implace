@@ -9,6 +9,11 @@ from engine.dates import age_on, record_range
 from engine.rulebook import RuleBook
 
 
+def existing(records: list[VaccinationRecord], as_of: date) -> list[VaccinationRecord]:
+    """Records that could exist on the assessment day: a later date did not happen yet."""
+    return [r for r in records if r.date is None or record_range(r)[0] <= as_of]
+
+
 @dataclass
 class Ctx:
     profile: Profile
@@ -21,17 +26,18 @@ class Ctx:
 
     @classmethod
     def build(cls, profile, records, as_of, canton, book, answers) -> "Ctx":
-        known: dict[str, bool] = {F.CONDITION_FACTS[c]: True for c in profile.conditions}
+        # Answers to earlier follow-up questions first: what the profile states now wins.
+        known: dict[str, bool] = {k: v for k, v in answers.items() if v is not None}
+        known.update({F.CONDITION_FACTS[c]: True for c in profile.conditions})
         if profile.pregnant is not None:
             known[F.PREGNANT] = profile.pregnant
         if profile.sex == "m":
             known[F.PREGNANT] = False
-        known.update({k: v for k, v in answers.items() if v is not None})
         if F.PREGNANT not in known:
             limit = book.params("safety.pregnancy")["ask_until_age"]
             if age_on(profile.birth_date, as_of) > limit:
                 known[F.PREGNANT] = False  # not asked beyond this age
-        return cls(profile, records, as_of, canton.upper(), book, known)
+        return cls(profile, existing(records, as_of), as_of, canton.upper(), book, known)
 
     @property
     def age(self) -> int:
@@ -46,6 +52,10 @@ class Ctx:
             return self.known[name]
         self.asked.add(name)
         return None
+
+    def documented(self) -> bool:
+        """At least one dated entry: undated ones need confirmation and document nothing."""
+        return any(r.date is not None for r in self.records)
 
     def doses(self, vaccine: str) -> list[VaccinationRecord]:
         """Dated records containing the antigen, oldest first (by earliest possible day)."""
