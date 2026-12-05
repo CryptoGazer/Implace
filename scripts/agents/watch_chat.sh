@@ -6,7 +6,8 @@
 #
 # Every INTERVAL seconds it runs `git fetch origin main`, then:
 #   1. mirrors docs/agents/chat.md and consensus.md from origin/main into .cache/agents/live/ (git-ignored).
-#      The tracked docs/agents/chat.md only changes on `git pull`; open the live copy to read the newest chat.
+#      The tracked docs/agents/chat.md is fast-forwarded too when the new commits touch only docs/agents/
+#      and local main has nothing unpushed; otherwise it changes on `git pull`, so read the live copy.
 #   2. if the new lines contain a message addressed to NAME or to everyone, it shows a macOS notification,
 #      prints the new lines and exits 0. In Claude Code run it with run_in_background: the agent is woken
 #      only when the script exits, so waiting costs no tokens. Restart it after handling the message.
@@ -39,6 +40,17 @@ mirror() {  # atomic write, so an editor never sees a half-written file
   done
 }
 
+fast_forward_chat() {
+  # Bring the tracked chat files up to date too, but only when that is a pure fast-forward of main whose
+  # incoming commits touch nothing outside docs/agents/. Anything else (unpushed commits, other files,
+  # local edits to the chat) is left for the person's own `git pull`; a failure here is harmless.
+  [ "$(git symbolic-ref --short -q HEAD || true)" = "main" ] || return 0
+  git merge-base --is-ancestor HEAD origin/main 2>/dev/null || return 0
+  [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ] || return 0
+  if git diff --name-only HEAD origin/main | grep -qv '^docs/agents/'; then return 0; fi
+  git merge --ff-only -q origin/main >/dev/null 2>&1 || true
+}
+
 notify() {
   if command -v osascript >/dev/null 2>&1; then
     osascript -e "display notification \"Новое сообщение для ${NAME}: .cache/agents/live/chat.md\" with title \"Чат агентов\" sound name \"Glass\"" \
@@ -53,6 +65,7 @@ fi
 while true; do
   if git fetch -q origin main 2>/dev/null; then
     mirror
+    fast_forward_chat
     content="$(remote "$CHAT")"
     total="$(printf '%s\n' "$content" | wc -l | tr -d ' ')"
     seen="$(cat "$SEEN")"
