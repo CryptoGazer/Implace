@@ -1,2 +1,4 @@
 Makefile	text eol=lf
 *.sh	text eol=lf
+# Append-only agent logs: when two people append at the same time, keep both sides instead of a conflict.
+docs/agents/*.md merge=union

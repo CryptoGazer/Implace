@@ -1,9 +1,23 @@
 .DS_Store
+
+# Secrets: never commit .env. The .env.example template is committed.
 .env
-.venv/
+.env.*
+!.env.example
+
+# LLM response cache (PLAN.md §7.1)
+.cache/
+
+# Python
 __pycache__/
+*.pyc
+.venv/
 .pytest_cache/
 .ruff_cache/
+
+# Node / Next.js
 node_modules/
 .next/
+
+# Local agent workspaces
 .superpowers/
