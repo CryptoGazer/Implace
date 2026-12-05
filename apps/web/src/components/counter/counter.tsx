@@ -28,6 +28,7 @@ import { useLocaleSwitch } from "@/components/locale-provider";
 import {
   ApiError,
   authLogin,
+  authLogout,
   authMe,
   bookletText,
   decide,
@@ -121,6 +122,8 @@ export function Counter() {
   const [signError, setSignError] = useState<SignInError | null>(null);
   const [retryAfter, setRetryAfter] = useState<number | undefined>(undefined);
   const [caret, setCaret] = useState<CaretRect | null>(null);
+  // Signed in on a server with sign-in on: only then is there an "Abmelden".
+  const [signedIn, setSignedIn] = useState(false);
   // The step a lapsed session interrupted: after signing in again the pharmacist is back there.
   const resume = useRef<Step>("1");
   const [typing, setTyping] = useState(false);
@@ -553,6 +556,7 @@ export function Counter() {
     authMe()
       .then(({ data }) => {
         needSignIn.current = data.enabled && !data.login;
+        setSignedIn(data.enabled && !!data.login);
         // The answer came after the splash: nothing asked yet, so sign in now.
         if (needSignIn.current) setStep((now) => (now === "1" ? "in" : now));
       })
@@ -569,11 +573,23 @@ export function Counter() {
     setStep(needSignIn.current ? "in" : "1");
   };
 
+  /** "Abmelden": the session ends and the person's data goes, as with "Neue Person"; back to sign-in. */
+  const signOut = async () => {
+    reset();
+    setSignedIn(false);
+    setSignError(null);
+    needSignIn.current = true;
+    resume.current = "1";
+    setStep("in");
+    await authLogout().catch(() => undefined); // the cookie expires anyway; the screen is already clean
+  };
+
   const signIn = async (login: string, password: string) => {
     setSignBusy(true);
     try {
       await authLogin(login, password);
       needSignIn.current = false;
+      setSignedIn(true);
       setSignError(null); // busy ends with no error: the padlock opens and becomes the syringe
     } catch (e) {
       const tooMany = e instanceof ApiError && e.status === 429;
@@ -612,6 +628,11 @@ export function Counter() {
           )}
         </span>
         <span className="ct-top-right">
+          {signedIn && step !== "0" && step !== "in" && (
+            <button type="button" className="im-textbtn control ct-signout" onClick={() => void signOut()}>
+              {t("counter.signOut")}
+            </button>
+          )}
           <CantonSwitch value={canton} onChange={setCanton} />
           <LangSwitch value={lang} onChange={(l) => setLocale(l)} />
         </span>

@@ -5,6 +5,7 @@
 // BookletDrop takes several photos (onFiles); Clarify shows `extra` under the current question;
 // BookletText's reading line is a <div>, since it holds Thinking's <div> (a <p> cannot).
 // The booklet's skip reads "Ohne Impfausweis weiter" (Pasha, chat 2026-12-05): a visible way on.
+// The send syringe's hover hint shows on an empty field too (Timur: a hint is most useful then).
 // Types: implace.d.ts.
 import * as React from "react";
   // src/util.js
@@ -1322,12 +1323,13 @@ void main(){
       setOn(false);
       if (w) w.querySelectorAll(".im-send-svg, .im-send-hint-in, .im-send-hint-l").forEach((el) => el.getAnimations && el.getAnimations().forEach((a) => a.cancel()));
     }, [mode, word]);
-    // the field was emptied under the pointer: the syringe can't send, so the hint goes back
+    // App change: the hint explains the button, so it shows on an empty field too (the plunger
+    // stays put there, see implace.css); only a truly disabled button (reading) takes it back.
     useEffect(() => {
-      if (off) run(false);
-    }, [off]);
+      if (disabled) run(false);
+    }, [disabled]);
     const enter = (e) => {
-      if (off || e.pointerType === "touch") return;
+      if (disabled || e.pointerType === "touch") return;
       run(true);
     };
     const leave = (e) => {
@@ -1342,7 +1344,7 @@ void main(){
         onPointerEnter: mode ? enter : void 0,
         onPointerLeave: mode ? leave : void 0,
         onFocus: mode ? (e) => {
-          if (!off && e.target.matches && e.target.matches(":focus-visible")) run(true);
+          if (!disabled && e.target.matches && e.target.matches(":focus-visible")) run(true);
         } : void 0,
         onBlur: mode ? () => run(false) : void 0
       },

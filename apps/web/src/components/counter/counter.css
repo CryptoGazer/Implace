@@ -89,3 +89,10 @@
 .ct-confirm p { margin: 0; color: var(--ink-soft); }
 .ct-docs-toggle { justify-self: start; }
 .ct-confirm-choices { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: center; }
+
+/* The splash still skips on any click or key; its "Klicken zum Überspringen" caption is not shown
+   (Timur: the screen stays clean). */
+.im-splash-hint { display: none; }
+/* A quiet text button (design: SignIn README): muted, unlike "Neue Person". */
+.ct-top .im-textbtn.ct-signout { color: var(--ink-muted); }
+.ct-top .im-textbtn.ct-signout:hover { color: var(--ink); }

@@ -275,6 +275,7 @@
     },
     "ageConflict": "Booklet: {date} ({age} y), question: {asked} y – which is right?",
     "useBooklet": "Booklet: {date}",
-    "useQuestion": "Question: {asked} y"
+    "useQuestion": "Question: {asked} y",
+    "signOut": "Sign out"
   }
 }

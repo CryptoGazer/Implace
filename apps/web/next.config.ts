@@ -7,6 +7,8 @@ import type { NextConfig } from "next";
 loadEnvConfig(path.resolve(process.cwd(), "../.."));
 
 const nextConfig: NextConfig = {
+  // No Next.js badge in the corner during development: it sits on the design's quiet screen.
+  devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
