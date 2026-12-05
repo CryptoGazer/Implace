@@ -1,0 +1,43 @@
+vaccine: dtp
+rules:
+  - id: dtp.booster.interval_by_age_at_last_dose
+    title: dT booster interval depends on the age at the last dose
+    params:
+      # Age at the last dose -> years until the next booster (D01 1.4 a, 1.5 a).
+      intervals:
+        - {age_from: 16, age_to: 24, years: 10}
+        - {age_from: 25, age_to: 64, years: 20}
+        - {age_from: 65, years: 10}
+      # Last dose before 16 (adolescent booster): next booster at age 25 with dTpa.
+      adolescent_next_booster_age: 25
+    sources:
+      - doc: D01
+        page: 14
+        section: "1.4 a) Diphtherie, Tetanus und Pertussis"
+        quote: "Dabei bestimmt das Alter bei Verabreichung einer Auffrischimpfung das Intervall zur nächsten Impfung"
+      - doc: D01
+        page: 14
+        section: "1.4 a) Diphtherie, Tetanus und Pertussis"
+        quote: "wird eine Auffrischimpfung gegen Diphtherie, Tetanus und Pertussis im Alter von 25 Jahren"
+      - doc: D01
+        page: 15
+        section: "1.5 a) Diphtherie und Tetanus"
+        quote: "Wenn eine Impfdosis vor dem Alter von 65 Jahren verabreicht wurde, gilt ein Intervall von 20 Jahren bis zur nächsten Auffrischimpfung."
+
+  - id: dtp.basic.documented_doses
+    title: A complete basic immunization needs at least 3 documented doses
+    params:
+      min_documented_doses: 3
+    sources:
+      - doc: D01
+        page: 15
+        section: "1.5 a) Diphtherie und Tetanus"
+        quote: "mit vollständiger Grundimmunisierung gegen Diphtherie und Tetanus (mindestens 3 Impfdosen)"
+
+  - id: dtp.catch_up_basic.doctor
+    title: Catch-up of the dT(IPV) basic immunization needs a medical order
+    sources:
+      - doc: D03
+        page: 4
+        section: "2.1 Art. 4a Abs. 1bis KLV"
+        quote: "Nachholimpfungen der Grundimmunisierung gegen Diphtherie, Tetanus und/oder Poliomyelitis erfordern eine strukturierte medizinische Beurteilung"

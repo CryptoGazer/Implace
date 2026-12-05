@@ -1,0 +1,35 @@
+# Source documents of the GSK data pack (metadata from data/04_Sources_metadata.xlsx).
+D01:
+  title: Schweizerischer Impfplan 2026
+  version: Stand Februar 2026
+  date: "2026-02"
+  file: 01_Official_documents/BAG_Schweizerischer_Impfplan_2026_DE.pdf
+  url: https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf
+D02:
+  title: Referenzdokument Prophylaktische Impfungen (KLV Art. 12a)
+  version: Version of 01.01.2027
+  date: "2027-01-01"
+  file: 01_Official_documents/BAG_KLV_Art12a_Referenzdokument_Impfungen_2027-01-01.pdf
+  url: https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf
+D03:
+  title: Kommentar zu den Änderungen der KLV vom 9. Juni 2026 (AS 2026 336)
+  version: Amendment of 09.06.2026, published 24.06.2026
+  date: "2026-06-24"
+  file: 01_Official_documents/BAG_Kommentar_KLV_Aenderungen_2026-07-01_2027-01-01.pdf
+  url: https://www.bag.admin.ch/dam/it/sd-web/hB7uwEMylr2J/Kommentar%20zu%20den%20%C3%84nderungen%20der%20KLV%20per%201.7.2026%20und%201.1.2027.pdf
+D04:
+  title: Erlaubte Impfungen in der Apotheke nach Kantonen (pharmaSuisse)
+  version: Stand 11.11.2026
+  date: "2026-11-11"
+  file: 01_Official_documents/pharmaSuisse_Erlaubte_Impfungen_Apotheke_Kantone_2026-11-11.pdf
+  url: https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf
+D05:
+  title: Empfehlungen zur Impfung gegen RSV, Update 2026 (BAG Bulletin 2026, 1, 36–88)
+  version: Published 29.09.2026
+  date: "2026-09-29"
+  file: 01_Official_documents/BAG_Bulletin_2026_RSV_Impfempfehlung.pdf
+  url: https://www.bag.admin.ch/de/bag-bulletin-2026-1-36
+T01:
+  title: Cantonal table – vaccinations allowed in pharmacies (26 cantons × 8 vaccines)
+  version: Freeze date 02.12.2026
+  date: "2026-12-02"
