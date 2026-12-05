@@ -457,3 +457,8 @@
 
 /* App addition: content under the current clarification question (e.g. the RSV list). */
 .im-cq-extra { margin-top: var(--space-6); color: var(--ink-soft); }
+
+/* App addition: on an empty field the hint still shows (lean + "Senden"), but the plunger does
+   not give: there is nothing to send yet. */
+.im-send.is-empty.is-hint .im-send-plunger { transform: none; }
+.im-send.is-empty.is-hint .im-send-content { transform: none; }
