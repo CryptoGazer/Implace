@@ -3,6 +3,8 @@
 Run from the repo root:
     .venv/bin/python eval/latency/bench_extended.py              # 2 runs per model and dataset
     .venv/bin/python eval/latency/bench_extended.py --runs 1 --only parse
+    .venv/bin/python eval/latency/bench_extended.py --rescore                     # re-score stored outputs, no calls
+    .venv/bin/python eval/latency/bench_extended.py --runs 3 --models deepseek,gemma --name finalists
 Needs: openai, pillow, pdfplumber. Reads .env; never prints the API key.
 Prices come from .cache/nebius_models.json (services/api/llm/list_models.py).
 
@@ -467,50 +469,102 @@ def short(model: str) -> str:
     return model.split("/")[-1]
 
 
+def rescore(raw: dict, golden: dict, pool: list[dict]) -> tuple[dict, dict]:
+    """Re-score stored model outputs (e.g. after a golden fix) without calling any model again."""
+    calls, old = raw["calls"], raw["agg"]
+    agg: dict[str, dict[str, dict]] = {"booklets": {}, "parse": {}, "rag": {}}
+    by_id = {c["chunk_id"]: c for c in pool}
+    rag_ctx = {k: dict(v, chunks=[by_id[i] for i in v["ids"]]) for k, v in raw["rag_ctx"].items()}
+    for model, a in old["booklets"].items():
+        pages = {}
+        for c in calls:
+            if c["model"] == model and c["tag"].startswith("booklet:"):
+                _, photo, run = c["tag"].split(":")
+                pages[(int(run[3:]), photo)] = dict(c, photo=photo)
+        runs = sorted({r for r, _ in pages})
+        results, walls = [], iter(a["wall"])
+        for run in runs:
+            for name in dict.fromkeys(p.split("_p")[0] for p in golden):
+                results.append({"run": run, "booklet": name, "wall": next(walls),
+                                "pages": [pages[(run, p)] for p in golden if p.startswith(name + "_p")]})
+        agg["booklets"][model] = agg_booklets(model, results, golden)
+    cases = {c["id"]: c for c in PARSE_CASES}
+    for model in old["parse"]:
+        res = [dict(c, case=c["tag"].split(":")[1], score=score_parse(cases[c["tag"].split(":")[1]], c.get("json")))
+               for c in calls if c["model"] == model and c["tag"].startswith("parse:")]
+        agg["parse"][model] = agg_parse(model, res)
+    rcases = {c["id"]: c for c in RAG_CASES}
+    for model in old["rag"]:
+        res = []
+        for c in calls:
+            if c["model"] == model and c["tag"].startswith("rag:"):
+                cid = c["tag"].split(":")[1]
+                res.append(dict(c, case=cid, score=score_rag(rcases[cid], c.get("json"), rag_ctx[cid]["chunks"])))
+        agg["rag"][model] = agg_rag(model, res)
+    return agg, rag_ctx
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", type=int, default=2)
     ap.add_argument("--only", choices=["booklets", "parse", "rag"], action="append")
+    ap.add_argument("--models", help="comma-separated substrings: keep only matching models")
+    ap.add_argument("--name", default="extended", help="output names: eval/latency/<name>_results.md, .cache/bench/<name>_raw.json")
+    ap.add_argument("--rescore", action="store_true", help="re-score .cache/bench/<name>_raw.json, no model calls")
     args = ap.parse_args()
     only = set(args.only or ["booklets", "parse", "rag"])
+    keep = [k.strip().lower() for k in (args.models or "").split(",") if k.strip()]
+    pick = lambda models: [m for m in models if not keep or any(k in m.lower() for k in keep)]
 
     load_env()
-    client = OpenAI(base_url=os.environ["NEBIUS_BASE_URL"], api_key=os.environ["NEBIUS_API_KEY"], timeout=120, max_retries=1)
-    b = Bench(client, load_prices())
     golden = json.loads(GOLDEN.read_text(encoding="utf-8"))["photos"]
+    raw_dir = ROOT / ".cache/bench"
+    raw_path = raw_dir / f"{args.name}_raw.json"
     started = time.perf_counter()
-    agg: dict[str, dict[str, dict]] = {"booklets": {}, "parse": {}, "rag": {}}
-    rag_ctx: dict = {}
 
-    jobs = []
-    if "booklets" in only:
-        jobs += [("booklets", m) for m in VISION_MODELS]
-    if "parse" in only:
-        jobs += [("parse", m) for m in PARSE_MODELS]
-    if "rag" in only:
-        pool = build_rag_pool()
-        rag_ctx = retrieve(client, os.environ["EMBED_MODEL"], pool)
-        jobs += [("rag", m) for m in RAG_MODELS]
+    if args.rescore:
+        raw = json.loads(raw_path.read_text(encoding="utf-8"))
+        agg, rag_ctx = rescore(raw, golden, json.loads(RAG_POOL.read_text(encoding="utf-8")))
+        calls, wall_note = raw["calls"], raw.get("wall_note", "Latency was measured with all (dataset, model) jobs in parallel, so a model used in 3 datasets got 3 parallel request streams.")
+    else:
+        client = OpenAI(base_url=os.environ["NEBIUS_BASE_URL"], api_key=os.environ["NEBIUS_API_KEY"], timeout=120, max_retries=1)
+        b = Bench(client, load_prices())
+        agg = {"booklets": {}, "parse": {}, "rag": {}}
+        rag_ctx = {}
+        jobs: dict[str, list[str]] = {}
+        if "booklets" in only:
+            for m in pick(VISION_MODELS):
+                jobs.setdefault(m, []).append("booklets")
+        if "parse" in only:
+            for m in pick(PARSE_MODELS):
+                jobs.setdefault(m, []).append("parse")
+        if "rag" in only and pick(RAG_MODELS):
+            rag_ctx = retrieve(client, os.environ["EMBED_MODEL"], build_rag_pool())
+            for m in pick(RAG_MODELS):
+                jobs.setdefault(m, []).append("rag")
 
-    def job(kind_model: tuple[str, str]) -> None:
-        kind, model = kind_model
-        t0 = time.perf_counter()
-        if kind == "booklets":
-            agg[kind][model] = agg_booklets(model, run_booklets(b, model, args.runs, golden), golden)
-        elif kind == "parse":
-            agg[kind][model] = agg_parse(model, run_parse(b, model, args.runs))
-        else:
-            agg[kind][model] = agg_rag(model, run_rag(b, model, args.runs, rag_ctx))
-        print(f"  done {kind:8s} {short(model):40s} {time.perf_counter() - t0:6.1f} s", flush=True)
+        def job(model: str) -> None:
+            for kind in jobs[model]:
+                t0 = time.perf_counter()
+                if kind == "booklets":
+                    agg[kind][model] = agg_booklets(model, run_booklets(b, model, args.runs, golden), golden)
+                elif kind == "parse":
+                    agg[kind][model] = agg_parse(model, run_parse(b, model, args.runs))
+                else:
+                    agg[kind][model] = agg_rag(model, run_rag(b, model, args.runs, rag_ctx))
+                print(f"  done {kind:8s} {short(model):40s} {time.perf_counter() - t0:6.1f} s", flush=True)
 
-    # One worker per (dataset, model): calls of one model run sequentially, so its latency is not inflated by itself.
-    with ThreadPoolExecutor(max_workers=len(jobs)) as ex:
-        list(ex.map(job, jobs))
+        # One worker per model, its datasets one after another: a model is never loaded by our own parallel
+        # requests (except the pages of one booklet, which production also sends in parallel).
+        with ThreadPoolExecutor(max_workers=len(jobs)) as ex:
+            list(ex.map(job, list(jobs)))
+        calls = b.raw
+        wall_note = f"Wall time of the whole benchmark: {time.perf_counter() - started:.0f} s."
 
     md = [f"# Extended model benchmark ({time.strftime('%Y-%m-%d %H:%M')})", "",
           f"{args.runs} runs per model and dataset; thinking disabled via `chat_template_kwargs` "
-          "(gpt-oss: `reasoning_effort=low`). Times are seconds, `median / p90`. "
-          f"Wall time of the whole benchmark: {time.perf_counter() - started:.0f} s.", ""]
+          "(gpt-oss: `reasoning_effort=low`). Times are seconds, `median / p90`. " + wall_note
+          + (" Re-scored from stored outputs after a golden fix." if args.rescore else ""), ""]
 
     if agg["booklets"]:
         md += ["## A. Booklets: 12 photos, 5 booklets, 68 rows (pages of one booklet in parallel, image ≤1500 px)", "",
@@ -551,7 +605,8 @@ def main() -> None:
         md.append("")
 
     # Summary matrix: one row per model, one column per dataset.
-    models = list(dict.fromkeys(VISION_MODELS + PARSE_MODELS + RAG_MODELS))
+    models = [m for m in dict.fromkeys(VISION_MODELS + PARSE_MODELS + RAG_MODELS)
+              if any(m in agg[k] for k in agg)]
     md += ["## Summary: model × dataset", "",
            "Cell = main score · median s · $ per unit. Booklets: share of 68 rows with the right date; parse: questions with all facts right; RAG: correct status with gold citation.", "",
            "| Model | Booklets (68 rows) | Parse (20 q × runs) | RAG (11 q × runs) |", "|---|---|---|---|"]
@@ -566,16 +621,15 @@ def main() -> None:
                      if a and a["t"] else "—")
         md.append(f"| `{short(m)}` | " + " | ".join(cells) + " |")
 
-    out_md = Path(__file__).parent / "extended_results.md"
+    out_md = Path(__file__).parent / f"{args.name}_results.md"
     out_md.write_text("\n".join(md) + "\n", encoding="utf-8")
-    raw_dir = ROOT / ".cache/bench"
-    raw_dir.mkdir(parents=True, exist_ok=True)
-    (raw_dir / "extended_raw.json").write_text(json.dumps({"calls": b.raw, "agg": agg, "rag_ctx": {
-        k: {"ids": [c["chunk_id"] for c in v["chunks"]], "hit": v["hit"], "gold_rank": v["gold_rank"]} for k, v in rag_ctx.items()}},
-        ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    if not args.rescore:
+        raw_dir.mkdir(parents=True, exist_ok=True)
+        raw_path.write_text(json.dumps({"calls": calls, "agg": agg, "wall_note": wall_note, "rag_ctx": {
+            k: {"ids": [c["chunk_id"] for c in v["chunks"]], "hit": v["hit"], "gold_rank": v["gold_rank"]} for k, v in rag_ctx.items()}},
+            ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     print("\n".join(md))
-    print(f"\nSaved: {out_md}\nRaw:   {raw_dir / 'extended_raw.json'}")
-
+    print(f"\nSaved: {out_md}\nRaw:   {raw_path}")
 
 if __name__ == "__main__":
     main()
