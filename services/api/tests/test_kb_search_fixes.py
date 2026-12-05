@@ -98,8 +98,9 @@ def test_the_person_context_has_no_name_and_only_the_asked_vaccines() -> None:
     context = person_context(req, parsed, TODAY)
     assert context == (
         "age 66; woman; lives in canton NE; pharmacy in canton NE; "
-        "booklet: dtp 2021-03-12; dtp 2001"
+        "booklet doses: dtp at age 61; dtp at age 40"
     )
+    assert "2021" not in context  # no dates: the model computed a wrong next dose from them (P7)
     general = ParsedQuestion(intent="reference", q_de="Grippe und Covid am selben Tag?")
     assert person_context(AskRequest(question="x", lang="de"), general, TODAY) is None
 
@@ -143,3 +144,48 @@ def test_the_question_embedded_during_its_parse_is_not_embedded_again(monkeypatc
     vectors = search.embed_queries("Peut-on vacciner grippe et zona ?", "Grippe und Zoster?")
     assert vectors == ([2.0], [2.0])
     assert calls == [["Peut-on vacciner grippe et zona ?"], ["Grippe und Zoster?"]]  # German only
+
+
+def test_a_claim_with_a_date_its_passage_does_not_state_is_dropped() -> None:
+    """Timur's P7: "nächste Auffrischung am 18.10.2031" was computed by the model (the engine says
+    2041). A date in a claim must come from its passage; the next dose is the engine's."""
+    text = "Ab 65 Jahren wird eine Auffrischimpfung alle 10 Jahre empfohlen. Seit 2025 gilt"
+    passage = chunk("c1", "D01", 15, text)
+    quote = "eine Auffrischimpfung alle 10 Jahre empfohlen"
+    data = {
+        "status": "ANSWERED",
+        "claims": [
+            {"text": "Nächste Auffrischung am 18.10.2031.", "chunk_id": "c1", "quote": quote},
+            {"text": "Ab 65 Jahren alle 10 Jahre, seit 2025.", "chunk_id": "c1", "quote": quote},
+        ],
+    }
+    kept = [text for text, _, _ in rag.verify(data, [passage])]
+    assert kept == ["Ab 65 Jahren alle 10 Jahre, seit 2025."]
+    assert rag.foreign_dates("Comme sa dernière dose date de 2021", "rappel tous les 10 ans") == [
+        "2021"
+    ]
+    assert rag.foreign_dates("ab 65 Jahren alle 10 Jahre", "x") == []
+
+
+def test_one_page_takes_at_most_per_page_places() -> None:
+    """Timur's P7: seven rows of one transcribed table filled seven of eight places."""
+    rows = [chunk(f"D01T@v9:p21:{i}", "D01T", 21) for i in range(7)]
+    hits = [*rows, chunk("D01@v2:p15:1", "D01", 15), chunk("D01@v2:p7:1", "D01", 7)]
+    picked = search.pick_editions(hits, "de", per_page=2)
+    assert [h.id for h in picked] == [
+        "D01T@v9:p21:0",
+        "D01T@v9:p21:1",
+        "D01@v2:p15:1",
+        "D01@v2:p7:1",
+    ]
+
+
+def test_a_coverage_question_ranks_the_klv_sections() -> None:
+    """Counter case c12 ("Bezahlt die Grundversicherung dTpa?"): no D02 passage in the top 8."""
+    pattern = re.compile(search.TOPICS["coverage"])
+    assert pattern.search("4.1. Impfung gegen Diphtherie und Tetanus (Art. 12a Abs. 1 Bst. a KLV)")
+    assert pattern.search("2. Inhaltliche und redaktionelle Änderungen der KLV")
+    assert not pattern.search("1.5 Alter ≥ 65 Jahre › a) Diphtherie und Tetanus")
+    conn = FakeConn()
+    search.search(conn, "q", TODAY, ["dtp"], ([0.0], [0.0]), asks=["coverage"], tags={})
+    assert conn.params[0]["topic"] == search.TOPICS["coverage"] and conn.params[0]["w_topic"] == 3.0

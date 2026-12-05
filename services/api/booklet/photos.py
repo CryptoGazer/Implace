@@ -25,9 +25,11 @@ from dataclasses import dataclass, field
 
 from PIL import Image, ImageFilter, ImageOps, ImageStat, UnidentifiedImageError
 
-# Longest side sent to the model. 1500 px read as well as the photos' own 1920 px, with fewer
-# image tokens (eval/latency/booklet_results.md).
-MAX_SIDE = 1500
+# Longest side sent to the model. 1920 px (the booklet photos' own size; phone photos are larger):
+# on compressed, noisy and tilted photos 23 silent errors instead of 30 and the engine's verdicts
+# right for 32 booklets of 40 instead of 27, rows right equal, the same time (eval 05.12 evening,
+# 2 runs x 4 conditions). An earlier run had kept 1500 px; that run lost no birth date this time.
+MAX_SIDE = 1920
 JPEG_QUALITY = 90
 
 # Quality thresholds, measured on a grayscale copy with the longest side at CHECK_SIDE (so that

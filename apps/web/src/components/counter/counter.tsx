@@ -144,6 +144,8 @@ export function Counter() {
   const session = useRef(0);
   const parsing = useRef<Promise<ParseResult> | null>(null);
   const documents = useRef<Promise<AskResult> | null>(null);
+  // The documents' request, so that a retry after a failure asks again instead of skipping it.
+  const documentsRequest = useRef<AskRequest | null>(null);
   const birthTimer = useRef<number | undefined>(undefined);
   // The photos of this booklet, in upload order, so one of them can be retaken (in memory only).
   const photos = useRef<File[]>([]);
@@ -229,7 +231,10 @@ export function Counter() {
       if (s !== session.current) return;
       fail(e, () => {
         setProblem(null);
-        documents.current = null;
+        // Ask the documents again: a null here would show the answer without them.
+        const again = documentsRequest.current;
+        documents.current = again ? reference(again).then((r) => r.data) : null;
+        documents.current?.catch(() => undefined); // reported when awaited in finish()
         void finish(s);
       });
     }
@@ -247,14 +252,18 @@ export function Counter() {
     setStep("3");
     setProblem(null);
     try {
-      const p = await parsing.current!;
+      const p = await parsing.current!.catch((e: unknown) => {
+        parsing.current = null; // the retry parses again instead of awaiting the same failure
+        throw e;
+      });
       if (s !== session.current) return;
       setParsed(p);
       if (p.parsed.age != null) knownAge.current = p.parsed.age;
       if (p.plan === "unknown") return void finish(s);
       const req = request(p, q, born, given);
       if (p.plan !== "rules" && !documents.current) {
-        documents.current = reference(withConfirmedAge(req, p, born)).then((r) => r.data);
+        documentsRequest.current = withConfirmedAge(req, p, born);
+        documents.current = reference(documentsRequest.current).then((r) => r.data);
         documents.current.catch(() => undefined); // reported when awaited in finish()
       }
       if (p.plan === "rag") return void finish(s);
@@ -286,6 +295,7 @@ export function Counter() {
     window.clearTimeout(birthTimer.current);
     parsing.current = null;
     documents.current = null;
+    documentsRequest.current = null;
     photos.current = [];
     setPhotoCount(0);
     setNotice(null);
@@ -331,6 +341,7 @@ export function Counter() {
     setSkipped([]);
     setProblem(null);
     documents.current = null;
+    documentsRequest.current = null;
     parsing.current = parse(question0(q)).then((r) => r.data);
     parsing.current.catch(() => undefined); // reported when awaited in run()
     // The same person, a further question: booklet (or its skip) and age are already known.
@@ -346,6 +357,7 @@ export function Counter() {
   const afterBooklet = async (read: ExtractResult | null) => {
     const s = session.current;
     bookletDone.current = true;
+    setProblem(null); // a retry that succeeds must not leave the failure shown
     if (read?.birth_date) {
       const [year, month, day] = read.birth_date.split("-").map(Number);
       setTarget({ year, month, day });
@@ -586,14 +598,15 @@ export function Counter() {
 
   const current = step === "4" ? open(decision, skipped)[0] : undefined;
 
-  const onAnswer = async (id: string) => {
+  const onAnswer = async (id: string, again = false) => {
     if (!current || !parsed) return;
     const s = session.current;
     const label = id === "yes" ? t("answer.yes") : id === "no" ? t("answer.no") : t("counter.dontKnow");
     const asked = t.has(`question.${current.fact}`) ? t(`question.${current.fact}`) : current.fact;
     const given = id === "skip" ? facts : { ...facts, [current.fact]: id === "yes" };
     const skip = id === "skip" ? [...skipped, current.fact] : skipped;
-    setHistory((h) => [...h, { question: asked, answer: label }]);
+    setProblem(null);
+    if (!again) setHistory((h) => [...h, { question: asked, answer: label }]);
     setFacts(given);
     setSkipped(skip);
     try {
@@ -602,7 +615,7 @@ export function Counter() {
       setDecision(data);
       if (open(data, skip).length === 0) void finish(s);
     } catch (e) {
-      if (s === session.current) fail(e, () => void onAnswer(id));
+      if (s === session.current) fail(e, () => void onAnswer(id, true));
     }
   };
 
@@ -904,7 +917,7 @@ export function Counter() {
 
       {(step === "3" || step === "5") && (
         <main className="ct-stage" key={`s${step}`}>
-          {!problem && <Thinking lang={lang} />}
+          {problem ? <p className="ct-asked body">{question}</p> : <Thinking lang={lang} />}
         </main>
       )}
 

@@ -47,9 +47,14 @@ class LLMSettings(BaseSettings):
     nebius_base_url: str = "https://api.tokenfactory.nebius.com/v1/"
     nebius_vlm_model: str = "Qwen/Qwen3.8-27B"
     nebius_vlm_fallback_model: str = "nvidia/Nemotron-3.5-Super-VL"
-    nebius_llm_fast_model: str = "thinkingmachines/Inkling-2-Small"
-    nebius_llm_fast_fallback_model: str = "deepseek-ai/DeepSeek-V4.1-Flash-1017"
-    nebius_llm_model: str = "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+    # 05.12 evening (EXPERIMENTS: R0-R5, F1; 188 runs each, DE+FR): the -fast endpoint answered
+    # parse and RAG twice as fast as Inkling and DeepSeek (question to answer 2.4 / 5.1 s median /
+    # p95, was 5.0 / 8.7), with 97/95% answered DE/FR (was 91/96%) and DE = FR in 97%.
+    nebius_llm_fast_model: str = "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast"
+    nebius_llm_fast_fallback_model: str = "thinkingmachines/Inkling-2-Small"
+    nebius_llm_model: str = "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast"
+    # The second reading when the first finds nothing: Kimi rescues most; Qwen or DeepSeek in its
+    # place answered 79-86% instead of 97% (R3, R5).
     nebius_llm_fallback_model: str = "moonshotai/Kimi-K3.1-Pro"
     vlm_timeout_s: float = 6.0
     parse_timeout_s: float = 3.0
