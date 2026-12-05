@@ -38,7 +38,7 @@ import psycopg  # noqa: E402
 
 from app.settings import get_settings  # noqa: E402
 from contracts import Lang, seams  # noqa: E402
-from contracts.enums import AskTopic, Intent  # noqa: E402
+from contracts.enums import Intent  # noqa: E402
 from eval_booklet import cache_dir, prices  # noqa: E402
 from kb import search, store  # noqa: E402
 from llm import client, questions, rag  # noqa: E402
@@ -80,14 +80,15 @@ questions.chat_json = _traced_chat
 
 
 def route(parsed) -> str:  # noqa: ANN001
-    """Where /api/ask would send the question (app/routes/ask.py)."""
+    """Where /api/ask would send the question: `plan` in app/routes/ask.py (timur e921f34),
+    where two or more vaccines get the documents' answer too, whatever the parser's asks."""
     if parsed.intent == Intent.OUT_OF_SCOPE:
         return "out_of_scope"
     if parsed.other_vaccines and not parsed.vaccines:
         return "not_in_sources"
     if parsed.intent == Intent.REFERENCE:
         return "rag"
-    return "engine+rag" if AskTopic.COADMINISTRATION in parsed.asks else "engine"
+    return "engine+rag" if len(parsed.vaccines) >= 2 else "engine"
 
 
 def gold_rank(q: dict, hits: list) -> int | None:

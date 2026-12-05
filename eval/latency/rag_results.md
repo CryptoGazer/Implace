@@ -31,13 +31,15 @@ Per set, chosen recall@8:
 | Query embedding failed (full text only) | 1 |
 | Second reading by the review model (RAG model found nothing) | 27 |
 
-By language (answerable, correct):
+By language (questions with an answer: quote on the gold page / verified quote on any page / "not in the documents"; questions without: correct refusals):
 
-- de: 18/24
-- fr: 12/12
-- it: 6/11
-- rm: 10/14
-- en: 9/13
+| Lang | Gold page | Any page | Not in the documents | Refused (unanswerable) |
+|---|---|---|---|---|
+| de | 18/24 (75%) | 24/24 (100%) | 0 | 6/6 |
+| fr | 12/12 (100%) | 12/12 (100%) | 0 | 4/4 |
+| it | 6/11 (55%) | 9/11 (82%) | 2 | 2/2 |
+| en | 9/13 (69%) | 11/13 (85%) | 2 | 1/1 |
+| rm | 10/14 (71%) | 13/14 (93%) | 1 | 2/2 |
 
 Where /api/ask would send them (parser intent): engine 6, engine+rag 4, not_in_sources 17, out_of_scope 2, rag 60. Every question was answered by RAG here, whatever the route.
 
