@@ -24,6 +24,26 @@ def test_b2_booster_overdue_after_dose_at_45() -> None:
         "add_interval",
         "due",
     ]
+    # GSK mentor (chat.md 2026-12-05 09:50): every booklet entry was made by a professional,
+    # so a copied ('recopié') dose counts towards the basic series like any other.
+    assert "BASIC_SERIES_NOT_DOCUMENTED" not in out.reasons
+    assert "dtp_basic_complete" not in out.asked
+
+
+def test_self_reported_entries_count_towards_basic_series() -> None:
+    out = dtp(
+        person("1948-06-11"),
+        [
+            dose("dtp", "1968", "self_reported"),
+            dose("dtp", "1990-07-02"),
+            dose("dtp", "2010-03-16"),
+        ],
+    )
+    assert "dtp_basic_complete" not in out.asked
+
+
+def test_two_entries_still_ask_about_the_basic_series() -> None:
+    out = dtp(person("1959-08-02", "m"), [dose("dtp", "1984-05-14"), dose("dtp", "2004-09-07")])
     assert "BASIC_SERIES_NOT_DOCUMENTED" in out.reasons
     assert "dtp_basic_complete" in out.asked
 
@@ -76,6 +96,8 @@ def test_basic_series_incomplete_means_catch_up_with_doctor() -> None:
     assert DoctorReason.CATCH_UP_BASIC_DTP in out.doctor_reasons
 
 
-def test_no_dtp_record_is_info_missing() -> None:
+def test_no_dtp_record_is_an_unknown_status_per_d01() -> None:
+    # D01 2.3: one dose, then tetanus antibodies, or count as unvaccinated; D03: doctor.
     out = dtp(person("1980-01-01"), [dose("tbe", "2020-04-02")])
-    assert out.status == VaccinationStatus.INFO_MISSING
+    assert out.status == VaccinationStatus.CATCH_UP_NEEDED
+    assert "DTP_STATUS_UNKNOWN" in out.reasons

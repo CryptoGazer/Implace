@@ -145,6 +145,7 @@ def assess(
                 due_date=out.due_date,
                 permission=out.permission,
                 coverage=out.coverage,
+                coverage_change=out.coverage_change,
                 doctor_required=bool(out.doctor_reasons),
                 doctor_reasons=out.doctor_reasons,
                 reasons=out.reasons,
@@ -154,10 +155,19 @@ def assess(
                 conflicts=out.conflicts,
             )
         )
-    questions = [
-        FollowUpQuestion(id=fact, fact=fact, priority=prio, vaccines=affected)
-        for fact, prio, affected in followup.questions(run, answers, outcomes)
-    ]
+    questions = []
+    for fact, prio, affected in followup.questions(run, answers, outcomes):
+        conditions, cite = followup.checklist(book, fact)
+        questions.append(
+            FollowUpQuestion(
+                id=fact,
+                fact=fact,
+                priority=prio,
+                vaccines=affected,
+                conditions=conditions,
+                citation=cite,
+            )
+        )
     return AssessResult(
         vaccines=vaccines,
         questions=questions,

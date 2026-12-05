@@ -166,6 +166,45 @@
     }
    }
   },
+  "/api/booklet/text": {
+   "post": {
+    "summary": "From Text",
+    "description": "The vaccinations typed from the booklet when its photos were not (fully) read.",
+    "operationId": "from_text_api_booklet_text_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BookletTextRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExtractResult"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/booklet/demo": {
    "get": {
     "summary": "Demo",
@@ -178,6 +217,120 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/ExtractResult"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/parse": {
+   "post": {
+    "summary": "Parse",
+    "operationId": "parse_api_parse_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AskRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ParseResult"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/decide": {
+   "post": {
+    "summary": "Decide",
+    "operationId": "decide_api_decide_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AskRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AskResult"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/reference": {
+   "post": {
+    "summary": "Reference",
+    "operationId": "reference_api_reference_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AskRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AskResult"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
         }
        }
       }
@@ -567,6 +720,16 @@
       "type": "object",
       "title": "Facts",
       "default": {}
+     },
+     "parsed": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ParsedQuestion"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "type": "object",
@@ -769,6 +932,26 @@
      "images"
     ],
     "title": "Body_extract_api_booklet_extract_post"
+   },
+   "BookletTextRequest": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "maxLength": 4000,
+      "minLength": 1,
+      "title": "Text"
+     },
+     "lang": {
+      "$ref": "#/components/schemas/Lang",
+      "default": "de"
+     }
+    },
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "title": "BookletTextRequest",
+    "description": "What POST /api/booklet/text takes: the vaccinations typed from the booklet, one per line,\nwhen the photos were not (fully) read. Answered with an ExtractResult, like the photos."
    },
    "CalcStep": {
     "properties": {
@@ -1005,6 +1188,26 @@
     "title": "Coverage",
     "description": "Basic health insurance (OKP) coverage."
    },
+   "CoverageChange": {
+    "properties": {
+     "coverage": {
+      "$ref": "#/components/schemas/Coverage"
+     },
+     "valid_from": {
+      "type": "string",
+      "format": "date",
+      "title": "Valid From"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "coverage",
+     "valid_from"
+    ],
+    "title": "CoverageChange",
+    "description": "Coverage that applies from a known future date (e.g. new KLV rules on 1 Jan 2027)."
+   },
    "DatePrecision": {
     "type": "string",
     "enum": [
@@ -1140,6 +1343,25 @@
       "type": "array",
       "title": "Vaccines",
       "default": []
+     },
+     "conditions": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Conditions",
+      "default": []
+     },
+     "citation": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Citation"
      }
     },
     "type": "object",
@@ -1238,6 +1460,35 @@
      "password"
     ],
     "title": "LoginRequest"
+   },
+   "ParseResult": {
+    "properties": {
+     "parsed": {
+      "$ref": "#/components/schemas/ParsedQuestion"
+     },
+     "plan": {
+      "type": "string",
+      "enum": [
+       "unknown",
+       "rules",
+       "rag",
+       "rules+rag"
+      ],
+      "title": "Plan"
+     },
+     "snapshot_id": {
+      "type": "string",
+      "title": "Snapshot Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "parsed",
+     "plan",
+     "snapshot_id"
+    ],
+    "title": "ParseResult",
+    "description": "Step one of the assistant: what the question says and which steps follow."
    },
    "ParsedQuestion": {
     "properties": {
@@ -1779,6 +2030,16 @@
      },
      "coverage": {
       "$ref": "#/components/schemas/Coverage"
+     },
+     "coverage_change": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CoverageChange"
+       },
+       {
+        "type": "null"
+       }
+      ]
      },
      "doctor_required": {
       "type": "boolean",

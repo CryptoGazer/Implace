@@ -24,7 +24,8 @@
     "doctor": "Médecin nécessaire",
     "records": "{count} entrées lues",
     "questions": "Questions ouvertes (seulement si la réponse change le résultat)",
-    "conflict": "Conflit de sources"
+    "conflict": "Conflit de sources",
+    "conditions": "Oui si l'un de ces points s'applique (texte original de la source, en allemand) :"
   },
   "details": {
     "title": "Détails",
@@ -72,7 +73,8 @@
     "COVERED": "Pris en charge par l'AOS",
     "COVERED_ONLY_WITH_MEDICAL_ORDER": "AOS seulement sur prescription médicale",
     "NOT_COVERED": "Non pris en charge par l'AOS",
-    "UNKNOWN": "Prise en charge incertaine"
+    "UNKNOWN": "Prise en charge incertaine",
+    "from": "dès le {date} : {coverage}, sans prescription"
   },
   "step": {
     "last_dose": "Dernière dose",
@@ -95,11 +97,17 @@
     "chronic_disease": "Existe-t-il une maladie chronique (p. ex. cœur, poumons, diabète) ?",
     "risk_contact": "Contact régulier avec des personnes à risque ou des nourrissons de moins de 6 mois ?",
     "infant_contact": "Contact régulier avec des nourrissons de moins de 6 mois ?",
-    "rsv_high_risk": "La personne présente-t-elle un risque élevé de forme grave de VRS (p. ex. maladie cardiaque ou pulmonaire chronique) ?",
+    "rsv_high_risk": "L'un des points suivants s'applique-t-il (risque élevé de forme grave de VRS) ?",
     "tbe_risk_area": "La personne séjourne-t-elle parfois dans une zone à risque FSME (toute la Suisse sauf le Tessin) ?",
     "tbe_other_doses": "Existe-t-il des vaccinations FSME hors de ce carnet ?",
     "dtp_basic_complete": "Au moins 3 vaccinations contre diphtérie/tétanos au total ?",
-    "rsv_very_high_risk": "La personne présente-t-elle un risque très élevé de forme grave de VRS (bulletin OFSP VRS, tableau 3, colonne de gauche) ?"
+    "rsv_very_high_risk": "L'un des points suivants s'applique-t-il (risque très élevé de forme grave de VRS) ?",
+    "zoster_other_doses": "La personne a-t-elle déjà été vaccinée contre le zona ?",
+    "pneumococcal_other_doses": "La personne a-t-elle déjà été vaccinée contre les pneumocoques ?",
+    "men_acwy_other_doses": "La personne a-t-elle déjà été vaccinée contre les méningocoques ACWY ?",
+    "men_b_other_doses": "La personne a-t-elle déjà été vaccinée contre les méningocoques B ?",
+    "influenza_this_season": "La personne a-t-elle déjà été vaccinée contre la grippe cette saison ?",
+    "covid19_this_season": "La personne a-t-elle déjà été vaccinée contre le COVID-19 cette saison ?"
   },
   "answer": {
     "yes": "Oui",
@@ -152,7 +160,10 @@
     "BELOW_CANTON_MIN_AGE": "Sous l'âge minimal cantonal",
     "FIRST_DOSE_BY_DOCTOR": "Première dose chez le médecin",
     "VERY_HIGH_RISK_18_64": "18–64 ans à risque très élevé",
-    "INTERVAL_TOO_SHORT": "Intervalle entre les doses trop court – vérifier les entrées"
+    "INTERVAL_TOO_SHORT": "Intervalle entre les doses trop court – vérifier les entrées",
+    "SEASON_UNKNOWN": "Sans carnet, on ignore si la personne est déjà vaccinée cette saison",
+    "DOSE_THIS_SEASON_REPORTED": "Déjà vaccinée cette saison selon la personne",
+    "DTP_STATUS_UNKNOWN": "Statut vaccinal inconnu : une dose, puis doser les anticorps antitétaniques – ou considérer comme non vaccinée"
   },
   "assistant": {
     "context": "Personne au comptoir",
@@ -202,5 +213,65 @@
     "chronic_disease": "Maladie chronique",
     "anaphylaxis": "Anaphylaxie",
     "autoimmune": "Maladie auto-immune"
+  },
+  "counter": {
+    "pharmacy": "Pharmacie",
+    "newPerson": "Nouvelle personne",
+    "nextQuestion": "Autre question sur la même personne …",
+    "dontKnow": "Je ne sais pas",
+    "demo": "Charger le carnet de démo B2",
+    "fromDocuments": "Selon les sources",
+    "records": "{count, plural, one {# inscription} other {# inscriptions}} du carnet",
+    "dueSince": "à faire depuis le {date}",
+    "dueFrom": "à faire dès le {date}",
+    "place": {
+      "ALLOWED_WITH_CONDITIONS": "autorisé ici, sous conditions",
+      "FOLLOW_UP_ONLY": "ici seulement les doses suivantes",
+      "CONFLICT": "sources contradictoires – vérifier",
+      "UNKNOWN": "règle peu claire – vérifier"
+    },
+    "pay": {
+      "COVERED": "pris en charge par la caisse",
+      "COVERED_ONLY_WITH_MEDICAL_ORDER": "caisse seulement sur ordonnance",
+      "NOT_COVERED": "à la charge du patient",
+      "UNKNOWN": "prise en charge incertaine",
+      "from": "dès le {date} sans ordonnance"
+    },
+    "problem": {
+      "model": "Le modèle de langage ne répond pas pour le moment.",
+      "offline": "Le serveur ne répond pas.",
+      "readerOff": "La lecture des photos n’est pas disponible pour le moment.",
+      "tooLarge": "Photo trop grande (20 Mo au maximum)."
+    },
+    "warning": {
+      "photo_small": "Photo {n} : trop petite – des lignes manquent peut-être.",
+      "photo_blurry": "Photo {n} : floue – des lignes manquent peut-être.",
+      "photo_dark": "Photo {n} : trop sombre – des lignes manquent peut-être.",
+      "page_unreadable": "La photo {n} n’a pas pu être lue.",
+      "timeout_page": "La photo {n} n’a pas pu être lue à temps.",
+      "not_an_image": "Le fichier {n} n’est pas une image.",
+      "no_entries": "Aucune inscription trouvée dans le carnet.",
+      "too_many_photos": "12 photos au maximum à la fois.",
+      "birth_date_conflict": "Veuillez saisir vous-même la date de naissance.",
+      "birth_date_unclear": "Veuillez saisir vous-même la date de naissance.",
+      "duplicates_merged": "{n} entrées en double fusionnées."
+    },
+    "text": {
+      "off": "La lecture du texte n’est pas encore disponible.",
+      "nothing": "Aucun vaccin reconnu – un par ligne, avec la date.",
+      "tooLong": "4000 caractères au maximum.",
+      "failed": "Le texte n’a pas pu être lu (erreur {status}).",
+      "skip": "Passer",
+      "patientHint": "Les indications de la personne sont aussi possibles : ajoutez « selon le patient »."
+    },
+    "birthFromBooklet": "Lu dans le carnet : {date} – veuillez vérifier.",
+    "confirm": "Confirmer",
+    "check": {
+      "question": "{entry}, {date} – est-ce exact ?",
+      "asWritten": "Dans le carnet : {raw}",
+      "ok": "C’est exact",
+      "illegible": "Illisible",
+      "correct": "Corriger"
+    }
   }
 }

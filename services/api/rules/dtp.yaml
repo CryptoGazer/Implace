@@ -25,9 +25,9 @@ rules:
         quote: "Wenn eine Impfdosis vor dem Alter von 65 Jahren verabreicht wurde, gilt ein Intervall von 20 Jahren bis zur nächsten Auffrischimpfung."
 
   - id: dtp.basic.documented_doses
-    title: A complete basic immunization needs at least 3 documented doses
+    title: A complete basic immunization needs at least 3 doses in the booklet
     params:
-      min_documented_doses: 3
+      min_doses: 3
     sources:
       - doc: D01
         page: 15
@@ -41,3 +41,15 @@ rules:
         page: 4
         section: "2.1 Art. 4a Abs. 1bis KLV"
         quote: "Nachholimpfungen der Grundimmunisierung gegen Diphtherie, Tetanus und/oder Poliomyelitis erfordern eine strukturierte medizinische Beurteilung"
+
+  - id: dtp.unknown_status
+    title: Unknown dT status -> one dose, then tetanus antibodies, or count as unvaccinated
+    sources:
+      - doc: D01
+        page: 19
+        section: "2.3 DTP-IPV-Impfschemata für unvollständig geimpfte Erwachsene"
+        quote: "als Surrogatmarker die Antikörper gegen Tetanustoxin zu bestimmen"
+      - doc: D01
+        page: 19
+        section: "2.3 DTP-IPV-Impfschemata für unvollständig geimpfte Erwachsene"
+        quote: "Alternativ können diese Personen auch als nicht geimpft betrachtet werden"

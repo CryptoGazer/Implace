@@ -24,7 +24,8 @@
     "doctor": "Arzt nötig",
     "records": "{count} Einträge gelesen",
     "questions": "Offene Fragen (nur wenn die Antwort etwas ändert)",
-    "conflict": "Quellenkonflikt"
+    "conflict": "Quellenkonflikt",
+    "conditions": "Ja, wenn einer dieser Punkte zutrifft (Wortlaut der Quelle):"
   },
   "details": {
     "title": "Details",
@@ -72,7 +73,8 @@
     "COVERED": "OKP bezahlt",
     "COVERED_ONLY_WITH_MEDICAL_ORDER": "OKP nur mit ärztlicher Verordnung",
     "NOT_COVERED": "Nicht von der OKP bezahlt",
-    "UNKNOWN": "Kostenübernahme unklar"
+    "UNKNOWN": "Kostenübernahme unklar",
+    "from": "ab {date}: {coverage}, ohne Verordnung"
   },
   "step": {
     "last_dose": "Letzte Dosis",
@@ -95,11 +97,17 @@
     "chronic_disease": "Besteht eine chronische Krankheit (z. B. Herz, Lunge, Diabetes)?",
     "risk_contact": "Regelmässiger Kontakt mit Risikopersonen oder Säuglingen unter 6 Monaten?",
     "infant_contact": "Regelmässiger Kontakt mit Säuglingen unter 6 Monaten?",
-    "rsv_high_risk": "Besteht ein hohes Risiko für eine schwere RSV-Erkrankung (z. B. chronische Herz- oder Lungenkrankheit)?",
+    "rsv_high_risk": "Trifft einer der folgenden Punkte zu (hohes Risiko für eine schwere RSV-Erkrankung)?",
     "tbe_risk_area": "Hält sich die Person zeitweise in einem FSME-Risikogebiet auf (ganze Schweiz ausser Tessin)?",
     "tbe_other_doses": "Gibt es FSME-Impfungen, die nicht in diesem Ausweis stehen?",
     "dtp_basic_complete": "Wurden insgesamt mindestens 3 Impfungen gegen Diphtherie/Tetanus erhalten?",
-    "rsv_very_high_risk": "Besteht ein sehr hohes Risiko für eine schwere RSV-Erkrankung (BAG-Bulletin RSV, Tabelle 3, linke Spalte)?"
+    "rsv_very_high_risk": "Trifft einer der folgenden Punkte zu (sehr hohes Risiko für eine schwere RSV-Erkrankung)?",
+    "zoster_other_doses": "Hat die Person schon eine Impfung gegen Gürtelrose erhalten?",
+    "pneumococcal_other_doses": "Hat die Person schon eine Impfung gegen Pneumokokken erhalten?",
+    "men_acwy_other_doses": "Hat die Person schon eine Impfung gegen Meningokokken ACWY erhalten?",
+    "men_b_other_doses": "Hat die Person schon eine Impfung gegen Meningokokken B erhalten?",
+    "influenza_this_season": "Wurde die Person in dieser Saison schon gegen Grippe geimpft?",
+    "covid19_this_season": "Wurde die Person in dieser Saison schon gegen COVID-19 geimpft?"
   },
   "answer": {
     "yes": "Ja",
@@ -152,7 +160,10 @@
     "BELOW_CANTON_MIN_AGE": "Unter dem kantonalen Mindestalter",
     "FIRST_DOSE_BY_DOCTOR": "Erste Dosis beim Arzt",
     "VERY_HIGH_RISK_18_64": "18–64 Jahre mit sehr hohem Risiko",
-    "INTERVAL_TOO_SHORT": "Abstand zwischen den Dosen zu kurz – Einträge prüfen"
+    "INTERVAL_TOO_SHORT": "Abstand zwischen den Dosen zu kurz – Einträge prüfen",
+    "SEASON_UNKNOWN": "Ohne Ausweis unklar, ob diese Saison schon geimpft",
+    "DOSE_THIS_SEASON_REPORTED": "Laut Person diese Saison schon geimpft",
+    "DTP_STATUS_UNKNOWN": "Impfstatus unbekannt: eine Dosis, danach Tetanus-Antikörper bestimmen – oder als ungeimpft betrachten"
   },
   "assistant": {
     "context": "Person am Schalter",
@@ -202,5 +213,65 @@
     "chronic_disease": "Chronische Krankheit",
     "anaphylaxis": "Anaphylaxie",
     "autoimmune": "Autoimmunerkrankung"
+  },
+  "counter": {
+    "pharmacy": "Apotheke",
+    "newPerson": "Neue Person",
+    "nextQuestion": "Weitere Frage zur gleichen Person …",
+    "dontKnow": "Weiss nicht",
+    "demo": "Demo-Ausweis B2 laden",
+    "fromDocuments": "Aus den Quellen",
+    "records": "{count, plural, one {# Eintrag} other {# Einträge}} aus dem Ausweis",
+    "dueSince": "fällig seit {date}",
+    "dueFrom": "fällig ab {date}",
+    "place": {
+      "ALLOWED_WITH_CONDITIONS": "hier erlaubt, mit Auflagen",
+      "FOLLOW_UP_ONLY": "hier nur Folgedosis",
+      "CONFLICT": "Quellen widersprechen – prüfen",
+      "UNKNOWN": "Regel unklar – prüfen"
+    },
+    "pay": {
+      "COVERED": "Kasse übernimmt",
+      "COVERED_ONLY_WITH_MEDICAL_ORDER": "Kasse nur mit Verordnung",
+      "NOT_COVERED": "Selbstzahlung",
+      "UNKNOWN": "Kostenübernahme unklar",
+      "from": "ab {date} ohne Verordnung"
+    },
+    "problem": {
+      "model": "Das Sprachmodell antwortet gerade nicht.",
+      "offline": "Der Server antwortet nicht.",
+      "readerOff": "Fotos lesen ist gerade nicht verfügbar.",
+      "tooLarge": "Foto zu gross (höchstens 20 MB)."
+    },
+    "warning": {
+      "photo_small": "Foto {n}: zu klein – einzelne Zeilen fehlen vielleicht.",
+      "photo_blurry": "Foto {n}: unscharf – einzelne Zeilen fehlen vielleicht.",
+      "photo_dark": "Foto {n}: zu dunkel – einzelne Zeilen fehlen vielleicht.",
+      "page_unreadable": "Foto {n} konnte nicht gelesen werden.",
+      "timeout_page": "Foto {n} konnte nicht rechtzeitig gelesen werden.",
+      "not_an_image": "Datei {n} ist kein Bild.",
+      "no_entries": "Im Ausweis wurden keine Einträge gefunden.",
+      "too_many_photos": "Höchstens 12 Fotos auf einmal.",
+      "birth_date_conflict": "Geburtsdatum bitte selbst eingeben.",
+      "birth_date_unclear": "Geburtsdatum bitte selbst eingeben.",
+      "duplicates_merged": "{n} doppelte Einträge zusammengeführt."
+    },
+    "text": {
+      "off": "Das Einlesen von Text ist noch nicht verfügbar.",
+      "nothing": "Keine Impfung erkannt – bitte eine pro Zeile, mit Datum.",
+      "tooLong": "Höchstens 4000 Zeichen.",
+      "failed": "Der Text konnte nicht gelesen werden (Fehler {status}).",
+      "skip": "Überspringen",
+      "patientHint": "Angaben der Person gehen auch: mit «lt. Pat.» dahinter."
+    },
+    "birthFromBooklet": "Aus dem Ausweis gelesen: {date} – bitte prüfen.",
+    "confirm": "Bestätigen",
+    "check": {
+      "question": "{entry}, {date} – stimmt das?",
+      "asWritten": "Im Ausweis steht: {raw}",
+      "ok": "Stimmt",
+      "illegible": "Unleserlich",
+      "correct": "Korrigieren"
+    }
   }
 }

@@ -21,3 +21,9 @@ node_modules/
 
 # Local agent workspaces
 .superpowers/
+
+# Local audit report
+/PROJECT-AUDIT.md
+
+# Timur's personal task queue (local only)
+/QUEUE.md

@@ -106,6 +106,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/booklet/text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * From Text
+         * @description The vaccinations typed from the booklet when its photos were not (fully) read.
+         */
+        post: operations["from_text_api_booklet_text_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/booklet/demo": {
         parameters: {
             query?: never;
@@ -120,6 +140,57 @@ export interface paths {
         get: operations["demo_api_booklet_demo_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/parse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Parse */
+        post: operations["parse_api_parse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide */
+        post: operations["decide_api_decide_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reference": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reference */
+        post: operations["reference_api_reference_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -308,6 +379,7 @@ export interface components {
             facts: {
                 [key: string]: boolean;
             };
+            parsed?: components["schemas"]["ParsedQuestion"] | null;
         };
         /**
          * AskResult
@@ -389,6 +461,17 @@ export interface components {
         Body_extract_api_booklet_extract_post: {
             /** Images */
             images: string[];
+        };
+        /**
+         * BookletTextRequest
+         * @description What POST /api/booklet/text takes: the vaccinations typed from the booklet, one per line,
+         *     when the photos were not (fully) read. Answered with an ExtractResult, like the photos.
+         */
+        BookletTextRequest: {
+            /** Text */
+            text: string;
+            /** @default de */
+            lang: components["schemas"]["Lang"];
         };
         /**
          * CalcStep
@@ -481,6 +564,18 @@ export interface components {
          */
         Coverage: "COVERED" | "COVERED_ONLY_WITH_MEDICAL_ORDER" | "NOT_COVERED" | "UNKNOWN";
         /**
+         * CoverageChange
+         * @description Coverage that applies from a known future date (e.g. new KLV rules on 1 Jan 2027).
+         */
+        CoverageChange: {
+            coverage: components["schemas"]["Coverage"];
+            /**
+             * Valid From
+             * Format: date
+             */
+            valid_from: string;
+        };
+        /**
          * DatePrecision
          * @enum {string}
          */
@@ -539,6 +634,13 @@ export interface components {
              * @default []
              */
             vaccines: components["schemas"]["VaccineId"][];
+            /**
+             * Conditions
+             * @default []
+             */
+            conditions: string[];
+            /** Citation */
+            citation?: string | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -577,6 +679,20 @@ export interface components {
             login: string;
             /** Password */
             password: string;
+        };
+        /**
+         * ParseResult
+         * @description Step one of the assistant: what the question says and which steps follow.
+         */
+        ParseResult: {
+            parsed: components["schemas"]["ParsedQuestion"];
+            /**
+             * Plan
+             * @enum {string}
+             */
+            plan: "unknown" | "rules" | "rag" | "rules+rag";
+            /** Snapshot Id */
+            snapshot_id: string;
         };
         /**
          * ParsedQuestion
@@ -764,6 +880,7 @@ export interface components {
             due_date?: string | null;
             permission: components["schemas"]["Permission"];
             coverage: components["schemas"]["Coverage"];
+            coverage_change?: components["schemas"]["CoverageChange"] | null;
             /** Doctor Required */
             doctor_required: boolean;
             /**
@@ -981,6 +1098,39 @@ export interface operations {
             };
         };
     };
+    from_text_api_booklet_text_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookletTextRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtractResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     demo_api_booklet_demo_get: {
         parameters: {
             query?: never;
@@ -997,6 +1147,105 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExtractResult"];
+                };
+            };
+        };
+    };
+    parse_api_parse_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParseResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_api_decide_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reference_api_reference_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

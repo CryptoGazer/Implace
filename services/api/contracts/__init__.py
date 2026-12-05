@@ -13,10 +13,16 @@ from contracts.assess import (
     AssessResult,
     CalcStep,
     Conflict,
+    CoverageChange,
     FollowUpQuestion,
     VaccineAssessment,
 )
-from contracts.booklet import BookletEntryDraft, BookletPageDraft, ExtractResult
+from contracts.booklet import (
+    BookletEntryDraft,
+    BookletPageDraft,
+    BookletTextRequest,
+    ExtractResult,
+)
 from contracts.cantons import (
     CantonConditions,
     CantonData,
@@ -41,7 +47,7 @@ from contracts.enums import (
     VaccinationStatus,
     VaccineId,
 )
-from contracts.questions import AskRequest, AskResult, Claim, ParsedQuestion
+from contracts.questions import AskRequest, AskResult, Claim, ParsedQuestion, ParseResult, Plan
 from contracts.records import Profile, VaccinationRecord
 
 __all__ = [
@@ -56,6 +62,7 @@ __all__ = [
     "AssessResult",
     "BookletEntryDraft",
     "CalcStep",
+    "CoverageChange",
     "CantonConditions",
     "CantonData",
     "CantonPermission",
@@ -71,10 +78,13 @@ __all__ = [
     "Evidence",
     "ExplainerResult",
     "ExtractResult",
+    "BookletTextRequest",
     "FollowUpQuestion",
     "Lang",
     "NationalRule",
     "ParsedQuestion",
+    "ParseResult",
+    "Plan",
     "Permission",
     "Prescription",
     "Profile",

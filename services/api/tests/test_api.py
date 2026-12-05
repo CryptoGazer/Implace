@@ -113,7 +113,10 @@ def test_every_assess_citation_opens_as_source(client: TestClient) -> None:
         assert res.json()["text"] == c["quote"]
 
 
-def test_ask_returns_answer(client: TestClient) -> None:
+def test_ask_returns_answer(client, monkeypatch) -> None:
+    # A connected parser (a fresh parse, not the cached B2 mock, which is a 503: test_ask_steps).
+    parse = load_b2().parsed.model_copy()
+    monkeypatch.setattr(seams, "parse_question", lambda text, lang: parse)
     res = client.post("/api/ask", json={"question": "Pneumo in NE?", "lang": "fr"})
     assert res.status_code == 200
     assert res.json()["kind"] in {"rules", "rag", "unknown"}

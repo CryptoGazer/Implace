@@ -4,12 +4,16 @@ import { NextIntlClientProvider } from "next-intl";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 import de from "@/messages/de.json";
+import en from "@/messages/en.json";
 import fr from "@/messages/fr.json";
 
-export const LOCALES = ["de", "fr"] as const;
+export const LOCALES = ["de", "fr", "en"] as const;
 export type Locale = (typeof LOCALES)[number];
 
-const MESSAGES = { de, fr } satisfies Record<Locale, typeof de>;
+const MESSAGES = { de, fr, en } satisfies Record<Locale, typeof de>;
+
+// Swiss variants: hyphenation and quotation marks follow them (design README, "Шрифты").
+const HTML_LANG: Record<Locale, string> = { de: "de-CH", fr: "fr-CH", en: "en" };
 
 const LocaleContext = createContext<{ locale: Locale; setLocale: (l: Locale) => void } | null>(
   null,
@@ -23,7 +27,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   const [locale, setLocale] = useState<Locale>("de");
   // Screen readers pick the voice from <html lang>: follow the chosen language.
   useEffect(() => {
-    document.documentElement.lang = locale;
+    document.documentElement.lang = HTML_LANG[locale];
   }, [locale]);
   return (
     <LocaleContext value={{ locale, setLocale }}>

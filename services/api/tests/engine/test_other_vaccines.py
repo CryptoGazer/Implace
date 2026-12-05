@@ -37,13 +37,14 @@ def test_zoster_not_indicated_at_55_without_immunodeficiency() -> None:
 
 
 def test_zoster_never_vaccinated_at_70_needs_catch_up() -> None:
-    out = ev("zoster", person("1956-01-01", "m"), [])
+    # A booklet without zoster entries; without any booklet see test_no_booklet.py.
+    out = ev("zoster", person("1956-01-01", "m"), [dose("dtp", "2020-03-01")])
     assert out.status == VaccinationStatus.CATCH_UP_NEEDED
 
 
 # Pneumococcal
 def test_b2_pneumococcal_one_pcv_dose_needed() -> None:
-    out = ev("pneumococcal", B2, [])
+    out = ev("pneumococcal", B2, [dose("dtp", "2004-09-07")])  # B2's booklet has no PCV
     assert out.status == VaccinationStatus.CATCH_UP_NEEDED and out.indicated
 
 

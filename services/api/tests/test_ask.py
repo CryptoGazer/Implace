@@ -22,11 +22,11 @@ def fake_parse(monkeypatch, **kw) -> None:
     monkeypatch.setattr(seams, "parse_question", lambda text, lang: parsed(**kw))
 
 
-def forbid_rag(monkeypatch) -> None:
-    def boom(*a, **k):
-        raise AssertionError("RAG must not run for a pure decision question")
-
-    monkeypatch.setattr(seams, "answer_rag", boom)
+def quiet_rag(monkeypatch) -> None:
+    """Every decision also asks the documents (Timur 2026-12-05); here they add nothing, so the
+    test sees the engine's answer alone."""
+    silent = AskResult(kind="rag", answer="", snapshot_id="snap-test")
+    monkeypatch.setattr(seams, "answer_rag", lambda q, lang, chunks: silent)
 
 
 def ask(client: TestClient, **body) -> dict:
@@ -37,7 +37,7 @@ def ask(client: TestClient, **body) -> dict:
 
 def test_decision_from_age_in_question(client, monkeypatch) -> None:
     fake_parse(monkeypatch, vaccines=["pneumococcal"], age=67, canton="NE")
-    forbid_rag(monkeypatch)
+    quiet_rag(monkeypatch)
     data = ask(client)
     assert data["kind"] == "rules"
     [pcv] = data["assessment"]["vaccines"]
@@ -47,7 +47,7 @@ def test_decision_from_age_in_question(client, monkeypatch) -> None:
 
 def test_decision_uses_booklet_and_session_canton(client, monkeypatch) -> None:
     fake_parse(monkeypatch, vaccines=["zoster"])
-    forbid_rag(monkeypatch)
+    quiet_rag(monkeypatch)
     req = load_b2().request.model_dump(mode="json")
     data = ask(client, profile=req["profile"], records=req["records"], pharmacy_canton="NE")
     [zoster] = data["assessment"]["vaccines"]
@@ -57,7 +57,7 @@ def test_decision_uses_booklet_and_session_canton(client, monkeypatch) -> None:
 
 def test_conditions_and_answers_reach_the_engine(client, monkeypatch) -> None:
     fake_parse(monkeypatch, vaccines=["influenza"], age=40, canton="ZH", conds=["pregnancy"])
-    forbid_rag(monkeypatch)
+    quiet_rag(monkeypatch)
     data = ask(client, facts={"immunodeficiency": True})
     [flu] = data["assessment"]["vaccines"]
     assert {"PREGNANCY", "IMMUNODEFICIENCY"} <= set(flu["doctor_reasons"])
@@ -65,15 +65,17 @@ def test_conditions_and_answers_reach_the_engine(client, monkeypatch) -> None:
 
 def test_no_vaccine_named_returns_all(client, monkeypatch) -> None:
     fake_parse(monkeypatch, age=70, canton="ZH")
-    forbid_rag(monkeypatch)
+    quiet_rag(monkeypatch)
     assert len(ask(client)["assessment"]["vaccines"]) >= 7
 
 
 def test_reference_question_goes_to_rag(client, monkeypatch) -> None:
     fake_parse(monkeypatch, intent="reference", vaccines=["zoster"])
+    rag = AskResult(kind="rag", answer="RAG text", snapshot_id="s")
+    monkeypatch.setattr(seams, "answer_rag", lambda q, lang, chunks: rag)
     data = ask(client)
     assert data["assessment"] is None
-    assert data["kind"] == load_b2().ask.kind
+    assert data["kind"] == "rag" and data["answer"] == "RAG text"
 
 
 def test_coadministration_gets_rules_and_rag(client, monkeypatch) -> None:
@@ -93,7 +95,7 @@ def test_coadministration_gets_rules_and_rag(client, monkeypatch) -> None:
 
 def test_decision_without_age_asks_for_it(client, monkeypatch) -> None:
     fake_parse(monkeypatch, vaccines=["zoster"], canton="ZH")
-    forbid_rag(monkeypatch)
+    quiet_rag(monkeypatch)
     data = ask(client)
     assert data["assessment"] is None and data["kind"] == "unknown"
     assert data["missing"] == ["age"]
@@ -101,22 +103,26 @@ def test_decision_without_age_asks_for_it(client, monkeypatch) -> None:
 
 def test_decision_without_canton_asks_for_it(client, monkeypatch) -> None:
     fake_parse(monkeypatch, vaccines=["zoster"], age=70)
-    forbid_rag(monkeypatch)
+    quiet_rag(monkeypatch)
     assert ask(client)["missing"] == ["canton"]
 
 
 def test_out_of_scope_is_refused(client, monkeypatch) -> None:
     fake_parse(monkeypatch, intent="out_of_scope")
-    forbid_rag(monkeypatch)
+    quiet_rag(monkeypatch)
     data = ask(client)
     assert data["kind"] == "unknown" and data["assessment"] is None
 
 
-def test_vaccine_outside_our_sources_is_unknown(client, monkeypatch) -> None:
+def test_vaccine_outside_our_codes_goes_to_the_documents_not_the_engine(
+    client, monkeypatch
+) -> None:
     fake_parse(monkeypatch, other_vaccines=["Gelbfieber"], age=40, canton="ZH")
-    forbid_rag(monkeypatch)
+    nothing = AskResult(kind="unknown", answer="", snapshot_id="snap-1")
+    monkeypatch.setattr(seams, "answer_rag", lambda q, lang, chunks: nothing)
     data = ask(client)
     assert data["kind"] == "unknown" and data["assessment"] is None
+    assert data["answer"]  # where to check instead
     assert data["parsed"]["other_vaccines"] == ["Gelbfieber"]
 
 
@@ -124,7 +130,7 @@ def test_known_and_unknown_vaccines_together(client, monkeypatch) -> None:
     fake_parse(
         monkeypatch, vaccines=["influenza"], other_vaccines=["Gelbfieber"], age=70, canton="ZH"
     )
-    forbid_rag(monkeypatch)
+    quiet_rag(monkeypatch)
     data = ask(client)
     assert [v["vaccine"] for v in data["assessment"]["vaccines"]] == ["influenza"]
     assert data["parsed"]["other_vaccines"] == ["Gelbfieber"]

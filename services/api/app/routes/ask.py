@@ -1,9 +1,14 @@
 """Counter assistant: the model reads the question, the rules engine decides, RAG explains.
 
-parse_question -> only vaccines outside our sources: "not in our sources" (kind "unknown")
-               -> DECISION: rules engine with the session context (booklet, canton, answers)
-               -> REFERENCE or a co-administration question: search_kb + answer_rag
-               -> OUT_OF_SCOPE: polite refusal (kind "unknown")
+In steps, so the screen can hide the waiting: /api/parse reads the question (and says which
+steps follow) while the pharmacist drops the booklet; /api/decide runs the engine, again after
+every follow-up answer; /api/reference fetches the documents' answer once. /api/ask is all three.
+
+plan "unknown": out of scope
+     "rules":   DECISION, rules engine with the session context (booklet, canton, answers)
+     "rag":     REFERENCE, or only vaccines outside our codes: search_kb + answer_rag;
+                "not in the documents" comes with where to check (llm.rag.dont_know)
+     "rules+rag": DECISION: engine plus the documents' answer ("rules" is no longer planned)
 The model never produces a status, date, permission or coverage: those come from the engine.
 """
 
@@ -13,7 +18,19 @@ from dateutil.relativedelta import relativedelta
 from fastapi import APIRouter
 
 from app.settings import as_of
-from contracts import AskRequest, AskResult, AskTopic, Intent, ParsedQuestion, Profile, seams
+from contracts import (
+    AskRequest,
+    AskResult,
+    Intent,
+    ParsedQuestion,
+    ParseResult,
+    Plan,
+    Profile,
+    seams,
+)
+from contracts.fixtures import MOCK_SNAPSHOT_ID, load_b2
+from llm.client import LLMUnavailable
+from llm.rag import dont_know
 
 router = APIRouter()
 
@@ -61,27 +78,77 @@ def _decide(req: AskRequest, parsed: ParsedQuestion, today: date) -> AskResult:
 
 def _rag(req: AskRequest, parsed: ParsedQuestion, today: date) -> AskResult:
     chunks = seams.search_kb(req.question, parsed.q_de, today, parsed.vaccines)
-    return seams.answer_rag(req.question, req.lang, chunks)
+    result = seams.answer_rag(req.question, req.lang, chunks)
+    if result.snapshot_id == MOCK_SNAPSHOT_ID:
+        # Knowledge base not connected yet: like the booklet mock, the B2 fixture never passes
+        # for an answer to this question.
+        return AskResult(kind="unknown", answer="", snapshot_id=result.snapshot_id)
+    if result.kind == "unknown" and not result.answer:
+        # Not in the documents: say where to check instead (Timur, 2026-12-05).
+        return result.model_copy(update={"answer": dont_know(req.lang, parsed.asks)})
+    return result
+
+
+def plan(parsed: ParsedQuestion) -> Plan:
+    if parsed.intent == Intent.OUT_OF_SCOPE:
+        return "unknown"
+    if parsed.intent == Intent.REFERENCE or (parsed.other_vaccines and not parsed.vaccines):
+        # Only vaccines outside our codes (BCG, rotavirus...): the engine has no rules for them,
+        # but D01 answers many; RAG says "not in the documents" otherwise (Timur, 2026-12-05).
+        return "rag"
+    # Every decision also gets the documents' answer, fetched while the pharmacist answers the
+    # follow-up questions, so the wait does not grow (Pasha's proposal (d), Timur 2026-12-05).
+    return "rules+rag"
+
+
+def _parsed(req: AskRequest) -> ParsedQuestion:
+    if req.parsed:
+        return req.parsed
+    parsed = seams.parse_question(req.question, req.lang)
+    # Without the model key the seam hands back the cached B2 fixture for any question; that is
+    # the parse of another question, so it is a model outage, not an answer (as for the booklet).
+    if parsed is load_b2().parsed:
+        raise LLMUnavailable("question parser not connected")
+    return parsed
+
+
+def _unknown(parsed: ParsedQuestion) -> AskResult:
+    return AskResult(kind="unknown", answer="", parsed=parsed, snapshot_id=seams.load_snapshot().id)
+
+
+@router.post("/parse")
+def parse(req: AskRequest) -> ParseResult:
+    parsed = _parsed(req)
+    return ParseResult(parsed=parsed, plan=plan(parsed), snapshot_id=seams.load_snapshot().id)
+
+
+@router.post("/decide")
+def decide(req: AskRequest) -> AskResult:
+    parsed = _parsed(req)
+    if plan(parsed) not in ("rules", "rules+rag"):
+        return _unknown(parsed)
+    return _decide(req, parsed, req.as_of or as_of())
+
+
+@router.post("/reference")
+def reference(req: AskRequest) -> AskResult:
+    parsed = _parsed(req)
+    if plan(parsed) == "unknown":
+        return _unknown(parsed)
+    return _rag(req, parsed, req.as_of or as_of()).model_copy(update={"parsed": parsed})
 
 
 @router.post("/ask")
 def ask(req: AskRequest) -> AskResult:
     today = req.as_of or as_of()
-    parsed = seams.parse_question(req.question, req.lang)
-    if parsed.intent == Intent.OUT_OF_SCOPE:
-        return AskResult(
-            kind="unknown", answer="", parsed=parsed, snapshot_id=seams.load_snapshot().id
-        )
-    if parsed.other_vaccines and not parsed.vaccines:
-        # Only vaccines outside our sources: say so instead of guessing (brief: "I don't know").
-        return AskResult(
-            kind="unknown", answer="", parsed=parsed, snapshot_id=seams.load_snapshot().id
-        )
-    if parsed.intent == Intent.REFERENCE:
+    parsed = _parsed(req)
+    steps = plan(parsed)
+    if steps == "unknown":
+        return _unknown(parsed)
+    if steps == "rag":
         return _rag(req, parsed, today).model_copy(update={"parsed": parsed})
-
     decision = _decide(req, parsed, today)
-    if AskTopic.COADMINISTRATION in parsed.asks:
+    if steps == "rules+rag":
         rag = _rag(req, parsed, today)
         decision = decision.model_copy(
             update={"answer": rag.answer, "citations": rag.citations, "claims": rag.claims}

@@ -14,6 +14,19 @@ rules:
         page: 3
         section: "2.1 Art. 4a Abs. 1bis KLV"
         quote: "In bestimmten Situationen übernimmt die OKP die Kosten für Impfungen durch Apothekerinnen und Apotheker nur auf ärztliche Anordnung."
+  - id: coverage.pharmacy_without_order
+    title: From 1 Jan 2027 OKP pays pharmacy vaccinations from 16 without a medical order
+    params:
+      valid_from: 2027-01-01
+    sources:
+      - doc: D03
+        page: 3
+        section: "2.1 Art. 4a Abs. 1 Bst. e und Abs. 1bis KLV"
+        quote: "Mit diesen KLV-Änderungen dürfen entsprechend qualifizierte Apothekerinnen und Apotheker, von einzelnen Ausnahmen abgesehen bei Versicherten ab 16 Jahren ohne ärztliche Anordnung prophylaktische Impfungen (Impfstoff und Verimpfung) und die Impfberatung nach Artikel 12a KLV zulasten der OKP durchführen."
+      - doc: D03
+        page: 4
+        section: "2.1 Art. 4a Abs. 1 Bst. e und Abs. 1bis KLV"
+        quote: "Diese Änderung tritt per 1. Januar 2027 in Kraft."
   - id: coverage.rsv_not_covered
     title: RSV vaccination of adults is not paid (except pregnancy weeks 32-36)
     sources:

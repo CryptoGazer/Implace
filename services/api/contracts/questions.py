@@ -40,6 +40,21 @@ class AskRequest(BaseModel):
     pharmacy_canton: str | None = Field(default=None, min_length=2, max_length=2)
     as_of: date | None = None  # defaults to the server's AS_OF_DATE / today
     facts: dict[str, bool] = {}  # answers to earlier follow-up questions
+    # From an earlier /api/parse: given, the question is not parsed again (and no model is called).
+    parsed: ParsedQuestion | None = None
+
+
+# What the assistant does with a question: "unknown" (out of scope, or only vaccines outside our
+# sources), "rules" (engine), "rag" (documents), "rules+rag" (engine plus the documents' answer).
+Plan = Literal["unknown", "rules", "rag", "rules+rag"]
+
+
+class ParseResult(BaseModel):
+    """Step one of the assistant: what the question says and which steps follow."""
+
+    parsed: ParsedQuestion
+    plan: Plan
+    snapshot_id: str
 
 
 class Claim(BaseModel):
