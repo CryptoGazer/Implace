@@ -27,6 +27,7 @@ from contracts import (
     Profile,
     seams,
 )
+from contracts.fixtures import MOCK_SNAPSHOT_ID
 
 router = APIRouter()
 
@@ -74,7 +75,12 @@ def _decide(req: AskRequest, parsed: ParsedQuestion, today: date) -> AskResult:
 
 def _rag(req: AskRequest, parsed: ParsedQuestion, today: date) -> AskResult:
     chunks = seams.search_kb(req.question, parsed.q_de, today, parsed.vaccines)
-    return seams.answer_rag(req.question, req.lang, chunks)
+    result = seams.answer_rag(req.question, req.lang, chunks)
+    if result.snapshot_id == MOCK_SNAPSHOT_ID:
+        # Knowledge base not connected yet: like the booklet mock, the B2 fixture never passes
+        # for an answer to this question.
+        return AskResult(kind="unknown", answer="", snapshot_id=result.snapshot_id)
+    return result
 
 
 def plan(parsed: ParsedQuestion) -> Plan:

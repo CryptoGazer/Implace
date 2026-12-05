@@ -71,9 +71,11 @@ def test_no_vaccine_named_returns_all(client, monkeypatch) -> None:
 
 def test_reference_question_goes_to_rag(client, monkeypatch) -> None:
     fake_parse(monkeypatch, intent="reference", vaccines=["zoster"])
+    rag = AskResult(kind="rag", answer="RAG text", snapshot_id="s")
+    monkeypatch.setattr(seams, "answer_rag", lambda q, lang, chunks: rag)
     data = ask(client)
     assert data["assessment"] is None
-    assert data["kind"] == load_b2().ask.kind
+    assert data["kind"] == "rag" and data["answer"] == "RAG text"
 
 
 def test_coadministration_gets_rules_and_rag(client, monkeypatch) -> None:

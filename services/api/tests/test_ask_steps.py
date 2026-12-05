@@ -115,3 +115,12 @@ def test_one_vaccine_stays_with_the_engine(client, monkeypatch) -> None:
     fake_parse(monkeypatch, vaccines=["zoster"], age=70, canton="ZH", asks=["coadministration"])
     forbid(monkeypatch, "answer_rag")
     assert post(client, "/api/ask")["answer"] == ""
+
+
+def test_the_mock_documents_answer_is_never_shown(client, monkeypatch) -> None:
+    # Until the knowledge base is connected, answer_rag returns the B2 fixture: like the booklet
+    # mock (503), it must not reach the pharmacist as if it answered this question.
+    forbid(monkeypatch, "parse_question")
+    given = parsed(intent="reference", vaccines=["zoster"]).model_dump(mode="json")
+    data = post(client, "/api/reference", parsed=given)
+    assert data["kind"] == "unknown" and data["answer"] == "" and data["citations"] == []
