@@ -24,8 +24,8 @@ migrate:  ## Apply db/migrations to DATABASE_URL (root .env)
 seed:  ## Source registry from data/04_Sources_metadata.xlsx + empty snapshot snap-0000
 	cd $(API) && uv run python -m app.db.seed
 
-ingest:
-	@echo "ingest: not implemented yet (owner: Pasha, services/api/kb)"
+ingest:  ## Official PDFs -> versions, chunks, embeddings -> active snapshot (needs NEBIUS_API_KEY)
+	cd $(API) && uv run python -m kb.ingest
 
 api-types:  ## Regenerate apps/web TS types from the FastAPI OpenAPI schema
 	cd $(API) && uv run python -c "import json; from app.main import app; print(json.dumps(app.openapi(), indent=1))" > ../../apps/web/openapi.json

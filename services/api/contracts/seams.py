@@ -1,8 +1,9 @@
 """Functions where the team's parts meet. Owners replace bodies only, never signatures.
 
-`assess` runs the rules engine. `extract_booklet` and `parse_question` run the vision and parse
-models when NEBIUS_API_KEY is set (else the B2 mock, as for CI); search_kb and answer_rag
-still return the B2 mock.
+`assess` runs the rules engine. With NEBIUS_API_KEY set, `extract_booklet` and `parse_question`
+run the vision and parse models, `search_kb` searches the knowledge base in DATABASE_URL (filled
+by `make ingest`) and `answer_rag` answers from the passages with verified quotes. Without a key
+(CI, offline) they return the B2 mock, and search_kb returns no passages.
 """
 
 from datetime import date
@@ -76,8 +77,36 @@ def parse_question(text: str, lang: Lang) -> ParsedQuestion:
 def search_kb(
     query: str, query_de: str, as_of: date, vaccines: list[VaccineId]
 ) -> list[SourceChunk]:
-    return []
+    """Top passages of the active snapshot. [] without a key or without DATABASE_URL.
+
+    Raises kb.store.KnowledgeBaseUnavailable if the database is configured but unreachable:
+    an outage must not pass for "the documents do not say".
+    """
+    from llm import client  # the AI layer imports contracts
+
+    if not client.live():
+        return []
+    from app.settings import get_settings
+    from kb import search, store
+
+    if not get_settings().database_url:
+        return []
+    vectors = search.embed_queries(query, query_de)
+    return store.run(
+        lambda conn: search.search(
+            conn, query_de or query, as_of, [str(v) for v in vaccines], vectors
+        )
+    )
 
 
 def answer_rag(question: str, lang: Lang, chunks: list[SourceChunk]) -> AskResult:
-    return load_b2().ask
+    """Raises llm.client.LLMUnavailable if the RAG model and its fallback both fail."""
+    from llm import client  # the AI layer imports contracts
+
+    if not client.live():
+        return load_b2().ask
+    from kb import store
+    from llm import rag
+
+    snapshot = store.cached_active_snapshot() or load_snapshot().id
+    return rag.answer(question, lang, chunks, snapshot)

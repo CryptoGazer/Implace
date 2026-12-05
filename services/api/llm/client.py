@@ -4,6 +4,8 @@ Roles, models and timeouts come from the repo-root .env (chosen by eval, see doc
     booklet  NEBIUS_VLM_MODEL       -> NEBIUS_VLM_FALLBACK_MODEL       VLM_TIMEOUT_S
     parse    NEBIUS_LLM_FAST_MODEL  -> NEBIUS_LLM_FAST_FALLBACK_MODEL  PARSE_TIMEOUT_S
     rag      NEBIUS_LLM_MODEL       -> NEBIUS_LLM_FALLBACK_MODEL       RAG_TIMEOUT_S
+    rag_review  NEBIUS_LLM_FALLBACK_MODEL alone                        RAG_TIMEOUT_S
+    (a second reading when the RAG model found nothing: llm/rag.py)
 
 Every call: thinking off, temperature 0, strict JSON schema (json_object if a model rejects it).
 The same model is never retried: a stalled or overloaded model (HTTP 529, timeout, broken JSON)
@@ -30,7 +32,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 ROOT_ENV = Path(__file__).resolve().parents[3] / ".env"
 NO_THINKING = {"chat_template_kwargs": {"thinking": False, "enable_thinking": False}}
 
-Role = Literal["booklet", "parse", "rag"]
+Role = Literal["booklet", "parse", "rag", "rag_review"]
 log = logging.getLogger("llm")
 
 
@@ -50,6 +52,11 @@ class LLMSettings(BaseSettings):
     vlm_timeout_s: float = 6.0
     parse_timeout_s: float = 3.0
     rag_timeout_s: float = 6.0
+    # Embeddings for the knowledge base (kb/). The vector space belongs to the model, so there is
+    # no fallback model: a failed query embedding means full-text search only.
+    embed_model: str = "Qwen/Qwen3-Embedding-8B"
+    embed_dim: int = 1024  # column vector(1024) in db/migrations/001_init.sql
+    embed_timeout_s: float = 4.0
 
 
 @cache
@@ -69,6 +76,7 @@ def route(role: Role, s: LLMSettings) -> tuple[str, str, float]:
         "booklet": (s.nebius_vlm_model, s.nebius_vlm_fallback_model, s.vlm_timeout_s),
         "parse": (s.nebius_llm_fast_model, s.nebius_llm_fast_fallback_model, s.parse_timeout_s),
         "rag": (s.nebius_llm_model, s.nebius_llm_fallback_model, s.rag_timeout_s),
+        "rag_review": (s.nebius_llm_fallback_model, "", s.rag_timeout_s),
     }[role]
 
 
@@ -198,3 +206,32 @@ def chat_json(role: Role, messages: list, schema: dict, max_tokens: int = 800) -
         log.info("llm role=%s model=%s %.2fs fallback=%s", role, model, seconds, model != primary)
         return LLMResult(data, model, seconds, model != primary, usage)
     raise LLMUnavailable(f"{role}: " + "; ".join(errors))
+
+
+def embed(texts: list[str], timeout: float | None = None) -> list[list[float]]:
+    """Embedding vectors (EMBED_DIM floats each), in the order of `texts`.
+
+    Raises LLMUnavailable on any failure: the caller decides (ingest retries, search falls back
+    to full-text only). Batches are the caller's job: the provider takes at most ~16 inputs.
+    """
+    if not texts:
+        return []
+    s = get_llm_settings()
+    body = {"model": s.embed_model, "input": texts, "dimensions": s.embed_dim}
+    t0 = time.perf_counter()
+    try:
+        resp = _post(
+            s.nebius_base_url.rstrip("/") + "/embeddings",
+            s.nebius_api_key,
+            body,
+            timeout or s.embed_timeout_s,
+        )
+        rows = sorted(resp["data"], key=lambda d: d["index"])
+        vectors = [list(map(float, d["embedding"])) for d in rows]
+    except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError) as e:
+        log.warning("embed n=%d failed after %.1fs: %s", len(texts), time.perf_counter() - t0, e)
+        raise LLMUnavailable(f"embed: {e}") from e
+    if len(vectors) != len(texts) or any(len(v) != s.embed_dim for v in vectors):
+        raise LLMUnavailable(f"embed: expected {len(texts)} vectors of {s.embed_dim} floats")
+    log.info("embed n=%d %.2fs", len(texts), time.perf_counter() - t0)
+    return vectors

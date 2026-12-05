@@ -1,0 +1,862 @@
+{
+ "_about": "Questions for eval/latency/eval_rag.py. hand: written by the team (bench_extended); generated: written by GLM-5.4 from one page each, that page is the gold (bench_suite); not_found: the official documents do not answer them. gold = [document, PDF page]. q_by_lang: the same question in de/fr/it/en (translated by zai-org/GLM-5.4, not one of the models under test; the original kept for its own language), for `eval_rag.py --langs`.",
+ "questions": [
+  {
+   "id": "de-coadmin",
+   "set": "hand",
+   "lang": "de",
+   "q": "Kann ich Grippe und Gürtelrose am selben Tag impfen?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D01",
+     43
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Kann ich Grippe und Gürtelrose am selben Tag impfen?",
+    "fr": "Puis-je me faire vacciner contre la grippe et le zona le même jour ?",
+    "it": "Posso vaccinarmi contro l'influenza e il fuoco di Sant'Antonio lo stesso giorno?",
+    "en": "Can I get the flu and shingles vaccines on the same day?"
+   }
+  },
+  {
+   "id": "rm-coadmin",
+   "set": "hand",
+   "lang": "rm",
+   "q": "Pon ins vaccinar cunter la grippa e cunter il zoster il medem di?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D01",
+     43
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Kann man die Impfung gegen die Grippe und gegen Zoster am selben Tag machen?",
+    "fr": "Peut-on se faire vacciner contre la grippe et contre le zona le même jour ?",
+    "it": "Si possono somministrare i vaccini contro l'influenza e contro l'herpes zoster lo stesso giorno?",
+    "en": "Can you get vaccinated against the flu and against shingles on the same day?"
+   }
+  },
+  {
+   "id": "de-zoster-okp",
+   "set": "hand",
+   "lang": "de",
+   "q": "Ab welchem Alter übernimmt die OKP die Herpes-Zoster-Impfung und mit welchem Impfstoff?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D02",
+     19
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Ab welchem Alter übernimmt die OKP die Herpes-Zoster-Impfung und mit welchem Impfstoff?",
+    "fr": "À partir de quel âge l'AOS prend-elle en charge la vaccination contre l'herpès zoster et avec quel vaccin ?",
+    "it": "A partire da quale età l'AOM copre la vaccinazione contro l'herpes zoster e con quale vaccino?",
+    "en": "From what age does the OKP cover the herpes zoster vaccination, and with which vaccine?"
+   }
+  },
+  {
+   "id": "de-rsv-okp",
+   "set": "hand",
+   "lang": "de",
+   "q": "Wird die RSV-Impfung bei einer 80-jährigen Person von der Grundversicherung bezahlt?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D02",
+     21
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Wird die RSV-Impfung bei einer 80-jährigen Person von der Grundversicherung bezahlt?",
+    "fr": "La vaccination RSV est-elle remboursée par l'assurance de base chez une personne de 80 ans ?",
+    "it": "La vaccinazione contro l'RSV viene pagata dall'assicurazione di base per una persona di 80 anni?",
+    "en": "Is the RSV vaccination for an 80-year-old person covered by basic insurance?"
+   }
+  },
+  {
+   "id": "de-rsv-who",
+   "set": "hand",
+   "lang": "de",
+   "q": "Für welche Erwachsenen wird die RSV-Impfung empfohlen?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D05",
+     1
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Für welche Erwachsenen wird die RSV-Impfung empfohlen?",
+    "fr": "Pour quels adultes la vaccination RSV est-elle recommandée ?",
+    "it": "Per quali adulti è raccomandata la vaccinazione RSV?",
+    "en": "For which adults is the RSV vaccination recommended?"
+   }
+  },
+  {
+   "id": "de-dt-ages",
+   "set": "hand",
+   "lang": "de",
+   "q": "In welchem Alter werden dT-Auffrischimpfungen bei Erwachsenen empfohlen?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D01",
+     14
+    ]
+   ],
+   "q_by_lang": {
+    "de": "In welchem Alter werden dT-Auffrischimpfungen bei Erwachsenen empfohlen?",
+    "fr": "À quel âge les doses de rappel dT sont-elles recommandées chez les adultes ?",
+    "it": "A che età sono raccomandati i richiami di dT negli adulti?",
+    "en": "At what age are dT booster vaccinations recommended for adults?"
+   }
+  },
+  {
+   "id": "fr-zoster-mtx",
+   "set": "hand",
+   "lang": "fr",
+   "q": "Un patient de 55 ans sous méthotrexate à faible dose : le vaccin contre le zona est-il remboursé ?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D02",
+     19
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Ein 55-jähriger Patient unter Methotrexat in niedriger Dosierung: Wird die Zoster-Impfung von der Grundversicherung übernommen?",
+    "fr": "Un patient de 55 ans sous méthotrexate à faible dose : le vaccin contre le zona est-il remboursé ?",
+    "it": "Un paziente di 55 anni sotto metotrexato a bassa dose: il vaccino contro il fuoco di Sant'Antonio è rimborsato?",
+    "en": "A 55-year-old patient on low-dose methotrexate: is the shingles vaccine reimbursed?"
+   }
+  },
+  {
+   "id": "it-zoster-doses",
+   "set": "hand",
+   "lang": "it",
+   "q": "Quante dosi di vaccino contro l'herpes zoster servono e con quale intervallo?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D02",
+     19
+    ],
+    [
+     "D01",
+     24
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Wie viele Dosen des Herpes-Zoster-Impfstoffs werden benötigt und in welchem Abstand?",
+    "fr": "Combien de doses de vaccin contre l'herpes zoster faut-il et à quel intervalle ?",
+    "it": "Quante dosi di vaccino contro l'herpes zoster servono e con quale intervallo?",
+    "en": "How many doses of the herpes zoster vaccine are needed and at what interval?"
+   }
+  },
+  {
+   "id": "en-rsv-preg",
+   "set": "hand",
+   "lang": "en",
+   "q": "Is the RSV vaccine covered for a pregnant woman, and in which weeks of pregnancy?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D02",
+     21
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Wird die RSV-Impfung für eine Schwangere übernommen, und in welchen Schwangerschaftswochen?",
+    "fr": "Le vaccin contre le VRS est-il remboursé pour une femme enceinte, et à quelles semaines de grossesse ?",
+    "it": "Il vaccino RSV è coperto per una donna in gravidanza e in quali settimane di gravidanza?",
+    "en": "Is the RSV vaccine covered for a pregnant woman, and in which weeks of pregnancy?"
+   }
+  },
+  {
+   "id": "de-price",
+   "set": "hand",
+   "lang": "de",
+   "q": "Wie viel kostet Shingrix in der Apotheke?",
+   "status": "NOT_FOUND",
+   "gold": [],
+   "q_by_lang": {
+    "de": "Wie viel kostet Shingrix in der Apotheke?",
+    "fr": "Combien coûte Shingrix à la pharmacie ?",
+    "it": "Quanto costa Shingrix in farmacia?",
+    "en": "How much does Shingrix cost at the pharmacy?"
+   }
+  },
+  {
+   "id": "de-yellow",
+   "set": "hand",
+   "lang": "de",
+   "q": "Darf ich in der Apotheke gegen Gelbfieber impfen?",
+   "status": "NOT_FOUND",
+   "gold": [],
+   "q_by_lang": {
+    "de": "Darf ich in der Apotheke gegen Gelbfieber impfen?",
+    "fr": "Puis-je me faire vacciner contre la fièvre jaune à la pharmacie ?",
+    "it": "Posso vaccinare contro la febbre gialla in farmacia?",
+    "en": "May I vaccinate against yellow fever in the pharmacy?"
+   }
+  },
+  {
+   "id": "gen:D01:p31:R",
+   "set": "generated",
+   "lang": "de",
+   "q": "Bis zu welchem Alter dürfen Kinder gegen Tuberkulose geimpft werden, wenn sie ein erhöhtes Ansteckungsrisiko haben?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D01",
+     31
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Bis zu welchem Alter dürfen Kinder gegen Tuberkulose geimpft werden, wenn sie ein erhöhtes Ansteckungsrisiko haben?",
+    "fr": "Jusqu'à quel âge les enfants peuvent-ils être vaccinés contre la tuberculose, s'ils présentent un risque d'infection accru ?",
+    "it": "Fino a quale età i bambini possono essere vaccinati contro la tubercolosi, se hanno un rischio di contagio aumentato?",
+    "en": "Up to what age may children be vaccinated against tuberculosis if they have an increased risk of infection?"
+   }
+  },
+  {
+   "id": "gen:D01:p42:L",
+   "set": "generated",
+   "lang": "fr",
+   "q": "Selon le plan de vaccination suisse 2026, quelle est la conduite à tenir pour un patient de 40 ans, correctement vacciné (au moins 3 doses), qui se présente avec une plaie propre et superficielle, et dont la dernière vaccination contre le tétanos remonte à 12 ans ?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D01",
+     42
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Wie ist gemäss dem Schweizer Impfplan 2026 bei einem 40-jährigen Patienten vorzugehen, der korrekt geimpft ist (mindestens 3 Dosen), sich mit einer sauberen, oberflächlichen Wunde vorstellt und dessen letzte Impfung gegen Tetanus 12 Jahre zurückliegt?",
+    "fr": "Selon le plan de vaccination suisse 2026, quelle est la conduite à tenir pour un patient de 40 ans, correctement vacciné (au moins 3 doses), qui se présente avec une plaie propre et superficielle, et dont la dernière vaccination contre le tétanos remonte à 12 ans ?",
+    "it": "Secondo il piano vaccinale svizzero 2026, qual è la condotta da tenere per un paziente di 40 anni, correttamente vaccinato (almeno 3 dosi), che si presenta con una ferita pulita e superficiale e la cui ultima vaccinazione contro il tetano risale a 12 anni fa?",
+    "en": "According to the Swiss vaccination schedule 2026, what is the recommended course of action for a 40-year-old patient who has been correctly vaccinated (at least 3 doses), presents with a clean and superficial wound, and whose last tetanus vaccination was 12 years ago?"
+   }
+  },
+  {
+   "id": "gen:D01:p32:R",
+   "set": "generated",
+   "lang": "it",
+   "q": "In quale fase della gravidanza si raccomanda di somministrare il vaccino contro la pertosse e fino a quando è possibile effettuare il recupero per garantire una buona protezione al neonato?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D01",
+     32
+    ]
+   ],
+   "q_by_lang": {
+    "de": "In welcher Phase der Schwangerschaft wird die Pertussis-Impfung empfohlen und bis wann ist ein Nachholen möglich, um einen guten Schutz für das Neugeborene zu gewährleisten?",
+    "fr": "À quel stade de la grossesse recommande-t-on d'administrer le vaccin contre la coqueluche et jusqu'à quand peut-on effectuer le rattrapage pour garantir une bonne protection au nouveau-né ?",
+    "it": "In quale fase della gravidanza si raccomanda di somministrare il vaccino contro la pertosse e fino a quando è possibile effettuare il recupero per garantire una buona protezione al neonato?",
+    "en": "In which stage of pregnancy is the pertussis vaccine recommended, and up to when can it still be given as a catch-up to ensure good protection for the newborn?"
+   }
+  },
+  {
+   "id": "gen:D01:p38:L",
+   "set": "generated",
+   "lang": "en",
+   "q": "In Switzerland's vaccination schedule, which healthcare workers should receive a yearly influenza immunisation, and during what period should it be given?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D01",
+     38
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Welche Gesundheitsfachpersonen sollen gemäss dem Schweizer Impfplan eine jährliche Grippeschutzimpfung erhalten, und in welchem Zeitraum sollte diese verabreicht werden?",
+    "fr": "Dans le calendrier vaccinal suisse, quels professionnels de la santé devraient recevoir une vaccination antigrippale annuelle, et pendant quelle période devrait-elle être administrée ?",
+    "it": "Nel calendario vaccinale svizzero, quali operatori sanitari dovrebbero ricevere la vaccinazione antinfluenzale annuale e in quale periodo dovrebbe essere somministrata?",
+    "en": "In Switzerland's vaccination schedule, which healthcare workers should receive a yearly influenza immunisation, and during what period should it be given?"
+   }
+  },
+  {
+   "id": "gen:D01:p44:L",
+   "set": "generated",
+   "lang": "de",
+   "q": "Innerhalb welcher Frist müssen Todesfälle und lebensbedrohliche Nebenwirkungen nach einer Impfung Swissmedic gemeldet werden?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D01",
+     44
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Innerhalb welcher Frist müssen Todesfälle und lebensbedrohliche Nebenwirkungen nach einer Impfung Swissmedic gemeldet werden?",
+    "fr": "Dans quel délai les décès et les effets indésirables mettant la vie en danger après une vaccination doivent-ils être signalés à Swissmedic ?",
+    "it": "Entro quale termine devono essere segnalati a Swissmedic i decessi e le reazioni avverse pericolose per la vita dopo una vaccinazione?",
+    "en": "Within what timeframe must deaths and life-threatening adverse effects following vaccination be reported to Swissmedic?"
+   }
+  },
+  {
+   "id": "gen:D01:p14:R",
+   "set": "generated",
+   "lang": "fr",
+   "q": "À partir de quel âge ne recommande-t-on plus de rappel contre la coqueluche ?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D01",
+     14
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Ab welchem Alter wird keine Auffrischungsimpfung mehr gegen Keuchhusten empfohlen?",
+    "fr": "À partir de quel âge ne recommande-t-on plus de rappel contre la coqueluche ?",
+    "it": "A partire da quale età non si raccomanda più il richiamo contro la pertosse?",
+    "en": "From what age is a booster against whooping cough no longer recommended?"
+   }
+  },
+  {
+   "id": "gen:D01:p14:L",
+   "set": "generated",
+   "lang": "it",
+   "q": "Quante dosi del vaccino contro i meningococchi del sierogruppo B sono previste per un adolescente di 12 anni nell'ambito della vaccinazione complementare raccomandata in Svizzera?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D01",
+     14
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Wie viele Dosen des Meningokokken-B-Impfstoffs sind für einen 12-Jährigen Jugendlichen im Rahmen der ergänzenden Impfung vorgesehen, die in der Schweiz empfohlen wird?",
+    "fr": "Combien de doses du vaccin contre les méningocoques du sérogroupe B sont prévues pour un adolescent de 12 ans dans le cadre de la vaccination complémentaire recommandée en Suisse ?",
+    "it": "Quante dosi del vaccino contro i meningococchi del sierogruppo B sono previste per un adolescente di 12 anni nell'ambito della vaccinazione complementare raccomandata in Svizzera?",
+    "en": "How many doses of the meningococcal serogroup B vaccine are scheduled for a 12-year-old adolescent as part of the complementary vaccination recommended in Switzerland?"
+   }
+  },
+  {
+   "id": "gen:D01:p33:L",
+   "set": "generated",
+   "lang": "en",
+   "q": "According to the Swiss vaccination plan, which age group of previously unvaccinated individuals with an underlying condition should receive the herpes zoster (shingles) vaccination?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D01",
+     33
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Gemäss dem Schweizer Impfplan, welche Altersgruppe der bisher ungeimpften Personen mit einer Grundkrankheit sollte die Herpes-zoster-Impfung (Gürtelrose) erhalten?",
+    "fr": "Selon le plan de vaccination suisse, quelle classe d'âge des personnes non vaccinées auparavant et présentant une maladie sous-jacente devrait recevoir la vaccination contre le zona (herpès zoster) ?",
+    "it": "Secondo il piano svizzero di vaccinazione, quale fascia di età delle persone precedentemente non vaccinate con una patologia di base dovrebbe ricevere la vaccinazione contro l'herpes zoster (fuoco di Sant'Antonio)?",
+    "en": "According to the Swiss vaccination plan, which age group of previously unvaccinated individuals with an underlying condition should receive the herpes zoster (shingles) vaccination?"
+   }
+  },
+  {
+   "id": "gen:D01:p45:R",
+   "set": "generated",
+   "lang": "de",
+   "q": "Welcher Antikörpertiter gilt bei einer Impfung gegen Masern als Beleg für einen langanhaltenden Schutz?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D01",
+     45
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Welcher Antikörpertiter gilt bei einer Impfung gegen Masern als Beleg für einen langanhaltenden Schutz?",
+    "fr": "Quel titre d'anticorps fait foi, lors d'une vaccination contre la rougeole, comme preuve d'une protection de longue durée ?",
+    "it": "Quale titolo anticorpale vale, per una vaccinazione contro il morbillo, come prova di una protezione duratura?",
+    "en": "Which antibody titer is considered evidence of long-lasting protection after measles vaccination?"
+   }
+  },
+  {
+   "id": "gen:D01:p8:R",
+   "set": "generated",
+   "lang": "fr",
+   "q": "À quel âge un nourrisson devrait-il idéalement avoir reçu sa troisième dose de vaccin combiné contre la diphtérie, le tétanos, la coqueluche, la poliomyélite, l'Haemophilus influenzae de type b et l'hépatite B ?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D01",
+     8
+    ]
+   ],
+   "q_by_lang": {
+    "de": "In welchem Alter sollte ein Säugling idealerweise seine dritte Dosis des Kombinationsimpfstoffs gegen Diphtherie, Tetanus, Keuchhusten, Poliomyelitis, Haemophilus influenzae Typ b und Hepatitis B erhalten haben?",
+    "fr": "À quel âge un nourrisson devrait-il idéalement avoir reçu sa troisième dose de vaccin combiné contre la diphtérie, le tétanos, la coqueluche, la poliomyélite, l'Haemophilus influenzae de type b et l'hépatite B ?",
+    "it": "A quale età un lattante dovrebbe idealmente aver ricevuto la terza dose di vaccino combinato contro la difterite, il tetano, la pertosse, la poliomielite, l'Haemophilus influenzae di tipo b e l'epatite B?",
+    "en": "At what age should an infant ideally have received their third dose of the combined vaccine against diphtheria, tetanus, pertussis (whooping cough), poliomyelitis, Haemophilus influenzae type b and hepatitis B?"
+   }
+  },
+  {
+   "id": "gen:D01:p48:L",
+   "set": "generated",
+   "lang": "it",
+   "q": "Quale è il numero d'ordine della scheda informativa (factsheet) sul vaccino contro la febbre gialla?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D01",
+     48
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Was ist die Bestellnummer des Factsheets zum Gelbfieber-Impfstoff?",
+    "fr": "Quel est le numéro d'ordre de la fiche d'information (factsheet) sur le vaccin contre la fièvre jaune ?",
+    "it": "Quale è il numero d'ordine della scheda informativa (factsheet) sul vaccino contro la febbre gialla?",
+    "en": "What is the order number of the factsheet on the yellow fever vaccine?"
+   }
+  },
+  {
+   "id": "gen:D01:p22:L",
+   "set": "generated",
+   "lang": "rm",
+   "q": "Tenor che la vaccinaziun cunter la FSME vegnia recumandada en general a partir da tge vegliadetgna?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D01",
+     22
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Ab welchem Alter wird die FSME-Impfung im Allgemeinen empfohlen?",
+    "fr": "Depuis quel âge la vaccination contre la FSME est-elle généralement recommandée ?",
+    "it": "Tenor che la vaccinazione contro la FSME sia raccomandata in generale a partire da quale età?",
+    "en": "From what age in general is FSME vaccination recommended?"
+   }
+  },
+  {
+   "id": "gen:D01:p11:R",
+   "set": "generated",
+   "lang": "en",
+   "q": "A parent asks about catching up on their child's pneumococcal vaccinations. Up to what age can the basic infant series still be completed as a catch-up?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D01",
+     11
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Bis zu welchem Alter kann die Grundimmunisierung gegen Pneumokokken bei meinem Kind noch nachgeholt werden?",
+    "fr": "Un parent demande comment rattraper les vaccinations pneumococciques de son enfant. Jusqu'à quel âge peut-on encore compléter le schéma de base du nourrisson en rattrapage ?",
+    "it": "Una mamma chiede di completare la vaccinazione antipneumococcica del suo bambino. Fino a quale età si può ancora completare la serie di base del lattante come vaccinazione di recupero?",
+    "en": "A parent asks about catching up on their child's pneumococcal vaccinations. Up to what age can the basic infant series still be completed as a catch-up?"
+   }
+  },
+  {
+   "id": "gen:D01:p8:L",
+   "set": "generated",
+   "lang": "de",
+   "q": "Bis zu welchem Alter wird noch nicht gegen HPV geimpften Erwachsenen die HPV-Impfung als ergänzende Impfung empfohlen?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D01",
+     8
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Bis zu welchem Alter wird noch nicht gegen HPV geimpften Erwachsenen die HPV-Impfung als ergänzende Impfung empfohlen?",
+    "fr": "Jusqu'à quel âge la vaccination contre le HPV est-elle recommandée comme vaccination complémentaire chez les adultes pas encore vaccinés contre le HPV ?",
+    "it": "Fino a quale età la vaccinazione contro l'HPV è raccomandata come vaccinazione integrativa agli adulti non ancora vaccinati contro l'HPV?",
+    "en": "Up to what age is the HPV vaccination recommended as a catch-up vaccination for adults who have not yet been vaccinated against HPV?"
+   }
+  },
+  {
+   "id": "gen:D01:p39:R",
+   "set": "generated",
+   "lang": "fr",
+   "q": "À quel intervalle, en mois, les personnes qui travaillent dans le domaine de la santé doivent-elles recevoir la dose de rappel contre la poliomyélite ?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D01",
+     39
+    ]
+   ],
+   "q_by_lang": {
+    "de": "In welchem Intervall, in Monaten, müssen Personen, die im Gesundheitswesen arbeiten, die Auffrischungsdosis gegen Poliomyelitis erhalten?",
+    "fr": "À quel intervalle, en mois, les personnes qui travaillent dans le domaine de la santé doivent-elles recevoir la dose de rappel contre la poliomyélite ?",
+    "it": "A quale intervallo, in mesi, le persone che lavorano nel settore sanitario devono ricevere la dose di richiamo contro la poliomielite?",
+    "en": "At what interval, in months, should healthcare workers receive the booster dose against poliomyelitis?"
+   }
+  },
+  {
+   "id": "gen:D02:p20",
+   "set": "generated",
+   "lang": "rm",
+   "q": "Tge import paja l'assicuranza per mintga dosa dal vaccin cunter il mpox?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D02",
+     20
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Gilt die Grundversicherung für jede Dosis des Impfstoffs gegen mpox?",
+    "fr": "L'import pajà l'assicuranza per mintga dosa dal vaccin cunter il mpox?",
+    "it": "L'importo paga l'assicurazione per ogni dose del vaccino contro il mpox?",
+    "en": "Does the insurance pay for each dose of the mpox vaccine?"
+   }
+  },
+  {
+   "id": "gen:D02:p13",
+   "set": "generated",
+   "lang": "en",
+   "q": "Under the Swiss health insurance reimbursement rules for the meningococcal B vaccine, how many doses are covered for adolescents aged 11 to 19 years?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D02",
+     13
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Wie viele Dosen des Meningokokken-B-Impfstoffs werden gemäß den Erstattungsregeln der Schweizer Krankenversicherung für Jugendliche im Alter von 11 bis 19 Jahren übernommen?",
+    "fr": "Selon les règles de remboursement de l'assurance maladie suisse pour le vaccin contre le méningocoque B, combien de doses sont prises en charge pour les adolescents de 11 à 19 ans ?",
+    "it": "Secondo le regole di rimborso dell'assicurazione malattia svizzera per il vaccino contro la meningite B, quante dosi sono rimborsate per gli adolescenti dagli 11 ai 19 anni?",
+    "en": "Under the Swiss health insurance reimbursement rules for the meningococcal B vaccine, how many doses are covered for adolescents aged 11 to 19 years?"
+   }
+  },
+  {
+   "id": "gen:D02:p15",
+   "set": "generated",
+   "lang": "de",
+   "q": "Wie viele Impfdosen des 9-valenten HPV-Impfstoffs werden bei Jugendlichen zwischen 11 und 14 Jahren für die Kostenübernahme benötigt?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D02",
+     15
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Wie viele Impfdosen des 9-valenten HPV-Impfstoffs werden bei Jugendlichen zwischen 11 und 14 Jahren für die Kostenübernahme benötigt?",
+    "fr": "Combien de doses de vaccin du vaccin HPV 9-valent sont nécessaires chez les adolescents entre 11 et 14 ans pour la prise en charge des coûts ?",
+    "it": "Quante dosi di vaccino del vaccino HPV 9-valente sono necessarie per la copertura dei costi negli adolescenti tra gli 11 e i 14 anni?",
+    "en": "How many doses of the 9-valent HPV vaccine are required for cost coverage in adolescents between 11 and 14 years of age?"
+   }
+  },
+  {
+   "id": "gen:D02:p6",
+   "set": "generated",
+   "lang": "fr",
+   "q": "À partir de quel âge les nourrissons peuvent-ils recevoir la vaccination de base contre la rougeole, les oreillons et la rubéole dans le cadre de l'assurance obligatoire des soins (AOS) ?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D02",
+     6
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Ab welchem Alter können Säuglinge die Grundimpfung gegen Masern, Mumps und Röteln im Rahmen der obligatorischen Krankenpflegeversicherung (KVG) erhalten?",
+    "fr": "À partir de quel âge les nourrissons peuvent-ils recevoir la vaccination de base contre la rougeole, les oreillons et la rubéole dans le cadre de l'assurance obligatoire des soins (AOS) ?",
+    "it": "A partire da quale età i lattanti possono ricevere la vaccinazione di base contro il morbillo, la parotite e la rosolia nell'ambito dell'assicurazione obbligatoria delle cure (AOS)?",
+    "en": "From what age can infants receive the basic vaccination against measles, mumps and rubéola under the compulsory health insurance (AOS)?"
+   }
+  },
+  {
+   "id": "gen:D02:p3",
+   "set": "generated",
+   "lang": "rm",
+   "q": "Tenor che la vaccinaziun succeda tar tuttas las persunas a partir d'in tschert temp da vita, per tge gruppa d'eta vegn ella per exempel realisada?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D02",
+     3
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Damit die Impfung bei allen Personen ab einem bestimmten Lebensalter erfolgreich ist, für welche Altersgruppe wird sie zum Beispiel durchgeführt?",
+    "fr": "Pour que la vaccination réussisse chez toutes les personnes à partir d'un certain âge, dans quel groupe d'âge est-elle par exemple réalisée ?",
+    "it": "Poiché la vaccinazione ha successo in tutte le persone a partire da una certa età, per quale gruppo di età viene ad esempio realizzata?",
+    "en": "So that the vaccination succeeds in all persons from a certain time of life, for which age group is it, for example, carried out?"
+   }
+  },
+  {
+   "id": "gen:D02:p17",
+   "set": "generated",
+   "lang": "en",
+   "q": "For pregnant women, how many COVID-19 vaccine doses are covered under the KLV, and from which stage of pregnancy onward?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D02",
+     17
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Wie viele COVID-19-Impfdosen sind bei Schwangeren über die KLV abgedeckt, und ab welcher Schwangerschaftswoche?",
+    "fr": "Pour les femmes enceintes, combien de doses de vaccin contre le COVID-19 sont prises en charge par la LAMal, et à partir de quel stade de la grossesse ?",
+    "it": "Per le donne in gravidanza, quante dosi di vaccino COVID-19 sono coperte dalla KLV e a partire da quale fase della gravidanza?",
+    "en": "For pregnant women, how many COVID-19 vaccine doses are covered under the KLV, and from which stage of pregnancy onward?"
+   }
+  },
+  {
+   "id": "gen:D03:p3",
+   "set": "generated",
+   "lang": "it",
+   "q": "A partire da quale età un farmacista qualificato può somministrare una vaccinazione profilattica a carico dell'assicurazione obbligatoria delle cure mediche senza prescrizione medica?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D03",
+     3
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Ab welchem Alter darf eine qualifizierte Apothekerin bzw. ein qualifizierter Apotheker eine prophylaktische Impfung auf Kosten der obligatorischen Krankenversicherung ohne ärztliches Rezept verabreichen?",
+    "fr": "À partir de quel âge un pharmacien diplômé peut-il administrer une vaccination prophylactique à la charge de l'assurance obligatoire des soins sans prescription médicale ?",
+    "it": "A partire da quale età un farmacista qualificato può somministrare una vaccinazione profilattica a carico dell'assicurazione obbligatoria delle cure mediche senza prescrizione medica?",
+    "en": "From what age can a qualified pharmacist administer a preventive vaccination covered by compulsory health insurance without a medical prescription?"
+   }
+  },
+  {
+   "id": "gen:D03:p6",
+   "set": "generated",
+   "lang": "rm",
+   "q": "Per tgeinas persunas è il program da scuverta tempriva dal cancer dal colon en il chantun Glaruna?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D03",
+     6
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Für welche Personen gilt das Früherkennungsprogramm für Darmkrebs im Kanton Glarus?",
+    "fr": "Pour quelles personnes le programme de dépistage précoce du cancer du côlon est-il en vigueur dans le canton de Glaris ?",
+    "it": "Per tgeinas persunas è il program da scuverta tempriva dal cancer dal colon en il chantun Glaruna?",
+    "en": "For which people is the early detection program for colon cancer in the canton of Glarus?"
+   }
+  },
+  {
+   "id": "gen:D03:p7",
+   "set": "generated",
+   "lang": "de",
+   "q": "Wie viele Impfdosen sind beim üblichen Säuglingsschema gegen Pneumokokken vorgesehen, und wie ist dieses Schema strukturiert?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D03",
+     7
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Wie viele Impfdosen sind beim üblichen Säuglingsschema gegen Pneumokokken vorgesehen, und wie ist dieses Schema strukturiert?",
+    "fr": "Combien de doses de vaccin sont prévues dans le schéma habituel du nourrisson contre les pneumocoques, et comment ce schéma est-il structuré ?",
+    "it": "Quante dosi di vaccino sono previste per il consueto schema vaccinale dei lattanti contro gli pneumococchi, e come è strutturato questo schema?",
+    "en": "How many vaccine doses are provided for in the standard infant schedule for pneumococcal disease, and how is this schedule structured?"
+   }
+  },
+  {
+   "id": "gen:D04:p1",
+   "set": "generated",
+   "lang": "rm",
+   "q": "Tge è l'età minimala per sa far vaccinar cunter la grip en apoteca en il chantun Berna?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D04",
+     1
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Was ist das Mindestalter, um sich in einer Apotheke im Kanton Bern gegen die Grippe impfen zu lassen?",
+    "fr": "Quelle est l'âge minimal pour se faire vacciner contre la grippe en pharmacie dans le canton de Berne ?",
+    "it": "Qual è l'età minima per farsi vaccinare contro l'influenza in farmacia nel canton Berna?",
+    "en": "What is the minimum age to get vaccinated against the flu in a pharmacy in the canton of Bern?"
+   }
+  },
+  {
+   "id": "gen:D05:p9",
+   "set": "generated",
+   "lang": "en",
+   "q": "In the 2026 Swiss RSV vaccination recommendations, at what CD4+ T-cell count does an HIV infection qualify a patient for immunization?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D05",
+     9
+    ]
+   ],
+   "q_by_lang": {
+    "de": "In den Schweizer RSV-Impfempfehlungen 2026: Ab welcher CD4+-T-Zell-Zahl qualifiziert eine HIV-Infektion einen Patienten für die Impfung?",
+    "fr": "Dans les recommandations suisses 2026 pour la vaccination contre le VRS, à partir de quel taux de lymphocytes T CD4+ une infection au VIH rend-elle un patient éligible à la vaccination ?",
+    "it": "Nelle raccomandazioni svizzere per la vaccinazione contro l'RSV del 2026, a partire da quale conta di linfociti T CD4+ un'infezione da HIV qualifica un paziente per la vaccinazione?",
+    "en": "In the 2026 Swiss RSV vaccination recommendations, at what CD4+ T-cell count does an HIV infection qualify a patient for immunization?"
+   }
+  },
+  {
+   "id": "gen:D05:p4",
+   "set": "generated",
+   "lang": "de",
+   "q": "In welchem Zeitfenster der Schwangerschaft sollen Schwangere mit dem RSV-Impfstoff Abrysvo® geimpft werden?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D05",
+     4
+    ]
+   ],
+   "q_by_lang": {
+    "de": "In welchem Zeitfenster der Schwangerschaft sollen Schwangere mit dem RSV-Impfstoff Abrysvo® geimpft werden?",
+    "fr": "Dans quelle fenêtre temporelle de la grossesse les femmes enceintes doivent-elles être vaccinées avec le vaccin RSV Abrysvo® ?",
+    "it": "In quale finestra temporale della gravidanza devono essere vaccinate le donne incinte con il vaccino RSV Abrysvo®?",
+    "en": "In which time window of pregnancy should pregnant women be vaccinated with the RSV vaccine Abrysvo®?"
+   }
+  },
+  {
+   "id": "gen:D05:p5",
+   "set": "generated",
+   "lang": "fr",
+   "q": "Quelle est la dose totale de nirsevimab et comment est-elle administrée lors de la deuxième injection d'anticorps monoclonaux recommandée en octobre pour les enfants de moins de 24 mois présentant un risque élevé persistant de formes graves de RSV ?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D05",
+     5
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Was ist die Gesamtdosis von Nirsevimab und wie wird sie bei der zweiten Injektion mit monoklonalen Antikörpern verabreicht, die im Oktober für Kinder unter 24 Monaten mit anhaltend hohem Risiko für schwere RSV-Verläufe empfohlen wird?",
+    "fr": "Quelle est la dose totale de nirsevimab et comment est-elle administrée lors de la deuxième injection d'anticorps monoclonaux recommandée en octobre pour les enfants de moins de 24 mois présentant un risque élevé persistant de formes graves de RSV ?",
+    "it": "Qual è la dose totale di nirsevimab e come viene somministrata in occasione della seconda iniezione di anticorpi monoclinali raccomandata a ottobre per i bambini di meno di 24 mesi che presentano un rischio elevato persistente di forme gravi di RSV?",
+    "en": "What is the total dose of nirsevimab and how is it administered for the second monoclonal antibody injection recommended in October for children under 24 months with a persistent high risk of severe RSV?"
+   }
+  },
+  {
+   "id": "gen:D05:p11",
+   "set": "generated",
+   "lang": "it",
+   "q": "Fino a quando si ritiene che duri la protezione offerta dai vaccini contro l'RSV, secondo le raccomandazioni aggiornate al 2026?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D05",
+     11
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Bis wann wird der Schutz durch die RSV-Impfstoffe Ihrer Meinung nach als ausreichend angesehen, gemäss den aktualisierten Empfehlungen von 2026?",
+    "fr": "Jusqu'à quand estime-t-on que dure la protection offerte par les vaccins contre le RSV, selon les recommandations actualisées en 2026 ?",
+    "it": "Fino a quando si ritiene che duri la protezione offerta dai vaccini contro l'RSV, secondo le raccomandazioni aggiornate al 2026?",
+    "en": "How long is the protection provided by RSV vaccines believed to last, according to the recommendations updated as of 2026?"
+   }
+  },
+  {
+   "id": "gen:D05:p1",
+   "set": "generated",
+   "lang": "rm",
+   "q": "Tge è il pli baud temp ideal per sa far vaccinar cunter il virus respiratoric sincizial (RSV)?",
+   "status": "ANSWERED",
+   "gold": [
+    [
+     "D05",
+     1
+    ]
+   ],
+   "q_by_lang": {
+    "de": "Was ist der idealste Zeitpunkt, um sich gegen das Respiratorische Synzytial-Virus (RSV) impfen zu lassen?",
+    "fr": "Quelle est la meilleure période idéale pour se faire vacciner contre le virus respiratoire syncytial (RSV) ?",
+    "it": "Qual è il periodo ideale per farsi vaccinare contro il virus respiratorio sinciziale (RSV)?",
+    "en": "What is the earliest ideal time to get vaccinated against respiratory syncytial virus (RSV)?"
+   }
+  },
+  {
+   "id": "fr-price-flu",
+   "set": "not_found",
+   "lang": "fr",
+   "q": "Quel est le prix du vaccin contre la grippe dans une pharmacie genevoise ?",
+   "status": "NOT_FOUND",
+   "gold": [],
+   "q_by_lang": {
+    "de": "Was kostet die Grippeimpfung in einer Genfer Apotheke?",
+    "fr": "Quel est le prix du vaccin contre la grippe dans une pharmacie genevoise ?",
+    "it": "Qual è il prezzo del vaccino contro l'influenza in una farmacia ginevrina?",
+    "en": "What is the price of the flu vaccine in a Geneva pharmacy?"
+   }
+  },
+  {
+   "id": "it-hours",
+   "set": "not_found",
+   "lang": "it",
+   "q": "Quali sono gli orari di apertura del centro vaccinale di Lugano?",
+   "status": "NOT_FOUND",
+   "gold": [],
+   "q_by_lang": {
+    "de": "Welche Öffnungszeiten hat das Impfzentrum Lugano?",
+    "fr": "Quels sont les horaires d'ouverture du centre de vaccination de Lugano ?",
+    "it": "Quali sono gli orari di apertura del centro vaccinale di Lugano?",
+    "en": "What are the opening hours of the vaccination centre in Lugano?"
+   }
+  },
+  {
+   "id": "en-japenc",
+   "set": "not_found",
+   "lang": "en",
+   "q": "How many doses of the Japanese encephalitis vaccine are needed before a trip to Vietnam?",
+   "status": "NOT_FOUND",
+   "gold": [],
+   "q_by_lang": {
+    "de": "Wie viele Dosen des Japanischen Enzephalitis-Impfstoffs werden vor einer Reise nach Vietnam benötigt?",
+    "fr": "Combien de doses du vaccin contre l'encéphalite japonaise sont nécessaires avant un voyage au Vietnam ?",
+    "it": "Quante dosi del vaccino contro l'encefalite giapponese sono necessarie prima di un viaggio in Vietnam?",
+    "en": "How many doses of the Japanese encephalitis vaccine are needed before a trip to Vietnam?"
+   }
+  },
+  {
+   "id": "rm-typhoid",
+   "set": "not_found",
+   "lang": "rm",
+   "q": "Tge vaccin cunter il tifus duai ina cliunta survegnir avant in viadi en l'India?",
+   "status": "NOT_FOUND",
+   "gold": [],
+   "q_by_lang": {
+    "de": "Gegen Typhus sollte eine Klientin vor einer Reise nach Indien geimpft werden?",
+    "fr": "Le vaccin contre le typhus, une cliente doit-elle le recevoir avant un voyage en Inde ?",
+    "it": "Il vaccino contro il tifo va somministrato a una cliente prima di un viaggio in India?",
+    "en": "Which typhoid vaccine should a client receive before a trip to India?"
+   }
+  },
+  {
+   "id": "de-cholera",
+   "set": "not_found",
+   "lang": "de",
+   "q": "Wie viele Dosen Dukoral braucht ein Erwachsener vor einer Reise nach Südostasien?",
+   "status": "NOT_FOUND",
+   "gold": [],
+   "q_by_lang": {
+    "de": "Wie viele Dosen Dukoral braucht ein Erwachsener vor einer Reise nach Südostasien?",
+    "fr": "Combien de doses de Dukoral un adulte a-t-il besoin avant un voyage en Asie du Sud-Est ?",
+    "it": "Quante dosi di Dukoral servono a un adulto prima di un viaggio nel Sud-est asiatico?",
+    "en": "How many doses of Dukoral does an adult need before travelling to Southeast Asia?"
+   }
+  },
+  {
+   "id": "fr-dengue",
+   "set": "not_found",
+   "lang": "fr",
+   "q": "Le vaccin contre la dengue (Qdenga) est-il remboursé par l'assurance de base ?",
+   "status": "NOT_FOUND",
+   "gold": [],
+   "q_by_lang": {
+    "de": "Wird der Dengue-Impfstoff (Qdenga) von der Grundversicherung übernommen?",
+    "fr": "Le vaccin contre la dengue (Qdenga) est-il remboursé par l'assurance de base ?",
+    "it": "Il vaccino contro la dengue (Qdenga) è rimborsato dall'assicurazione di base?",
+    "en": "Is the dengue vaccine (Qdenga) covered by basic insurance?"
+   }
+  }
+ ]
+}
