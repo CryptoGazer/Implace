@@ -5,6 +5,7 @@ Roles, models and timeouts come from the repo-root .env (chosen by eval, see doc
     parse    NEBIUS_LLM_FAST_MODEL  -> NEBIUS_LLM_FAST_FALLBACK_MODEL  PARSE_TIMEOUT_S
     rag      NEBIUS_LLM_MODEL       -> NEBIUS_LLM_FALLBACK_MODEL       RAG_TIMEOUT_S
     rag_review  NEBIUS_LLM_FALLBACK_MODEL alone                        RAG_TIMEOUT_S
+    booklet_text NEBIUS_LLM_MODEL   -> NEBIUS_LLM_FALLBACK_MODEL       BOOKLET_TEXT_TIMEOUT_S
     (a second reading when the RAG model found nothing: llm/rag.py)
 
 Every call: thinking off, temperature 0, strict JSON schema (json_object if a model rejects it).
@@ -32,7 +33,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 ROOT_ENV = Path(__file__).resolve().parents[3] / ".env"
 NO_THINKING = {"chat_template_kwargs": {"thinking": False, "enable_thinking": False}}
 
-Role = Literal["booklet", "parse", "rag", "rag_review"]
+Role = Literal["booklet", "booklet_text", "parse", "rag", "rag_review"]
 log = logging.getLogger("llm")
 
 
@@ -52,6 +53,8 @@ class LLMSettings(BaseSettings):
     vlm_timeout_s: float = 6.0
     parse_timeout_s: float = 3.0
     rag_timeout_s: float = 6.0
+    # Typed booklet entries: a list of 10-15 rows is a longer answer than a RAG reply.
+    booklet_text_timeout_s: float = 10.0
     # Embeddings for the knowledge base (kb/). The vector space belongs to the model, so there is
     # no fallback model: a failed query embedding means full-text search only.
     embed_model: str = "Qwen/Qwen3-Embedding-8B"
@@ -77,6 +80,11 @@ def route(role: Role, s: LLMSettings) -> tuple[str, str, float]:
         "parse": (s.nebius_llm_fast_model, s.nebius_llm_fast_fallback_model, s.parse_timeout_s),
         "rag": (s.nebius_llm_model, s.nebius_llm_fallback_model, s.rag_timeout_s),
         "rag_review": (s.nebius_llm_fallback_model, "", s.rag_timeout_s),
+        "booklet_text": (
+            s.nebius_llm_model,
+            s.nebius_llm_fallback_model,
+            s.booklet_text_timeout_s,
+        ),
     }[role]
 
 

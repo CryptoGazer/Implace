@@ -1,9 +1,10 @@
 """Functions where the team's parts meet. Owners replace bodies only, never signatures.
 
 `assess` runs the rules engine. With NEBIUS_API_KEY set, `extract_booklet` and `parse_question`
-run the vision and parse models, `search_kb` searches the knowledge base in DATABASE_URL (filled
-by `make ingest`) and `answer_rag` answers from the passages with verified quotes. Without a key
-(CI, offline) they return the B2 mock, and search_kb returns no passages.
+run the vision and parse models, `extract_booklet_text` reads entries typed by hand, `search_kb`
+searches the knowledge base in DATABASE_URL (filled by `make ingest`) and `answer_rag` answers
+from the passages with verified quotes. Without a key (CI, offline) they return the B2 mock,
+and search_kb returns no passages.
 """
 
 from datetime import date
@@ -63,6 +64,24 @@ def extract_booklet(images: list[bytes]) -> ExtractResult:
     from booklet import reader
 
     return reader.extract(images, today=as_of(), snapshot_id=load_snapshot().id)
+
+
+def extract_booklet_text(text: str, lang: Lang, as_of: date) -> ExtractResult:
+    """Booklet entries the pharmacist typed because a photo could not be read (chat 12:10).
+
+    The same ExtractResult as for photos, records with source "manual" and ids t1, t2, ...
+    Without a key: the B2 mock with MOCK_SNAPSHOT_ID, which the route answers with 503 as for
+    photos. Raises llm.client.LLMUnavailable if the text model and its fallback both fail.
+    """
+    from llm import client  # the AI layer imports contracts
+
+    if not client.live():
+        return ExtractResult(
+            entries=load_b2().request.records, warnings=[], snapshot_id=MOCK_SNAPSHOT_ID
+        )
+    from booklet import text as typed
+
+    return typed.extract(text, lang, as_of, snapshot_id=load_snapshot().id)
 
 
 def parse_question(text: str, lang: Lang) -> ParsedQuestion:

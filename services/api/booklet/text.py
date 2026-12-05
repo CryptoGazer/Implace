@@ -1,0 +1,77 @@
+"""Booklet entries typed by the pharmacist -> ExtractResult, the same way as a photo.
+
+When a photo cannot be read, the pharmacist types (or pastes) the entries in any form:
+"Boostrix 12.03.2019", "Grippe Okt 2024", "FSME-Immun 3x, letzte 2021". The text model fills the
+same row schema as the vision model (booklet/reader.py), and the same code in booklet/entries.py
+decides dates, vaccines, flags and duplicates, so a typed entry and a photographed one end up as
+identical records. Differences: source = "manual", ids t1, t2, ... (photo records are p1-1, ...)
+and no page. Nothing is stored.
+"""
+
+from __future__ import annotations
+
+from datetime import date
+
+from booklet import reader
+from contracts.booklet import ExtractResult
+from contracts.enums import Lang
+from llm.client import chat_json
+
+MAX_CHARS = 4000  # a whole booklet typed out is ~1500 characters
+MAX_TOKENS = 2500
+
+LANG_NAMES = {"de": "German", "fr": "French", "it": "Italian", "rm": "Romansh", "en": "English"}
+
+
+def prompt(today: date, lang: Lang) -> str:
+    return (
+        "A Swiss pharmacist typed the entries of a patient's vaccination booklet as text "
+        f"(mostly {LANG_NAMES.get(lang, 'German')}, any format, maybe one entry per line). "
+        "Return JSON only, in the given schema: one entry per vaccine dose that is written. "
+        "Copy text exactly as typed; do not interpret medically and do not add doses. "
+        "sec: the vaccine or disease the typed line names (e.g. 'Grippe', 'Tetanus'), else ''. "
+        "prod: the product or vaccine name as typed, without the date; a disease name counts "
+        "('Grippe', 'Tetanus'). src: 'hand'. "
+        "d_raw: the date exactly as typed; d: ISO YYYY-MM-DD, YYYY-MM if only month and year, "
+        "YYYY if only a year, null if there is no date. Two-digit years: choose the century so "
+        f"that the date is not after today ({today.isoformat()}). "
+        "If a line gives several doses with one date or a count only ('3x', '3 Dosen'), make "
+        "one entry with that text in d_raw and the count in note; never invent dates. "
+        "Put marks such as 'lt. Pat.', 'recopié', '1/2', 'Booster' in note. "
+        "conf: 0..1 for how clearly the date is given. "
+        "birth: the date of birth exactly as typed (e.g. '14.05.1958'), else null."
+    )
+
+
+def extract(text: str, lang: Lang, today: date, snapshot_id: str) -> ExtractResult:
+    """Raises llm.client.LLMUnavailable if the text model and its fallback both fail."""
+    warnings: list[str] = []
+    text = text.strip()
+    if len(text) > MAX_CHARS:
+        text, warnings = text[:MAX_CHARS], ["text_too_long"]
+    if not text:
+        return ExtractResult(entries=[], warnings=["no_entries"], snapshot_id=snapshot_id)
+    messages = [{"role": "user", "content": f"{prompt(today, lang)}\n\nTyped entries:\n{text}"}]
+    result = chat_json("booklet_text", messages, reader.SCHEMA, max_tokens=MAX_TOKENS)
+    page = reader.draft(result.data)
+    # A typed line names its vaccine ("grippe 2025"): with no product that name is the product,
+    # so the glossary decides the vaccine instead of flagging an unknown product.
+    rows = [
+        r if r.prod or not r.sec else r.model_copy(update={"prod": r.sec}) for r in page.entries
+    ]
+    page = page.model_copy(update={"entries": rows})
+    records, birth, birth_raw, more = reader.assemble([(0, page)], today)
+    records = [
+        r.model_copy(update={"id": f"t{n}", "page": None, "source": "manual"})
+        for n, r in enumerate(records, start=1)
+    ]
+    warnings += more
+    if not records:
+        warnings.append("no_entries")
+    return ExtractResult(
+        entries=records,
+        birth_date=birth,
+        birth_date_raw=birth_raw,
+        warnings=warnings,
+        snapshot_id=snapshot_id,
+    )
