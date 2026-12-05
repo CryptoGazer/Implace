@@ -68,7 +68,9 @@ class LLMSettings(BaseSettings):
     # paying for two models on every call (eval/latency/rag_results_hedge.md).
     parse_hedge_s: float = 1.5
     rag_hedge_s: float = 3.5
-    vlm_hedge_s: float = 0.0  # photos are read in parallel already
+    # Photos: Nemotron is asked too when Qwen has not answered after 4 s (its p95 is 2.7 s): a
+    # stalled Qwen no longer costs the full 6 s before the fallback starts (Timur's runs 05.12).
+    vlm_hedge_s: float = 4.0
     booklet_text_hedge_s: float = 0.0
     embed_hedge_s: float = 1.5  # embeddings: a second identical request
 

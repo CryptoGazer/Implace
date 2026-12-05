@@ -14,7 +14,7 @@ from pydantic import BaseModel
 from contracts.admin import SourceChunk
 from contracts.assess import AssessResult
 from contracts.booklet import ExtractResult
-from contracts.enums import Lang, VaccineId
+from contracts.enums import AskTopic, Lang, VaccineId
 from contracts.fixtures import MOCK_SNAPSHOT_ID, load_b2
 from contracts.questions import AskResult, ParsedQuestion
 from contracts.records import Profile, VaccinationRecord
@@ -94,10 +94,18 @@ def parse_question(text: str, lang: Lang) -> ParsedQuestion:
 
 
 def search_kb(
-    query: str, query_de: str, as_of: date, vaccines: list[VaccineId]
+    query: str,
+    query_de: str,
+    as_of: date,
+    vaccines: list[VaccineId],
+    lang: Lang | None = None,
+    asks: list[AskTopic] | None = None,
 ) -> list[SourceChunk]:
     """Top passages of the active snapshot. [] without a key or without DATABASE_URL.
 
+    With the question's language: one edition per page, the question's own where D01 has one
+    (else every edition comes back and answer_rag picks). `asks` ranks the sections a topic
+    needs (kb/search.py TOPICS: co-administration -> intervals between vaccinations).
     Raises kb.store.KnowledgeBaseUnavailable if the database is configured but unreachable:
     an outage must not pass for "the documents do not say".
     """
@@ -111,6 +119,14 @@ def search_kb(
     if not get_settings().database_url:
         return []
     vectors = search.embed_queries(query, query_de)
+    topics = [str(a) for a in asks or []]
+    if lang is not None:
+        return store.run(
+            lambda conn: search.search(
+                conn, query_de or query, as_of, [str(v) for v in vaccines], vectors,
+                lang=str(lang), asks=topics,
+            )
+        )  # fmt: skip
     # Every language edition of a page: answer_rag knows the question's language and keeps one.
     return store.run(
         lambda conn: search.search(
@@ -121,12 +137,18 @@ def search_kb(
             vectors,
             k=search.TOP_K * search.EDITIONS,
             editions=False,
+            asks=topics,
         )
     )
 
 
-def answer_rag(question: str, lang: Lang, chunks: list[SourceChunk]) -> AskResult:
-    """Raises llm.client.LLMUnavailable if the RAG model and its fallback both fail."""
+def answer_rag(
+    question: str, lang: Lang, chunks: list[SourceChunk], context: str | None = None
+) -> AskResult:
+    """`context`: who is at the counter, without a name (app/routes/ask.py person_context), so
+    the documents' answer gives the rule for this person instead of a general one that reads
+    like a contradiction of the engine. Raises llm.client.LLMUnavailable if the RAG model and
+    its fallback both fail."""
     from llm import client  # the AI layer imports contracts
 
     if not client.live():
@@ -136,4 +158,4 @@ def answer_rag(question: str, lang: Lang, chunks: list[SourceChunk]) -> AskResul
 
     snapshot = store.cached_active_snapshot() or load_snapshot().id
     chunks = search.pick_editions(chunks, str(lang))[: search.TOP_K]
-    return rag.answer(question, lang, chunks, snapshot)
+    return rag.answer(question, lang, chunks, snapshot, context)

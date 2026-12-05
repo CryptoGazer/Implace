@@ -112,3 +112,13 @@ export function authLogout() {
 export function authLogin(login: string, password: string) {
   return post<SessionInfo>("/api/auth/login", { login, password });
 }
+
+export type VoiceSession = Schemas["VoiceSession"];
+
+/**
+ * One dictation with ElevenLabs Scribe: a websocket URL with a single-use token (the key stays on
+ * the server). 503 when voice input is not connected: the browser's own recognition takes over.
+ */
+export function voiceSession(lang: string) {
+  return request<VoiceSession>(`/api/voice/token?lang=${encodeURIComponent(lang)}`, { method: "GET" });
+}

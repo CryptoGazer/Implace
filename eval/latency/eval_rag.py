@@ -117,6 +117,7 @@ def one(q: dict, run: int) -> dict:
     t1 = time.perf_counter()
     row.update(q_de=parsed.q_de, vaccines=[str(v) for v in parsed.vaccines], route=route(parsed))
     vaccines = [str(v) for v in parsed.vaccines]
+    asks = [str(a) for a in parsed.asks]
     ranks, top, vectors, embed_s = {}, [], {}, 0.0
     for name, (instruct, weights) in VARIANTS.items():
         if weights is not None and instruct not in vectors:
@@ -128,20 +129,19 @@ def one(q: dict, run: int) -> dict:
         hits = store.run(
             lambda conn, v=(vectors[instruct] if weights else None), w=weights: search.search(
                 conn, parsed.q_de or q["q"], TODAY, vaccines, v, k=DEEP, weights=w,
-                snapshot=SNAPSHOT, lang=q["lang"],
+                snapshot=SNAPSHOT, lang=q["lang"], asks=asks,
             )
         )
         if name == "chosen":
             sql_s = time.perf_counter() - s1
-            # The production path: search_kb returns every edition, answer_rag keeps one per
-            # page in the question's language (contracts/seams.py).
-            pool = store.run(
+            # The production path (contracts/seams.py search_kb with the question's language):
+            # one edition per page, the question's own; the topic's section ranked (asks).
+            top = store.run(
                 lambda conn, v=vectors[instruct]: search.search(
                     conn, parsed.q_de or q["q"], TODAY, vaccines, v,
-                    k=search.TOP_K * search.EDITIONS, snapshot=SNAPSHOT, editions=False,
+                    snapshot=SNAPSHOT, lang=q["lang"], asks=asks,
                 )
             )
-            top = search.pick_editions(pool, q["lang"])[: search.TOP_K]
         ranks[name] = gold_rank(q, hits)
     row.update(ranks=ranks, embed_s=embed_s, sql_s=sql_s, embed_failed=vectors.get(False) is None)
     t2 = time.perf_counter()
@@ -325,6 +325,9 @@ def main() -> int:
     if not client.live() or not get_settings().database_url:
         print("NEBIUS_API_KEY and DATABASE_URL are needed (root .env)", file=sys.stderr)
         return 1
+    # The API tags chunks in the background on its first search; the eval waits for it, so that
+    # every question is searched as on a warm server.
+    search.vaccine_tags(SNAPSHOT, wait=True)
     with psycopg.connect(get_settings().database_url) as conn:
         absent = ["öffnungszeit", "lugano", "dengue", "qdenga", "cholera", "dukoral", "typhus"]
         found = [w for w in absent if conn.execute(

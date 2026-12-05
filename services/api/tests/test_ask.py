@@ -26,7 +26,7 @@ def quiet_rag(monkeypatch) -> None:
     """Every decision also asks the documents (Timur 2026-12-05); here they add nothing, so the
     test sees the engine's answer alone."""
     silent = AskResult(kind="rag", answer="", snapshot_id="snap-test")
-    monkeypatch.setattr(seams, "answer_rag", lambda q, lang, chunks: silent)
+    monkeypatch.setattr(seams, "answer_rag", lambda q, lang, chunks, **kw: silent)
 
 
 def ask(client: TestClient, **body) -> dict:
@@ -72,7 +72,7 @@ def test_no_vaccine_named_returns_all(client, monkeypatch) -> None:
 def test_reference_question_goes_to_rag(client, monkeypatch) -> None:
     fake_parse(monkeypatch, intent="reference", vaccines=["zoster"])
     rag = AskResult(kind="rag", answer="RAG text", snapshot_id="s")
-    monkeypatch.setattr(seams, "answer_rag", lambda q, lang, chunks: rag)
+    monkeypatch.setattr(seams, "answer_rag", lambda q, lang, chunks, **kw: rag)
     data = ask(client)
     assert data["assessment"] is None
     assert data["kind"] == "rag" and data["answer"] == "RAG text"
@@ -87,7 +87,7 @@ def test_coadministration_gets_rules_and_rag(client, monkeypatch) -> None:
         asks=["coadministration", "coverage"],
     )
     rag = AskResult(kind="rag", answer="RAG text", snapshot_id="s")
-    monkeypatch.setattr(seams, "answer_rag", lambda q, lang, chunks: rag)
+    monkeypatch.setattr(seams, "answer_rag", lambda q, lang, chunks, **kw: rag)
     data = ask(client)
     assert data["kind"] == "rules" and data["answer"] == "RAG text"
     assert [v["vaccine"] for v in data["assessment"]["vaccines"]] == ["influenza", "zoster"]
@@ -119,7 +119,7 @@ def test_vaccine_outside_our_codes_goes_to_the_documents_not_the_engine(
 ) -> None:
     fake_parse(monkeypatch, other_vaccines=["Gelbfieber"], age=40, canton="ZH")
     nothing = AskResult(kind="unknown", answer="", snapshot_id="snap-1")
-    monkeypatch.setattr(seams, "answer_rag", lambda q, lang, chunks: nothing)
+    monkeypatch.setattr(seams, "answer_rag", lambda q, lang, chunks, **kw: nothing)
     data = ask(client)
     assert data["kind"] == "unknown" and data["assessment"] is None
     assert data["answer"]  # where to check instead

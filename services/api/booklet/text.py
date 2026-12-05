@@ -6,21 +6,36 @@ same row schema as the vision model (booklet/reader.py), and the same code in bo
 decides dates, vaccines, flags and duplicates, so a typed entry and a photographed one end up as
 identical records. Differences: source = "manual", ids t1, t2, ... (photo records are p1-1, ...)
 and no page. Nothing is stored.
+
+A count is that many doses ("Shingrix 2 Dosen 2024 lt. Pat.", "FSME 3x, letzte 2021"): the model
+keeps one row with the count in its note (it must not invent dates), and code makes it that many
+records with the date as typed, after duplicates were merged (Timur's runs 05.12: one record made
+the engine call a complete Shingrix series incomplete). A year-only date fits every dose of the
+count; a day or month can be one dose's date only, so the copies are marked for checking.
 """
 
 from __future__ import annotations
 
+import re
 from datetime import date
 
 from booklet import reader
 from contracts.booklet import ExtractResult
-from contracts.enums import Lang
+from contracts.enums import DatePrecision, Lang
+from contracts.records import VaccinationRecord
 from llm.client import chat_json
 
 MAX_CHARS = 4000  # a whole booklet typed out is ~1500 characters
 MAX_TOKENS = 2500
 
 LANG_NAMES = {"de": "German", "fr": "French", "it": "Italian", "rm": "Romansh", "en": "English"}
+MAX_COUNT = 6  # "3x", "2 Dosen": counts of a series; a larger number is not a dose count
+# "2 Dosen", "3x", "3 ×", "2 doses", "2 dosi", "2 Impfungen"; never "1/2" or a date's digits.
+_COUNT = re.compile(
+    r"(?<![\d/.,])([2-9])\s*(?:x|×|mal|dosen|dosis|doses|dose|dosi|impfungen|vaccinations|"
+    r"vaccins|injections|shots)(?![a-zà-ÿ])",
+    re.IGNORECASE,
+)
 
 
 def prompt(today: date, lang: Lang) -> str:
@@ -63,7 +78,7 @@ def extract(text: str, lang: Lang, today: date, snapshot_id: str) -> ExtractResu
     records, birth, birth_raw, more = reader.assemble([(0, page)], today)
     records = [
         r.model_copy(update={"id": f"t{n}", "page": None, "source": "manual"})
-        for n, r in enumerate(records, start=1)
+        for n, r in enumerate(expand_counts(records), start=1)
     ]
     warnings += more
     if not records:
@@ -75,3 +90,28 @@ def extract(text: str, lang: Lang, today: date, snapshot_id: str) -> ExtractResu
         warnings=warnings,
         snapshot_id=snapshot_id,
     )
+
+
+def typed_count(record: VaccinationRecord) -> int:
+    """The number of doses a typed row states ("2 Dosen"), 1 if none."""
+    text = " ".join(t for t in (record.note_raw, record.date_raw, record.product_raw) if t)
+    m = _COUNT.search(text)
+    n = int(m.group(1)) if m else 1
+    return n if 1 < n <= MAX_COUNT else 1
+
+
+def expand_counts(records: list[VaccinationRecord]) -> list[VaccinationRecord]:
+    """A dated row with a count -> that many records with the typed date, notes "1/2", "2/2"."""
+    out: list[VaccinationRecord] = []
+    for r in records:
+        n = typed_count(r) if r.date is not None else 1
+        if n == 1:
+            out.append(r)
+            continue
+        flags = list(r.flags)
+        if r.date_precision != DatePrecision.YEAR and "low_confidence_date" not in flags:
+            flags.append("low_confidence_date")  # the typed day is one dose's date only
+        for k in range(1, n + 1):
+            note = f"{k}/{n}" + (f" · {r.note_raw}" if r.note_raw else "")
+            out.append(r.model_copy(update={"note_raw": note, "flags": flags}))
+    return out

@@ -291,11 +291,65 @@ def age_today(text: str, stated: int | None) -> int | None:
     return stated
 
 
+# Words that state the person's sex, per language. The parse model reads the sex from the
+# whole question (a pronoun, the context); a word found here wins over it, as the vaccine
+# words do, because it cannot be misread. Not generic masculines ("Patient", "le patient",
+# "il paziente"), not "Schwangerschaft" (a topic, not a person). German nouns are capitalised:
+# "man" is a German pronoun, so the English words are matched only in English questions; French
+# "son" (his) likewise.
+_SEX_WORDS = {
+    "f": {
+        "de": r"\b(?:Frau|Patientin|Kundin|Seniorin|Rentnerin|Mutter|Tochter|Gro(?:ß|ss)mutter"
+        r"|Oma|Dame|Ehefrau|Schwangere|schwanger)\b",
+        "fr": r"\b(?:femme|madame|mme|patiente|cliente|m[eè]re|fille|grand-m[eè]re|dame"
+        r"|enceinte)\b",
+        "it": r"\b(?:donna|signora|paziente\s+donna|madre|figlia|nonna|incinta|gravida)\b",
+        "en": r"\b(?:woman|female|mrs|ms|lady|mother|daughter|grandmother|pregnant)\b",
+    },
+    "m": {
+        "de": r"\b(?:Mann|Herr|Herrn|Vater|Sohn|Gro(?:ß|ss)vater|Opa|Ehemann)\b",
+        "fr": r"\b(?:homme|monsieur|p[eè]re|fils|grand-p[eè]re)\b",
+        "it": r"\b(?:uomo|signor|signore|padre|figlio|nonno)\b",
+        "en": r"\b(?:man|male|mr|gentleman|father|son|grandfather)\b",
+    },
+}
+_SEX = {
+    sex: {
+        lang: re.compile(p) if lang == "de" else re.compile(p, re.IGNORECASE)
+        for lang, p in table.items()
+    }
+    for sex, table in _SEX_WORDS.items()
+}
+
+
+def sex_named(text: str, lang: str | None) -> str | None:
+    """'f' or 'm' when the question's words state it (its language and German), else None;
+    words for both ("Mutter und Sohn") say nothing about the one person."""
+    langs = list(dict.fromkeys([lang or "de", "de"]))
+    named = {
+        sex
+        for sex, by_lang in _SEX.items()
+        for la in langs
+        if la in by_lang and by_lang[la].search(text)
+    }
+    return named.pop() if len(named) == 1 else None
+
+
+# Parts of the combinations with dT/dTpa ("dTpa-IPV", "DTPa-IPV-Hib"): not a vaccine of their own
+# when the combination is named (the model listed "IPV" as out of our list, eval 05.12).
+_COMBO_PARTS = re.compile(r"^(?:ipv|polio\w*|hib)$")
+
+
 def apply(parsed: ParsedQuestion, text: str, lang: str | None = None) -> ParsedQuestion:
     """The model's parse corrected by the glossary (see the module docstring for the rules)."""
     found = find(text, lang)
-    others = list(found.others)
+    combo = VaccineId.DTP in found.vaccines
+    others = [
+        o for o, k in zip(found.others, found.other_keys, strict=True) if not combo or k != "polio"
+    ]
     for name in parsed.other_vaccines:  # the model's own out-of-list names
+        if combo and _COMBO_PARTS.match(fold(name).strip()):
+            continue  # "dTpa-IPV": polio is part of the combination asked about
         own = find(name, lang)
         known = set(own.other_keys) & set(found.other_keys)
         if not own.vaccines and not known and name.casefold() not in map(str.casefold, others):
@@ -313,5 +367,6 @@ def apply(parsed: ParsedQuestion, text: str, lang: str | None = None) -> ParsedQ
             "other_vaccines": others[:5],
             "canton": canton,
             "age": age_today(text, parsed.age),
+            "sex": sex_named(text, lang) or parsed.sex,
         }
     )

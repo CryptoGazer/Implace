@@ -84,3 +84,48 @@ def test_booklet_text_role_has_its_own_timeout() -> None:
         "moonshotai/Kimi-K3.1-Pro",
         10.0,
     )
+
+
+def test_a_count_is_that_many_doses_and_completes_the_series(model: dict) -> None:
+    """Timur's run 05.12: "Shingrix 2 Dosen 2024 lt. Pat." was one record, so the engine said
+    the second dose was due."""
+    from contracts import Profile
+    from engine.assess import assess
+
+    model["reply"] = {
+        "birth": None,
+        "entries": [row("Herpes Zoster", "Shingrix", "2024", "2024", note="2 Dosen, lt. Pat.")],
+    }
+    res = typed.extract("Shingrix 2 Dosen 2024 lt. Pat.", Lang.DE, TODAY, "snap-1")
+    assert [r.id for r in res.entries] == ["t1", "t2"]
+    assert [r.note_raw for r in res.entries] == [
+        "1/2 · 2 Dosen, lt. Pat.",
+        "2/2 · 2 Dosen, lt. Pat.",
+    ]
+    assert all(r.antigens == ["zoster"] and r.date == date(2024, 1, 1) for r in res.entries)
+    assert all(r.evidence == "self_reported" for r in res.entries)
+    verdict = assess(Profile(birth_date=date(1956, 1, 1)), res.entries, TODAY, "ZH", {})
+    zoster = next(v for v in verdict.vaccines if v.vaccine == "zoster")
+    assert zoster.status == "UP_TO_DATE"
+
+
+def test_a_count_with_a_day_marks_the_copies_for_checking(model: dict) -> None:
+    model["reply"] = {
+        "birth": None,
+        "entries": [row("FSME", "FSME-Immun", "3x, letzte 12.05.2021", "2021-05-12", note="3x")],
+    }
+    res = typed.extract("FSME-Immun 3x, letzte 12.05.2021", Lang.DE, TODAY, "snap-1")
+    assert len(res.entries) == 3
+    assert all("low_confidence_date" in r.flags for r in res.entries)  # one dose's day only
+
+
+@pytest.mark.parametrize(
+    ("note", "count"),
+    [("2 Dosen", 2), ("3x", 3), ("2 doses", 2), ("2 dosi", 2), ("3 ×", 3), ("2. Dosis", 1),
+     ("1/2", 1), ("1re dose", 1), (None, 1), ("12 Dosen", 1)],
+)  # fmt: skip
+def test_typed_count(note: str | None, count: int) -> None:
+    from contracts.records import VaccinationRecord
+
+    record = VaccinationRecord(id="t1", antigens=["zoster"], note_raw=note)
+    assert typed.typed_count(record) == count

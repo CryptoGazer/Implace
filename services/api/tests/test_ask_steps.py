@@ -36,7 +36,7 @@ def forbid(monkeypatch, name: str) -> None:
 
 def fake_rag(monkeypatch, text: str = "RAG text") -> None:
     rag = AskResult(kind="rag", answer=text, snapshot_id="s")
-    monkeypatch.setattr(seams, "answer_rag", lambda q, lang, chunks: rag)
+    monkeypatch.setattr(seams, "answer_rag", lambda q, lang, chunks, **kw: rag)
 
 
 def post(client: TestClient, path: str, **body) -> dict:
@@ -150,7 +150,7 @@ def test_when_the_documents_do_not_say_the_answer_tells_where_to_check(client, m
     # Timur 2026-12-05: an honest "not in the documents" with where to look, not an empty answer.
     forbid(monkeypatch, "parse_question")
     nothing = AskResult(kind="unknown", answer="", snapshot_id="snap-1")
-    monkeypatch.setattr(seams, "answer_rag", lambda q, lang, chunks: nothing)
+    monkeypatch.setattr(seams, "answer_rag", lambda q, lang, chunks, **kw: nothing)
     given = parsed(intent="reference", vaccines=["zoster"], asks=["coverage"])
     data = post(client, "/api/reference", parsed=given.model_dump(mode="json"), lang="fr")
     assert data["kind"] == "unknown"

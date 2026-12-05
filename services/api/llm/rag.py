@@ -70,6 +70,10 @@ SYSTEM = (
     "- If the passages answer only part of the question, answer that part.\n"
     "- If the passages do not answer the question at all, return status NOT_FOUND and no "
     "claims.\n"
+    "- 'About the person', when given, says who is at the counter (age, sex, doses in their "
+    "booklet). Answer with the rule that applies to a person like this (their age group, the "
+    "doses they have). Never state this person's status, a due date or a permission: the "
+    "pharmacy's rules engine decides those and shows them next to your answer.\n"
     "Return JSON only."
 )
 
@@ -144,11 +148,14 @@ def _fragment(chunk: SourceChunk) -> str:
     return f"{head}\n{chunk.text}"
 
 
-def messages(question: str, lang: Lang, chunks: list[SourceChunk]) -> list[dict]:
+def messages(
+    question: str, lang: Lang, chunks: list[SourceChunk], context: str | None = None
+) -> list[dict]:
     passages = "\n\n".join(_fragment(c) for c in chunks)
+    person = f"About the person: {context}\n\n" if context else ""
     return [
         {"role": "system", "content": SYSTEM.format(lang=LANG_NAMES.get(lang, "German"))},
-        {"role": "user", "content": f"Passages:\n{passages}\n\nQuestion: {question}"},
+        {"role": "user", "content": f"Passages:\n{passages}\n\n{person}Question: {question}"},
     ]
 
 
@@ -242,7 +249,7 @@ class Run:
     second_reading: bool  # the review model was asked after the RAG model found nothing
 
 
-def run(question: str, lang: Lang, chunks: list[SourceChunk]) -> Run:
+def run(question: str, lang: Lang, chunks: list[SourceChunk], context: str | None = None) -> Run:
     """Ask the RAG model; if it finds nothing verifiable, the review model reads the same
     passages once. Measured on 47 questions (eval/latency/rag_results.md): DeepSeek declines
     about one answerable question in five although the passage is there; Kimi then answers 11
@@ -250,7 +257,7 @@ def run(question: str, lang: Lang, chunks: list[SourceChunk]) -> Run:
     pay for the second call, and code still checks every quote."""
     from llm import client
 
-    msgs = messages(question, lang, chunks)
+    msgs = messages(question, lang, chunks, context)
     result = client.chat_json("rag", msgs, SCHEMA, max_tokens=900)
     verified = verify(result.data, chunks)
     proposed = _count(result.data)
@@ -268,13 +275,19 @@ def _count(data: dict) -> int:
     return len(claims) if isinstance(claims, list) else 0
 
 
-def answer(question: str, lang: Lang, chunks: list[SourceChunk], snapshot_id: str) -> AskResult:
+def answer(
+    question: str,
+    lang: Lang,
+    chunks: list[SourceChunk],
+    snapshot_id: str,
+    context: str | None = None,
+) -> AskResult:
     """Raises llm.client.LLMUnavailable if the RAG model and its fallback both fail."""
     if not chunks:
         return AskResult(kind="unknown", answer="", snapshot_id=snapshot_id)
     verified = [
         (neutral(text, str(lang), question), chunk, span)
-        for text, chunk, span in run(question, lang, chunks).verified
+        for text, chunk, span in run(question, lang, chunks, context).verified
     ]
     return build_result(verified, snapshot_id)
 

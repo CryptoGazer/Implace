@@ -657,6 +657,52 @@
      }
     }
    }
+  },
+  "/api/voice/token": {
+   "get": {
+    "summary": "Voice Token",
+    "operationId": "voice_token_api_voice_token_get",
+    "parameters": [
+     {
+      "name": "lang",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "de",
+        "fr",
+        "it",
+        "en"
+       ],
+       "type": "string",
+       "default": "de",
+       "title": "Lang"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VoiceSession"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
@@ -1556,6 +1602,22 @@
      "q_de": {
       "type": "string",
       "title": "Q De"
+     },
+     "sex": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "f",
+         "m",
+         "x"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sex"
      }
     },
     "type": "object",
@@ -2163,6 +2225,25 @@
      "type"
     ],
     "title": "ValidationError"
+   },
+   "VoiceSession": {
+    "properties": {
+     "url": {
+      "type": "string",
+      "title": "Url"
+     },
+     "sample_rate": {
+      "type": "integer",
+      "title": "Sample Rate"
+     }
+    },
+    "type": "object",
+    "required": [
+     "url",
+     "sample_rate"
+    ],
+    "title": "VoiceSession",
+    "description": "Where the browser streams the microphone: one session, one token."
    }
   }
  }

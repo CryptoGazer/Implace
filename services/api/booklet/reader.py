@@ -217,6 +217,7 @@ def extract_with_trace(
         [(photo.index, page) for photo, (page, _, _) in zip(readable, pages, strict=True) if page],
         today,
     )
+    records = check_poor_photos(records, photos)
     warnings += more
     # Photos of two booklets (a couple's): the screen asks to retake the photo named here.
     warnings += holder.warnings(
@@ -232,6 +233,26 @@ def extract_with_trace(
         snapshot_id=snapshot_id,
     )
     return result, traces
+
+
+# Quality warnings (booklet/photos.py) after which the model's confidence means little.
+POOR_PHOTO = ("photo_blurry", "photo_dark", "photo_small")
+
+
+def check_poor_photos(records: list[VaccinationRecord], photos: list) -> list[VaccinationRecord]:
+    """Every date read from a blurry, very dark or small photo is marked for checking.
+
+    The model is as sure of a blurred date as of a sharp one: on blurry photos (eval 05.12,
+    3 runs) 9-10 of 68 dates were wrong at confidence 0.9-0.95 and not highlighted, and whether a
+    smudged date got the highlight changed from run to run (Timur's Comirnaty, chat 05.12). The
+    photo check is deterministic, so the highlight no longer depends on the model's mood."""
+    poor = {p.index for p in photos if any(w.split(":")[0] in POOR_PHOTO for w in p.warnings)}
+    out = []
+    for r in records:
+        if r.page in poor and r.date is not None and "low_confidence_date" not in r.flags:
+            r = r.model_copy(update={"flags": [*r.flags, "low_confidence_date"]})
+        out.append(r)
+    return out
 
 
 def extract(images: list[bytes], today: date, snapshot_id: str) -> ExtractResult:

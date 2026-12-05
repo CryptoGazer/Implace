@@ -206,3 +206,23 @@ def test_route_reads_photos_with_a_key(vision: dict, monkeypatch: pytest.MonkeyP
     data = res.json()
     assert data["snapshot_id"].startswith("rules-") and data["birth_date"] == "1959-08-02"
     assert len(data["entries"]) == 7
+
+
+def test_dates_from_a_blurry_photo_are_always_marked_for_checking(
+    vision: dict, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The model is as sure of a blurred date as of a sharp one (eval 05.12): the photo check,
+    not the model's confidence, decides the highlight for that photo."""
+    real = reader.prepare
+
+    def blurry_second(data, index, max_side=None):  # noqa: ANN001, ANN202
+        photo = real(data, index, max_side)
+        if index == 2:
+            photo.warnings.append("photo_blurry:2")
+        return photo
+
+    monkeypatch.setattr(reader, "prepare", blurry_second)
+    res = reader.extract(photos(), TODAY, "snap-1")
+    marked = {r.id for r in res.entries if "low_confidence_date" in r.flags}
+    assert marked == {"p2-1", "p2-2", "p2-3", "p2-4"}  # photo 1 is sharp: its rows stay as read
+    assert "photo_blurry:2" in res.warnings
