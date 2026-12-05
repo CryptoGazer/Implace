@@ -339,7 +339,10 @@
 .im-vcard-text { min-width: 0; }
 .im-vcard-head { appearance: none; -webkit-appearance: none; background: none; border: 0; margin: 0; padding: 0; color: inherit; text-align: inherit; font: inherit; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; width: 100%; padding: var(--space-2) 0 0; cursor: pointer; }
 .im-vcard-head:focus-visible { outline: 2px solid var(--glass-ink); outline-offset: 4px; border-radius: 0; }
-.im-vcard-name { display: inline-flex; align-items: center; gap: 6px; margin-bottom: var(--space-1); color: var(--ink); transition: color 0.15s; }
+/* App change: a block with the caret inline, so on a narrow card (iPad) the caret follows the last word of a wrapped name. */
+.im-vcard-name { display: block; margin-bottom: var(--space-1); color: var(--ink); transition: color 0.15s; }
+.im-vcard-name .im-vcard-caret { display: inline-block; vertical-align: -1px; margin-left: 6px; }
+.im-vcard-name-tail { white-space: nowrap; }
 .im-vcard-head:hover .im-vcard-name { color: var(--glass-ink); }
 .im-vcard-caret { color: var(--ink-muted); transition: transform 0.25s; }
 .im-vcard.is-open .im-vcard-caret { transform: rotate(90deg); }
