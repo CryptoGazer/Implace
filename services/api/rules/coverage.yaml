@@ -1,0 +1,37 @@
+vaccine: "*"
+rules:
+  - id: coverage.art12a_only
+    title: OKP pays only the indications listed in Art. 12a KLV
+    sources:
+      - doc: D02
+        page: 2
+        section: "2. Grundsatz"
+        quote: "Es erfolgt keine Kostenübernahme für andere Impfungen oder Impfindikationen ausserhalb der Regelung von Artikel 12a KLV."
+  - id: coverage.medical_order
+    title: In some situations the pharmacy vaccination is paid only on medical order
+    sources:
+      - doc: D03
+        page: 3
+        section: "2.1 Art. 4a Abs. 1bis KLV"
+        quote: "In bestimmten Situationen übernimmt die OKP die Kosten für Impfungen durch Apothekerinnen und Apotheker nur auf ärztliche Anordnung."
+  - id: coverage.rsv_not_covered
+    title: RSV vaccination of adults is not paid (except pregnancy weeks 32-36)
+    sources:
+      - doc: D02
+        page: 21
+        section: "4.20 RSV"
+        quote: "Keine Kostenübernahme der RSV-Impfung für erwachsene Personen - unabhängig vom Alter und von Risikofaktoren - ausser für schwangere Personen"
+  - id: coverage.pneumococcal_pcv_only
+    title: Pneumococcal vaccination is paid only with a conjugate vaccine (PCV)
+    sources:
+      - doc: D02
+        page: 10
+        section: "4.8 Pneumokokken"
+        quote: "Kostenübernahme nur bei Verwenden eines Pneumokokken-Konjugatimpfstoffs (PCV)."
+  - id: coverage.zoster_subunit
+    title: Zoster vaccination is paid only with the adjuvanted subunit vaccine
+    sources:
+      - doc: D02
+        page: 19
+        section: "4.17 Herpes Zoster"
+        quote: "Kostenübernahme nur bei Verwendung des adjuvantierten Subunit-Impfstoffs"

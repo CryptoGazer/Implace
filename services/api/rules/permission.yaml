@@ -1,0 +1,9 @@
+vaccine: "*"
+rules:
+  - id: canton.conflict.cantonal_prevails
+    title: When the cantonal text and the pharmaSuisse overview disagree, the canton decides
+    sources:
+      - doc: D04
+        page: 1
+        section: "Kopfzeile"
+        quote: "Wichtig: Es gelten übergeordnet immer die kantonalen Bestimmungen."

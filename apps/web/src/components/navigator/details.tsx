@@ -34,13 +34,23 @@ export function Details({
       <CardContent className="grid gap-4 text-sm">
         <div>
           <strong>{t("details.why")}</strong>
-          {/* Reason codes stay codes until the DE/FR reason texts exist (engine stream). */}
-          <ul className="list-disc pl-5 font-mono text-xs">
+          <ul className="list-disc pl-5">
             {(assessment.reasons ?? []).map((r) => (
-              <li key={r}>{r}</li>
+              <li key={r}>{t.has(`reason.${r}`) ? t(`reason.${r}`) : r}</li>
             ))}
           </ul>
         </div>
+
+        {(assessment.doctor_reasons ?? []).length > 0 && (
+          <div>
+            <strong>{t("overview.doctor")}</strong>
+            <ul className="list-disc pl-5 text-destructive">
+              {(assessment.doctor_reasons ?? []).map((r) => (
+                <li key={r}>{t(`doctor.${r}`)}</li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         {calculation.length > 0 && (
           <div className="grid gap-2">

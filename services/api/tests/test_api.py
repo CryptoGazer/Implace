@@ -22,13 +22,21 @@ def test_health_without_db(client: TestClient) -> None:
     assert res.json() == {"status": "ok", "db": "unconfigured", "vector": None}
 
 
-def test_assess_returns_b2(client: TestClient) -> None:
+def test_assess_runs_the_engine_on_b2(client: TestClient) -> None:
     body = load_b2().request.model_dump(mode="json")
     res = client.post("/api/assess", json=body)
     assert res.status_code == 200
     data = res.json()
-    assert data["snapshot_id"] == "mock-b2"
+    assert data["snapshot_id"].startswith("rules-")
     assert len(data["vaccines"]) == 7
+    assert "rsv_high_risk" in [q["fact"] for q in data["questions"]]
+
+
+def test_assess_answers_remove_questions(client: TestClient) -> None:
+    body = load_b2().request.model_dump(mode="json")
+    body["facts"] = {"rsv_high_risk": True}
+    data = client.post("/api/assess", json=body).json()
+    assert "rsv_high_risk" not in [q["fact"] for q in data["questions"]]
 
 
 def test_assess_rejects_bad_input(client: TestClient) -> None:

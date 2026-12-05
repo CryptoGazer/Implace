@@ -1,0 +1,153 @@
+"""Engine entry points: one vaccine (`evaluate_vaccine`) and the whole booklet (`assess`)."""
+
+from datetime import date
+from functools import cache
+
+from contracts import (
+    AssessResult,
+    Citation,
+    FollowUpQuestion,
+    Profile,
+    VaccinationRecord,
+    VaccinationStatus,
+    VaccineAssessment,
+)
+from engine import canton, coverage, followup, safety
+from engine.context import Ctx
+from engine.outcome import Outcome
+from engine.rulebook import RuleBook
+from engine.vaccines import (
+    covid19,
+    dtp,
+    influenza,
+    meningococcal,
+    pneumococcal,
+    rsv,
+    tbe,
+    zoster,
+)
+
+EVALUATORS = {
+    "dtp": dtp.evaluate,
+    "influenza": influenza.evaluate,
+    "covid19": covid19.evaluate,
+    "pneumococcal": pneumococcal.evaluate,
+    "zoster": zoster.evaluate,
+    "rsv": rsv.evaluate,
+    "tbe": tbe.evaluate,
+    "men_acwy": meningococcal.evaluate_acwy,
+    "men_b": meningococcal.evaluate_b,
+}
+# Shown only when indicated or present in the booklet.
+OPTIONAL = {"men_acwy", "men_b"}
+
+
+@cache
+def rulebook() -> RuleBook:
+    return RuleBook.load()
+
+
+def snapshot_id() -> str:
+    return f"rules-{rulebook().digest}"
+
+
+def evaluate_vaccine(
+    vaccine: str,
+    profile: Profile,
+    records: list[VaccinationRecord],
+    as_of: date,
+    canton_code: str,
+    answers: dict[str, bool | None],
+) -> Outcome:
+    """Indication and schedule of one vaccine; `asked` lists the unknown facts it consulted."""
+    ctx = Ctx.build(profile, records, as_of, canton_code, rulebook(), answers)
+    out = EVALUATORS[vaccine](ctx)
+    out.asked = set(ctx.asked)
+    return out
+
+
+def evaluate_full(
+    vaccine: str,
+    profile: Profile,
+    records: list[VaccinationRecord],
+    as_of: date,
+    canton_code: str,
+    answers: dict[str, bool | None],
+) -> Outcome:
+    """Indication and schedule, then referral, canton permission and coverage."""
+    ctx = Ctx.build(profile, records, as_of, canton_code, rulebook(), answers)
+    out = EVALUATORS[vaccine](ctx)
+    mine = [r for r in records if vaccine in r.antigens]
+    if mine and not ctx.doses(vaccine) and out.indicated and out.actionable:
+        out.status = VaccinationStatus.UNREADABLE_ENTRY  # entries exist but carry no date
+        out.reason("UNDATED_ENTRY")
+    safety.apply(ctx, out)
+    canton.apply(ctx, out, has_doses=bool(mine))
+    coverage.apply(ctx, out)
+    out.asked = set(ctx.asked)
+    return out
+
+
+def _shown(vaccine: str, out: Outcome, records: list[VaccinationRecord]) -> bool:
+    if vaccine not in OPTIONAL:
+        return True
+    return out.indicated or any(vaccine in r.antigens for r in records)
+
+
+def assess(
+    profile: Profile,
+    records: list[VaccinationRecord],
+    as_of: date,
+    pharmacy_canton: str,
+    facts: dict[str, bool] | None = None,
+) -> AssessResult:
+    answers = dict(facts or {})
+    book = rulebook()
+
+    def run(given: dict[str, bool]) -> dict[str, Outcome]:
+        outs = {
+            v: evaluate_full(v, profile, records, as_of, pharmacy_canton, given) for v in EVALUATORS
+        }
+        return {v: o for v, o in outs.items() if _shown(v, o, records)}
+
+    outcomes = run(answers)
+    citations: dict[str, Citation] = {}
+    vaccines, conflicts = [], []
+    for v, out in outcomes.items():
+        ids = []
+        for rule_id in out.rule_ids:
+            if rule_id in book.rules:
+                for c in book.citations(rule_id):
+                    citations[c.id] = c
+                    ids.append(c.id)
+        for c in out.extra_citations:
+            citations[c.id] = c
+            ids.append(c.id)
+        conflicts += out.conflict_details
+        vaccines.append(
+            VaccineAssessment(
+                vaccine=v,
+                status=out.status,
+                due_date=out.due_date,
+                permission=out.permission,
+                coverage=out.coverage,
+                doctor_required=bool(out.doctor_reasons),
+                doctor_reasons=out.doctor_reasons,
+                reasons=out.reasons,
+                rule_ids=out.rule_ids,
+                calculation=out.calculation,
+                citations=ids,
+                conflicts=out.conflicts,
+            )
+        )
+    questions = [
+        FollowUpQuestion(id=fact, fact=fact, priority=prio, vaccines=affected)
+        for fact, prio, affected in followup.questions(run, answers, outcomes)
+    ]
+    return AssessResult(
+        vaccines=vaccines,
+        questions=questions,
+        conflicts=conflicts,
+        citations=citations,
+        snapshot_id=snapshot_id(),
+    )

@@ -1,0 +1,26 @@
+vaccine: tbe
+rules:
+  - id: tbe.indication.risk_area
+    title: Everyone living in or visiting a TBE risk area (all of Switzerland except Ticino)
+    params: {excluded_cantons: [TI]}
+    sources:
+      - doc: D01
+        page: 22
+        section: "3.1 a) FSME"
+        quote: "Die ganze Schweiz, mit Ausnahme des Kantons Tessin, gilt als FSME-Risikogebiet"
+  - id: tbe.series
+    title: 3 doses at 0, 1 and 6–12 months (an interrupted series is continued, not restarted)
+    params: {dose2_after_months: 1, dose3_after_months: 6}
+    sources:
+      - doc: D01
+        page: 22
+        section: "3.1 a) FSME"
+        quote: "3 Dosen zu den Zeitpunkten 0, 1 und 6 – 12 Monate"
+  - id: tbe.booster.10y
+    title: Booster every 10 years
+    params: {years: 10}
+    sources:
+      - doc: D01
+        page: 22
+        section: "3.1 a) FSME"
+        quote: "Eine Auffrischimpfung wird alle 10 Jahre empfohlen."
