@@ -190,6 +190,6 @@ def test_one_edition_per_page_in_the_questions_language() -> None:
     def ids(lang: str | None) -> list[str]:
         return [h.id for h in search.pick_editions(hits, lang)]
 
-    assert ids("fr") == ["fr43", "fr43b", "it15", "d02"]  # p15 has no French copy found
-    assert ids("de") == ids("en") == ["de43", "it15", "d02"]  # the German original
+    assert ids("fr") == ["fr43", "fr43b", "d02"]  # p15 only in Italian: never for French
+    assert ids("de") == ids("en") == ["de43", "d02"]  # the German original only
     assert ids("it") == ["it43", "it15", "d02"]

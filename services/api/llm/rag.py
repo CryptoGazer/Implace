@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from contracts import AskResult, Citation, Claim, Lang, SourceChunk
 from contracts.enums import AskTopic
 
-MAX_CLAIMS = 4
+MAX_CLAIMS = 3
 MIN_QUOTE_WORDS = 4
 LANG_NAMES = {
     "de": "German",
@@ -58,11 +58,11 @@ SCHEMA = {
 SYSTEM = (
     "You answer a Swiss pharmacist's question at the counter using ONLY the passages of official "
     "documents given below. Rules:\n"
-    "- Answer with 1 to 4 claims. Each claim is ONE short sentence in {lang}; the first claim "
-    "answers the question directly.\n"
+    "- Answer with 1 to 3 claims. Each claim is ONE short sentence in {lang}; the first claim "
+    "answers the question directly. Be brief: the pharmacist reads it at the counter.\n"
     "- Each claim carries the id of the passage that states it (chunk_id, exactly as given) and "
-    "a quote: 5 to 40 consecutive words copied VERBATIM from that passage, in the passage's own "
-    "language, unchanged.\n"
+    "a quote: 5 to 25 consecutive words copied VERBATIM from that passage, in the passage's own "
+    "language, unchanged: only the words that prove the claim.\n"
     "- Only what the passages state. No outside knowledge, no assumptions, no brand advice.\n"
     "- Tables are given row by row, cells separated by ' | ' (e.g. 'indication | schedule').\n"
     "- If the passages answer only part of the question, answer that part.\n"

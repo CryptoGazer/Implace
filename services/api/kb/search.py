@@ -166,16 +166,18 @@ def edition_of(doc: str) -> str:
 def pick_editions(hits: list[SourceChunk], lang: str | None) -> list[SourceChunk]:
     """One language edition per page, at the rank of the page's best hit, so the same passage
     does not take two or three of the TOP_K places (gold page in the top 8: 88% with the
-    copies, 90% without). The edition: the question's language if it was found for that page,
-    else the German original, else whichever was found. A French question gets French quotes.
-    """
+    copies, 90% without). Only two editions may answer: the question's language (French or
+    Italian) and the German original. A German or English question never gets a French or
+    Italian quote, a French question never an Italian one: a quote cannot be translated."""
+    suffix = EDITION_SUFFIX.get(lang or "", "")
     pages: dict[tuple[str, int | None], list[SourceChunk]] = {}
     for h in hits:
-        pages.setdefault((edition_of(h.doc), h.page), []).append(h)
+        base = edition_of(h.doc)
+        if h.doc in (base, base + suffix):
+            pages.setdefault((base, h.page), []).append(h)
     out: list[SourceChunk] = []
-    for key, group in pages.items():  # dicts keep insertion order: the page's best rank
+    for (base, _), group in pages.items():  # dicts keep insertion order: the page's best rank
         found = {h.doc for h in group}
-        wanted = key[0] + EDITION_SUFFIX.get(lang or "", "")
-        chosen = next(d for d in (wanted, key[0], group[0].doc) if d in found)
+        chosen = base + suffix if base + suffix in found else base
         out += [h for h in group if h.doc == chosen]
     return out
