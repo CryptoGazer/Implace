@@ -8,9 +8,12 @@ import { LanguageSwitch } from "@/components/navigator/language-switch";
 import { Button } from "@/components/ui/button";
 import {
   API_URL,
+  ApiError,
   ask,
   assess,
+  demoBooklet,
   extractBooklet,
+  today,
   type AskResult,
   type AssessResult,
   type VaccinationRecord,
@@ -19,24 +22,41 @@ import {
 import { ContextPanel, type Context } from "./context-panel";
 import { Reply } from "./reply";
 
-/** What produced a reply; replayed with the new answers when a follow-up question is answered. */
-type Action = { type: "assess" } | { type: "ask"; question: string };
+/** What produced a turn; replayed on retry, or with new answers when a follow-up is answered. */
+type Action =
+  | { type: "assess" }
+  | { type: "ask"; question: string }
+  | { type: "read"; images: Blob[] }
+  | { type: "demo" };
+type Reading = Extract<Action, { type: "read" | "demo" }>;
+
+/** Everything a result was computed from, kept with it so an old card never mixes in new data. */
+type Basis = {
+  ctx: Context;
+  asOf: string;
+  records: VaccinationRecord[];
+  facts: Record<string, boolean>;
+};
+
+type Problem = { kind: "offline" } | { kind: "readerOff" } | { kind: "tooLarge" } | { kind: "failed"; status: number };
+
+type Answer = {
+  action: Exclude<Action, Reading>;
+  basis: Basis;
+  assessment: AssessResult | null;
+  answer: AskResult | null;
+  seconds: number;
+};
 
 type Turn =
   | { id: number; role: "user"; text: string }
-  | { id: number; role: "booklet"; count: number; warnings: string[] }
-  | {
-      id: number;
-      role: "assistant";
-      action: Action;
-      assessment: AssessResult | null;
-      answer: AskResult | null;
-      seconds: number;
-    }
-  | { id: number; role: "error"; action: Action };
+  | { id: number; role: "booklet"; count: number; warnings: string[]; demo: boolean; birthDate: string | null }
+  | ({ id: number; role: "assistant" } & Answer)
+  | { id: number; role: "error"; action: Action; basis: Basis; problem: Problem };
 
-// Defaults match booklet B2 (NE, 5 Dec 2026) so the demo works with one click.
-const DEFAULTS: Context = { canton: "NE", asOf: "2026-12-05", birthDate: "", residence: "" };
+// The pharmacy canton is the pharmacy's, not the patient's: it survives a new patient.
+const PATIENT = { birthDate: "", residence: "" };
+const DEFAULTS: Context = { canton: "NE", ...PATIENT };
 
 function profileOf(ctx: Context) {
   return {
@@ -45,49 +65,45 @@ function profileOf(ctx: Context) {
     conditions: [],
   };
 }
-const B2_BIRTH_DATE = "1959-08-02";
 
-type Reply = Omit<Extract<Turn, { role: "assistant" }>, "id">;
+function problemOf(e: unknown): Problem {
+  if (!(e instanceof ApiError)) return { kind: "offline" };
+  if (e.status === 503) return { kind: "readerOff" };
+  if (e.status === 413) return { kind: "tooLarge" };
+  return { kind: "failed", status: e.status };
+}
 
-/** Runs one action against the API with the given context; never throws. */
-async function perform(
-  action: Action,
-  ctx: Context,
-  recs: VaccinationRecord[],
-  answers: Record<string, boolean>,
-  locale: string,
-): Promise<Reply | null> {
+type Outcome = { ok: true; reply: Answer } | { ok: false; problem: Problem };
+
+/** Runs one assess or ask against the API with exactly the given basis; never throws. */
+async function perform(action: Answer["action"], basis: Basis, locale: string): Promise<Outcome> {
   const started = performance.now();
   const elapsed = () => (performance.now() - started) / 1000;
+  const { ctx, asOf, records, facts } = basis;
   try {
     if (action.type === "assess") {
       const { data } = await assess({
         profile: profileOf(ctx),
-        records: recs,
-        as_of: ctx.asOf,
+        records,
+        as_of: asOf,
         pharmacy_canton: ctx.canton,
-        facts: answers,
+        facts,
       });
-      return { role: "assistant", action, assessment: data, answer: null, seconds: elapsed() };
+      return { ok: true, reply: { action, basis, assessment: data, answer: null, seconds: elapsed() } };
     }
     const { data } = await ask({
       question: action.question,
       lang: locale as "de" | "fr",
       profile: ctx.birthDate ? profileOf(ctx) : null,
-      records: recs,
+      records,
       pharmacy_canton: ctx.canton,
-      as_of: ctx.asOf,
-      facts: answers,
+      as_of: asOf,
+      facts,
     });
-    return {
-      role: "assistant",
-      action,
-      assessment: data.assessment ?? null,
-      answer: data,
-      seconds: elapsed(),
-    };
-  } catch {
-    return null;
+    const reply = { action, basis, assessment: data.assessment ?? null, answer: data, seconds: elapsed() };
+    return { ok: true, reply };
+  } catch (e) {
+    return { ok: false, problem: problemOf(e) };
   }
 }
 
@@ -107,70 +123,133 @@ export function Assistant() {
   const [selected, setSelected] = useState<{ turn: number; vaccine: string } | null>(null);
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
+  // A new session (reset or another patient's booklet) gets a new number: late answers from
+  // the previous one are dropped, and the panel remounts with no photo selected.
+  const [session, setSession] = useState(0);
+  const sessionRef = useRef(0);
+  const busyRef = useRef(false);
   const nextId = useRef(0);
   const id = () => ++nextId.current;
 
   const records = entries.filter((r) => !excluded.has(r.id));
+  const current = (): Basis => ({ ctx: context, asOf: today(), records, facts });
 
   const push = (...add: Turn[]) => setTurns((old) => [...old, ...add]);
 
-  const run = async (action: Action, ctx = context, recs = records) => {
+  /** Marks the API as busy unless it already is; returns the session the work belongs to. */
+  const begin = (): number | null => {
+    if (busyRef.current) return null;
+    busyRef.current = true;
     setBusy(true);
-    const reply = await perform(action, ctx, recs, facts, locale);
-    push(reply ? { id: id(), ...reply } : { id: id(), role: "error", action });
+    return sessionRef.current;
+  };
+  const end = () => {
+    busyRef.current = false;
     setBusy(false);
   };
 
-  const readBooklet = async (images: Blob[], ctx = context) => {
-    setBusy(true);
+  const newSession = () => {
+    sessionRef.current += 1;
+    setSession(sessionRef.current);
+    busyRef.current = false;
+    setBusy(false);
+    setEntries([]);
+    setExcluded(new Set());
+    setFacts({});
+    setTurns([]);
+    setSelected(null);
+  };
+
+  const run = async (action: Answer["action"], basis = current()) => {
+    const mine = begin();
+    if (mine === null) return;
+    const out = await perform(action, basis, locale);
+    if (mine !== sessionRef.current) return;
+    push(out.ok ? { id: id(), role: "assistant", ...out.reply } : { id: id(), role: "error", action, basis, problem: out.problem });
+    end();
+  };
+
+  const readBooklet = async (action: Reading) => {
+    if (busyRef.current) return;
+    // A booklet already on screen belongs to someone else: the next one starts a new patient.
+    const another = entries.length > 0;
+    if (another) newSession();
+    const ctx = another ? { ...context, ...PATIENT } : context;
+    const answers = another ? {} : facts;
+    if (another) setContext(ctx);
+    const basis: Basis = { ctx, asOf: today(), records: [], facts: answers };
+    const mine = begin();
+    if (mine === null) return;
     try {
-      const { data } = await extractBooklet(images);
+      const { data } = action.type === "demo" ? await demoBooklet() : await extractBooklet(action.images);
+      if (mine !== sessionRef.current) return;
       setEntries(data.entries);
       setExcluded(new Set());
-      const next = { ...ctx, birthDate: ctx.birthDate || data.birth_date || "" };
+      const fromBooklet = data.birth_date ?? "";
+      const next = { ...ctx, birthDate: ctx.birthDate || fromBooklet };
       setContext(next);
-      push({ id: id(), role: "booklet", count: data.entries.length, warnings: data.warnings ?? [] });
-      setBusy(false);
-      if (next.birthDate) await run({ type: "assess" }, next, data.entries);
-    } catch {
-      push({ id: id(), role: "error", action: { type: "assess" } });
-      setBusy(false);
+      // A typed birth date that differs from the booklet is kept, and the difference is shown.
+      const differs = !!ctx.birthDate && !!fromBooklet && fromBooklet !== ctx.birthDate;
+      push({
+        id: id(),
+        role: "booklet",
+        count: data.entries.length,
+        warnings: data.warnings ?? [],
+        demo: action.type === "demo",
+        birthDate: differs ? fromBooklet : null,
+      });
+      end();
+      if (next.birthDate) await run({ type: "assess" }, { ...basis, ctx: next, records: data.entries });
+    } catch (e) {
+      if (mine !== sessionRef.current) return;
+      push({ id: id(), role: "error", action, basis, problem: problemOf(e) });
+      end();
     }
   };
 
-  const demo = () => {
-    // The backend mock ignores image bytes and returns booklet B2.
-    const ctx = { ...DEFAULTS, birthDate: B2_BIRTH_DATE };
-    setContext(ctx);
-    void readBooklet([new Blob(["demo-b2"], { type: "image/jpeg" })], ctx);
+  const adoptBirthDate = (birthDate: string) => {
+    const next = { ...context, birthDate };
+    setContext(next);
+    void run({ type: "assess" }, { ...current(), ctx: next });
   };
 
-  /** A follow-up answer replays that turn's action with the new facts, in place. */
-  const answer = async (turnId: number, action: Action, fact: string, value: boolean) => {
-    const answers = { ...facts, [fact]: value };
-    setFacts(answers);
-    setBusy(true);
-    const reply = await perform(action, context, records, answers, locale);
-    if (reply) setTurns((old) => old.map((x) => (x.id === turnId ? { id: turnId, ...reply } : x)));
-    setBusy(false);
+  /** A follow-up answer replays that turn with its own basis plus the answer, in place. */
+  const answer = async (turn: Extract<Turn, { role: "assistant" }>, fact: string, value: boolean) => {
+    const mine = begin();
+    if (mine === null) return;
+    setFacts((old) => ({ ...old, [fact]: value }));
+    const basis = { ...turn.basis, facts: { ...turn.basis.facts, [fact]: value } };
+    const out = await perform(turn.action, basis, locale);
+    if (mine !== sessionRef.current) return;
+    if (out.ok) setTurns((old) => old.map((x) => (x.id === turn.id ? { id: turn.id, role: "assistant", ...out.reply } : x)));
+    end();
+  };
+
+  const retry = (turn: Extract<Turn, { role: "error" }>) => {
+    setTurns((old) => old.filter((x) => x.id !== turn.id));
+    if (turn.action.type === "read" || turn.action.type === "demo") void readBooklet(turn.action);
+    else void run(turn.action, turn.basis);
   };
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const text = question.trim();
-    if (!text) return;
+    if (!text || busyRef.current) return;
     push({ id: id(), role: "user", text });
     setQuestion("");
     void run({ type: "ask", question: text });
   };
 
   const reset = () => {
-    setContext(DEFAULTS);
-    setEntries([]);
-    setExcluded(new Set());
-    setFacts({});
-    setTurns([]);
-    setSelected(null);
+    newSession();
+    setContext((old) => ({ ...old, ...PATIENT }));
+    setQuestion("");
+  };
+
+  const problemText = (p: Problem) => {
+    if (p.kind === "offline") return t("form.error", { url: API_URL });
+    if (p.kind === "failed") return t("assistant.failed", { status: p.status });
+    return t(`assistant.${p.kind}`);
   };
 
   const suggestions = t.raw("assistant.suggestions") as string[];
@@ -192,6 +271,7 @@ export function Assistant() {
 
       <div className="grid gap-6 lg:grid-cols-[20rem_1fr]">
         <ContextPanel
+          key={session}
           context={context}
           onChange={setContext}
           entries={entries}
@@ -204,8 +284,8 @@ export function Assistant() {
               return next;
             })
           }
-          onRead={(images) => void readBooklet(images)}
-          onDemo={demo}
+          onRead={(images) => void readBooklet({ type: "read", images })}
+          onDemo={() => void readBooklet({ type: "demo" })}
           onReassess={() => void run({ type: "assess" })}
           busy={busy}
         />
@@ -226,10 +306,20 @@ export function Assistant() {
               );
             if (turn.role === "booklet")
               return (
-                <p key={turn.id} className="text-sm text-muted-foreground">
-                  {t("overview.records", { count: turn.count })}
-                  {turn.warnings.length > 0 && <> · {t("assistant.warnings", { count: turn.warnings.length })}</>}
-                </p>
+                <div key={turn.id} className="grid gap-1 text-sm text-muted-foreground">
+                  <p>
+                    {turn.demo ? t("assistant.demoRecords", { count: turn.count }) : t("overview.records", { count: turn.count })}
+                    {turn.warnings.length > 0 && <> · {t("assistant.warnings", { count: turn.warnings.length })}</>}
+                  </p>
+                  {turn.birthDate && (
+                    <p className="flex items-center gap-2 text-amber-700 dark:text-amber-400">
+                      {t("assistant.birthMismatch", { date: turn.birthDate })}
+                      <Button size="xs" variant="outline" disabled={busy} onClick={() => adoptBirthDate(turn.birthDate!)}>
+                        {t("assistant.useBirth")}
+                      </Button>
+                    </p>
+                  )}
+                </div>
               );
             if (turn.role === "error")
               return (
@@ -237,10 +327,12 @@ export function Assistant() {
                   key={turn.id}
                   className="flex items-center justify-between gap-4 rounded-lg border border-destructive p-3 text-sm text-destructive"
                 >
-                  <span>{t("form.error", { url: API_URL })}</span>
-                  <Button size="sm" variant="outline" disabled={busy} onClick={() => void run(turn.action)}>
-                    {t("form.retry")}
-                  </Button>
+                  <span>{problemText(turn.problem)}</span>
+                  {turn.problem.kind !== "readerOff" && turn.problem.kind !== "tooLarge" && (
+                    <Button size="sm" variant="outline" disabled={busy} onClick={() => retry(turn)}>
+                      {t("form.retry")}
+                    </Button>
+                  )}
                 </div>
               );
             return (
@@ -249,10 +341,10 @@ export function Assistant() {
                 assessment={turn.assessment}
                 answer={turn.answer}
                 seconds={turn.seconds}
-                asOf={context.asOf}
+                asOf={turn.basis.asOf}
                 selected={selected?.turn === turn.id ? selected.vaccine : null}
                 onSelect={(v) => setSelected(v ? { turn: turn.id, vaccine: v } : null)}
-                onAnswer={(fact, value) => void answer(turn.id, turn.action, fact, value)}
+                onAnswer={(fact, value) => void answer(turn, fact, value)}
                 busy={busy}
               />
             );
