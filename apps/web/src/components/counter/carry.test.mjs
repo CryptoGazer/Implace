@@ -3,7 +3,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { carry, keepTold, NOBODY, remember } from "./carry.ts";
+import { agesDiffer, carry, doseConflicts, keepTold, NOBODY, remember, sexNow } from "./carry.ts";
+import { notFoundLine } from "./docs-line.ts";
 
 const q = (fields) => ({
   intent: "decision",
@@ -69,4 +70,46 @@ test("doses an answer read from the question are kept for the next question (CTX
   assert.deepEqual(both.map((r) => r.antigens[0]), ["dtp", "zoster"]);
   assert.equal(new Set(both.map((r) => r.id)).size, 2);
   assert.deepEqual(keepTold(both, []), both); // a question without doses changes nothing
+});
+
+test("a further question's age against the booklet's date: more than a year apart asks", () => {
+  // Task 2: the same ±1 year rule as on the wheel (a birthday in between is no conflict).
+  assert.equal(agesDiffer(66, 70), true);
+  assert.equal(agesDiffer(66, 65), false);
+  assert.equal(agesDiffer(66, 67), false);
+  assert.equal(agesDiffer(66, null), false); // the question names no age
+});
+
+test("the sex from the booklet and from the question: a disagreement is asked (bug 18)", () => {
+  assert.deepEqual(sexNow("f", "f", null), { sex: "f", ask: false });
+  assert.deepEqual(sexNow("m", null, null), { sex: "m", ask: false }); // booklet only
+  assert.deepEqual(sexNow(null, "f", null), { sex: "f", ask: false }); // question only
+  assert.deepEqual(sexNow("f", "m", null), { sex: null, ask: true }); // never taken silently
+  assert.deepEqual(sexNow("f", "m", "f"), { sex: "f", ask: false }); // the pharmacist chose
+});
+
+test("a question dose on another date than the booklet's is shown with the latest one (task 4)", () => {
+  const booklet = [
+    { id: "p1-1", antigens: ["dtp"], date: "2006-09-14", flags: [] },
+    { id: "p1-2", antigens: ["dtp"], date: "2015-03-01", flags: [] },
+    { id: "p2-1", antigens: ["zoster"], date: "2024-11-15", flags: [] },
+  ];
+  const told = [
+    { id: "told-1", antigens: ["dtp"], date: "2021-10-18", flags: ["differs_from_records"] },
+    { id: "told-2", antigens: ["influenza"], date: "2026-10-20", flags: [] },
+  ];
+  const found = doseConflicts(told, booklet);
+  assert.equal(found.length, 1);
+  assert.equal(found[0].told.id, "told-1");
+  assert.equal(found[0].record.id, "p1-2"); // the latest dT, not the 2006 one
+  assert.deepEqual(doseConflicts([], booklet), []);
+});
+
+test("'nothing in the documents' never stands large above the engine's cards (bug 17)", () => {
+  const none = { kind: "unknown", answer: "Dazu finde ich in den offiziellen Dokumenten nichts." };
+  assert.equal(notFoundLine(none, 0), "lead"); // nothing else on screen: as before
+  assert.equal(notFoundLine(none, 3), "note"); // cards: a small note under them
+  assert.equal(notFoundLine({ kind: "rag", answer: "D01 says…" }, 3), null);
+  assert.equal(notFoundLine({ kind: "unknown", answer: "" }, 0), null);
+  assert.equal(notFoundLine(null, 2), null);
 });

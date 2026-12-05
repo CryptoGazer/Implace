@@ -40,3 +40,44 @@ export function carry(p: ParsedQuestion, known: Known): ParsedQuestion {
 export function keepTold(stored: VaccinationRecord[], told: VaccinationRecord[]): VaccinationRecord[] {
   return [...stored, ...told.map((r, i) => ({ ...r, id: `told-${stored.length + i + 1}` }))];
 }
+
+export type Sex = "f" | "m";
+export const asSex = (v: unknown): Sex | null => (v === "f" || v === "m" ? v : null);
+
+/**
+ * A further question names an age, the person's birth date came from the booklet (task 2).
+ * ±1 year, as on the wheel: a birthday between the booklet's date and the question, or an age
+ * rounded either way, is no conflict and the booklet's date stays. More than a year apart is,
+ * and the pharmacist chooses instead of the booklet winning silently.
+ */
+export const agesDiffer = (fromBooklet: number, asked: number | null | undefined): boolean =>
+  asked != null && Math.abs(fromBooklet - asked) > 1;
+
+/**
+ * The sex the engine gets (bug 18). The booklet and the question agree, or only one of them
+ * states it: that one. They disagree: the pharmacist's choice, or `ask` until there is one.
+ * A wrong "m" would drop the pregnancy question and rules, so nothing is taken silently.
+ */
+export function sexNow(booklet: Sex | null, asked: Sex | null, chosen: Sex | null): { sex: Sex | null; ask: boolean } {
+  if (!booklet || !asked || booklet === asked) return { sex: asked ?? booklet, ask: false };
+  return chosen ? { sex: chosen, ask: false } : { sex: null, ask: true };
+}
+
+/** A dose the question named against the record it differs from (task 4). */
+export type DoseConflict = { told: VaccinationRecord; record: VaccinationRecord };
+
+/**
+ * Doses the answer read from the question that the server marked as differing from the records
+ * ("letzte dT 2021", the booklet says 2015), each with the latest record of the same vaccine:
+ * the screen shows both and asks which is right, or both. Never counted silently from the later.
+ */
+export function doseConflicts(told: VaccinationRecord[], records: VaccinationRecord[]): DoseConflict[] {
+  const out: DoseConflict[] = [];
+  for (const d of told) {
+    if (!(d.flags ?? []).includes("differs_from_records")) continue;
+    const same = records.filter((r) => r.date && r.id !== d.id && r.antigens.some((a) => d.antigens.includes(a)));
+    const latest = same.reduce<VaccinationRecord | null>((a, r) => (!a || (r.date ?? "") > (a.date ?? "") ? r : a), null);
+    if (latest) out.push({ told: d, record: latest });
+  }
+  return out;
+}
