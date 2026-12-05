@@ -1,6 +1,6 @@
 """Diphtheria-tetanus(-pertussis) boosters for people aged 16+ (D01 1.4 a, 1.5 a; D03)."""
 
-from contracts import DoctorReason, Evidence, VaccinationStatus
+from contracts import DoctorReason, VaccinationStatus
 from engine import facts as F
 from engine.context import Ctx
 from engine.dates import add, record_range
@@ -45,8 +45,9 @@ def evaluate(ctx: Ctx) -> Outcome:
         VaccinationStatus.BOOSTER_DUE if out.due_date <= ctx.as_of else VaccinationStatus.UP_TO_DATE
     )
 
-    documented = sum(1 for d in doses if d.evidence == Evidence.DOCUMENTED)
-    if documented < ctx.book.params(BASIC)["min_documented_doses"]:
+    # Every booklet entry counts, copied ('recopié') and 'lt. Pat.' ones too: the GSK mentor
+    # confirmed they were written by a professional (chat.md 2026-12-05 09:50).
+    if len(doses) < ctx.book.params(BASIC)["min_doses"]:
         out.use(BASIC)
         complete = ctx.fact(F.DTP_BASIC_COMPLETE)
         if complete is False:

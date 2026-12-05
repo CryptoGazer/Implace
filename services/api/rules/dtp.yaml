@@ -25,9 +25,9 @@ rules:
         quote: "Wenn eine Impfdosis vor dem Alter von 65 Jahren verabreicht wurde, gilt ein Intervall von 20 Jahren bis zur nächsten Auffrischimpfung."
 
   - id: dtp.basic.documented_doses
-    title: A complete basic immunization needs at least 3 documented doses
+    title: A complete basic immunization needs at least 3 doses in the booklet
     params:
-      min_documented_doses: 3
+      min_doses: 3
     sources:
       - doc: D01
         page: 15

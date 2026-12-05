@@ -11,7 +11,7 @@ IMMUNODEFICIENCY = "immunodeficiency"  # incl. immunosuppressive therapy (D03)
 CHRONIC_DISEASE = "chronic_disease"  # risk group in the sense of D01 3.1 / D02 4.x
 ANAPHYLAXIS = "anaphylaxis"
 AUTOIMMUNE = "autoimmune"
-DTP_BASIC_COMPLETE = "dtp_basic_complete"  # >= 3 dT doses ever, incl. undocumented ones
+DTP_BASIC_COMPLETE = "dtp_basic_complete"  # >= 3 dT doses ever, incl. ones not in the booklet
 RSV_HIGH_RISK = "rsv_high_risk"  # 65-74 (D05 item 2)
 RSV_VERY_HIGH_RISK = "rsv_very_high_risk"  # 18-64 (D05 item 3)
 TBE_RISK_AREA = "tbe_risk_area"  # lives or stays in a TBE risk area (all CH except TI)
