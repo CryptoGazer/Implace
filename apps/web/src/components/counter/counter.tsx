@@ -983,7 +983,9 @@ export function Counter() {
                       „{src.quote}“
                     </blockquote>
                     <figcaption className="caption">
-                      {[src.document, src.date].filter(Boolean).join(" · ")}
+                      {[src.document, src.version && t("details.version", { version: src.version })]
+                        .filter(Boolean)
+                        .join(" · ")}
                       {src.url && (
                         <>
                           {" · "}

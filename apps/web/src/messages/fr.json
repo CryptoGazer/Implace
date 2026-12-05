@@ -28,6 +28,7 @@
     "conditions": "Oui si l'un de ces points s'applique (texte original de la source, en allemand) :"
   },
   "details": {
+    "version": "version {version}",
     "title": "Détails",
     "why": "Pourquoi",
     "sources": "Sources",

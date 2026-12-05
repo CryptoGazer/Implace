@@ -28,6 +28,7 @@
     "conditions": "Yes if any of these applies (wording of the source):"
   },
   "details": {
+    "version": "version {version}",
     "title": "Details",
     "why": "Why",
     "sources": "Sources",

@@ -4,17 +4,8 @@
  */
 import type { useTranslations } from "next-intl";
 
-import type {
-  Source,
-  Status,
-  VaccineCardProps,
-} from "@/components/implace/implace";
-import type {
-  AssessResult,
-  Citation,
-  ExtractResult,
-  VaccinationRecord,
-} from "@/lib/api";
+import type { Source, Status, VaccineCardProps } from "@/components/implace/implace";
+import type { AssessResult, Citation, ExtractResult, VaccinationRecord } from "@/lib/api";
 
 type T = ReturnType<typeof useTranslations>;
 type Vaccine = AssessResult["vaccines"][number];
@@ -68,8 +59,7 @@ function value(v: string | number | null | undefined): string | undefined {
  */
 function steps(v: Vaccine, t: T): VaccineCardProps["calculation"] {
   const kept = (v.calculation ?? []).filter((s) => s.step !== "due");
-  const lone =
-    kept.length === 1 && !!v.due_date && kept[0].value === v.due_date;
+  const lone = kept.length === 1 && !!v.due_date && kept[0].value === v.due_date;
   return (lone ? [] : kept).map((s) => ({
     label: t.has(`step.${s.step}`) ? t(`step.${s.step}`) : s.step,
     value:
@@ -81,10 +71,7 @@ function steps(v: Vaccine, t: T): VaccineCardProps["calculation"] {
 
 function stepValue(raw: string, t: T): string | undefined {
   const interval = /^\+(\d+)([ym])$/.exec(raw);
-  if (interval)
-    return t(interval[2] === "y" ? "step.plusYears" : "step.plusMonths", {
-      n: Number(interval[1]),
-    });
+  if (interval) return t(interval[2] === "y" ? "step.plusYears" : "step.plusMonths", { n: Number(interval[1]) });
   const dated = /^(\d{4}-\d{2}-\d{2}) (.+)$/.exec(raw);
   if (dated) return `${swissDate(dated[1])} ${dated[2]}`;
   return value(raw || null);
@@ -101,47 +88,42 @@ function place(v: Vaccine, t: T): VaccineCardProps["place"] {
 function payment(v: Vaccine, t: T): VaccineCardProps["payment"] {
   if (v.status === "NOT_INDICATED") return null;
   const now =
-    v.coverage === "COVERED"
-      ? "insurance"
-      : v.coverage === "NOT_COVERED"
-        ? "self"
-        : t(`counter.pay.${v.coverage}`);
+    v.coverage === "COVERED" ? "insurance" : v.coverage === "NOT_COVERED" ? "self" : t(`counter.pay.${v.coverage}`);
   if (!v.coverage_change) return now;
   // The coverage changes on a date (D03: pharmacy without medical order from 1 Jan 2027).
-  const head =
-    now === "insurance"
-      ? t("counter.pay.COVERED")
-      : now === "self"
-        ? t("counter.pay.NOT_COVERED")
-        : now;
+  const head = now === "insurance" ? t("counter.pay.COVERED") : now === "self" ? t("counter.pay.NOT_COVERED") : now;
   return `${head} · ${t("counter.pay.from", { date: swissDate(v.coverage_change.valid_from) })}`;
 }
 
 function due(v: Vaccine, today: string, t: T): string | undefined {
   if (!v.due_date) return undefined;
   const date = swissDate(v.due_date);
-  return v.due_date <= today
-    ? t("counter.dueSince", { date })
-    : t("counter.dueFrom", { date });
+  return v.due_date <= today ? t("counter.dueSince", { date }) : t("counter.dueFrom", { date });
 }
 
 function why(v: Vaccine, t: T): string | undefined {
-  const reasons = (v.reasons ?? []).map((r) =>
-    t.has(`reason.${r}`) ? t(`reason.${r}`) : r,
-  );
+  const reasons = (v.reasons ?? []).map((r) => (t.has(`reason.${r}`) ? t(`reason.${r}`) : r));
   const doctor = (v.doctor_reasons ?? []).map((r) => t(`doctor.${r}`));
   const all = [...reasons, ...doctor];
   return all.length ? `${all.join(". ")}.` : undefined;
+}
+
+/** A title that ends in its own date ("… (Stand 11.11.2026)") loses it: the version shows it. */
+function withoutOwnDate(title: string, date: string | null | undefined): string {
+  const tail = date ? ` (Stand ${swissDate(date)})` : null;
+  return tail && title.endsWith(tail) ? title.slice(0, -tail.length) : title;
 }
 
 export function source(c: Citation): Source {
   return {
     // Verbatim, in the language of the document; never translated or shortened.
     quote: c.quote,
-    document: c.title ? `${c.doc} · ${c.title}` : c.doc,
-    // The component already prints "Version"; some registry values start with it too.
-    version: c.version?.replace(/^version\s+/i, "") || undefined,
-    date: c.date ? swissDate(c.date) : undefined,
+    document: c.title ? `${c.doc} · ${withoutOwnDate(c.title, c.date)}` : c.doc,
+    // Version and date once, as "Version 02.2026" (the brief asks for both): every document's
+    // version label only restates its date ("Stand Februar 2026", "Published 29.09.2026"), D03's
+    // amendment date is in its title, and the cantonal rows carry a status ("Confirmed") there.
+    version: c.date ? swissDate(c.date) : undefined,
+    date: undefined,
     page: c.page ?? undefined,
     url: c.url ?? undefined,
     lang: quoteLang(c.doc),
@@ -170,19 +152,14 @@ export function vaccineCard(
     payment: payment(v, t),
     why: why(v, t),
     calculation: steps(v, t),
-    sources: (v.citations ?? []).flatMap((id) =>
-      citations[id] ? [source(citations[id])] : [],
-    ),
+    sources: (v.citations ?? []).flatMap((id) => (citations[id] ? [source(citations[id])] : [])),
   };
 }
 
 /** Due today: a booster or catch-up, or the next dose of a series whose date has come. */
 function dueNow(v: Vaccine, today: string): boolean {
-  if (v.status === "BOOSTER_DUE" || v.status === "CATCH_UP_NEEDED")
-    return !v.due_date || v.due_date <= today;
-  return (
-    v.status === "SERIES_IN_PROGRESS" && !!v.due_date && v.due_date <= today
-  );
+  if (v.status === "BOOSTER_DUE" || v.status === "CATCH_UP_NEEDED") return !v.due_date || v.due_date <= today;
+  return v.status === "SERIES_IN_PROGRESS" && !!v.due_date && v.due_date <= today;
 }
 
 const INCOMPLETE = new Set(["INFO_MISSING", "UNREADABLE_ENTRY"]);
@@ -191,25 +168,15 @@ const INCOMPLETE = new Set(["INFO_MISSING", "UNREADABLE_ENTRY"]);
  * The one-line summary above the syringes. "Nothing due" only when nothing is missing and no
  * question was skipped: an incomplete answer never reassures.
  */
-export function summary(
-  result: AssessResult,
-  today: string,
-  open: number,
-  t: T,
-): string {
-  const names = (vs: Vaccine[]) =>
-    vs.map((v) => t(`vaccine.${v.vaccine}`)).join(", ");
+export function summary(result: AssessResult, today: string, open: number, t: T): string {
+  const names = (vs: Vaccine[]) => vs.map((v) => t(`vaccine.${v.vaccine}`)).join(", ");
   const dueList = result.vaccines.filter((v) => dueNow(v, today));
   const incomplete = result.vaccines.filter((v) => INCOMPLETE.has(v.status));
   const doctor = result.vaccines.filter((v) => v.doctor_required);
   return [
     dueList.length > 0 && t("assistant.summaryDue", { list: names(dueList) }),
-    dueList.length === 0 &&
-      incomplete.length === 0 &&
-      open === 0 &&
-      t("assistant.summaryNothing"),
-    incomplete.length > 0 &&
-      t("assistant.summaryIncomplete", { list: names(incomplete) }),
+    dueList.length === 0 && incomplete.length === 0 && open === 0 && t("assistant.summaryNothing"),
+    incomplete.length > 0 && t("assistant.summaryIncomplete", { list: names(incomplete) }),
     doctor.length > 0 && t("assistant.summaryDoctor", { count: doctor.length }),
     open > 0 && t("assistant.summaryQuestions", { count: open }),
   ]
@@ -219,18 +186,13 @@ export function summary(
 
 /** A booklet entry as the pharmacist reads it: vaccines outside our list show what was printed. */
 export function recordLabel(r: VaccinationRecord, t: T): string {
-  if (r.antigens.length)
-    return r.antigens.map((a) => t(`vaccine.${a}`)).join(" + ");
+  if (r.antigens.length) return r.antigens.map((a) => t(`vaccine.${a}`)).join(" + ");
   return r.product_raw ?? r.section_raw ?? "?";
 }
 
 const CHECK_BELOW = 0.85;
 /** Flags that describe an entry but cast no doubt on it ('lt. Pat.', 'recopié', not our vaccine). */
-export const INFORMATIVE = new Set([
-  "self_reported",
-  "transcribed",
-  "not_tracked",
-]);
+export const INFORMATIVE = new Set(["self_reported", "transcribed", "not_tracked"]);
 
 const DATE_FLAGS = new Set([
   "illegible_date",
@@ -247,17 +209,13 @@ const PRODUCT_FLAGS = new Set(["unknown_product", "fuzzy_product"]);
 export function doubt(r: VaccinationRecord): "date" | "product" | "other" {
   const flags = r.flags ?? [];
   if (flags.some((f) => PRODUCT_FLAGS.has(f))) return "product";
-  if (flags.some((f) => DATE_FLAGS.has(f)) || r.confidence < CHECK_BELOW)
-    return "date";
+  if (flags.some((f) => DATE_FLAGS.has(f)) || r.confidence < CHECK_BELOW) return "date";
   return "other";
 }
 
 /** Flagged or uncertain entries are marked "prüfen" (Pasha's reader: any flag or confidence < 0.85). */
 export function needsCheck(r: VaccinationRecord): boolean {
-  return (
-    r.confidence < CHECK_BELOW ||
-    (r.flags ?? []).some((f) => !INFORMATIVE.has(f))
-  );
+  return r.confidence < CHECK_BELOW || (r.flags ?? []).some((f) => !INFORMATIVE.has(f));
 }
 
 const WHOLE = new Set(["no_entries", "too_many_photos", "service_unavailable"]);
@@ -271,17 +229,10 @@ export function noticeCodes(read: ExtractResult, photos: number): string[] {
   // wording ("nicht rechtzeitig gelesen") and counts as not read.
   const codes = read.warnings.filter((w) => !w.startsWith("duplicates_merged"));
   const hard = new Set(
-    codes
-      .filter((c) => /^(page_unreadable|timeout_page|not_an_image):/.test(c))
-      .map((c) => c.split(":")[1]),
+    codes.filter((c) => /^(page_unreadable|timeout_page|not_an_image):/.test(c)).map((c) => c.split(":")[1]),
   );
   const allUnreadable = photos > 0 && hard.size >= photos;
-  if (
-    read.entries.length === 0 &&
-    !allUnreadable &&
-    !codes.some((c) => WHOLE.has(c))
-  )
-    codes.push("no_entries");
+  if (read.entries.length === 0 && !allUnreadable && !codes.some((c) => WHOLE.has(c))) codes.push("no_entries");
   return codes;
 }
 

@@ -28,6 +28,7 @@
     "conditions": "Ja, wenn einer dieser Punkte zutrifft (Wortlaut der Quelle):"
   },
   "details": {
+    "version": "Version {version}",
     "title": "Details",
     "why": "Warum",
     "sources": "Quellen",
