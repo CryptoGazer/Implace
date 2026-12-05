@@ -222,6 +222,7 @@
   "counter": {
     "pharmacy": "Pharmacy",
     "newPerson": "New person",
+    "idleCleared": "After {minutes} minutes without input, the person's details were cleared.",
     "nextQuestion": "Another question about the same person …",
     "dontKnow": "Don’t know",
     "demo": "Load demo booklet B2",

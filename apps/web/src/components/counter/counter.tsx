@@ -45,6 +45,7 @@ import {
 
 import { CantonSwitch } from "./canton-switch";
 import { useDictation } from "./dictation";
+import { IDLE_MS, useIdleReset } from "./idle";
 import {
   INFORMATIVE,
   ageOn,
@@ -132,6 +133,8 @@ export function Counter() {
   const [wheelPhase, setWheelPhase] = useState<"year" | "month" | "day">("year");
   const [wheelBack, setWheelBack] = useState<{ to: "year" | "month"; key: number } | null>(null);
   const [photoCount, setPhotoCount] = useState(0);
+  // The person was cleared after IDLE_MS without input: step 1 says so, until the next question.
+  const [idleCleared, setIdleCleared] = useState(false);
 
   // The same person: once the booklet step is done (read, typed or skipped), a further question
   // goes straight to the answer, with the age the first question gave if no birth date was set.
@@ -288,6 +291,7 @@ export function Counter() {
   };
 
   const reset = () => {
+    setIdleCleared(false);
     session.current += 1;
     bookletDone.current = false;
     knownAge.current = null;
@@ -323,9 +327,19 @@ export function Counter() {
     setStep("1");
   };
 
+  // No input for 10 minutes while a person is on screen (a question typed, a booklet, an answer):
+  // as "Neue Person". Not on the splash or the sign-in, and not on an empty question field.
+  const personOnScreen = step !== "0" && step !== "in" && (step !== "1" || text.trim() !== "");
+  useIdleReset(personOnScreen, () => {
+    dictation.stop();
+    reset();
+    setIdleCleared(true);
+  });
+
   /** Step 1: the parse starts now and runs while the pharmacist drops the booklet. */
   const submit = (q: string) => {
     dictation.stop();
+    setIdleCleared(false);
     // Answers still in flight for the previous question (a follow-up, a decide) are dropped.
     session.current += 1;
     window.clearTimeout(birthTimer.current);
@@ -748,6 +762,7 @@ export function Counter() {
             from={caret}
             autoFocus
           />
+          {idleCleared && <p className="caption ct-idle">{t("counter.idleCleared", { minutes: IDLE_MS / 60_000 })}</p>}
         </main>
       )}
 

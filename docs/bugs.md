@@ -74,7 +74,7 @@
 
 | ID | Что не так | Статус |
 |---|---|---|
-| AGY-B2 | «Quels vaccins … pour cette jeune femme ?» уходит в `plan: "rag"` и молча выбрасывает прочитанный буклет | ⏳ (Паша: `intent`; Тимур: маршрут) |
+| AGY-B2 | «Quels vaccins … pour cette jeune femme ?» уходит в `plan: "rag"` и молча выбрасывает прочитанный буклет | ✅ `intent` (Паша): сама фраза уже шла в `decision`, а «pour **une** jeune femme», «Quels vaccins sont recommandés aujourd'hui ?», «Welche Impfungen sind heute empfohlen?» — в `reference`. Правило в промпте разбора; набор `eval_parse.py --only intent` (44 вопроса DE/FR): вопросы о человеке DeepSeek 30/66 → 63/63, Inkling 45/66 → 66/66, справочные не сломаны (63/63, 66/66). На экране (FR, буклет прочитан): `rules+rag`, движок считает по 7 записям. ⏳ Тимур: справочный вопрос при прочитанном буклете (`plan: "rag"`) всё ещё не показывает расчёт |
 | GPT-11 | В «History of COVID. Is the flu shot due?» исходный разбор правильно выделяет только грипп. Словарь добавляет `covid19` из анамнеза, и `/api/decide` задаёт уточнения ещё и по COVID. | ⏳ |
 
 ## Зона Паши (чтение буклета, поиск, ответ документов)
