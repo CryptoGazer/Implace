@@ -25,6 +25,15 @@ def test_join_lines_joins_hyphenation_and_keeps_real_hyphens() -> None:
     assert join_lines(["ohne Erhöhung mög-", "lich."]) == "ohne Erhöhung möglich."
     assert join_lines(["Basis-", "und ergänzende"]) == "Basis- und ergänzende"
     assert join_lines(["die Hepatitis-B-", "Impfung"]) == "die Hepatitis-B-Impfung"
+    assert join_lines(["la vaccina-", "tion"]) == "la vaccination"
+    assert (
+        join_lines(["prophylaxie pré-", "et post-exposition"])
+        == "prophylaxie pré- et post-exposition"
+    )
+    assert (
+        join_lines(["profilassi pre-", "e post-esposizione"])
+        == "profilassi pre- e post-esposizione"
+    )
     assert join_lines(["Text:", "• Punkt eins", "• Punkt zwei"]) == (
         "Text:\n• Punkt eins\n• Punkt zwei"
     )
@@ -133,3 +142,7 @@ def test_vaccine_tags() -> None:
     assert vaccines_in("dTpa-Auffrischimpfung") == ("dtp",)
     assert vaccines_in("PCV20 oder PCV21") == ("pneumococcal",)
     assert vaccines_in("Allgemeine Hinweise zur Verabreichung") == ()
+    assert vaccines_in("la coqueluche et le tétanos") == ("dtp",)  # fr
+    assert vaccines_in("vaccin contre les pneumocoques et le VRS") == ("pneumococcal", "rsv")
+    assert vaccines_in("encefalite da zecche e morbillo") == ("tbe", "mmr")  # it
+    assert vaccines_in("epatite B") == ("hepb",)

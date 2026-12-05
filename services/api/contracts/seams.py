@@ -111,9 +111,16 @@ def search_kb(
     if not get_settings().database_url:
         return []
     vectors = search.embed_queries(query, query_de)
+    # Every language edition of a page: answer_rag knows the question's language and keeps one.
     return store.run(
         lambda conn: search.search(
-            conn, query_de or query, as_of, [str(v) for v in vaccines], vectors
+            conn,
+            query_de or query,
+            as_of,
+            [str(v) for v in vaccines],
+            vectors,
+            k=search.TOP_K * search.EDITIONS,
+            editions=False,
         )
     )
 
@@ -124,8 +131,9 @@ def answer_rag(question: str, lang: Lang, chunks: list[SourceChunk]) -> AskResul
 
     if not client.live():
         return load_b2().ask
-    from kb import store
+    from kb import search, store
     from llm import rag
 
     snapshot = store.cached_active_snapshot() or load_snapshot().id
+    chunks = search.pick_editions(chunks, str(lang))[: search.TOP_K]
     return rag.answer(question, lang, chunks, snapshot)

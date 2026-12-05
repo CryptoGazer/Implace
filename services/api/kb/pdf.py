@@ -25,8 +25,13 @@ EDGE = 2  # running headers and footers: the first or last 2 lines of a page (D0
 BOLD_FONT = re.compile(r"bold|semibold|black|heavy", re.IGNORECASE)
 PAGE_NUMBER = re.compile(r"^(\d{1,3}|\d{1,3}\s*/\s*\d{1,3}|seite \d+ von \d+)$", re.IGNORECASE)
 BULLET = re.compile(r"^[•▪◦●■\-–]\s")
-# Words after a line-end hyphen that mean the hyphen is real: "Basis- und ergänzende Impfungen".
-KEEP_HYPHEN_BEFORE = {"und", "oder", "bzw.", "bzw", "sowie", "resp.", "bis", "als", "wie", "u."}
+# Words after a line-end hyphen that mean the hyphen is real: "Basis- und ergänzende Impfungen",
+# "pré- et post-exposition", "pre- e post-esposizione".
+KEEP_HYPHEN_BEFORE = {
+    "und", "oder", "bzw.", "bzw", "sowie", "resp.", "bis", "als", "wie", "u.",  # de
+    "et", "ou",  # fr
+    "e", "o", "ed", "od",  # it
+}  # fmt: skip
 
 
 @dataclass(frozen=True)

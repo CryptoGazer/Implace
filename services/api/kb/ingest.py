@@ -5,6 +5,8 @@ an active knowledge snapshot. Run after `make migrate` and `make seed`.
     uv run python -m kb.ingest --doc D02       # one document
     uv run python -m kb.ingest --rebuild       # re-chunk unchanged PDFs (after a chunker change)
     uv run python -m kb.ingest --dry-run       # chunk only, no database, no API key
+    uv run python -m kb.ingest --candidate     # new snapshot not active yet: evaluate it first
+    uv run python -m kb.ingest --activate snap-0002   # publish it (or roll back to an older one)
 
 The same path will take a new version from the update center (PLAN 5A): a PDF with a new hash
 becomes a new version, the older one keeps its text with valid_to set, and nothing reaches
@@ -37,11 +39,25 @@ EMBED_TRIES = 3
 
 
 @dataclass(frozen=True)
+class Source:
+    """A source that is not in data/04_Sources_metadata.xlsx (make seed registers those)."""
+
+    title: str
+    version_label: str
+    url: str | None
+    publisher: str = "BAG / EKIF"
+    kind: str = "federal_guideline"
+    authority_rank: int = 1
+
+
+@dataclass(frozen=True)
 class Document:
     file: str
     published: date | None  # None: not printed on the document
     valid_from: date | None  # when it takes effect, if that differs from publication
     layout: Layout = Layout()
+    lang: str = "de"  # chunk language: full-text config and the language of its quotes
+    source: Source | None = None  # registered by ingest when it is not in the metadata sheet
 
 
 # Dates from data/04_Sources_metadata.xlsx and the documents themselves.
@@ -75,7 +91,53 @@ DOCUMENTS: dict[str, Document] = {
         published=date(2026, 9, 29),
         valid_from=date(2026, 9, 29),
     ),
+    # Official French and Italian editions of D01 (requested via the GSK mentor, chat 10:02):
+    # same edition (February 2026), same 50 pages and page numbers, so a question in French or
+    # Italian can be answered with a quote in its own language from the same page.
+    # url: the BAG page that lists every language edition (L03).
+    "D01-FR": Document(
+        "BAG_Plan_de_vaccination_2026_FR.pdf",
+        published=date(2026, 2, 1),
+        valid_from=date(2026, 2, 1),
+        layout=Layout(columns=2, margin=40),
+        lang="fr",
+        source=Source(
+            "Plan de vaccination suisse 2026",
+            "État : février 2026",
+            "https://www.bag.admin.ch/de/schweizerischer-impfplan",
+            publisher="OFSP / CFV",
+        ),
+    ),
+    "D01-IT": Document(
+        "BAG_Calendario_vaccinale_svizzero_2026_IT.pdf",
+        published=date(2026, 2, 1),
+        valid_from=date(2026, 2, 1),
+        layout=Layout(columns=2, margin=40),
+        lang="it",
+        source=Source(
+            "Calendario vaccinale svizzero 2026",
+            "Stato: febbraio 2026",
+            "https://www.bag.admin.ch/de/schweizerischer-impfplan",
+            publisher="UFSP / CFV",
+        ),
+    ),
 }
+
+
+def register_source(conn, source_id: str, doc: Document) -> None:  # noqa: ANN001
+    """Upsert the sources row of a document that the metadata sheet does not list."""
+    s = doc.source
+    if s is None:
+        return
+    conn.execute(
+        "INSERT INTO sources (id, title, publisher, kind, authority_rank, url, lang, version_label,"
+        " check_every) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, '1 day')"
+        " ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, publisher = EXCLUDED.publisher,"
+        " kind = EXCLUDED.kind, authority_rank = EXCLUDED.authority_rank, url = EXCLUDED.url,"
+        " lang = EXCLUDED.lang, version_label = EXCLUDED.version_label",
+        [source_id, s.title, s.publisher, s.kind, s.authority_rank, s.url, doc.lang.upper(),
+         s.version_label],
+    )  # fmt: skip
 
 
 def chunk_pdf(doc: Document) -> list[Chunk]:
@@ -115,6 +177,7 @@ def ingest_document(conn, source_id: str, doc: Document, rebuild: bool = False) 
     t0 = time.perf_counter()
     data = (DOCS_DIR / doc.file).read_bytes()
     content_hash = hashlib.sha256(data).hexdigest()
+    register_source(conn, source_id, doc)
     label = conn.execute("SELECT version_label FROM sources WHERE id = %s", [source_id]).fetchone()
     if label is None:
         raise SystemExit(f"{source_id} is not in sources: run `make seed` first")
@@ -144,7 +207,7 @@ def ingest_document(conn, source_id: str, doc: Document, rebuild: bool = False) 
                     store.chunk_id(source_id, vid, c.page, c.n),
                     c.page,
                     c.section_path,
-                    "de",
+                    doc.lang,
                     c.vaccines,
                     c.text,
                 )
@@ -185,6 +248,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--rebuild", action="store_true", help="re-chunk unchanged PDFs")
     parser.add_argument("--dry-run", action="store_true", help="chunk only, no database")
     parser.add_argument("--dump", type=Path, help="with --dry-run: write the chunks as JSON")
+    parser.add_argument(
+        "--candidate", action="store_true", help="snapshot not activated: evaluate it first"
+    )
+    parser.add_argument("--activate", metavar="SNAP", help="only activate this snapshot")
     args = parser.parse_args(argv)
     ids = args.doc or sorted(DOCUMENTS)
     if args.dry_run:
@@ -204,6 +271,10 @@ def main(argv: list[str] | None = None) -> int:
         print("NEBIUS_API_KEY is not set (root .env): embeddings need it", file=sys.stderr)
         return 1
     with psycopg.connect(url, autocommit=True) as conn:
+        if args.activate:
+            store.activate_snapshot(conn, args.activate)
+            print(f"snapshot {args.activate} active")
+            return 0
         for source_id in ids:
             row = ingest_document(conn, source_id, DOCUMENTS[source_id], rebuild=args.rebuild)
             print(
@@ -214,8 +285,11 @@ def main(argv: list[str] | None = None) -> int:
         if missing:
             print(f"{missing} chunks still lack an embedding: no snapshot", file=sys.stderr)
             return 1
-        sid, created = store.publish_snapshot(conn, note="make ingest")
-        print(f"snapshot {sid} {'created and active' if created else 'unchanged, active'}")
+        sid, created = store.publish_snapshot(conn, "make ingest", activate=not args.candidate)
+        state = "candidate, not active" if args.candidate else "active"
+        print(f"snapshot {sid} {'created' if created else 'unchanged'}, {state}")
+        if args.candidate:
+            print(f"evaluate it, then: python -m kb.ingest --activate {sid}")
     return 0
 
 

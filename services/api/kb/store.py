@@ -204,11 +204,15 @@ def set_embeddings(conn: psycopg.Connection, rows: list[tuple[str, list[float]]]
         )
 
 
-def publish_snapshot(conn: psycopg.Connection, note: str) -> tuple[str, bool]:
-    """Make all published versions the active snapshot. (id, created).
+def publish_snapshot(
+    conn: psycopg.Connection, note: str, activate: bool = True
+) -> tuple[str, bool]:
+    """Snapshot of all published versions. (id, created).
 
     Older versions stay in it with their valid_to: search picks by `as_of`, so "as on
     05.12.2026" and "as from 01.01.2027" both come from the same snapshot.
+    activate=False makes a candidate: answers keep the active snapshot until it is activated
+    (activate_snapshot), so a new document can be evaluated before anyone sees it (PLAN 5A).
     """
     versions = [
         r[0]
@@ -216,19 +220,39 @@ def publish_snapshot(conn: psycopg.Connection, note: str) -> tuple[str, bool]:
             "SELECT id FROM document_versions WHERE status = 'published' ORDER BY id"
         )
     ]
-    active = conn.execute("SELECT id, version_ids FROM knowledge_snapshots WHERE active").fetchone()
-    if active and sorted(active[1]) == versions:
-        return active[0], False
+    same = conn.execute(
+        "SELECT id, active FROM knowledge_snapshots WHERE version_ids = %s::bigint[]"
+        " ORDER BY active DESC, id DESC LIMIT 1",
+        [versions],
+    ).fetchone()
+    if same and (same[1] or not activate):
+        return same[0], False
+    if same:  # an earlier candidate with exactly these versions: activate it
+        activate_snapshot(conn, same[0])
+        return same[0], False
     last = conn.execute(
         "SELECT max(substring(id from '[0-9]+$')::int) FROM knowledge_snapshots"
         " WHERE id ~ '^snap-[0-9]+$'"
     ).fetchone()[0]
     sid = f"snap-{(last or 0) + 1:04d}"
     with conn.transaction():
-        conn.execute("UPDATE knowledge_snapshots SET active = false WHERE active")
         conn.execute(
             "INSERT INTO knowledge_snapshots (id, version_ids, active, note)"
-            " VALUES (%s, %s, true, %s)",
+            " VALUES (%s, %s, false, %s)",
             [sid, versions, note],
         )
+        if activate:
+            activate_snapshot(conn, sid)
     return sid, True
+
+
+def activate_snapshot(conn: psycopg.Connection, sid: str) -> None:
+    """Exactly one active snapshot: this one. Also the rollback: activate an older one."""
+    with conn.transaction():
+        found = conn.execute("SELECT 1 FROM knowledge_snapshots WHERE id = %s", [sid]).fetchone()
+        if not found:
+            raise ValueError(f"unknown snapshot {sid}")
+        conn.execute(
+            "UPDATE knowledge_snapshots SET active = false WHERE active AND id <> %s", [sid]
+        )
+        conn.execute("UPDATE knowledge_snapshots SET active = true WHERE id = %s", [sid])

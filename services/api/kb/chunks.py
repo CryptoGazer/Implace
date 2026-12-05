@@ -31,20 +31,24 @@ HEADING_STEP = 1.5  # points above the body size
 NUMBERED = re.compile(r"^([a-z]\)|\d+(\.\d+)*\.?)\s+\S")
 SENTENCE_END = re.compile(r"[.:;!?][)\]»“\"]?$")
 
-# Vaccine tags of a chunk (VaccineId values), matched on lower-cased text. A soft search boost.
+# Vaccine tags of a chunk (VaccineId values), matched on lower-cased German, French and Italian
+# text. A soft search boost, never a filter.
 VACCINE_PATTERNS: dict[str, str] = {
     "influenza": r"grippe|influenza",
     "covid19": r"covid|sars-cov-2",
-    "tbe": r"fsme|zeckenenzephalitis|frühsommer-meningo",
+    "tbe": r"fsme|zeckenenzephalitis|frühsommer-meningo|encéphalite à tiques|tiques|"
+    r"encefalite da zecche|zecche|\bmeve\b|\btbe\b",
     "zoster": r"zoster|gürtelrose|shingrix",
-    "dtp": r"diphtherie|tetanus|pertussis|keuchhusten|starrkrampf|\bdtpa?\b|\bdt\b",
-    "pneumococcal": r"pneumokokk|\bpcv\d*\b|\bppv\d*\b|\bppsv\d*\b",
-    "men_acwy": r"meningokokk|acwy",
-    "men_b": r"meningokokk|\bmenb\b|4cmenb|bexsero|gruppe b\b",
-    "rsv": r"\brsv\b|synzytial",
-    "mmr": r"\bmmrv?\b|masern|mumps|röteln",
-    "hepb": r"hepatitis[ -]?b\b|\bhbv\b|\bhep\.? ?b\b",
-    "hepa": r"hepatitis[ -]?a\b|\bhav\b|\bhep\.? ?a\b",
+    "dtp": r"diphtherie|tetanus|pertussis|keuchhusten|starrkrampf|\bdtpa?\b|\bdt\b|"
+    r"diphtérie|tétanos|coqueluche|difterite|tetano|pertosse",
+    "pneumococcal": r"pneumokokk|pneumocoq|pneumococc|\bpcv\d*\b|\bppv\d*\b|\bppsv\d*\b",
+    "men_acwy": r"meningokokk|méningocoq|meningococc|acwy",
+    "men_b": r"meningokokk|méningocoq|meningococc|\bmenb\b|4cmenb|bexsero|gruppe b\b",
+    "rsv": r"\brsv\b|\bvrs\b|synzytial|syncytial|sinciziale",
+    "mmr": r"\bmmrv?\b|masern|mumps|röteln|rougeole|oreillons|rubéole|morbillo|parotite|"
+    r"rosolia|\brorv?\b|\bmprv?\b",
+    "hepb": r"(hepatitis|hépatite|epatite)[ -]?b\b|\bhbv\b|\bhep\.? ?b\b",
+    "hepa": r"(hepatitis|hépatite|epatite)[ -]?a\b|\bhav\b|\bhep\.? ?a\b",
     "hpv": r"\bhpv\b|papillom",
 }
 _VACCINE_RE = {v: re.compile(p) for v, p in VACCINE_PATTERNS.items()}
