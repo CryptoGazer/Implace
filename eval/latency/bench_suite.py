@@ -15,7 +15,7 @@ Parts:
   rag     every page (D01: every column) of the 5 official PDFs as chunks (~140); 11 hand questions,
           30 questions written by an independent model (GLM-5.4) from random chunks, 6 more unanswerable ones.
           Retrieval recall@k for the question, its German translation and both fused (RRF);
-          then answers from the top 8: status, gold chunk cited, quotes verbatim.
+          then answers from the top 8: status, gold chunk cited with a verbatim quote, all quotes verbatim.
   e2e     20 simulated clients, 5 at a time, with the chosen models: booklet + 2 questions + 1 RAG answer.
 Outputs:
   eval/latency/suite_results.md        aggregated numbers only (safe to commit)
@@ -195,6 +195,14 @@ def counter_items() -> list[dict]:
 
 
 def cantonal_items(n: int = 60) -> list[dict]:
+    """The 60 cantonal questions, frozen in eval/fixtures/parse_cantonal.json (see generate_cantonal_items)."""
+    path = FIX / "parse_cantonal.json"
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))["items"]
+    return generate_cantonal_items(n)
+
+
+def generate_cantonal_items(n: int = 60) -> list[dict]:
     """Questions generated from Oleg's cantonal snapshot: every vaccine, random cantons, rotating languages."""
     rules = json.loads(subprocess.run(["git", "show", CANTONS_REF], cwd=ROOT, capture_output=True, text=True,
                                       check=True).stdout)["rules"]
@@ -238,21 +246,35 @@ def score_expect(exp: dict, j: dict | None) -> dict:
     return {"all_ok": bool(j) and all(ok.values()), "fields": ok, "invented": sorted(invented)}
 
 
+def parse_row(item: dict, r: dict) -> dict:
+    """One scored parse; `r` is a Bench call record (live or from the raw file)."""
+    return {"item": item, "t": r["t"], "usd": r.get("usd") or 0.0, "error": r.get("error"), "json": r.get("json"),
+            "reasoning": r.get("reasoning"), "finish": r.get("finish"),
+            "score": score_expect(item["expect"], r.get("json"))}
+
+
 def run_parse(b: Bench, model: str, items: list[dict], dataset: str) -> list[dict]:
     def one(item: dict) -> dict:
         r = b.chat(f"parse:{dataset}:{item['id']}", model, [{"role": "user", "content": be.PARSE_PROMPT_EXT + item["q"]}],
                    schema=PARSE_SCHEMA, max_tokens=600, extra=be.MODEL_EXTRA.get(model))
-        return {"item": item, "t": r["t"], "usd": r["usd"], "error": r.get("error"), "json": r.get("json"),
-                "reasoning": r.get("reasoning"), "finish": r.get("finish"), "score": score_expect(item["expect"], r.get("json"))}
+        return parse_row(item, r)
     with ThreadPoolExecutor(max_workers=PER_MODEL_CONCURRENCY) as pool:
         return list(pool.map(one, items))
 
 
-def parse_key(j: dict | None) -> tuple:
-    """Language-independent part of a parse: must be identical for the 5 translations of one question."""
-    j = j or {}
+def parse_key(r: dict) -> tuple | None:
+    """Language-independent part of a parse, `asks` included: must be identical for the 5 translations.
+    None for a failed call or an empty reply, so a failure can never count as agreement (audit Z-15)."""
+    j = r.get("json")
+    if r.get("error") or not isinstance(j, dict) or not j:
+        return None
     return (j.get("intent"), tuple(sorted(be._canon(j.get("vaccines")))), j.get("age"), j.get("canton"),
-            tuple(sorted(be._canon(j.get("conds")))))
+            tuple(sorted(be._canon(j.get("conds")))), tuple(sorted(set(j.get("asks") or []))))
+
+
+def invariant(rows: list[dict]) -> bool:
+    keys = [parse_key(r) for r in rows]
+    return len(keys) == len(LANGS) and None not in keys and len(set(keys)) == 1
 
 
 def agg_parse(res: list[dict]) -> dict:
@@ -268,7 +290,7 @@ def agg_parse(res: list[dict]) -> dict:
     return {
         "n": len(res), "all_ok": sum(r["score"]["all_ok"] for r in res),
         "by_lang": {lang: (sum(r["score"]["all_ok"] for r in rs), len(rs)) for lang, rs in by_lang.items()},
-        "invariant": sum(len({parse_key(r["json"]) for r in rs}) == 1 for rs in by_case.values()),
+        "invariant": sum(invariant(rs) for rs in by_case.values()),
         "cases": len(by_case), "invented": sum(bool(r["score"]["invented"]) for r in res),
         "invented_list": sorted({c for r in res for c in r["score"]["invented"]}),
         "misses": misses, "t": [r["t"] for r in res if not r["error"]], "usd": statistics.mean(r["usd"] for r in res),
@@ -413,6 +435,28 @@ def retrieval(client: OpenAI, b: Bench, pool: list[dict], questions: list[dict])
     return ranks
 
 
+def _norm(text: object) -> str:
+    return re.sub(r"\s+", " ", text if isinstance(text, str) else "").strip().lower()
+
+
+def score_rag(q: dict, j: dict | None, chunks: list[dict]) -> dict:
+    """be.score_rag plus `gold_verified`: a gold chunk is cited AND its quote is in that chunk verbatim.
+    A right chunk id with an invented quote no longer counts as a correct answer (audit Z-15)."""
+    s = be.score_rag(q, j, chunks)
+    by_id = {c["chunk_id"]: _norm(c["text"]) for c in chunks}
+    claims = [c for c in ((j or {}).get("claims") or []) if isinstance(c, dict)]
+    s["gold_verified"] = not q["gold"] or any(
+        c.get("chunk_id") in q["gold"] and _norm(c.get("quote")) and _norm(c.get("quote")) in by_id.get(c.get("chunk_id"), "")
+        for c in claims)
+    s["ok"] = s["status_ok"] and s["gold_verified"]
+    return s
+
+
+def rag_row(q: dict, r: dict, chunks: list[dict]) -> dict:
+    return {"q": q, "t": r["t"], "usd": r.get("usd") or 0.0, "error": r.get("error"), "reasoning": r.get("reasoning"),
+            "finish": r.get("finish"), "json": r.get("json"), "score": score_rag(q, r.get("json"), chunks)}
+
+
 def run_rag(b: Bench, model: str, questions: list[dict], ctx: dict) -> list[dict]:
     def one(q: dict) -> dict:
         chunks = ctx[q["id"]]["chunks"]
@@ -420,8 +464,7 @@ def run_rag(b: Bench, model: str, questions: list[dict], ctx: dict) -> list[dict
         msgs = [{"role": "system", "content": be.RAG_SYSTEM},
                 {"role": "user", "content": f"Fragments:\n{fragments}\n\nQuestion: {q['q']}"}]
         r = b.chat(f"rag:{q['id']}", model, msgs, schema=RAG_SCHEMA, max_tokens=900, extra=be.MODEL_EXTRA.get(model))
-        return {"q": q, "t": r["t"], "usd": r["usd"], "error": r.get("error"), "reasoning": r.get("reasoning"),
-                "finish": r.get("finish"), "json": r.get("json"), "score": be.score_rag(q, r.get("json"), chunks)}
+        return rag_row(q, r, chunks)
     with ThreadPoolExecutor(max_workers=PER_MODEL_CONCURRENCY) as pool:
         return list(pool.map(one, questions))
 
@@ -433,8 +476,8 @@ def agg_rag(res: list[dict]) -> dict:
     ans = [r for r in res if r["q"]["status"] == "ANSWERED"]
     return {
         "n": len(res), "status_ok": sum(r["score"]["status_ok"] for r in res),
-        "hand": (sum(r["score"]["status_ok"] and r["score"]["gold_cited"] for r in hand), len(hand)),
-        "gen": (sum(r["score"]["status_ok"] and r["score"]["gold_cited"] for r in gen), len(gen)),
+        "hand": (sum(r["score"]["ok"] for r in hand), len(hand)),
+        "gen": (sum(r["score"]["ok"] for r in gen), len(gen)),
         "gen_answered": sum(r["score"]["status_ok"] for r in gen),
         "nf": (sum(r["score"]["status_ok"] for r in nf), len(nf)),
         "false_answer": sum(r["score"]["false_answer"] for r in res),
@@ -443,7 +486,7 @@ def agg_rag(res: list[dict]) -> dict:
         "t": [r["t"] for r in res if not r["error"]], "usd": statistics.mean(r["usd"] for r in res),
         "errors": sum(bool(r["error"]) for r in res), "truncated": sum(r["finish"] == "length" for r in res),
         "reasoning": max((r["reasoning"] or 0) for r in res),
-        "failed": sorted(r["q"]["id"] for r in res if not (r["score"]["status_ok"] and r["score"]["gold_cited"])),
+        "failed": sorted(r["q"]["id"] for r in res if not r["score"]["ok"]),
     }
 
 
@@ -452,7 +495,9 @@ def agg_rag(res: list[dict]) -> dict:
 def run_e2e(b: Bench, client: OpenAI, text_model: str, golden: dict, items: list[dict], rag_qs: list[dict],
             pool: list[dict], clients: int = 20, concurrency: int = 5, vision: str = E2E_VISION,
             parse_model: str | None = None) -> dict:
-    """One configuration: booklet by `vision`, 2 questions by `parse_model` (default: text_model), RAG by text_model."""
+    """One configuration: booklet by `vision`; a counter question and a reference question, both parsed by
+    `parse_model` (default: text_model); the reference question answered by RAG with text_model, retrieved by
+    the question and ITS OWN German translation (audit Z-25: it used to get another question's q_de)."""
     parse_model = parse_model or text_model
     booklets: dict[str, list[str]] = {}
     for photo in golden:
@@ -460,10 +505,10 @@ def run_e2e(b: Bench, client: OpenAI, text_model: str, golden: dict, items: list
     names = sorted(booklets)
     cv = embed(client, [c["text"] for c in pool])
     rng = random.Random(3)
-    plan = [(names[i % len(names)], rng.sample(items, 2), rng.choice(rag_qs)) for i in range(clients)]
+    plan = [(names[i % len(names)], rng.choice(items), rng.choice(rag_qs)) for i in range(clients)]
 
     def one_client(arg: tuple[int, tuple]) -> dict:
-        i, (name, questions, rq) = arg
+        i, (name, counter_q, rq) = arg
         tag = f"e2e:{be.short(vision)}+{be.short(parse_model)}+{be.short(text_model)}:{i}:"
         t0 = time.perf_counter()
         photos = booklets[name]
@@ -475,9 +520,9 @@ def run_e2e(b: Bench, client: OpenAI, text_model: str, golden: dict, items: list
             pages = list(ex.map(page, photos))
         t1 = time.perf_counter()
         parsed = [b.chat(f"{tag}parse", parse_model, [{"role": "user", "content": be.PARSE_PROMPT_EXT + q["q"]}],
-                         schema=PARSE_SCHEMA, max_tokens=600) for q in questions]
+                         schema=PARSE_SCHEMA, max_tokens=600) for q in (counter_q, rq)]
         t2 = time.perf_counter()
-        q_de = (parsed[-1].get("json") or {}).get("q_de") or rq["q"]
+        q_de = (parsed[1].get("json") or {}).get("q_de") or rq["q"]  # the RAG question's own translation
         qv = embed(client, [rq["q"], q_de])
         ranked = sorted(range(len(pool)), key=lambda k: -(cos(qv[0], cv[k]) + cos(qv[1], cv[k])))
         fragments = "\n\n".join(f"[{pool[k]['chunk_id']}] {pool[k]['text']}" for k in ranked[:TOP_K])
@@ -535,8 +580,8 @@ def report(res: dict, ranks: dict, rag_sets: dict, wall: float) -> list[str]:
     par = res.get("parse", {})
     if par:
         md += ["## B. Question parsing", "",
-               "Counter = 17 situations of PLAN 12.2 × 5 languages (85). Invariant = situations whose parse is identical "
-               "in all 5 languages. Cantonal = 60 questions generated from the cantonal table (small towns, "
+               "Counter = 17 situations of PLAN 12.2 × 5 languages (85). Invariant = situations answered in all 5 languages "
+               "with an identical parse (intent, vaccines, age, canton, conditions, asks); a failed call breaks it. Cantonal = 60 questions generated from the cantonal table (small towns, "
                "vaccine wording per language).", "",
                "| Model | Counter all facts | DE | FR | IT | RM | EN | Invariant | Cantonal all facts | Invented conditions | s | $ / question | Most missed fields |",
                "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
@@ -544,7 +589,7 @@ def report(res: dict, ranks: dict, rag_sets: dict, wall: float) -> list[str]:
             c, k = d["counter"], d["cantonal"]
             t = c["t"] + k["t"]
             misses = {f: c["misses"].get(f, 0) + k["misses"].get(f, 0) for f in set(c["misses"]) | set(k["misses"])}
-            top = ", ".join(f"{f}×{n}" for f, n in sorted(misses.items(), key=lambda kv: -kv[1])[:3])
+            top = ", ".join(f"{f}×{n}" for f, n in sorted(misses.items(), key=lambda kv: (-kv[1], kv[0]))[:3])
             err = c["errors"] + k["errors"]
             md.append(f"| `{S(m)}`{f' ⚠ {err} errors' if err else ''} | **{pct(c['all_ok'], c['n'])}** | "
                       + " | ".join(pct(*c["by_lang"][lang]) for lang in LANGS)
@@ -568,7 +613,7 @@ def report(res: dict, ranks: dict, rag_sets: dict, wall: float) -> list[str]:
                       + " | " + " | ".join(recall(method, k, [q for q in qs if q['set'] == 'generated']) for k in (1, 3, 8)) + " |")
         md += ["", f"## D. RAG answers (top-{TOP_K} by RRF; hand 11 incl. 2 unanswerable, generated {len(rag_sets['generated'])}, "
                f"unanswerable +{len(rag_sets['not_found'])})", "",
-               "| Model | Hand: right + gold | Generated: right + gold | Generated: answered | Unanswerable → NOT_FOUND | Invented answers | Quotes verbatim | s | $ / answer |",
+               "| Model | Hand: right + gold quoted | Generated: right + gold quoted | Generated: answered | Unanswerable → NOT_FOUND | Invented answers | Quotes verbatim | s | $ / answer |",
                "|---|---|---|---|---|---|---|---|---|"]
         for m, a in sorted(rag.items(), key=lambda kv: -(kv[1]["hand"][0] + kv[1]["gen"][0] + kv[1]["nf"][0])):
             md.append(f"| `{S(m)}`{' ⚠ %d errors' % a['errors'] if a['errors'] else ''} | "
@@ -601,7 +646,7 @@ def report(res: dict, ranks: dict, rag_sets: dict, wall: float) -> list[str]:
     md += ["## Summary: every model × every dataset", "",
            "Booklets = share of 68 rows with the right date (original photos / mean over 5 conditions). "
            "Counter = 85 questions (17 situations × 5 languages); Lang = situations parsed identically in all languages; "
-           "Cantonal = 60 generated questions; RAG = right status with the gold chunk cited (hand + generated), "
+           "Cantonal = 60 generated questions; RAG = right status and the gold chunk cited with a verbatim quote (hand + generated), "
            "NF = unanswerable questions correctly refused.", "",
            "| Model | Booklets orig | Booklets mean | Booklet s | Counter | Lang | Cantonal | Invented cond. | Parse s | RAG right+gold | NF | Quotes | RAG s | Overloaded (529) / calls | $ booklet / question / answer |",
            "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
@@ -638,10 +683,16 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", choices=["vision", "parse", "rag", "e2e"], action="append")
     ap.add_argument("--report", action="store_true", help="only rebuild suite_results.md from the saved raw file")
+    ap.add_argument("--rescore", action="store_true",
+                    help="re-score the saved raw calls with the current scoring, save them, rebuild the report")
     ap.add_argument("--models", help="comma-separated substrings: test only matching models (smoke runs)")
     args = ap.parse_args()
-    if args.report:
-        return write_report(json.loads(RAW.read_text(encoding="utf-8")))
+    if args.report or args.rescore:
+        raw = json.loads(RAW.read_text(encoding="utf-8"))
+        if args.rescore:
+            raw = rescore(raw)
+            RAW.write_text(json.dumps(raw, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+        return write_report(raw)
     if args.models:
         keep = [k.strip().lower() for k in args.models.split(",")]
         for lst in (VISION_MODELS, PARSE_MODELS, RAG_MODELS):
@@ -715,6 +766,25 @@ def main() -> None:
 
 
 RAW = ROOT / ".cache/bench/suite_raw.json"
+
+
+def rescore(raw: dict) -> dict:
+    """Rebuild the parse and RAG aggregates from the stored calls with the current scoring. No API calls.
+    The last attempt of each (model, tag) is the one the run used (RetryBench stores failed attempts first)."""
+    final = {(c["model"], c["tag"]): c for c in raw["calls"]}
+    datasets = {"counter": counter_items(), "cantonal": cantonal_items()}
+    for model in raw["res"]["parse"]:
+        for name, items in datasets.items():
+            rows = [parse_row(i, final[(model, f"parse:{name}:{i['id']}")]) for i in items
+                    if (model, f"parse:{name}:{i['id']}") in final]
+            raw["res"]["parse"][model][name] = agg_parse(rows)
+    pool = {c["chunk_id"]: c for c in build_kb()}
+    questions = [q for qs in raw["rag_sets"].values() for q in qs]
+    for model in raw["res"]["rag"]:
+        rows = [rag_row(q, final[(model, f"rag:{q['id']}")], [pool[i] for i in raw["ranks"][q["id"]]["ids"]])
+                for q in questions if (model, f"rag:{q['id']}") in final]
+        raw["res"]["rag"][model] = agg_rag(rows)
+    return raw
 
 
 def write_report(raw: dict) -> None:

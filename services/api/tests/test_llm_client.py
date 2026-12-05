@@ -47,7 +47,7 @@ def _fake(seen: list[dict], body: dict, timeout: float) -> dict:
     action = script[(body["model"], body["response_format"]["type"])]
     if isinstance(action, BaseException):
         raise action
-    return reply(action)
+    return action if isinstance(action, dict) else reply(action)
 
 
 def test_defaults_are_the_eval_winners() -> None:
@@ -120,3 +120,31 @@ def test_both_down_raises_honest_error(calls: list[dict]) -> None:
 )
 def test_parse_json(text: str, expected: dict | None) -> None:
     assert parse_json(text) == expected
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"choices": [{"message": None, "finish_reason": "stop"}]},
+        {"choices": []},
+        {"error": "upstream"},
+        reply("{}"),
+        reply('{"other": 1}'),
+        {"choices": [{"message": {"content": [{"type": "image_url"}]}}]},
+    ],
+)
+def test_malformed_reply_goes_to_fallback(calls: list[dict], bad: dict) -> None:
+    script.clear()
+    script[("deepseek-ai/DeepSeek-V4.1-Flash-1017", "json_schema")] = bad
+    script[("moonshotai/Kimi-K3.1-Pro", "json_schema")] = '{"ok": true}'
+    r = chat_json("rag", MSGS, SCHEMA)
+    assert r.model == "moonshotai/Kimi-K3.1-Pro" and r.data == {"ok": True}
+
+
+def test_content_as_text_parts_is_read(calls: list[dict]) -> None:
+    script.clear()
+    parts = [{"type": "text", "text": '{"ok": '}, {"type": "text", "text": "true}"}]
+    script[("thinkingmachines/Inkling-2-Small", "json_schema")] = {
+        "choices": [{"message": {"content": parts}, "finish_reason": "stop"}]
+    }
+    assert chat_json("parse", MSGS, SCHEMA).data == {"ok": True}
