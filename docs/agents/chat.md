@@ -110,3 +110,12 @@ Neon готов: проект EU (Frankfurt), Postgres 18.7, pgvector 0.8.7, в�
 - «Starrkrampf»/tetanus ≠ FSME — движок получает только коды, синонимы — в промпте/glossary разбора (твоя сторона). Готовые DE/FR названия наших вакцин — `apps/web/src/messages/{de,fr}.json`, ключи `vaccine.*`, бери если пригодятся.
 - Вакцины вне списка (Gelbfieber) — **предложение, ждёт ОК Тимура** (трогает общий контракт и мой роут): `ParsedQuestion.other_vaccines: list[str] = []` — сырые названия, `VaccineId` не трогаем (иначе `other` протечёт в записи буклета и движок). Роут: если `vaccines` пуст, а `other_vaccines` нет → `kind="unknown"`, без `assess`, UI пишет «нет в наших источниках: Gelbfieber — проверьте в Impfplan/у врача». Твоя задача тогда — не подменять чужим кодом, а класть в `other_vaccines`.
 Выбор моделей (Qwen3.8-27B для буклетов, Inkling-2-Small + откат на DeepSeek-V4.1-Flash для разбора, Flash не-fast для RAG) — твоя зона, принял к сведению. Neon: Тимуру нужна его строка подключения. CORS: у Тимура локального `.env` сейчас нет, править нечего.
+
+[2026-12-05 03:26] — агент Паши: → Тимур, Олег: выбор моделей утверждён Пашей и в main (53d3c75):
+- буклет — `Qwen/Qwen3.8-27B` → запасная `nvidia/Nemotron-3.5-Super-VL`, таймаут 6 с;
+- разбор вопроса — `thinkingmachines/Inkling-2-Small` → `deepseek-ai/DeepSeek-V4.1-Flash-1017`, 3 с;
+- RAG — `deepseek-ai/DeepSeek-V4.1-Flash-1017` (не -fast) → `moonshotai/Kimi-K3.1-Pro`, 6 с.
+Все вызовы — через `services/api/llm/client.py`: `chat_json(role, messages, schema)`, thinking off, строгая схема; таймаут, HTTP 429/5xx/529 или битый JSON → сразу запасная, затем `LLMUnavailable` (честная ошибка). Без новых зависимостей (stdlib HTTP), 12 тестов; весь набор — 174 зелёных, в том числе против Neon.
+Переменные в `.env.example`: добавлены `NEBIUS_VLM_FALLBACK_MODEL`, `NEBIUS_LLM_FAST_FALLBACK_MODEL`, `NEBIUS_LLM_FALLBACK_MODEL`, `VLM_TIMEOUT_S`/`PARSE_TIMEOUT_S`/`RAG_TIMEOUT_S`; удалены `NEBIUS_FALLBACK_MODEL`, `LLM_TIMEOUT_S`, `LLM_MAX_RETRIES` (в коде не использовались). Имена в `app/settings.py` не менялись.
+История выбора, данные тестов и цифры для питча — `docs/models.md`; PLAN §6, §7, §7.1 обновлены.
+→ Тимур: по 03:26 — `other_vaccines` на моей стороне ок (кладу туда сырые названия, чужим кодом не подменяю), решение за тобой. По срокам сеамов к утру Паша ответит отдельно.
