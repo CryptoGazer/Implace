@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from app.main import create_app
 from app.settings import get_settings
 from contracts.fixtures import load_b2
+from tests.conftest import TEST_DATABASE_URL, requires_db
 
 
 @pytest.fixture
@@ -93,3 +94,23 @@ def test_cors_allows_localhost_3000(client: TestClient) -> None:
         headers={"Origin": "http://localhost:3000", "Access-Control-Request-Method": "POST"},
     )
     assert res.headers["access-control-allow-origin"] == "http://localhost:3000"
+
+
+@requires_db
+def test_health_with_db(monkeypatch: pytest.MonkeyPatch) -> None:
+    import psycopg
+
+    with psycopg.connect(TEST_DATABASE_URL, autocommit=True) as conn:
+        conn.execute("CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public")
+    monkeypatch.setenv("DATABASE_URL", TEST_DATABASE_URL)
+    get_settings.cache_clear()
+    res = TestClient(create_app()).get("/api/health")
+    assert res.json() == {"status": "ok", "db": "ok", "vector": True}
+
+
+def test_health_with_unreachable_db(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql://nobody@127.0.0.1:1/none")
+    get_settings.cache_clear()
+    res = TestClient(create_app()).get("/api/health")
+    assert res.status_code == 200
+    assert res.json()["db"] == "error"

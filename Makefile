@@ -18,11 +18,11 @@ fmt:
 dev-web:
 	pnpm --dir apps/web dev
 
-migrate:
-	@echo "migrate: not implemented yet (owner: Pasha, db/migrations)"
+migrate:  ## Apply db/migrations to DATABASE_URL (root .env)
+	cd $(API) && uv run python -m app.db.migrate
 
-seed:
-	@echo "seed: not implemented yet (owner: Timur, after migrations)"
+seed:  ## Source registry from data/04_Sources_metadata.xlsx + snapshot #0
+	cd $(API) && uv run python -m app.db.seed
 
 ingest:
 	@echo "ingest: not implemented yet (owner: Pasha, services/api/kb)"

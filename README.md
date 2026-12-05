@@ -14,7 +14,8 @@ make dev-web  # http://localhost:3000 (needs pnpm: npm i -g pnpm)
 make api-types  # after changing contracts
 ```
 
-No database is needed yet: endpoints answer with the booklet B2 mock and `/api/health`
+Database: set `DATABASE_URL` (Neon, see docs/agents/consensus.md) in the root `.env`, then `make migrate && make seed`.
+Endpoints still work without it: they answer with the booklet B2 mock and `/api/health`
 reports `db: "unconfigured"` until `DATABASE_URL` is set in the root `.env`.
 
 ## Layout
