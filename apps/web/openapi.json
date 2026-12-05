@@ -99,6 +99,25 @@
     }
    }
   },
+  "/api/booklet/demo": {
+   "get": {
+    "summary": "Demo",
+    "description": "Booklet B2 for the demo button: shown as a demo, never as the reading of a photo.",
+    "operationId": "demo_api_booklet_demo_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExtractResult"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/ask": {
    "post": {
     "summary": "Ask",
@@ -440,6 +459,47 @@
         "type": "null"
        }
       ]
+     },
+     "records": {
+      "items": {
+       "$ref": "#/components/schemas/VaccinationRecord"
+      },
+      "type": "array",
+      "title": "Records",
+      "default": []
+     },
+     "pharmacy_canton": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2,
+        "minLength": 2
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pharmacy Canton"
+     },
+     "as_of": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "As Of"
+     },
+     "facts": {
+      "additionalProperties": {
+       "type": "boolean"
+      },
+      "type": "object",
+      "title": "Facts",
+      "default": {}
      }
     },
     "type": "object",
@@ -447,7 +507,8 @@
      "question",
      "lang"
     ],
-    "title": "AskRequest"
+    "title": "AskRequest",
+    "description": "A counter question plus the session context the assistant already has."
    },
    "AskResult": {
     "properties": {
@@ -489,6 +550,28 @@
         "type": "null"
        }
       ]
+     },
+     "assessment": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AssessResult"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "missing": {
+      "items": {
+       "type": "string",
+       "enum": [
+        "age",
+        "canton"
+       ]
+      },
+      "type": "array",
+      "title": "Missing",
+      "default": []
      },
      "snapshot_id": {
       "type": "string",
@@ -1082,6 +1165,14 @@
       },
       "type": "array",
       "title": "Vaccines",
+      "default": []
+     },
+     "other_vaccines": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Other Vaccines",
       "default": []
      },
      "age": {

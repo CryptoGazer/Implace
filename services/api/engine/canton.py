@@ -12,7 +12,7 @@ from contracts.cantons import CantonData, CantonPermission, CantonRule
 from engine import facts as F
 from engine.context import Ctx
 from engine.outcome import Outcome
-from engine.rulebook import RULES_DIR
+from engine.rulebook import RULES_DIR, RuleBook
 
 PREVAILS = "canton.conflict.cantonal_prevails"
 AUTOIMMUNE_MARK = "autoimmune"
@@ -21,6 +21,10 @@ AUTOIMMUNE_MARK = "autoimmune"
 @cache
 def cantons() -> CantonData:
     return load_cantons_json(RULES_DIR / "cantons.json")
+
+
+def known_canton(code: str) -> bool:
+    return any(r.canton == code for r in cantons().rules)
 
 
 def canton_vaccine(vaccine: str) -> str:
@@ -37,10 +41,14 @@ def general_conditions(canton: str) -> str | None:
     return row.general_conditions if row else None
 
 
-def _citation(ctx: Ctx, rule: CantonRule, rule_id: str) -> Citation:
-    doc = ctx.book.documents["T01"]
+def rule_id(rule: CantonRule) -> str:
+    return f"canton.{rule.canton}.{rule.vaccine.value}"
+
+
+def citation(book: RuleBook, rule: CantonRule) -> Citation:
+    doc = book.documents["T01"]
     return Citation(
-        id=f"{rule_id}:0",
+        id=f"{rule_id(rule)}:0",
         doc="T01",
         title=rule.source.title,
         version=rule.status,
@@ -56,9 +64,9 @@ def apply(ctx: Ctx, out: Outcome, has_doses: bool) -> None:
     if rule is None:
         out.permission = Permission.UNKNOWN
         return
-    rule_id = f"canton.{ctx.canton}.{rule.vaccine.value}"
-    out.use(rule_id)
-    out.extra_citations.append(_citation(ctx, rule, rule_id))
+    rid = rule_id(rule)
+    out.use(rid)
+    out.extra_citations.append(citation(ctx.book, rule))
 
     if rule.permission != rule.pharmasuisse_permission:
         out.permission = Permission.CONFLICT
@@ -69,7 +77,7 @@ def apply(ctx: Ctx, out: Outcome, has_doses: bool) -> None:
             Conflict(
                 id=conflict_id,
                 vaccine=out.vaccine,
-                sources=[f"{rule_id}:0", f"{PREVAILS}:0"],
+                sources=[f"{rid}:0", f"{PREVAILS}:0"],
                 resolution="CANTONAL_TEXT_PREVAILS",
             )
         )
@@ -79,15 +87,15 @@ def apply(ctx: Ctx, out: Outcome, has_doses: bool) -> None:
 
     if rule.permission == CantonPermission.NOT_LISTED:
         out.permission = Permission.NOT_ALLOWED
+    elif rule.min_age is not None and ctx.age < rule.min_age:
+        out.permission = Permission.NOT_ALLOWED
+        out.reason("BELOW_CANTON_MIN_AGE")
     elif rule.permission == CantonPermission.FOLLOW_UP_ONLY:
         out.permission = Permission.FOLLOW_UP_ONLY
         if not has_doses and out.actionable:
             out.doctor(DoctorReason.CANTON_NOT_ALLOWED)  # the first dose is the doctor's
             out.reason("FIRST_DOSE_BY_DOCTOR")
         return
-    elif rule.min_age is not None and ctx.age < rule.min_age:
-        out.permission = Permission.NOT_ALLOWED
-        out.reason("BELOW_CANTON_MIN_AGE")
     else:
         out.permission = Permission.ALLOWED
 

@@ -1,12 +1,14 @@
 """Counter questions: parsing (AI) and answers (rules or RAG)."""
 
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from contracts.assess import AssessResult
 from contracts.citations import Citation
 from contracts.enums import AskTopic, Condition, Intent, Lang, VaccineId
-from contracts.records import Profile
+from contracts.records import Profile, VaccinationRecord
 
 
 class ParsedQuestion(BaseModel):
@@ -18,6 +20,9 @@ class ParsedQuestion(BaseModel):
 
     intent: Intent
     vaccines: list[VaccineId] = []
+    # Vaccines the question names that are not in VaccineId (e.g. "Gelbfieber"), as written.
+    # Never map them to a VaccineId: the assistant answers "not in our sources" for these.
+    other_vaccines: list[str] = []
     age: int | None = Field(default=None, ge=0, le=120)
     canton: str | None = Field(default=None, min_length=2, max_length=2)
     conds: list[Condition] = []
@@ -26,9 +31,15 @@ class ParsedQuestion(BaseModel):
 
 
 class AskRequest(BaseModel):
+    """A counter question plus the session context the assistant already has."""
+
     question: str
     lang: Lang
-    profile: Profile | None = None
+    profile: Profile | None = None  # from the form or the booklet; else built from the question
+    records: list[VaccinationRecord] = []  # confirmed booklet entries
+    pharmacy_canton: str | None = Field(default=None, min_length=2, max_length=2)
+    as_of: date | None = None  # defaults to the server's AS_OF_DATE / today
+    facts: dict[str, bool] = {}  # answers to earlier follow-up questions
 
 
 class Claim(BaseModel):
@@ -46,4 +57,8 @@ class AskResult(BaseModel):
     citations: list[Citation] = []
     claims: list[Claim] = []
     parsed: ParsedQuestion | None = None  # what we understood, shown to the pharmacist as chips
+    # Decision questions: the engine's result for the vaccines asked about (all if none named).
+    assessment: AssessResult | None = None
+    # Facts the engine needs before it can answer; the UI asks for them.
+    missing: list[Literal["age", "canton"]] = []
     snapshot_id: str

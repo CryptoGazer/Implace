@@ -1,0 +1,107 @@
+"""Counter question -> ParsedQuestion (codes only): the "parse" model, then the glossary.
+
+The model only reads: it never answers and never decides. Its prompt stays short (the one
+measured in the eval plus other_vaccines), because a long prompt made the fast model miss its
+timeout. What the eval showed models get wrong systematically is fixed in code by llm/glossary.py
+(vaccine words and brands, out-of-list vaccines, towns, "turns 65 tomorrow"). Everything is
+checked against the contract enums here; anything outside them is dropped rather than guessed.
+Measure with eval/latency/eval_parse.py (17 counter situations x 5 languages + 60 cantonal).
+"""
+
+from __future__ import annotations
+
+from contracts.enums import AskTopic, Condition, Intent, Lang, VaccineId
+from contracts.questions import ParsedQuestion
+from llm import glossary
+from llm.client import LLMResult, chat_json
+
+CANTONS = sorted(glossary.CANTON_CODES)
+
+SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["intent", "vaccines", "other_vaccines", "age", "canton", "conds", "asks", "q_de"],
+    "properties": {
+        "intent": {"type": "string", "enum": [i.value for i in Intent]},
+        "vaccines": {
+            "type": "array",
+            "maxItems": len(VaccineId),
+            "items": {"type": "string", "enum": [v.value for v in VaccineId]},
+        },
+        "other_vaccines": {"type": "array", "maxItems": 5, "items": {"type": "string"}},
+        "age": {"type": ["integer", "null"]},
+        "canton": {"type": ["string", "null"], "enum": [*CANTONS, None]},
+        # maxItems + "never guess" in the prompt: without them small models invent conditions.
+        "conds": {
+            "type": "array",
+            "maxItems": len(Condition),
+            "items": {"type": "string", "enum": [c.value for c in Condition]},
+        },
+        "asks": {
+            "type": "array",
+            "maxItems": len(AskTopic),
+            "items": {"type": "string", "enum": [a.value for a in AskTopic]},
+        },
+        "q_de": {"type": "string"},
+    },
+}
+
+PROMPT = (
+    "Extract structured facts from a pharmacist's question (any of German, French, Italian, "
+    "Romansh, English). Do NOT answer it and do NOT decide anything.\n"
+    "Rules:\n"
+    "- intent: 'decision' if it is about vaccinating THIS patient (indication, timing, coverage, "
+    "pharmacy permission); 'reference' for general knowledge questions; 'out_of_scope' if it is "
+    "not about vaccination.\n"
+    "- vaccines: only vaccines the pharmacist asks about for this patient.\n"
+    "- other_vaccines: vaccines named in the question that have no code in the list, as written.\n"
+    "- conds: ONLY conditions explicitly stated in the question. An immunosuppressive drug or "
+    "therapy (e.g. methotrexate, chemotherapy) -> 'immunosuppressive_therapy'. Never guess. "
+    "Empty list if none are stated.\n"
+    "- asks: what the pharmacist asks about, each value at most once.\n"
+    "- canton: two-letter code if a canton or Swiss city is named, else null.\n"
+    "- q_de: the question in German.\n"
+    "Return JSON only.\n"
+    "Question: "
+)
+
+
+def _codes(values: object, allowed: type) -> list:
+    """Keep known codes once each, in order; drop anything else instead of guessing."""
+    ok = {m.value for m in allowed}
+    out: list = []
+    for v in values if isinstance(values, list) else []:
+        if isinstance(v, str) and v in ok and v not in out:
+            out.append(v)
+    return out
+
+
+def to_parsed(data: dict, question: str) -> ParsedQuestion:
+    """Model JSON -> contract object, before the glossary; invalid fields become empty."""
+    intent = data.get("intent")
+    age = data.get("age")
+    canton = data.get("canton")
+    others = data.get("other_vaccines")
+    others = [o.strip() for o in others if isinstance(o, str)] if isinstance(others, list) else []
+    return ParsedQuestion(
+        intent=intent if intent in {i.value for i in Intent} else Intent.REFERENCE,
+        vaccines=_codes(data.get("vaccines"), VaccineId),
+        other_vaccines=list(dict.fromkeys(o for o in others if o))[:5],
+        age=age if isinstance(age, int) and not isinstance(age, bool) and 0 <= age <= 120 else None,
+        canton=canton if canton in glossary.CANTON_CODES else None,
+        conds=_codes(data.get("conds"), Condition),
+        asks=_codes(data.get("asks"), AskTopic),
+        q_de=str(data.get("q_de") or "").strip() or question,
+    )
+
+
+def parse_with_trace(text: str, lang: Lang | str) -> tuple[ParsedQuestion, LLMResult]:
+    """The final parse plus the raw model result (which model answered, how fast, its JSON)."""
+    messages = [{"role": "user", "content": PROMPT + text}]
+    result = chat_json("parse", messages, SCHEMA, max_tokens=600)
+    return glossary.apply(to_parsed(result.data, text), text, str(lang)), result
+
+
+def parse_question(text: str, lang: Lang) -> ParsedQuestion:
+    """Raises llm.client.LLMUnavailable if the primary and the fallback model both fail."""
+    return parse_with_trace(text, lang)[0]

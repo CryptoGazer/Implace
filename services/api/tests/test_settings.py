@@ -18,3 +18,14 @@ def test_as_of_uses_configured_date() -> None:
 
 def test_as_of_defaults_to_today() -> None:
     assert as_of(Settings(_env_file=None, as_of_date=None)) == date.today()
+
+
+def test_sqlalchemy_style_url_is_accepted() -> None:
+    # .env.example writes postgresql+psycopg://...; psycopg itself only accepts postgresql://
+    s = Settings(database_url="postgresql+psycopg://u:p@localhost:5432/db?sslmode=require")
+    assert s.database_url == "postgresql://u:p@localhost:5432/db?sslmode=require"
+
+
+def test_plain_url_is_unchanged() -> None:
+    url = "postgresql://u:p@host/db?sslmode=require&channel_binding=require"
+    assert Settings(database_url=url).database_url == url

@@ -28,6 +28,10 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest -q -rs
+      - name: OpenAPI schema in apps/web is up to date
+        run: |
+          uv run python -c "import json; from app.main import app; print(json.dumps(app.openapi(), indent=1))" > ../../apps/web/openapi.json
+          git diff --exit-code -- ../../apps/web/openapi.json
       - name: migrate and seed on a clean database (twice, must be idempotent)
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
@@ -53,5 +57,10 @@ jobs:
           cache: pnpm
           cache-dependency-path: apps/web/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      - name: API types match openapi.json
+        run: |
+          pnpm exec openapi-typescript openapi.json -o src/lib/api-types.ts
+          git diff --exit-code -- src/lib/api-types.ts
       - run: pnpm typecheck
       - run: pnpm lint
+      - run: pnpm build

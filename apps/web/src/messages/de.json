@@ -1,7 +1,7 @@
 {
   "app": {
-    "title": "Impf-Navigator",
-    "subtitle": "Prototyp · Ausweis-Lesung: Mock B2 · Regeln: echte Engine",
+    "title": "Implace",
+    "subtitle": "Assistent für die Impfabklärung in der Apotheke · Regeln mit Quellen · nichts wird gespeichert",
     "snapshot": "Wissensstand: Snapshot {id}",
     "answeredIn": "Beantwortet in {seconds} s"
   },
@@ -33,7 +33,8 @@
     "calc": "Berechnung anzeigen",
     "hideCalc": "Berechnung ausblenden",
     "page": "S. {page}",
-    "close": "Schliessen"
+    "close": "Schliessen",
+    "open": "Quelle öffnen"
   },
   "vaccine": {
     "influenza": "Grippe",
@@ -83,7 +84,8 @@
     "booster_at_age": "Auffrischung im Alter von",
     "earliest_next": "Frühestens wieder",
     "season_from": "Saisonimpfung ab",
-    "dose_this_season": "Dosis dieser Saison"
+    "dose_this_season": "Dosis dieser Saison",
+    "min_interval": "Mindestabstand"
   },
   "question": {
     "immunodeficiency": "Besteht eine Immunschwäche oder eine immunsuppressive Therapie?",
@@ -96,7 +98,8 @@
     "rsv_high_risk": "Besteht ein hohes Risiko für eine schwere RSV-Erkrankung (z. B. chronische Herz- oder Lungenkrankheit)?",
     "tbe_risk_area": "Hält sich die Person zeitweise in einem FSME-Risikogebiet auf (ganze Schweiz ausser Tessin)?",
     "tbe_other_doses": "Gibt es FSME-Impfungen, die nicht in diesem Ausweis stehen?",
-    "dtp_basic_complete": "Wurden insgesamt mindestens 3 Impfungen gegen Diphtherie/Tetanus erhalten?"
+    "dtp_basic_complete": "Wurden insgesamt mindestens 3 Impfungen gegen Diphtherie/Tetanus erhalten?",
+    "rsv_very_high_risk": "Besteht ein sehr hohes Risiko für eine schwere RSV-Erkrankung (BAG-Bulletin RSV, Tabelle 3, linke Spalte)?"
   },
   "answer": {
     "yes": "Ja",
@@ -147,6 +150,57 @@
     "PRODUCT_UNKNOWN": "Impfstoff nicht lesbar: bitte prüfen",
     "UNDATED_ENTRY": "Eintrag ohne lesbares Datum",
     "BELOW_CANTON_MIN_AGE": "Unter dem kantonalen Mindestalter",
-    "FIRST_DOSE_BY_DOCTOR": "Erste Dosis beim Arzt"
+    "FIRST_DOSE_BY_DOCTOR": "Erste Dosis beim Arzt",
+    "VERY_HIGH_RISK_18_64": "18–64 Jahre mit sehr hohem Risiko",
+    "INTERVAL_TOO_SHORT": "Abstand zwischen den Dosen zu kurz – Einträge prüfen"
+  },
+  "assistant": {
+    "context": "Person am Schalter",
+    "read": "Ausweis lesen",
+    "reviewHint": "Gelesene Einträge prüfen: unsichere sind markiert. Falsche ausschliessen, dann neu bewerten.",
+    "check": "prüfen",
+    "exclude": "ausschliessen",
+    "include": "wieder aufnehmen",
+    "reassess": "Neu bewerten",
+    "empty": "Impfausweis fotografieren oder Demo laden – oder direkt fragen, z. B. «Patientin 55, Grippe und Gürtelrose heute zusammen? Bezahlt? In ZH erlaubt?»",
+    "placeholder": "Frage in eigenen Worten (DE, FR, IT, EN) …",
+    "send": "Fragen",
+    "understood": "Verstanden:",
+    "age": "{age} Jahre",
+    "outOfScope": "Dazu kann ich nichts sagen: Ich beantworte nur Fragen zu Impfungen in der Apotheke.",
+    "dontKnow": "Das steht nicht in den offiziellen Quellen. Bitte im Schweizerischen Impfplan (BAG) oder beim Kanton nachsehen.",
+    "missing": {
+      "age": "Bitte Alter oder Geburtsdatum angeben.",
+      "canton": "Bitte den Kanton der Apotheke wählen."
+    },
+    "summaryDue": "Jetzt fällig: {list}.",
+    "summaryNothing": "Nichts sofort fällig.",
+    "summaryDoctor": "{count, plural, one {# Impfung braucht} other {# Impfungen brauchen}} einen Arzt.",
+    "summaryQuestions": "{count, plural, one {# Frage ist} other {# Fragen sind}} offen.",
+    "warnings": "{count, plural, one {# Hinweis} other {# Hinweise}} beim Lesen",
+    "suggestions": [
+      "Was ist heute fällig?",
+      "Grippe und Gürtelrose heute zusammen? Patientin 55, ZH",
+      "Darf ich in NE gegen Pneumokokken impfen?"
+    ],
+    "residence": "Wohnkanton",
+    "samePharmacy": "wie Apotheke ({canton})",
+    "notInSources": "Nicht in unseren Quellen: {list}. Bitte im Schweizerischen Impfplan (BAG), bei einer reisemedizinischen Beratung oder beim Arzt prüfen.",
+    "summaryIncomplete": "Angaben fehlen: {list}.",
+    "readerOff": "Das Lesen von Fotos ist noch nicht angeschlossen. Bitte die Demo laden oder direkt fragen.",
+    "tooLarge": "Foto zu gross (höchstens 20 MB).",
+    "failed": "Die Anfrage ist fehlgeschlagen (Fehler {status}).",
+    "demoRecords": "Demo-Ausweis B2: {count} Einträge",
+    "birthMismatch": "Im Ausweis steht als Geburtsdatum {date}.",
+    "useBirth": "Übernehmen",
+    "asOf": "Stand {date}"
+  },
+  "condition": {
+    "pregnancy": "Schwangerschaft",
+    "immunodeficiency": "Immunschwäche",
+    "immunosuppressive_therapy": "Immunsuppressive Therapie",
+    "chronic_disease": "Chronische Krankheit",
+    "anaphylaxis": "Anaphylaxie",
+    "autoimmune": "Autoimmunerkrankung"
   }
 }

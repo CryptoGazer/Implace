@@ -8,8 +8,10 @@ export type VaccineAssessment = Schemas["VaccineAssessment"];
 export type VaccinationRecord = Schemas["VaccinationRecord"];
 export type ExtractResult = Schemas["ExtractResult"];
 export type Citation = Schemas["Citation"];
+export type AskRequest = Schemas["AskRequest"];
+export type AskResult = Schemas["AskResult"];
 
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+export const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 
 export class ApiError extends Error {
   constructor(
@@ -33,8 +35,26 @@ export function extractBooklet(images: Blob[]) {
   return request<ExtractResult>("/api/booklet/extract", { method: "POST", body: form });
 }
 
+/** Booklet B2 for the demo button; never presented as the reading of a photo. */
+export function demoBooklet() {
+  return request<ExtractResult>("/api/booklet/demo", { method: "GET" });
+}
+
+/** Today in Zurich as YYYY-MM-DD: every assessment is as of the day it runs. */
+export function today(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Zurich" }).format(new Date());
+}
+
 export function assess(body: AssessRequest) {
   return request<AssessResult>("/api/assess", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export function ask(body: AskRequest) {
+  return request<AskResult>("/api/ask", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),

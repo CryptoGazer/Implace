@@ -55,6 +55,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/booklet/demo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Demo
+         * @description Booklet B2 for the demo button: shown as a demo, never as the reading of a photo.
+         */
+        get: operations["demo_api_booklet_demo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ask": {
         parameters: {
             query?: never;
@@ -212,12 +232,31 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** AskRequest */
+        /**
+         * AskRequest
+         * @description A counter question plus the session context the assistant already has.
+         */
         AskRequest: {
             /** Question */
             question: string;
             lang: components["schemas"]["Lang"];
             profile?: components["schemas"]["Profile"] | null;
+            /**
+             * Records
+             * @default []
+             */
+            records: components["schemas"]["VaccinationRecord"][];
+            /** Pharmacy Canton */
+            pharmacy_canton?: string | null;
+            /** As Of */
+            as_of?: string | null;
+            /**
+             * Facts
+             * @default {}
+             */
+            facts: {
+                [key: string]: boolean;
+            };
         };
         /**
          * AskResult
@@ -242,6 +281,12 @@ export interface components {
              */
             claims: components["schemas"]["Claim"][];
             parsed?: components["schemas"]["ParsedQuestion"] | null;
+            assessment?: components["schemas"]["AssessResult"] | null;
+            /**
+             * Missing
+             * @default []
+             */
+            missing: ("age" | "canton")[];
             /** Snapshot Id */
             snapshot_id: string;
         };
@@ -489,6 +534,11 @@ export interface components {
              * @default []
              */
             vaccines: components["schemas"]["VaccineId"][];
+            /**
+             * Other Vaccines
+             * @default []
+             */
+            other_vaccines: string[];
             /** Age */
             age?: number | null;
             /** Canton */
@@ -789,6 +839,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    demo_api_booklet_demo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtractResult"];
                 };
             };
         };

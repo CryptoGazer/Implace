@@ -4,6 +4,7 @@ from datetime import date
 from functools import cache
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT_ENV = Path(__file__).resolve().parents[3] / ".env"
@@ -23,6 +24,12 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://localhost:3000"]
     # Reference date for "today" (AS_OF_DATE); the demo pins it to 2026-12-05.
     as_of_date: date | None = None
+
+    @field_validator("database_url")
+    @classmethod
+    def _psycopg_scheme(cls, url: str) -> str:
+        """Accept the SQLAlchemy form from .env.example; psycopg needs plain postgresql://."""
+        return url.replace("postgresql+psycopg://", "postgresql://", 1)
 
 
 @cache

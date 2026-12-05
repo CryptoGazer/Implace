@@ -1,7 +1,7 @@
 {
   "app": {
-    "title": "Navigateur vaccinal",
-    "subtitle": "Prototype · Lecture du carnet : mock B2 · Règles : moteur réel",
+    "title": "Implace",
+    "subtitle": "Assistant de vaccination en pharmacie · règles sourcées · rien n'est enregistré",
     "snapshot": "Base de connaissances : snapshot {id}",
     "answeredIn": "Répondu en {seconds} s"
   },
@@ -33,7 +33,8 @@
     "calc": "Afficher le calcul",
     "hideCalc": "Masquer le calcul",
     "page": "p. {page}",
-    "close": "Fermer"
+    "close": "Fermer",
+    "open": "Ouvrir la source"
   },
   "vaccine": {
     "influenza": "Grippe",
@@ -83,7 +84,8 @@
     "booster_at_age": "Rappel à l'âge de",
     "earliest_next": "Au plus tôt le",
     "season_from": "Vaccination saisonnière dès le",
-    "dose_this_season": "Dose de cette saison"
+    "dose_this_season": "Dose de cette saison",
+    "min_interval": "Intervalle minimal"
   },
   "question": {
     "immunodeficiency": "Existe-t-il une immunodéficience ou un traitement immunosuppresseur ?",
@@ -96,7 +98,8 @@
     "rsv_high_risk": "La personne présente-t-elle un risque élevé de forme grave de VRS (p. ex. maladie cardiaque ou pulmonaire chronique) ?",
     "tbe_risk_area": "La personne séjourne-t-elle parfois dans une zone à risque FSME (toute la Suisse sauf le Tessin) ?",
     "tbe_other_doses": "Existe-t-il des vaccinations FSME hors de ce carnet ?",
-    "dtp_basic_complete": "Au moins 3 vaccinations contre diphtérie/tétanos au total ?"
+    "dtp_basic_complete": "Au moins 3 vaccinations contre diphtérie/tétanos au total ?",
+    "rsv_very_high_risk": "La personne présente-t-elle un risque très élevé de forme grave de VRS (bulletin OFSP VRS, tableau 3, colonne de gauche) ?"
   },
   "answer": {
     "yes": "Oui",
@@ -147,6 +150,57 @@
     "PRODUCT_UNKNOWN": "Vaccin illisible : à vérifier",
     "UNDATED_ENTRY": "Entrée sans date lisible",
     "BELOW_CANTON_MIN_AGE": "Sous l'âge minimal cantonal",
-    "FIRST_DOSE_BY_DOCTOR": "Première dose chez le médecin"
+    "FIRST_DOSE_BY_DOCTOR": "Première dose chez le médecin",
+    "VERY_HIGH_RISK_18_64": "18–64 ans à risque très élevé",
+    "INTERVAL_TOO_SHORT": "Intervalle entre les doses trop court – vérifier les entrées"
+  },
+  "assistant": {
+    "context": "Personne au comptoir",
+    "read": "Lire le carnet",
+    "reviewHint": "Vérifier les entrées lues : les incertaines sont marquées. Exclure les fausses, puis réévaluer.",
+    "check": "à vérifier",
+    "exclude": "exclure",
+    "include": "réintégrer",
+    "reassess": "Réévaluer",
+    "empty": "Photographier le carnet ou charger la démo – ou poser directement une question, p. ex. « Patiente de 55 ans, grippe et zona ensemble aujourd'hui ? Remboursé ? Autorisé à ZH ? »",
+    "placeholder": "Question dans vos mots (FR, DE, IT, EN) …",
+    "send": "Demander",
+    "understood": "Compris :",
+    "age": "{age} ans",
+    "outOfScope": "Je ne peux pas répondre : je réponds seulement aux questions sur la vaccination en pharmacie.",
+    "dontKnow": "Les sources officielles ne répondent pas à cette question. Consulter le plan de vaccination suisse (OFSP) ou le canton.",
+    "missing": {
+      "age": "Indiquer l'âge ou la date de naissance.",
+      "canton": "Choisir le canton de la pharmacie."
+    },
+    "summaryDue": "À faire maintenant : {list}.",
+    "summaryNothing": "Rien à faire immédiatement.",
+    "summaryDoctor": "{count, plural, one {# vaccination nécessite} other {# vaccinations nécessitent}} un médecin.",
+    "summaryQuestions": "{count, plural, one {# question reste} other {# questions restent}} ouverte(s).",
+    "warnings": "{count, plural, one {# remarque} other {# remarques}} à la lecture",
+    "suggestions": [
+      "Qu'est-ce qui est dû aujourd'hui ?",
+      "Grippe et zona ensemble aujourd'hui ? Patiente 55 ans, ZH",
+      "Puis-je vacciner contre le pneumocoque à NE ?"
+    ],
+    "residence": "Canton de domicile",
+    "samePharmacy": "comme la pharmacie ({canton})",
+    "notInSources": "Pas dans nos sources : {list}. Vérifier dans le plan de vaccination suisse (OFSP), auprès d'un conseil en médecine des voyages ou chez le médecin.",
+    "summaryIncomplete": "Informations manquantes : {list}.",
+    "readerOff": "La lecture des photos n’est pas encore connectée. Chargez la démo ou posez directement la question.",
+    "tooLarge": "Photo trop grande (20 Mo au maximum).",
+    "failed": "La requête a échoué (erreur {status}).",
+    "demoRecords": "Carnet de démo B2 : {count} entrées",
+    "birthMismatch": "Le carnet indique comme date de naissance {date}.",
+    "useBirth": "Reprendre",
+    "asOf": "État au {date}"
+  },
+  "condition": {
+    "pregnancy": "Grossesse",
+    "immunodeficiency": "Immunodéficience",
+    "immunosuppressive_therapy": "Traitement immunosuppresseur",
+    "chronic_disease": "Maladie chronique",
+    "anaphylaxis": "Anaphylaxie",
+    "autoimmune": "Maladie auto-immune"
   }
 }

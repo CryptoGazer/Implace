@@ -1,10 +1,14 @@
 """HTTP layer: every contract endpoint answers on mocks; health works without a DB."""
 
+import tempfile
+
 import pytest
 from fastapi.testclient import TestClient
 
 from app.main import create_app
+from app.routes.booklet import MAX_IMAGE_BYTES
 from app.settings import get_settings
+from contracts import ExtractResult, seams
 from contracts.fixtures import load_b2
 from tests.conftest import TEST_DATABASE_URL, requires_db
 
@@ -51,11 +55,62 @@ def test_assess_rejects_unknown_vaccine(client: TestClient) -> None:
     assert client.post("/api/assess", json=body).status_code == 422
 
 
-def test_booklet_extract_accepts_images(client: TestClient) -> None:
-    files = [("images", ("p1.jpg", b"fake-bytes", "image/jpeg"))]
-    res = client.post("/api/booklet/extract", files=files)
+def photo(size: int = 10) -> list:
+    return [("images", ("p1.jpg", b"x" * size, "image/jpeg"))]
+
+
+def fake_reader(monkeypatch: pytest.MonkeyPatch) -> list:
+    seen: list = []
+
+    def read(images: list[bytes]) -> ExtractResult:
+        seen.extend(images)
+        return ExtractResult(entries=[], snapshot_id="kb-test")
+
+    monkeypatch.setattr(seams, "extract_booklet", read)
+    return seen
+
+
+def test_booklet_upload_without_reader_is_unavailable(client: TestClient) -> None:
+    # The mock reader would hand back booklet B2 for any photo: never show that as a result.
+    assert client.post("/api/booklet/extract", files=photo()).status_code == 503
+
+
+def test_booklet_upload_goes_to_the_reader(client, monkeypatch) -> None:
+    seen = fake_reader(monkeypatch)
+    res = client.post("/api/booklet/extract", files=photo())
+    assert res.status_code == 200 and seen == [b"x" * 10]
+
+
+def test_booklet_demo_is_its_own_endpoint(client: TestClient) -> None:
+    data = client.get("/api/booklet/demo").json()
+    assert len(data["entries"]) == 7 and data["birth_date"] == "1959-08-02"
+
+
+def test_phone_photo_stays_in_memory(client, monkeypatch) -> None:
+    fake_reader(monkeypatch)
+
+    def to_disk(self) -> None:
+        raise AssertionError("upload spooled to a temporary file")
+
+    monkeypatch.setattr(tempfile.SpooledTemporaryFile, "rollover", to_disk)
+    res = client.post("/api/booklet/extract", files=photo(8 * 1024 * 1024))
     assert res.status_code == 200
-    assert len(res.json()["entries"]) == 7
+
+
+def test_oversized_photo_is_rejected(client, monkeypatch) -> None:
+    fake_reader(monkeypatch)
+    res = client.post("/api/booklet/extract", files=photo(MAX_IMAGE_BYTES + 1))
+    assert res.status_code == 413
+
+
+def test_every_assess_citation_opens_as_source(client: TestClient) -> None:
+    body = load_b2().request.model_dump(mode="json")
+    citations = client.post("/api/assess", json=body).json()["citations"]
+    assert any(cid.startswith("canton.") for cid in citations)
+    for cid, c in citations.items():
+        res = client.get(f"/api/source/{cid}")
+        assert res.status_code == 200, cid
+        assert res.json()["text"] == c["quote"]
 
 
 def test_ask_returns_answer(client: TestClient) -> None:

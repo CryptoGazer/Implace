@@ -13,7 +13,7 @@ PREGNANCY = "safety.pregnancy"
 def apply(ctx: Ctx, out: Outcome) -> None:
     if not out.actionable:
         return
-    if not ctx.records:
+    if not ctx.documented():
         out.doctor(DoctorReason.UNKNOWN_STATUS, UNKNOWN)
     if ctx.fact(F.PREGNANT):
         out.doctor(DoctorReason.PREGNANCY, PREGNANCY)

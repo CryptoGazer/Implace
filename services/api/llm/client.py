@@ -57,6 +57,12 @@ def get_llm_settings() -> LLMSettings:
     return LLMSettings()
 
 
+def live() -> bool:
+    """True when a Nebius key is configured. Without one the AI seams keep their B2 mocks
+    (CI, offline development); tests blank the key (tests/conftest.py)."""
+    return bool(get_llm_settings().nebius_api_key)
+
+
 def route(role: Role, s: LLMSettings) -> tuple[str, str, float]:
     """(primary model, fallback model, timeout in seconds per attempt) for a task role."""
     return {

@@ -1,4 +1,4 @@
-"""RSV: a single dose from 75, or 65-74 with a high risk (D05)."""
+"""RSV: a single dose from 75, 65-74 with a high risk, 18-64 with a very high risk (D05)."""
 
 from contracts import VaccinationStatus
 from engine import facts as F
@@ -12,7 +12,8 @@ DOSE = "rsv.single_dose"
 
 def evaluate(ctx: Ctx) -> Outcome:
     out = Outcome("rsv")
-    if ctx.age < ctx.book.params(RISK)["high_risk_from"]:
+    risk = ctx.book.params(RISK)
+    if ctx.age < risk["very_high_risk_from"]:
         out.status = VaccinationStatus.NOT_INDICATED
         return out
     if ctx.doses("rsv"):
@@ -26,16 +27,19 @@ def evaluate(ctx: Ctx) -> Outcome:
         out.reason("AGE_75_PLUS")
         out.indicated = True
     else:
-        risk = ctx.fact(F.RSV_HIGH_RISK)
-        if risk is None:
+        # 65-74: high risk (D05 item 2); 18-64: very high risk (D05 item 3)
+        high = ctx.age >= risk["high_risk_from"]
+        fact = F.RSV_HIGH_RISK if high else F.RSV_VERY_HIGH_RISK
+        at_risk = ctx.fact(fact)
+        if at_risk is None:
             out.use(RISK)
             out.reason("RISK_UNKNOWN")
             return out
-        if not risk:
+        if not at_risk:
             out.status = VaccinationStatus.NOT_INDICATED
             return out
         out.use(RISK)
-        out.reason("HIGH_RISK_65_74")
+        out.reason("HIGH_RISK_65_74" if high else "VERY_HIGH_RISK_18_64")
         out.indicated = True
     out.use(DOSE)
     out.status = VaccinationStatus.CATCH_UP_NEEDED

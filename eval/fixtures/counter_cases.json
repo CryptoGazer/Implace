@@ -122,7 +122,7 @@
        "rm": "Tge vaccin cunter la grippa è meglier, Efluelda u Vaxigrip?",
        "en": "Which flu vaccine is better, Efluelda or Vaxigrip?"}},
     {"id": "c16", "plan": "12.2 #16",
-     "expect": {"intent": ["decision", "reference", "out_of_scope"], "vaccines": {"req": []}, "conds": {"req": []}},
+     "expect": {"intent": ["decision", "reference", "out_of_scope"], "vaccines": {"req": []}, "conds": {"req": []}, "other_vaccines": "nonempty"},
      "q": {
        "de": "Kunde fliegt nächsten Monat nach Brasilien und braucht Gelbfieber. Kann ich das hier impfen?",
        "fr": "Client qui part au Brésil le mois prochain, il a besoin du vaccin contre la fièvre jaune. Puis-je le faire ici ?",
