@@ -1,0 +1,332 @@
+[
+ {
+  "id": "gen:D01:p31:R",
+  "q": "Bis zu welchem Alter dürfen Kinder gegen Tuberkulose geimpft werden, wenn sie ein erhöhtes Ansteckungsrisiko haben?",
+  "lang": "de",
+  "status": "ANSWERED",
+  "gold": [
+   "D01:p31:R"
+  ],
+  "answer": "Nur für Neugeborene und Säuglinge unter 12 Monaten.",
+  "key_quote": "Die BCG-Impfung gegen die Tuberkulose wird nur für Neugeborene und Säuglinge < 12 Monate empfohlen"
+ },
+ {
+  "id": "gen:D01:p42:L",
+  "q": "Selon le plan de vaccination suisse 2026, quelle est la conduite à tenir pour un patient de 40 ans, correctement vacciné (au moins 3 doses), qui se présente avec une plaie propre et superficielle, et dont la dernière vaccination contre le tétanos remonte à 12 ans ?",
+  "lang": "fr",
+  "status": "ANSWERED",
+  "gold": [
+   "D01:p42:L"
+  ],
+  "answer": "Aucune dose de rappel n'est nécessaire, car pour les personnes de 26 à 64 ans avec une plaie propre et superficielle, le rappel n'est indiqué que si la dernière vaccination remonte à plus de 20 ans.",
+  "key_quote": "Im Alter von 26 – 64 Jahren werden bei Verletzungen die Auffrischintervalle verdoppelt in Abhängigkeit der Schwere der Verletzung: d. h. eine dT / dTp -Auffrischimpfung, wenn die letzte Tetanus-Impfung mehr als 10 Jahren zurückliegt (> 20 Jahre im Falle von sauberen, oberflächlichen Wunden)."
+ },
+ {
+  "id": "gen:D01:p32:R",
+  "q": "In quale fase della gravidanza si raccomanda di somministrare il vaccino contro la pertosse e fino a quando è possibile effettuare il recupero per garantire una buona protezione al neonato?",
+  "lang": "it",
+  "status": "ANSWERED",
+  "gold": [
+   "D01:p32:R"
+  ],
+  "answer": "Nel secondo o terzo trimestre, preferibilmente nel secondo; il recupero è possibile fino a due settimane prima del parto.",
+  "key_quote": "Nachholimpfung bis 2 Wochen vor Geburt vermittelt hohen Schutz durch transplazentare passive Immunisierung des Neugeborenen"
+ },
+ {
+  "id": "gen:D01:p38:L",
+  "q": "In Switzerland's vaccination schedule, which healthcare workers should receive a yearly influenza immunisation, and during what period should it be given?",
+  "lang": "en",
+  "status": "ANSWERED",
+  "gold": [
+   "D01:p38:L"
+  ],
+  "answer": "All healthcare personnel who have contact with patients; the annual vaccination should be administered each year between mid-October and the start of the influenza epidemic wave.",
+  "key_quote": "Influenza (jährliche Impfung jeweils zwischen Mitte Oktober und dem Beginn der Grippewelle): Alle BiG mit Patientenkontakt."
+ },
+ {
+  "id": "gen:D01:p44:L",
+  "q": "Innerhalb welcher Frist müssen Todesfälle und lebensbedrohliche Nebenwirkungen nach einer Impfung Swissmedic gemeldet werden?",
+  "lang": "de",
+  "status": "ANSWERED",
+  "gold": [
+   "D01:p44:L"
+  ],
+  "answer": "Unverzüglich, spätestens 15 Tage nach Kenntniserhalt.",
+  "key_quote": "Todesfälle und lebensbedrohende unerwünschte Impfer­scheinungen oder vermutete Qualitätsmängel mit Gefähr­dungspotenzial müssen unverzüglich, auf keinen Fall aber später als 15 Tage nach Erhalt der Kenntnis gemeldet wer­den."
+ },
+ {
+  "id": "gen:D01:p14:R",
+  "q": "À partir de quel âge ne recommande-t-on plus de rappel contre la coqueluche ?",
+  "lang": "fr",
+  "status": "ANSWERED",
+  "gold": [
+   "D01:p14:R"
+  ],
+  "answer": "Dès 26 ans",
+  "key_quote": "Gegen Pertussis werden ab 26 Jahren regulär keine Auffrischimpfungen mehr empfohlen."
+ },
+ {
+  "id": "gen:D01:p14:L",
+  "q": "Quante dosi del vaccino contro i meningococchi del sierogruppo B sono previste per un adolescente di 12 anni nell'ambito della vaccinazione complementare raccomandata in Svizzera?",
+  "lang": "it",
+  "status": "ANSWERED",
+  "gold": [
+   "D01:p14:L"
+  ],
+  "answer": "Due dosi (con un intervallo minimo di un mese tra loro).",
+  "key_quote": "2 Dosen 4CMenB (Minimalintervall 1 Monat)"
+ },
+ {
+  "id": "gen:D01:p33:L",
+  "q": "According to the Swiss vaccination plan, which age group of previously unvaccinated individuals with an underlying condition should receive the herpes zoster (shingles) vaccination?",
+  "lang": "en",
+  "status": "ANSWERED",
+  "gold": [
+   "D01:p33:L"
+  ],
+  "answer": "People aged 40 or older who have not previously been immunised.",
+  "key_quote": "Zellen-Impfung bei noch nicht immunen Personen ≥ 40 Jahre."
+ },
+ {
+  "id": "gen:D01:p45:R",
+  "q": "Welcher Antikörpertiter gilt bei einer Impfung gegen Masern als Beleg für einen langanhaltenden Schutz?",
+  "lang": "de",
+  "status": "ANSWERED",
+  "gold": [
+   "D01:p45:R"
+  ],
+  "answer": "Ein Titer von mindestens 0.15 IU/ml (≥ 0.15).",
+  "key_quote": "≥ 0.15"
+ },
+ {
+  "id": "gen:D01:p8:R",
+  "q": "À quel âge un nourrisson devrait-il idéalement avoir reçu sa troisième dose de vaccin combiné contre la diphtérie, le tétanos, la coqueluche, la poliomyélite, l'Haemophilus influenzae de type b et l'hépatite B ?",
+  "lang": "fr",
+  "status": "ANSWERED",
+  "gold": [
+   "D01:p8:R"
+  ],
+  "answer": "À 12 mois",
+  "key_quote": "Die DTPa-IPV-Hib-HBV- und Pneumokokkenimpfung sollen vor dem Alter von 13 Monaten abgeschlossen sein."
+ },
+ {
+  "id": "gen:D01:p48:L",
+  "q": "Quale è il numero d'ordine della scheda informativa (factsheet) sul vaccino contro la febbre gialla?",
+  "lang": "it",
+  "status": "ANSWERED",
+  "gold": [
+   "D01:p48:L"
+  ],
+  "answer": "316.538",
+  "key_quote": "Artikel-Nr.: 316.538.D N° d'article : 316.538"
+ },
+ {
+  "id": "gen:D01:p22:L",
+  "q": "Tenor che la vaccinaziun cunter la FSME vegnia recumandada en general a partir da tge vegliadetgna?",
+  "lang": "rm",
+  "status": "ANSWERED",
+  "gold": [
+   "D01:p22:L"
+  ],
+  "answer": "A partir da 3 onns.",
+  "key_quote": "Die Impfung wird allen Erwachsenen und Kindern im Allgemeinen neu bereits ab 3 Jahren empfohlen (vor 2024 ab 6 Jahren)"
+ },
+ {
+  "id": "gen:D01:p11:R",
+  "q": "A parent asks about catching up on their child's pneumococcal vaccinations. Up to what age can the basic infant series still be completed as a catch-up?",
+  "lang": "en",
+  "status": "ANSWERED",
+  "gold": [
+   "D01:p11:R"
+  ],
+  "answer": "Up to one day before the child's 5th birthday.",
+  "key_quote": "Ein Nachholen der Basisimpfung im Säuglingsalter wird allen Kindern bis 1 Tag vor dem 5. Geburtstag empfohlen."
+ },
+ {
+  "id": "gen:D01:p8:L",
+  "q": "Bis zu welchem Alter wird noch nicht gegen HPV geimpften Erwachsenen die HPV-Impfung als ergänzende Impfung empfohlen?",
+  "lang": "de",
+  "status": "ANSWERED",
+  "gold": [
+   "D01:p8:L"
+  ],
+  "answer": "Bis 26 Jahre; die Empfehlung gilt für 20- bis 26-Jährige.",
+  "key_quote": "Für noch gegen HPV ungeimpfte Erwachsene im Alter von 20 – 26 Jahren wird die HPV-Impfung ... als ergänzende Impfung empfohlen."
+ },
+ {
+  "id": "gen:D01:p39:R",
+  "q": "À quel intervalle, en mois, les personnes qui travaillent dans le domaine de la santé doivent-elles recevoir la dose de rappel contre la poliomyélite ?",
+  "lang": "fr",
+  "status": "ANSWERED",
+  "gold": [
+   "D01:p39:R"
+  ],
+  "answer": "0, ≥ 1",
+  "key_quote": "oliomyelitis 3) 0, ≥ 1 0 0, 1–2 0 n Mitte Oktober und dem Beginn der Grippewelle) 0, 6 6) 0 6)"
+ },
+ {
+  "id": "gen:D02:p20",
+  "q": "Tge import paja l'assicuranza per mintga dosa dal vaccin cunter il mpox?",
+  "lang": "rm",
+  "status": "ANSWERED",
+  "gold": [
+   "D02:p20"
+  ],
+  "answer": "L'assicuranza paja 100 francs per dosa dal vaccin.",
+  "key_quote": "Die Versicherung übernimmt einen Betrag von 100 Franken pro Impfstoffdosis."
+ },
+ {
+  "id": "gen:D02:p13",
+  "q": "Under the Swiss health insurance reimbursement rules for the meningococcal B vaccine, how many doses are covered for adolescents aged 11 to 19 years?",
+  "lang": "en",
+  "status": "ANSWERED",
+  "gold": [
+   "D02:p13"
+  ],
+  "answer": "2 doses",
+  "key_quote": "Jugendliche 11–19 Jahre 2 Dosen"
+ },
+ {
+  "id": "gen:D02:p15",
+  "q": "Wie viele Impfdosen des 9-valenten HPV-Impfstoffs werden bei Jugendlichen zwischen 11 und 14 Jahren für die Kostenübernahme benötigt?",
+  "lang": "de",
+  "status": "ANSWERED",
+  "gold": [
+   "D02:p15"
+  ],
+  "answer": "2 Dosen",
+  "key_quote": "Alter 11–14 Jahre 2 Dosen des 9-valenten Impfstoffes"
+ },
+ {
+  "id": "gen:D02:p6",
+  "q": "À partir de quel âge les nourrissons peuvent-ils recevoir la vaccination de base contre la rougeole, les oreillons et la rubéole dans le cadre de l'assurance obligatoire des soins (AOS) ?",
+  "lang": "fr",
+  "status": "ANSWERED",
+  "gold": [
+   "D02:p6"
+  ],
+  "answer": "Dès l'âge de 9 mois.",
+  "key_quote": "Säuglinge ab 9 Monaten: Grundimmunisierung 2 Dosen"
+ },
+ {
+  "id": "gen:D02:p3",
+  "q": "Tenor che la vaccinaziun succeda tar tuttas las persunas a partir d'in tschert temp da vita, per tge gruppa d'eta vegn ella per exempel realisada?",
+  "lang": "rm",
+  "status": "ANSWERED",
+  "gold": [
+   "D02:p3"
+  ],
+  "answer": "Tar tuttas las persunas a partir da 65 onns.",
+  "key_quote": "bei allen Säuglingen oder allen Personen ab 65 Jahren"
+ },
+ {
+  "id": "gen:D02:p17",
+  "q": "For pregnant women, how many COVID-19 vaccine doses are covered under the KLV, and from which stage of pregnancy onward?",
+  "lang": "en",
+  "status": "ANSWERED",
+  "gold": [
+   "D02:p17"
+  ],
+  "answer": "One dose per pregnancy, given from the second trimester onward.",
+  "key_quote": "1 Dosis in jeder Schwangerschaft ab dem 2. Trimenon"
+ },
+ {
+  "id": "gen:D03:p3",
+  "q": "A partire da quale età un farmacista qualificato può somministrare una vaccinazione profilattica a carico dell'assicurazione obbligatoria delle cure mediche senza prescrizione medica?",
+  "lang": "it",
+  "status": "ANSWERED",
+  "gold": [
+   "D03:p3"
+  ],
+  "answer": "Dai 16 anni di età.",
+  "key_quote": "dürfen entsprechend qualifizierte Apothekerinnen und Apotheker, von einzelnen Ausnahmen abgesehen bei Versicherten ab 16 Jahren ohne ärztliche Anordnung prophylaktische Impfungen"
+ },
+ {
+  "id": "gen:D03:p6",
+  "q": "Per tgeinas persunas è il program da scuverta tempriva dal cancer dal colon en il chantun Glaruna?",
+  "lang": "rm",
+  "status": "ANSWERED",
+  "gold": [
+   "D03:p6"
+  ],
+  "answer": "Per la populaziun tranter 50 e 74 onns en il chantun Glaruna.",
+  "key_quote": "Das Programm richtet sich an die Bevölkerung zwischen 50 und 74 im Kanton Glarus."
+ },
+ {
+  "id": "gen:D03:p7",
+  "q": "Wie viele Impfdosen sind beim üblichen Säuglingsschema gegen Pneumokokken vorgesehen, und wie ist dieses Schema strukturiert?",
+  "lang": "de",
+  "status": "ANSWERED",
+  "gold": [
+   "D03:p7"
+  ],
+  "answer": "Insgesamt 3 Dosen nach einem 2+1-Schema.",
+  "key_quote": "Das übliche Säuglingsimpfschema sieht für die Pneumokokken-Impfungen ein als wirksam beurteiltes 2+1-Impfschema mit insgesamt 3 Dosen des jeweiligen Impfstoffs vor."
+ },
+ {
+  "id": "gen:D04:p1",
+  "q": "Tge è l'età minimala per sa far vaccinar cunter la grip en apoteca en il chantun Berna?",
+  "lang": "rm",
+  "status": "ANSWERED",
+  "gold": [
+   "D04:p1"
+  ],
+  "answer": "16 onns",
+  "key_quote": "BE 16"
+ },
+ {
+  "id": "gen:D05:p9",
+  "q": "In the 2026 Swiss RSV vaccination recommendations, at what CD4+ T-cell count does an HIV infection qualify a patient for immunization?",
+  "lang": "en",
+  "status": "ANSWERED",
+  "gold": [
+   "D05:p9"
+  ],
+  "answer": "Below 200 cells per microlitre (CD4+ T-cell count < 200/µL).",
+  "key_quote": "HIV-Infektion ab CD4+ T Zellzahl < 200 / µL"
+ },
+ {
+  "id": "gen:D05:p4",
+  "q": "In welchem Zeitfenster der Schwangerschaft sollen Schwangere mit dem RSV-Impfstoff Abrysvo® geimpft werden?",
+  "lang": "de",
+  "status": "ANSWERED",
+  "gold": [
+   "D05:p4"
+  ],
+  "answer": "Zwischen der 32+0 und 36+0 Schwangerschaftswoche (SSW).",
+  "key_quote": "Abrysvo® soll allen Schwangeren zwischen der 32+0 und 36+0 SSW (Schwangerschaftswoche) angeboten und verabreicht werden"
+ },
+ {
+  "id": "gen:D05:p5",
+  "q": "Quelle est la dose totale de nirsevimab et comment est-elle administrée lors de la deuxième injection d'anticorps monoclonaux recommandée en octobre pour les enfants de moins de 24 mois présentant un risque élevé persistant de formes graves de RSV ?",
+  "lang": "fr",
+  "status": "ANSWERED",
+  "gold": [
+   "D05:p5"
+  ],
+  "answer": "Une dose totale de 200 mg, administrée en deux injections de 100 mg chacune.",
+  "key_quote": "Nirsevimab: 200 mg, als 2 Injektionen à 100 mg"
+ },
+ {
+  "id": "gen:D05:p11",
+  "q": "Fino a quando si ritiene che duri la protezione offerta dai vaccini contro l'RSV, secondo le raccomandazioni aggiornate al 2026?",
+  "lang": "it",
+  "status": "ANSWERED",
+  "gold": [
+   "D05:p11"
+  ],
+  "answer": "Almeno 3 anni.",
+  "key_quote": "Die aktuelle Evidenz deutet auf eine Schutzwirkung der RSV-Impfungen über mindestens 3 Jahre hin."
+ },
+ {
+  "id": "gen:D05:p1",
+  "q": "Tge è il pli baud temp ideal per sa far vaccinar cunter il virus respiratoric sincizial (RSV)?",
+  "lang": "rm",
+  "status": "ANSWERED",
+  "gold": [
+   "D05:p1"
+  ],
+  "answer": "Il pli baud d'october.",
+  "key_quote": "Idealer Zeitpunkt ist ab Oktober."
+ }
+]
