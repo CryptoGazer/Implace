@@ -10,6 +10,7 @@
 // Answer keeps `urgent` cards up top; BookletNotice words timeout_page and name_differs and lists
 // no photo lines under "none readable". Vaccine cards and the folded list show the status as words
 // only: the status pictograms repeated the text next to them (Timur, 05.12).
+// QueryField `hintFor` and the buttons' `show` play the hover hints without a pointer (Timur, 05.12).
 // The calculation stands on the card under the status, not behind "Berechnung anzeigen" inside
 // the opened card: two clicks hid what the brief asks to show (Timur, 05.12).
 // Types: implace.d.ts.
@@ -1283,7 +1284,7 @@ void main(){
     if (fromCurrent || !frames[0].transform) fs = [Object.assign({}, frames[0], cur, { offset: 0 })].concat(frames.slice(1));
     el.animate(fs, { duration: ms, delay: fromCurrent ? 0 : delay || 0, fill: "both" });
   }
-  function SendButton({ lang = "de", label, hintText, pressed = false, disabled = false, empty = false, hint = "arc", reducedMotion, type = "submit", onClick }) {
+  function SendButton({ lang = "de", label, hintText, pressed = false, disabled = false, empty = false, hint = "arc", reducedMotion, type = "submit", onClick, show = false }) {
     const s = t(lang);
     const rm = useReducedMotion(reducedMotion);
     const v = hint && SEND_HINT[hint] && hint !== "fade" ? hint : null;
@@ -1340,6 +1341,10 @@ void main(){
     useEffect(() => {
       if (disabled) run(false);
     }, [disabled]);
+    // App change: `show` plays the hover hint without a pointer (after sign-in / the splash).
+    useEffect(() => {
+      if (!disabled) run(show);
+    }, [show]);
     const enter = (e) => {
       if (disabled || e.pointerType === "touch") return;
       run(true);
@@ -1413,7 +1418,7 @@ void main(){
       { offset: 1, transform: `translateY(${r}px) scale(0.2) rotate(${-20 * sg}deg)`, opacity: 0 }
     ];
   }
-  function MicButton({ lang = "de", listening = false, disabled = false, onMic, hint = true, hintText, reducedMotion }) {
+  function MicButton({ lang = "de", listening = false, disabled = false, onMic, hint = true, hintText, reducedMotion, show = false }) {
     const s = t(lang);
     const rm = useReducedMotion(reducedMotion);
     const mode = hint ? rm ? "fade" : "burst" : null;
@@ -1464,6 +1469,10 @@ void main(){
     useEffect(() => {
       if (disabled) run(false);
     }, [disabled]);
+    // App change: `show` plays the hover hint without a pointer (after sign-in / the splash).
+    useEffect(() => {
+      if (!disabled) run(show);
+    }, [show]);
     return /* @__PURE__ */ React.createElement(
       "span",
       {
@@ -1531,10 +1540,23 @@ void main(){
     from,
     reducedMotion,
     sendHint = "arc",
-    micHint = true
+    micHint = true,
+    hintFor = 0
   }) {
     const s = t(lang);
     const rm = useReducedMotion(reducedMotion);
+    // App change: both hints show on their own for `hintFor` ms once the field has emerged.
+    const [demo, setDemo] = useState(false);
+    useEffect(() => {
+      if (!hintFor) return;
+      const wait = from ? 700 : 300;
+      const on = setTimeout(() => setDemo(true), wait);
+      const off = setTimeout(() => setDemo(false), wait + hintFor);
+      return () => {
+        clearTimeout(on);
+        clearTimeout(off);
+      };
+    }, []);
     const [inner, setInner] = useState(defaultValue);
     const v = value != null ? value : inner;
     const [pressed, setPressed] = useState(false);
@@ -1596,7 +1618,7 @@ void main(){
           }
         }
       ),
-      /* @__PURE__ */ React.createElement("div", { className: "im-field-actions" }, /* @__PURE__ */ React.createElement(MicButton, { lang, listening, disabled, onMic, hint: micHint, reducedMotion: rm }), /* @__PURE__ */ React.createElement(SendButton, { lang, pressed, disabled, empty, hint: sendHint, reducedMotion: rm, onClick: (e) => {
+      /* @__PURE__ */ React.createElement("div", { className: "im-field-actions" }, /* @__PURE__ */ React.createElement(MicButton, { lang, listening, disabled, onMic, hint: micHint, reducedMotion: rm, show: demo }), /* @__PURE__ */ React.createElement(SendButton, { lang, pressed, disabled, empty, hint: sendHint, reducedMotion: rm, show: demo, onClick: (e) => {
         e.preventDefault();
         submit();
       } }))

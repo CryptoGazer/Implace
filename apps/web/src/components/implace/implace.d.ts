@@ -71,6 +71,8 @@ export interface QueryFieldProps {
   sendHint?: SendHint | false;
   /** Hover hint on the microphone: the capsule lifts and turns glass, the speak word bursts out onto a half circle above. Default true. */
   micHint?: boolean;
+  /** Play both hover hints on their own for this many ms once the field is in (after sign-in / the splash). Default 0. */
+  hintFor?: number;
 }
 
 /** The syringe's hover hint: the send word cupped around its foot, mirroring the microphone's arch. */
@@ -89,6 +91,8 @@ export interface SendButtonProps {
   empty?: boolean;
   hint?: SendHint | false;
   reducedMotion?: boolean;
+  /** Show the hover hint without a pointer. */
+  show?: boolean;
   type?: 'submit' | 'button';
   onClick?: (e: unknown) => void;
 }
@@ -393,6 +397,8 @@ export interface MicButtonProps {
   /** The word that bursts out; default the language's speak word. */
   hintText?: string;
   reducedMotion?: boolean;
+  /** Show the hover hint without a pointer. */
+  show?: boolean;
 }
 export declare function MicButton(props: MicButtonProps): ReactElement;
 /** Compact microphone (16 × 24, the height of the syringe's barrel); stacked above the syringe in QueryField. */
