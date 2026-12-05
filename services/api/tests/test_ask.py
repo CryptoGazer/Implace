@@ -1,0 +1,112 @@
+"""/api/ask as the counter assistant: parse -> rules engine and/or RAG (PLAN 7, GSK slides 9-10)."""
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.main import create_app
+from contracts import AskResult, ParsedQuestion, seams
+from contracts.fixtures import load_b2
+
+
+@pytest.fixture
+def client() -> TestClient:
+    return TestClient(create_app())
+
+
+def parsed(**kw) -> ParsedQuestion:
+    base = {"intent": "decision", "vaccines": [], "q_de": "x"}
+    return ParsedQuestion.model_validate({**base, **kw})
+
+
+def fake_parse(monkeypatch, **kw) -> None:
+    monkeypatch.setattr(seams, "parse_question", lambda text, lang: parsed(**kw))
+
+
+def forbid_rag(monkeypatch) -> None:
+    def boom(*a, **k):
+        raise AssertionError("RAG must not run for a pure decision question")
+
+    monkeypatch.setattr(seams, "answer_rag", boom)
+
+
+def ask(client: TestClient, **body) -> dict:
+    res = client.post("/api/ask", json={"question": "?", "lang": "de", **body})
+    assert res.status_code == 200, res.text
+    return res.json()
+
+
+def test_decision_from_age_in_question(client, monkeypatch) -> None:
+    fake_parse(monkeypatch, vaccines=["pneumococcal"], age=67, canton="NE")
+    forbid_rag(monkeypatch)
+    data = ask(client)
+    assert data["kind"] == "rules"
+    [pcv] = data["assessment"]["vaccines"]
+    assert pcv["vaccine"] == "pneumococcal" and pcv["permission"] == "CONFLICT"
+    assert data["parsed"]["age"] == 67
+
+
+def test_decision_uses_booklet_and_session_canton(client, monkeypatch) -> None:
+    fake_parse(monkeypatch, vaccines=["zoster"])
+    forbid_rag(monkeypatch)
+    req = load_b2().request.model_dump(mode="json")
+    data = ask(client, profile=req["profile"], records=req["records"], pharmacy_canton="NE")
+    [zoster] = data["assessment"]["vaccines"]
+    assert zoster["status"] == "SERIES_IN_PROGRESS" and zoster["due_date"] == "2026-12-15"
+    assert all("zoster" in q["vaccines"] for q in data["assessment"]["questions"])
+
+
+def test_conditions_and_answers_reach_the_engine(client, monkeypatch) -> None:
+    fake_parse(monkeypatch, vaccines=["influenza"], age=40, canton="ZH", conds=["pregnancy"])
+    forbid_rag(monkeypatch)
+    data = ask(client, facts={"immunodeficiency": True})
+    [flu] = data["assessment"]["vaccines"]
+    assert {"PREGNANCY", "IMMUNODEFICIENCY"} <= set(flu["doctor_reasons"])
+
+
+def test_no_vaccine_named_returns_all(client, monkeypatch) -> None:
+    fake_parse(monkeypatch, age=70, canton="ZH")
+    forbid_rag(monkeypatch)
+    assert len(ask(client)["assessment"]["vaccines"]) >= 7
+
+
+def test_reference_question_goes_to_rag(client, monkeypatch) -> None:
+    fake_parse(monkeypatch, intent="reference", vaccines=["zoster"])
+    data = ask(client)
+    assert data["assessment"] is None
+    assert data["kind"] == load_b2().ask.kind
+
+
+def test_coadministration_gets_rules_and_rag(client, monkeypatch) -> None:
+    fake_parse(
+        monkeypatch,
+        vaccines=["influenza", "zoster"],
+        age=55,
+        canton="ZH",
+        asks=["coadministration", "coverage"],
+    )
+    rag = AskResult(kind="rag", answer="RAG text", snapshot_id="s")
+    monkeypatch.setattr(seams, "answer_rag", lambda q, lang, chunks: rag)
+    data = ask(client)
+    assert data["kind"] == "rules" and data["answer"] == "RAG text"
+    assert [v["vaccine"] for v in data["assessment"]["vaccines"]] == ["influenza", "zoster"]
+
+
+def test_decision_without_age_asks_for_it(client, monkeypatch) -> None:
+    fake_parse(monkeypatch, vaccines=["zoster"], canton="ZH")
+    forbid_rag(monkeypatch)
+    data = ask(client)
+    assert data["assessment"] is None and data["kind"] == "unknown"
+    assert data["missing"] == ["age"]
+
+
+def test_decision_without_canton_asks_for_it(client, monkeypatch) -> None:
+    fake_parse(monkeypatch, vaccines=["zoster"], age=70)
+    forbid_rag(monkeypatch)
+    assert ask(client)["missing"] == ["canton"]
+
+
+def test_out_of_scope_is_refused(client, monkeypatch) -> None:
+    fake_parse(monkeypatch, intent="out_of_scope")
+    forbid_rag(monkeypatch)
+    data = ask(client)
+    assert data["kind"] == "unknown" and data["assessment"] is None
