@@ -11,20 +11,21 @@ from contracts.cantons import CantonPermission
 from engine.canton import citation, find_rule
 from engine.rulebook import RuleBook
 
+# French names carry their preposition: "Canton des Grisons", "du Tessin", "de Vaud".
 CANTONS = {
-    "AG": ("Aargau", "Argovie", "Aargau"), "AI": ("Appenzell Innerrhoden", "Appenzell Rhodes-Intérieures", "Appenzell Innerrhoden"),
-    "AR": ("Appenzell Ausserrhoden", "Appenzell Rhodes-Extérieures", "Appenzell Ausserrhoden"),
-    "BE": ("Bern", "Berne", "Bern"), "BL": ("Basel-Landschaft", "Bâle-Campagne", "Basel-Landschaft"),
-    "BS": ("Basel-Stadt", "Bâle-Ville", "Basel-Stadt"), "FR": ("Freiburg", "Fribourg", "Fribourg"),
-    "GE": ("Genf", "Genève", "Geneva"), "GL": ("Glarus", "Glaris", "Glarus"),
-    "GR": ("Graubünden", "Grisons", "Graubünden"), "JU": ("Jura", "Jura", "Jura"),
-    "LU": ("Luzern", "Lucerne", "Lucerne"), "NE": ("Neuenburg", "Neuchâtel", "Neuchâtel"),
-    "NW": ("Nidwalden", "Nidwald", "Nidwalden"), "OW": ("Obwalden", "Obwald", "Obwalden"),
-    "SG": ("St. Gallen", "Saint-Gall", "St. Gallen"), "SH": ("Schaffhausen", "Schaffhouse", "Schaffhausen"),
-    "SO": ("Solothurn", "Soleure", "Solothurn"), "SZ": ("Schwyz", "Schwytz", "Schwyz"),
-    "TG": ("Thurgau", "Thurgovie", "Thurgau"), "TI": ("Tessin", "Tessin", "Ticino"),
-    "UR": ("Uri", "Uri", "Uri"), "VD": ("Waadt", "Vaud", "Vaud"), "VS": ("Wallis", "Valais", "Valais"),
-    "ZG": ("Zug", "Zoug", "Zug"), "ZH": ("Zürich", "Zurich", "Zurich"),
+    "AG": ("Aargau", "d’Argovie", "Aargau"), "AI": ("Appenzell Innerrhoden", "d’Appenzell Rhodes-Intérieures", "Appenzell Innerrhoden"),
+    "AR": ("Appenzell Ausserrhoden", "d’Appenzell Rhodes-Extérieures", "Appenzell Ausserrhoden"),
+    "BE": ("Bern", "de Berne", "Bern"), "BL": ("Basel-Landschaft", "de Bâle-Campagne", "Basel-Landschaft"),
+    "BS": ("Basel-Stadt", "de Bâle-Ville", "Basel-Stadt"), "FR": ("Freiburg", "de Fribourg", "Fribourg"),
+    "GE": ("Genf", "de Genève", "Geneva"), "GL": ("Glarus", "de Glaris", "Glarus"),
+    "GR": ("Graubünden", "des Grisons", "Graubünden"), "JU": ("Jura", "du Jura", "Jura"),
+    "LU": ("Luzern", "de Lucerne", "Lucerne"), "NE": ("Neuenburg", "de Neuchâtel", "Neuchâtel"),
+    "NW": ("Nidwalden", "de Nidwald", "Nidwalden"), "OW": ("Obwalden", "d’Obwald", "Obwalden"),
+    "SG": ("St. Gallen", "de Saint-Gall", "St. Gallen"), "SH": ("Schaffhausen", "de Schaffhouse", "Schaffhausen"),
+    "SO": ("Solothurn", "de Soleure", "Solothurn"), "SZ": ("Schwyz", "de Schwytz", "Schwyz"),
+    "TG": ("Thurgau", "de Thurgovie", "Thurgau"), "TI": ("Tessin", "du Tessin", "Ticino"),
+    "UR": ("Uri", "d’Uri", "Uri"), "VD": ("Waadt", "de Vaud", "Vaud"), "VS": ("Wallis", "du Valais", "Valais"),
+    "ZG": ("Zug", "de Zoug", "Zug"), "ZH": ("Zürich", "de Zurich", "Zurich"),
 }  # fmt: skip
 VACCINES = {
     "influenza": ("Grippe", "la grippe", "flu"), "covid19": ("COVID-19", "le COVID-19", "COVID-19"),
@@ -39,17 +40,17 @@ VACCINES = {
 TEXT = {
     CantonPermission.ALLOWED: (
         "Kanton {canton}: Apotheken dürfen gegen {vaccine} impfen, ab {age} Jahren.",
-        "Canton de {canton} : les pharmacies peuvent vacciner contre {vaccine}, dès {age} ans.",
+        "Canton {canton} : les pharmacies peuvent vacciner contre {vaccine}, dès {age} ans.",
         "Canton of {canton}: pharmacies may vaccinate against {vaccine}, from age {age}.",
     ),
     CantonPermission.FOLLOW_UP_ONLY: (
         "Kanton {canton}: Apotheken dürfen gegen {vaccine} nur Folgedosen geben, ab {age} Jahren.",
-        "Canton de {canton} : les pharmacies peuvent seulement administrer les doses suivantes contre {vaccine}, dès {age} ans.",
+        "Canton {canton} : les pharmacies peuvent seulement administrer les doses suivantes contre {vaccine}, dès {age} ans.",
         "Canton of {canton}: pharmacies may give only follow-up doses against {vaccine}, from age {age}.",
     ),
     CantonPermission.NOT_LISTED: (
         "Kanton {canton}: {vaccine} steht nicht auf der kantonalen Liste – in der Apotheke nicht ohne ärztliche Verordnung.",
-        "Canton de {canton} : {vaccine} ne figure pas sur la liste cantonale – pas en pharmacie sans ordonnance médicale.",
+        "Canton {canton} : {vaccine} ne figure pas sur la liste cantonale – pas en pharmacie sans ordonnance médicale.",
         "Canton of {canton}: {vaccine} is not on the cantonal list – not in the pharmacy without a medical order.",
     ),
 }  # fmt: skip

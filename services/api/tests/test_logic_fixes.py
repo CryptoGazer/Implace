@@ -85,7 +85,7 @@ def test_women_and_unknowns_are_still_asked(client, monkeypatch, question) -> No
 
 
 # 8. "May a pharmacy in GE give RSV?" is answered from the cantonal table, without a birth date.
-@pytest.mark.parametrize("lang,word", [("de", "Genf"), ("fr", "Genève"), ("en", "Geneva")])
+@pytest.mark.parametrize("lang,word", [("de", "Genf"), ("fr", "de Genève"), ("en", "Geneva")])
 def test_a_canton_question_needs_no_birth_date(client, monkeypatch, lang, word) -> None:
     data = ask(
         client,
