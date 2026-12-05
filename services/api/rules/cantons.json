@@ -1,0 +1,3480 @@
+{
+  "rules": [
+    {
+      "canton": "AG",
+      "vaccine": "influenza",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Merkblatt Durchführung von Impfungen in Apotheken (Kantonsapotheker Dienst AG)",
+        "url": "https://www.ag.ch/media/kanton-aargau/dgs/dokumente/gesundheit/dienste-fuer-fachpersonen/berufsbewilligungen/apotheker/merkblatt-impfen-per-11-06-2026.pdf",
+        "date_raw": "11.06.2026"
+      }
+    },
+    {
+      "canton": "AG",
+      "vaccine": "covid19",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "Age per product information",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Merkblatt Durchführung von Impfungen in Apotheken (Kantonsapotheker Dienst AG)",
+        "url": "https://www.ag.ch/media/kanton-aargau/dgs/dokumente/gesundheit/dienste-fuer-fachpersonen/berufsbewilligungen/apotheker/merkblatt-impfen-per-11-06-2026.pdf",
+        "date_raw": "11.06.2026"
+      }
+    },
+    {
+      "canton": "AG",
+      "vaccine": "tbe",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Merkblatt Durchführung von Impfungen in Apotheken (Kantonsapotheker Dienst AG)",
+        "url": "https://www.ag.ch/media/kanton-aargau/dgs/dokumente/gesundheit/dienste-fuer-fachpersonen/berufsbewilligungen/apotheker/merkblatt-impfen-per-11-06-2026.pdf",
+        "date_raw": "11.06.2026"
+      }
+    },
+    {
+      "canton": "AG",
+      "vaccine": "zoster",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "Added 01.03.2026",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Merkblatt Durchführung von Impfungen in Apotheken (Kantonsapotheker Dienst AG)",
+        "url": "https://www.ag.ch/media/kanton-aargau/dgs/dokumente/gesundheit/dienste-fuer-fachpersonen/berufsbewilligungen/apotheker/merkblatt-impfen-per-11-06-2026.pdf",
+        "date_raw": "11.06.2026"
+      }
+    },
+    {
+      "canton": "AG",
+      "vaccine": "dtp",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "Listed as diphtheria, tetanus and pertussis",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Merkblatt Durchführung von Impfungen in Apotheken (Kantonsapotheker Dienst AG)",
+        "url": "https://www.ag.ch/media/kanton-aargau/dgs/dokumente/gesundheit/dienste-fuer-fachpersonen/berufsbewilligungen/apotheker/merkblatt-impfen-per-11-06-2026.pdf",
+        "date_raw": "11.06.2026"
+      }
+    },
+    {
+      "canton": "AG",
+      "vaccine": "pneumococcal",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "Not on the AG list",
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Merkblatt Durchführung von Impfungen in Apotheken (Kantonsapotheker Dienst AG)",
+        "url": "https://www.ag.ch/media/kanton-aargau/dgs/dokumente/gesundheit/dienste-fuer-fachpersonen/berufsbewilligungen/apotheker/merkblatt-impfen-per-11-06-2026.pdf",
+        "date_raw": "11.06.2026"
+      }
+    },
+    {
+      "canton": "AG",
+      "vaccine": "meningococcal",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "Not on the AG list",
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Merkblatt Durchführung von Impfungen in Apotheken (Kantonsapotheker Dienst AG)",
+        "url": "https://www.ag.ch/media/kanton-aargau/dgs/dokumente/gesundheit/dienste-fuer-fachpersonen/berufsbewilligungen/apotheker/merkblatt-impfen-per-11-06-2026.pdf",
+        "date_raw": "11.06.2026"
+      }
+    },
+    {
+      "canton": "AG",
+      "vaccine": "rsv",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "Not on the AG list",
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Merkblatt Durchführung von Impfungen in Apotheken (Kantonsapotheker Dienst AG)",
+        "url": "https://www.ag.ch/media/kanton-aargau/dgs/dokumente/gesundheit/dienste-fuer-fachpersonen/berufsbewilligungen/apotheker/merkblatt-impfen-per-11-06-2026.pdf",
+        "date_raw": "11.06.2026"
+      }
+    },
+    {
+      "canton": "AI",
+      "vaccine": "influenza",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "AI",
+      "vaccine": "covid19",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "AI",
+      "vaccine": "tbe",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "AI",
+      "vaccine": "zoster",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "AI",
+      "vaccine": "dtp",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "AI",
+      "vaccine": "pneumococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "AI",
+      "vaccine": "meningococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "AI",
+      "vaccine": "rsv",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "AR",
+      "vaccine": "influenza",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "All six are non-live vaccines, so covered by 'national plan, non-live'",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Merkblatt zur Anwendung verschreibungspflichtiger Arzneimittel in öffentlichen Apotheken (AR, 2026)",
+        "url": "https://ar.ch/fileadmin/user_upload/Departement_Gesundheit_Soziales/Amt_fuer_Gesundheit/04_AMD/04_Fachstelle_Heilmittelkontrolle/Heilmittelkontrolle/2026_Merkblatt_zur_Anwendung_verschreibungspflichtiger.pdf",
+        "date_raw": "06.2026 (v5.0)"
+      }
+    },
+    {
+      "canton": "AR",
+      "vaccine": "covid19",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "All six are non-live vaccines, so covered by 'national plan, non-live'",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Merkblatt zur Anwendung verschreibungspflichtiger Arzneimittel in öffentlichen Apotheken (AR, 2026)",
+        "url": "https://ar.ch/fileadmin/user_upload/Departement_Gesundheit_Soziales/Amt_fuer_Gesundheit/04_AMD/04_Fachstelle_Heilmittelkontrolle/Heilmittelkontrolle/2026_Merkblatt_zur_Anwendung_verschreibungspflichtiger.pdf",
+        "date_raw": "06.2026 (v5.0)"
+      }
+    },
+    {
+      "canton": "AR",
+      "vaccine": "tbe",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "All six are non-live vaccines, so covered by 'national plan, non-live'",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Merkblatt zur Anwendung verschreibungspflichtiger Arzneimittel in öffentlichen Apotheken (AR, 2026)",
+        "url": "https://ar.ch/fileadmin/user_upload/Departement_Gesundheit_Soziales/Amt_fuer_Gesundheit/04_AMD/04_Fachstelle_Heilmittelkontrolle/Heilmittelkontrolle/2026_Merkblatt_zur_Anwendung_verschreibungspflichtiger.pdf",
+        "date_raw": "06.2026 (v5.0)"
+      }
+    },
+    {
+      "canton": "AR",
+      "vaccine": "zoster",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "All six are non-live vaccines, so covered by 'national plan, non-live'",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Merkblatt zur Anwendung verschreibungspflichtiger Arzneimittel in öffentlichen Apotheken (AR, 2026)",
+        "url": "https://ar.ch/fileadmin/user_upload/Departement_Gesundheit_Soziales/Amt_fuer_Gesundheit/04_AMD/04_Fachstelle_Heilmittelkontrolle/Heilmittelkontrolle/2026_Merkblatt_zur_Anwendung_verschreibungspflichtiger.pdf",
+        "date_raw": "06.2026 (v5.0)"
+      }
+    },
+    {
+      "canton": "AR",
+      "vaccine": "dtp",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "All six are non-live vaccines, so covered by 'national plan, non-live'",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Merkblatt zur Anwendung verschreibungspflichtiger Arzneimittel in öffentlichen Apotheken (AR, 2026)",
+        "url": "https://ar.ch/fileadmin/user_upload/Departement_Gesundheit_Soziales/Amt_fuer_Gesundheit/04_AMD/04_Fachstelle_Heilmittelkontrolle/Heilmittelkontrolle/2026_Merkblatt_zur_Anwendung_verschreibungspflichtiger.pdf",
+        "date_raw": "06.2026 (v5.0)"
+      }
+    },
+    {
+      "canton": "AR",
+      "vaccine": "pneumococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "All six are non-live vaccines, so covered by 'national plan, non-live'",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Merkblatt zur Anwendung verschreibungspflichtiger Arzneimittel in öffentlichen Apotheken (AR, 2026)",
+        "url": "https://ar.ch/fileadmin/user_upload/Departement_Gesundheit_Soziales/Amt_fuer_Gesundheit/04_AMD/04_Fachstelle_Heilmittelkontrolle/Heilmittelkontrolle/2026_Merkblatt_zur_Anwendung_verschreibungspflichtiger.pdf",
+        "date_raw": "06.2026 (v5.0)"
+      }
+    },
+    {
+      "canton": "AR",
+      "vaccine": "meningococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "Covered by the general cantonal rule (vaccines per Swiss vaccination plan); confirmed by pharmaSuisse",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Merkblatt zur Anwendung verschreibungspflichtiger Arzneimittel in öffentlichen Apotheken (AR, 2026)",
+        "url": "https://ar.ch/fileadmin/user_upload/Departement_Gesundheit_Soziales/Amt_fuer_Gesundheit/04_AMD/04_Fachstelle_Heilmittelkontrolle/Heilmittelkontrolle/2026_Merkblatt_zur_Anwendung_verschreibungspflichtiger.pdf",
+        "date_raw": "06.2026 (v5.0)"
+      }
+    },
+    {
+      "canton": "AR",
+      "vaccine": "rsv",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "The cantonal text only refers to the Swiss vaccination plan and does not name this vaccine; the pharmaSuisse overview (11.11.2026) lists it as not allowed. Treated as not allowed: refer to a doctor",
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed (pharmaSuisse; cantonal text is general)",
+      "source": {
+        "title": "Merkblatt zur Anwendung verschreibungspflichtiger Arzneimittel in öffentlichen Apotheken (AR, 2026)",
+        "url": "https://ar.ch/fileadmin/user_upload/Departement_Gesundheit_Soziales/Amt_fuer_Gesundheit/04_AMD/04_Fachstelle_Heilmittelkontrolle/Heilmittelkontrolle/2026_Merkblatt_zur_Anwendung_verschreibungspflichtiger.pdf",
+        "date_raw": "06.2026 (v5.0)"
+      }
+    },
+    {
+      "canton": "BE",
+      "vaccine": "influenza",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Gesundheitsverordnung BE (BSG 811.111) Art. 19; summary by Apothekerverband des Kantons Bern",
+        "url": "https://apobern.ch/dienstleistungen/",
+        "date_raw": "01.01.2026"
+      }
+    },
+    {
+      "canton": "BE",
+      "vaccine": "covid19",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Gesundheitsverordnung BE (BSG 811.111) Art. 19; summary by Apothekerverband des Kantons Bern",
+        "url": "https://apobern.ch/dienstleistungen/",
+        "date_raw": "01.01.2026"
+      }
+    },
+    {
+      "canton": "BE",
+      "vaccine": "tbe",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Gesundheitsverordnung BE (BSG 811.111) Art. 19; summary by Apothekerverband des Kantons Bern",
+        "url": "https://apobern.ch/dienstleistungen/",
+        "date_raw": "01.01.2026"
+      }
+    },
+    {
+      "canton": "BE",
+      "vaccine": "zoster",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "Via 'further vaccinations per Swiss plan'",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Gesundheitsverordnung BE (BSG 811.111) Art. 19; summary by Apothekerverband des Kantons Bern",
+        "url": "https://apobern.ch/dienstleistungen/",
+        "date_raw": "01.01.2026"
+      }
+    },
+    {
+      "canton": "BE",
+      "vaccine": "dtp",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Gesundheitsverordnung BE (BSG 811.111) Art. 19; summary by Apothekerverband des Kantons Bern",
+        "url": "https://apobern.ch/dienstleistungen/",
+        "date_raw": "01.01.2026"
+      }
+    },
+    {
+      "canton": "BE",
+      "vaccine": "pneumococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "Via 'further vaccinations per Swiss plan'",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Gesundheitsverordnung BE (BSG 811.111) Art. 19; summary by Apothekerverband des Kantons Bern",
+        "url": "https://apobern.ch/dienstleistungen/",
+        "date_raw": "01.01.2026"
+      }
+    },
+    {
+      "canton": "BE",
+      "vaccine": "meningococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "Covered by the general cantonal rule (vaccines per Swiss vaccination plan); confirmed by pharmaSuisse",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Gesundheitsverordnung BE (BSG 811.111) Art. 19; summary by Apothekerverband des Kantons Bern",
+        "url": "https://apobern.ch/dienstleistungen/",
+        "date_raw": "01.01.2026"
+      }
+    },
+    {
+      "canton": "BE",
+      "vaccine": "rsv",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "Covered by the general cantonal rule (vaccines per Swiss vaccination plan); confirmed by pharmaSuisse",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Gesundheitsverordnung BE (BSG 811.111) Art. 19; summary by Apothekerverband des Kantons Bern",
+        "url": "https://apobern.ch/dienstleistungen/",
+        "date_raw": "01.01.2026"
+      }
+    },
+    {
+      "canton": "BL",
+      "vaccine": "influenza",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Merkblatt Impfen in Apotheken BL (Amt für Gesundheit, Stand Mai 2026)",
+        "url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/volkswirtschafts-und-gesundheitsdirektion/amt-fur-gesundheit/heilmittel/merkblaetter-und-leitlinien-1/merkblaetter-und-leitlinien/merkblatt-impfen.pdf/@@download/file/Merkblatt%20Impfen.pdf",
+        "date_raw": "05.2026"
+      }
+    },
+    {
+      "canton": "BL",
+      "vaccine": "covid19",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Merkblatt Impfen in Apotheken BL (Amt für Gesundheit, Stand Mai 2026)",
+        "url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/volkswirtschafts-und-gesundheitsdirektion/amt-fur-gesundheit/heilmittel/merkblaetter-und-leitlinien-1/merkblaetter-und-leitlinien/merkblatt-impfen.pdf/@@download/file/Merkblatt%20Impfen.pdf",
+        "date_raw": "05.2026"
+      }
+    },
+    {
+      "canton": "BL",
+      "vaccine": "tbe",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Merkblatt Impfen in Apotheken BL (Amt für Gesundheit, Stand Mai 2026)",
+        "url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/volkswirtschafts-und-gesundheitsdirektion/amt-fur-gesundheit/heilmittel/merkblaetter-und-leitlinien-1/merkblaetter-und-leitlinien/merkblatt-impfen.pdf/@@download/file/Merkblatt%20Impfen.pdf",
+        "date_raw": "05.2026"
+      }
+    },
+    {
+      "canton": "BL",
+      "vaccine": "zoster",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Merkblatt Impfen in Apotheken BL (Amt für Gesundheit, Stand Mai 2026)",
+        "url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/volkswirtschafts-und-gesundheitsdirektion/amt-fur-gesundheit/heilmittel/merkblaetter-und-leitlinien-1/merkblaetter-und-leitlinien/merkblatt-impfen.pdf/@@download/file/Merkblatt%20Impfen.pdf",
+        "date_raw": "05.2026"
+      }
+    },
+    {
+      "canton": "BL",
+      "vaccine": "dtp",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Merkblatt Impfen in Apotheken BL (Amt für Gesundheit, Stand Mai 2026)",
+        "url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/volkswirtschafts-und-gesundheitsdirektion/amt-fur-gesundheit/heilmittel/merkblaetter-und-leitlinien-1/merkblaetter-und-leitlinien/merkblatt-impfen.pdf/@@download/file/Merkblatt%20Impfen.pdf",
+        "date_raw": "05.2026"
+      }
+    },
+    {
+      "canton": "BL",
+      "vaccine": "pneumococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Merkblatt Impfen in Apotheken BL (Amt für Gesundheit, Stand Mai 2026)",
+        "url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/volkswirtschafts-und-gesundheitsdirektion/amt-fur-gesundheit/heilmittel/merkblaetter-und-leitlinien-1/merkblaetter-und-leitlinien/merkblatt-impfen.pdf/@@download/file/Merkblatt%20Impfen.pdf",
+        "date_raw": "05.2026"
+      }
+    },
+    {
+      "canton": "BL",
+      "vaccine": "meningococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "Covered by the general cantonal rule (vaccines per Swiss vaccination plan); confirmed by pharmaSuisse",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Merkblatt Impfen in Apotheken BL (Amt für Gesundheit, Stand Mai 2026)",
+        "url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/volkswirtschafts-und-gesundheitsdirektion/amt-fur-gesundheit/heilmittel/merkblaetter-und-leitlinien-1/merkblaetter-und-leitlinien/merkblatt-impfen.pdf/@@download/file/Merkblatt%20Impfen.pdf",
+        "date_raw": "05.2026"
+      }
+    },
+    {
+      "canton": "BL",
+      "vaccine": "rsv",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "Covered by the general cantonal rule (vaccines per Swiss vaccination plan); confirmed by pharmaSuisse",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Merkblatt Impfen in Apotheken BL (Amt für Gesundheit, Stand Mai 2026)",
+        "url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/volkswirtschafts-und-gesundheitsdirektion/amt-fur-gesundheit/heilmittel/merkblaetter-und-leitlinien-1/merkblaetter-und-leitlinien/merkblatt-impfen.pdf/@@download/file/Merkblatt%20Impfen.pdf",
+        "date_raw": "05.2026"
+      }
+    },
+    {
+      "canton": "BS",
+      "vaccine": "influenza",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Regierungsratsbeschluss 21.04.2026, Heilmittelverordnung § 12a",
+        "url": "https://www.bs.ch/api/government-resolutions/document/236e4ea47ca7472db56c809a10f69538-332/3/Dokument",
+        "date_raw": "21.04.2026"
+      }
+    },
+    {
+      "canton": "BS",
+      "vaccine": "covid19",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Regierungsratsbeschluss 21.04.2026, Heilmittelverordnung § 12a",
+        "url": "https://www.bs.ch/api/government-resolutions/document/236e4ea47ca7472db56c809a10f69538-332/3/Dokument",
+        "date_raw": "21.04.2026"
+      }
+    },
+    {
+      "canton": "BS",
+      "vaccine": "tbe",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Regierungsratsbeschluss 21.04.2026, Heilmittelverordnung § 12a",
+        "url": "https://www.bs.ch/api/government-resolutions/document/236e4ea47ca7472db56c809a10f69538-332/3/Dokument",
+        "date_raw": "21.04.2026"
+      }
+    },
+    {
+      "canton": "BS",
+      "vaccine": "zoster",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Regierungsratsbeschluss 21.04.2026, Heilmittelverordnung § 12a",
+        "url": "https://www.bs.ch/api/government-resolutions/document/236e4ea47ca7472db56c809a10f69538-332/3/Dokument",
+        "date_raw": "21.04.2026"
+      }
+    },
+    {
+      "canton": "BS",
+      "vaccine": "dtp",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Regierungsratsbeschluss 21.04.2026, Heilmittelverordnung § 12a",
+        "url": "https://www.bs.ch/api/government-resolutions/document/236e4ea47ca7472db56c809a10f69538-332/3/Dokument",
+        "date_raw": "21.04.2026"
+      }
+    },
+    {
+      "canton": "BS",
+      "vaccine": "pneumococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Regierungsratsbeschluss 21.04.2026, Heilmittelverordnung § 12a",
+        "url": "https://www.bs.ch/api/government-resolutions/document/236e4ea47ca7472db56c809a10f69538-332/3/Dokument",
+        "date_raw": "21.04.2026"
+      }
+    },
+    {
+      "canton": "BS",
+      "vaccine": "meningococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "Covered by the general cantonal rule (vaccines per Swiss vaccination plan); confirmed by pharmaSuisse",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Regierungsratsbeschluss 21.04.2026, Heilmittelverordnung § 12a",
+        "url": "https://www.bs.ch/api/government-resolutions/document/236e4ea47ca7472db56c809a10f69538-332/3/Dokument",
+        "date_raw": "21.04.2026"
+      }
+    },
+    {
+      "canton": "BS",
+      "vaccine": "rsv",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "Covered by the general cantonal rule (vaccines per Swiss vaccination plan); confirmed by pharmaSuisse",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Regierungsratsbeschluss 21.04.2026, Heilmittelverordnung § 12a",
+        "url": "https://www.bs.ch/api/government-resolutions/document/236e4ea47ca7472db56c809a10f69538-332/3/Dokument",
+        "date_raw": "21.04.2026"
+      }
+    },
+    {
+      "canton": "FR",
+      "vaccine": "influenza",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Ordonnance DSAS concernant les vaccinations par les pharmaciens (RSF 821.45.112), version 01.01.2024",
+        "url": "https://fr.lexwork.naz.ch/fr/dta/821.45.112.pdf",
+        "date_raw": "01.01.2024"
+      }
+    },
+    {
+      "canton": "FR",
+      "vaccine": "covid19",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Ordonnance DSAS concernant les vaccinations par les pharmaciens (RSF 821.45.112), version 01.01.2024",
+        "url": "https://fr.lexwork.naz.ch/fr/dta/821.45.112.pdf",
+        "date_raw": "01.01.2024"
+      }
+    },
+    {
+      "canton": "FR",
+      "vaccine": "tbe",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Ordonnance DSAS concernant les vaccinations par les pharmaciens (RSF 821.45.112), version 01.01.2024",
+        "url": "https://fr.lexwork.naz.ch/fr/dta/821.45.112.pdf",
+        "date_raw": "01.01.2024"
+      }
+    },
+    {
+      "canton": "FR",
+      "vaccine": "zoster",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": null,
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Ordonnance DSAS concernant les vaccinations par les pharmaciens (RSF 821.45.112), version 01.01.2024",
+        "url": "https://fr.lexwork.naz.ch/fr/dta/821.45.112.pdf",
+        "date_raw": "01.01.2024"
+      }
+    },
+    {
+      "canton": "FR",
+      "vaccine": "dtp",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "Ordinance names tetanus vaccines; pharmaSuisse overview confirms dTpa allowed. Polio (IPV) not allowed in this canton: no dTpa-IPV combination",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Ordonnance DSAS concernant les vaccinations par les pharmaciens (RSF 821.45.112), version 01.01.2024",
+        "url": "https://fr.lexwork.naz.ch/fr/dta/821.45.112.pdf",
+        "date_raw": "01.01.2024"
+      }
+    },
+    {
+      "canton": "FR",
+      "vaccine": "pneumococcal",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": null,
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Ordonnance DSAS concernant les vaccinations par les pharmaciens (RSF 821.45.112), version 01.01.2024",
+        "url": "https://fr.lexwork.naz.ch/fr/dta/821.45.112.pdf",
+        "date_raw": "01.01.2024"
+      }
+    },
+    {
+      "canton": "FR",
+      "vaccine": "meningococcal",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "Not in the ordinance list",
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Ordonnance DSAS concernant les vaccinations par les pharmaciens (RSF 821.45.112), version 01.01.2024",
+        "url": "https://fr.lexwork.naz.ch/fr/dta/821.45.112.pdf",
+        "date_raw": "01.01.2024"
+      }
+    },
+    {
+      "canton": "FR",
+      "vaccine": "rsv",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "Not in the ordinance list",
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Ordonnance DSAS concernant les vaccinations par les pharmaciens (RSF 821.45.112), version 01.01.2024",
+        "url": "https://fr.lexwork.naz.ch/fr/dta/821.45.112.pdf",
+        "date_raw": "01.01.2024"
+      }
+    },
+    {
+      "canton": "GE",
+      "vaccine": "influenza",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "ge.ch – Vaccination en pharmacie",
+        "url": "https://www.ge.ch/protection-vaccination/vaccination-pharmacie",
+        "date_raw": "03.07.2026"
+      }
+    },
+    {
+      "canton": "GE",
+      "vaccine": "covid19",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "ge.ch – Vaccination en pharmacie",
+        "url": "https://www.ge.ch/protection-vaccination/vaccination-pharmacie",
+        "date_raw": "03.07.2026"
+      }
+    },
+    {
+      "canton": "GE",
+      "vaccine": "tbe",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "ge.ch – Vaccination en pharmacie",
+        "url": "https://www.ge.ch/protection-vaccination/vaccination-pharmacie",
+        "date_raw": "03.07.2026"
+      }
+    },
+    {
+      "canton": "GE",
+      "vaccine": "zoster",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "ge.ch – Vaccination en pharmacie",
+        "url": "https://www.ge.ch/protection-vaccination/vaccination-pharmacie",
+        "date_raw": "03.07.2026"
+      }
+    },
+    {
+      "canton": "GE",
+      "vaccine": "dtp",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "ge.ch – Vaccination en pharmacie",
+        "url": "https://www.ge.ch/protection-vaccination/vaccination-pharmacie",
+        "date_raw": "03.07.2026"
+      }
+    },
+    {
+      "canton": "GE",
+      "vaccine": "pneumococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "ge.ch – Vaccination en pharmacie",
+        "url": "https://www.ge.ch/protection-vaccination/vaccination-pharmacie",
+        "date_raw": "03.07.2026"
+      }
+    },
+    {
+      "canton": "GE",
+      "vaccine": "meningococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "Listed on ge.ch",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "ge.ch – Vaccination en pharmacie",
+        "url": "https://www.ge.ch/protection-vaccination/vaccination-pharmacie",
+        "date_raw": "03.07.2026"
+      }
+    },
+    {
+      "canton": "GE",
+      "vaccine": "rsv",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "Listed on ge.ch (VRS)",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "ge.ch – Vaccination en pharmacie",
+        "url": "https://www.ge.ch/protection-vaccination/vaccination-pharmacie",
+        "date_raw": "03.07.2026"
+      }
+    },
+    {
+      "canton": "GL",
+      "vaccine": "influenza",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "2020 rule",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (older cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Verordnung über Berufe und Einrichtungen der Gesundheitsversorgung, Art. 15b (amendment 21.01.2020)",
+        "url": "https://gesetze.gl.ch/frontend/change_document_file_dictionaries/381/download_pdf_file?locale=de",
+        "date_raw": "21.01.2020"
+      }
+    },
+    {
+      "canton": "GL",
+      "vaccine": "covid19",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "Verordnung über Berufe und Einrichtungen der Gesundheitsversorgung, Art. 15b (amendment 21.01.2020)",
+        "url": "https://gesetze.gl.ch/frontend/change_document_file_dictionaries/381/download_pdf_file?locale=de",
+        "date_raw": "21.01.2020"
+      }
+    },
+    {
+      "canton": "GL",
+      "vaccine": "tbe",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "2020 rule",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (older cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Verordnung über Berufe und Einrichtungen der Gesundheitsversorgung, Art. 15b (amendment 21.01.2020)",
+        "url": "https://gesetze.gl.ch/frontend/change_document_file_dictionaries/381/download_pdf_file?locale=de",
+        "date_raw": "21.01.2020"
+      }
+    },
+    {
+      "canton": "GL",
+      "vaccine": "zoster",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "Verordnung über Berufe und Einrichtungen der Gesundheitsversorgung, Art. 15b (amendment 21.01.2020)",
+        "url": "https://gesetze.gl.ch/frontend/change_document_file_dictionaries/381/download_pdf_file?locale=de",
+        "date_raw": "21.01.2020"
+      }
+    },
+    {
+      "canton": "GL",
+      "vaccine": "dtp",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "Verordnung über Berufe und Einrichtungen der Gesundheitsversorgung, Art. 15b (amendment 21.01.2020)",
+        "url": "https://gesetze.gl.ch/frontend/change_document_file_dictionaries/381/download_pdf_file?locale=de",
+        "date_raw": "21.01.2020"
+      }
+    },
+    {
+      "canton": "GL",
+      "vaccine": "pneumococcal",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "Verordnung über Berufe und Einrichtungen der Gesundheitsversorgung, Art. 15b (amendment 21.01.2020)",
+        "url": "https://gesetze.gl.ch/frontend/change_document_file_dictionaries/381/download_pdf_file?locale=de",
+        "date_raw": "21.01.2020"
+      }
+    },
+    {
+      "canton": "GL",
+      "vaccine": "meningococcal",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "Not in the 2020 list",
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed (older cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Verordnung über Berufe und Einrichtungen der Gesundheitsversorgung, Art. 15b (amendment 21.01.2020)",
+        "url": "https://gesetze.gl.ch/frontend/change_document_file_dictionaries/381/download_pdf_file?locale=de",
+        "date_raw": "21.01.2020"
+      }
+    },
+    {
+      "canton": "GL",
+      "vaccine": "rsv",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "Not in the 2020 list",
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed (older cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Verordnung über Berufe und Einrichtungen der Gesundheitsversorgung, Art. 15b (amendment 21.01.2020)",
+        "url": "https://gesetze.gl.ch/frontend/change_document_file_dictionaries/381/download_pdf_file?locale=de",
+        "date_raw": "21.01.2020"
+      }
+    },
+    {
+      "canton": "GR",
+      "vaccine": "influenza",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Verordnung zum Gesundheitsgesetz (VOzGesG, BR 500.010) Art. 9, Stand 01.01.2025",
+        "url": "https://www.lexfind.ch/tol/8558/de",
+        "date_raw": "01.01.2025"
+      }
+    },
+    {
+      "canton": "GR",
+      "vaccine": "covid19",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Verordnung zum Gesundheitsgesetz (VOzGesG, BR 500.010) Art. 9, Stand 01.01.2025",
+        "url": "https://www.lexfind.ch/tol/8558/de",
+        "date_raw": "01.01.2025"
+      }
+    },
+    {
+      "canton": "GR",
+      "vaccine": "tbe",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Verordnung zum Gesundheitsgesetz (VOzGesG, BR 500.010) Art. 9, Stand 01.01.2025",
+        "url": "https://www.lexfind.ch/tol/8558/de",
+        "date_raw": "01.01.2025"
+      }
+    },
+    {
+      "canton": "GR",
+      "vaccine": "zoster",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "Immunocompetent persons, non-live vaccine only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Verordnung zum Gesundheitsgesetz (VOzGesG, BR 500.010) Art. 9, Stand 01.01.2025",
+        "url": "https://www.lexfind.ch/tol/8558/de",
+        "date_raw": "01.01.2025"
+      }
+    },
+    {
+      "canton": "GR",
+      "vaccine": "dtp",
+      "permission": "follow_up_only",
+      "min_age": 16,
+      "prescription": "first_dose_doctor",
+      "note": "All follow-up vaccinations per Swiss plan",
+      "pharmasuisse_permission": "follow_up_only",
+      "status": "Confirmed",
+      "source": {
+        "title": "Verordnung zum Gesundheitsgesetz (VOzGesG, BR 500.010) Art. 9, Stand 01.01.2025",
+        "url": "https://www.lexfind.ch/tol/8558/de",
+        "date_raw": "01.01.2025"
+      }
+    },
+    {
+      "canton": "GR",
+      "vaccine": "pneumococcal",
+      "permission": "follow_up_only",
+      "min_age": 16,
+      "prescription": "first_dose_doctor",
+      "note": "Only follow-up doses; first dose by a doctor",
+      "pharmasuisse_permission": "follow_up_only",
+      "status": "Confirmed",
+      "source": {
+        "title": "Verordnung zum Gesundheitsgesetz (VOzGesG, BR 500.010) Art. 9, Stand 01.01.2025",
+        "url": "https://www.lexfind.ch/tol/8558/de",
+        "date_raw": "01.01.2025"
+      }
+    },
+    {
+      "canton": "GR",
+      "vaccine": "meningococcal",
+      "permission": "follow_up_only",
+      "min_age": 16,
+      "prescription": "first_dose_doctor",
+      "note": "Only via 'all follow-up vaccinations per Swiss plan'; first dose by a doctor",
+      "pharmasuisse_permission": "follow_up_only",
+      "status": "Confirmed",
+      "source": {
+        "title": "Verordnung zum Gesundheitsgesetz (VOzGesG, BR 500.010) Art. 9, Stand 01.01.2025",
+        "url": "https://www.lexfind.ch/tol/8558/de",
+        "date_raw": "01.01.2025"
+      }
+    },
+    {
+      "canton": "GR",
+      "vaccine": "rsv",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "Not named in Art. 9 (RSV is a single dose, so the follow-up rule does not apply)",
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Verordnung zum Gesundheitsgesetz (VOzGesG, BR 500.010) Art. 9, Stand 01.01.2025",
+        "url": "https://www.lexfind.ch/tol/8558/de",
+        "date_raw": "01.01.2025"
+      }
+    },
+    {
+      "canton": "JU",
+      "vaccine": "influenza",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "JU",
+      "vaccine": "covid19",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "JU",
+      "vaccine": "tbe",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "JU",
+      "vaccine": "zoster",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "JU",
+      "vaccine": "dtp",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "JU",
+      "vaccine": "pneumococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "JU",
+      "vaccine": "meningococcal",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "JU",
+      "vaccine": "rsv",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "LU",
+      "vaccine": "influenza",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Medizinalberufeverordnung (SRL 805) § 14 Abs. 1bis",
+        "url": "https://srl.lu.ch/app/de/texts_of_law/805",
+        "date_raw": "01.05.2025"
+      }
+    },
+    {
+      "canton": "LU",
+      "vaccine": "covid19",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Medizinalberufeverordnung (SRL 805) § 14 Abs. 1bis",
+        "url": "https://srl.lu.ch/app/de/texts_of_law/805",
+        "date_raw": "01.05.2025"
+      }
+    },
+    {
+      "canton": "LU",
+      "vaccine": "tbe",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Medizinalberufeverordnung (SRL 805) § 14 Abs. 1bis",
+        "url": "https://srl.lu.ch/app/de/texts_of_law/805",
+        "date_raw": "01.05.2025"
+      }
+    },
+    {
+      "canton": "LU",
+      "vaccine": "zoster",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Medizinalberufeverordnung (SRL 805) § 14 Abs. 1bis",
+        "url": "https://srl.lu.ch/app/de/texts_of_law/805",
+        "date_raw": "01.05.2025"
+      }
+    },
+    {
+      "canton": "LU",
+      "vaccine": "dtp",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Medizinalberufeverordnung (SRL 805) § 14 Abs. 1bis",
+        "url": "https://srl.lu.ch/app/de/texts_of_law/805",
+        "date_raw": "01.05.2025"
+      }
+    },
+    {
+      "canton": "LU",
+      "vaccine": "pneumococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Medizinalberufeverordnung (SRL 805) § 14 Abs. 1bis",
+        "url": "https://srl.lu.ch/app/de/texts_of_law/805",
+        "date_raw": "01.05.2025"
+      }
+    },
+    {
+      "canton": "LU",
+      "vaccine": "meningococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "Covered by the general cantonal rule (vaccines per Swiss vaccination plan); confirmed by pharmaSuisse",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Medizinalberufeverordnung (SRL 805) § 14 Abs. 1bis",
+        "url": "https://srl.lu.ch/app/de/texts_of_law/805",
+        "date_raw": "01.05.2025"
+      }
+    },
+    {
+      "canton": "LU",
+      "vaccine": "rsv",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "Covered by the general cantonal rule (vaccines per Swiss vaccination plan); confirmed by pharmaSuisse",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Medizinalberufeverordnung (SRL 805) § 14 Abs. 1bis",
+        "url": "https://srl.lu.ch/app/de/texts_of_law/805",
+        "date_raw": "01.05.2025"
+      }
+    },
+    {
+      "canton": "NE",
+      "vaccine": "influenza",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text prevails over pharmaSuisse)",
+      "source": {
+        "title": "Arrêté fixant la liste des vaccins pouvant être administrés par les pharmaciens (05.09.2023)",
+        "url": "https://www.ne.ch/sites/default/files/2025-10/ArreteCE_ListeVaccinsAutorises.pdf",
+        "date_raw": "05.09.2023"
+      }
+    },
+    {
+      "canton": "NE",
+      "vaccine": "covid19",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text prevails over pharmaSuisse)",
+      "source": {
+        "title": "Arrêté fixant la liste des vaccins pouvant être administrés par les pharmaciens (05.09.2023)",
+        "url": "https://www.ne.ch/sites/default/files/2025-10/ArreteCE_ListeVaccinsAutorises.pdf",
+        "date_raw": "05.09.2023"
+      }
+    },
+    {
+      "canton": "NE",
+      "vaccine": "tbe",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text prevails over pharmaSuisse)",
+      "source": {
+        "title": "Arrêté fixant la liste des vaccins pouvant être administrés par les pharmaciens (05.09.2023)",
+        "url": "https://www.ne.ch/sites/default/files/2025-10/ArreteCE_ListeVaccinsAutorises.pdf",
+        "date_raw": "05.09.2023"
+      }
+    },
+    {
+      "canton": "NE",
+      "vaccine": "zoster",
+      "permission": "allowed",
+      "min_age": 65,
+      "prescription": "none_if_general_conditions",
+      "note": "Only persons over 65 (arrêté 05.09.2023); pharmaSuisse overview shows no age limit, cantonal text prevails",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text prevails over pharmaSuisse)",
+      "source": {
+        "title": "Arrêté fixant la liste des vaccins pouvant être administrés par les pharmaciens (05.09.2023)",
+        "url": "https://www.ne.ch/sites/default/files/2025-10/ArreteCE_ListeVaccinsAutorises.pdf",
+        "date_raw": "05.09.2023"
+      }
+    },
+    {
+      "canton": "NE",
+      "vaccine": "dtp",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "DiTp listed",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text prevails over pharmaSuisse)",
+      "source": {
+        "title": "Arrêté fixant la liste des vaccins pouvant être administrés par les pharmaciens (05.09.2023)",
+        "url": "https://www.ne.ch/sites/default/files/2025-10/ArreteCE_ListeVaccinsAutorises.pdf",
+        "date_raw": "05.09.2023"
+      }
+    },
+    {
+      "canton": "NE",
+      "vaccine": "pneumococcal",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "Not on the cantonal list (arrêté 05.09.2023). The pharmaSuisse overview (11.11.2026) shows it as allowed; cantonal text prevails",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text prevails over pharmaSuisse)",
+      "source": {
+        "title": "Arrêté fixant la liste des vaccins pouvant être administrés par les pharmaciens (05.09.2023)",
+        "url": "https://www.ne.ch/sites/default/files/2025-10/ArreteCE_ListeVaccinsAutorises.pdf",
+        "date_raw": "05.09.2023"
+      }
+    },
+    {
+      "canton": "NE",
+      "vaccine": "meningococcal",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "Not on the cantonal list (arrêté 05.09.2023). The pharmaSuisse overview (11.11.2026) shows it as allowed; cantonal text prevails",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text prevails over pharmaSuisse)",
+      "source": {
+        "title": "Arrêté fixant la liste des vaccins pouvant être administrés par les pharmaciens (05.09.2023)",
+        "url": "https://www.ne.ch/sites/default/files/2025-10/ArreteCE_ListeVaccinsAutorises.pdf",
+        "date_raw": "05.09.2023"
+      }
+    },
+    {
+      "canton": "NE",
+      "vaccine": "rsv",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "Not on the cantonal list (arrêté 05.09.2023)",
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed (cantonal text prevails over pharmaSuisse)",
+      "source": {
+        "title": "Arrêté fixant la liste des vaccins pouvant être administrés par les pharmaciens (05.09.2023)",
+        "url": "https://www.ne.ch/sites/default/files/2025-10/ArreteCE_ListeVaccinsAutorises.pdf",
+        "date_raw": "05.09.2023"
+      }
+    },
+    {
+      "canton": "NW",
+      "vaccine": "influenza",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "NW",
+      "vaccine": "covid19",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "NW",
+      "vaccine": "tbe",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "NW",
+      "vaccine": "zoster",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "NW",
+      "vaccine": "dtp",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "NW",
+      "vaccine": "pneumococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "NW",
+      "vaccine": "meningococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "NW",
+      "vaccine": "rsv",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "OW",
+      "vaccine": "influenza",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "OW",
+      "vaccine": "covid19",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "OW",
+      "vaccine": "tbe",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "OW",
+      "vaccine": "zoster",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "OW",
+      "vaccine": "dtp",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "OW",
+      "vaccine": "pneumococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "OW",
+      "vaccine": "meningococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "OW",
+      "vaccine": "rsv",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "SG",
+      "vaccine": "influenza",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (older cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Heilmittelverordnung (sGS 314.3) Art. 18b (version 01.02.2021)",
+        "url": "https://lexaris.de/book/version/documentflat/head/256645",
+        "date_raw": "01.02.2021"
+      }
+    },
+    {
+      "canton": "SG",
+      "vaccine": "covid19",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (older cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Heilmittelverordnung (sGS 314.3) Art. 18b (version 01.02.2021)",
+        "url": "https://lexaris.de/book/version/documentflat/head/256645",
+        "date_raw": "01.02.2021"
+      }
+    },
+    {
+      "canton": "SG",
+      "vaccine": "tbe",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (older cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Heilmittelverordnung (sGS 314.3) Art. 18b (version 01.02.2021)",
+        "url": "https://lexaris.de/book/version/documentflat/head/256645",
+        "date_raw": "01.02.2021"
+      }
+    },
+    {
+      "canton": "SG",
+      "vaccine": "zoster",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "Not in 2021 list; From pharmaSuisse overview only",
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "Heilmittelverordnung (sGS 314.3) Art. 18b (version 01.02.2021)",
+        "url": "https://lexaris.de/book/version/documentflat/head/256645",
+        "date_raw": "01.02.2021"
+      }
+    },
+    {
+      "canton": "SG",
+      "vaccine": "dtp",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "dTpa-IPV listed",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (older cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Heilmittelverordnung (sGS 314.3) Art. 18b (version 01.02.2021)",
+        "url": "https://lexaris.de/book/version/documentflat/head/256645",
+        "date_raw": "01.02.2021"
+      }
+    },
+    {
+      "canton": "SG",
+      "vaccine": "pneumococcal",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "Not in 2021 list; From pharmaSuisse overview only",
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "Heilmittelverordnung (sGS 314.3) Art. 18b (version 01.02.2021)",
+        "url": "https://lexaris.de/book/version/documentflat/head/256645",
+        "date_raw": "01.02.2021"
+      }
+    },
+    {
+      "canton": "SG",
+      "vaccine": "meningococcal",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "Not in 2021 list",
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed (older cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Heilmittelverordnung (sGS 314.3) Art. 18b (version 01.02.2021)",
+        "url": "https://lexaris.de/book/version/documentflat/head/256645",
+        "date_raw": "01.02.2021"
+      }
+    },
+    {
+      "canton": "SG",
+      "vaccine": "rsv",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "Not in 2021 list",
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed (older cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Heilmittelverordnung (sGS 314.3) Art. 18b (version 01.02.2021)",
+        "url": "https://lexaris.de/book/version/documentflat/head/256645",
+        "date_raw": "01.02.2021"
+      }
+    },
+    {
+      "canton": "SH",
+      "vaccine": "influenza",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "SH",
+      "vaccine": "covid19",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "SH",
+      "vaccine": "tbe",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "SH",
+      "vaccine": "zoster",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "SH",
+      "vaccine": "dtp",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "SH",
+      "vaccine": "pneumococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "SH",
+      "vaccine": "meningococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "SH",
+      "vaccine": "rsv",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "SO",
+      "vaccine": "influenza",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Merkblatt Impfen und Blutentnahme durch Apotheker/-innen (v1.1)",
+        "url": "https://so.ch/fileadmin/internet/ddi/ddi-gesa/PDF/Aufsicht_und_Bewilligungen/Gesundheitsfachpersonen/Infoschreiben_Merkblaetter/2026-03-06_Merkblatt-Impfen_und_Blutentnahme_durch.pdf",
+        "date_raw": "06.03.2026"
+      }
+    },
+    {
+      "canton": "SO",
+      "vaccine": "covid19",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Merkblatt Impfen und Blutentnahme durch Apotheker/-innen (v1.1)",
+        "url": "https://so.ch/fileadmin/internet/ddi/ddi-gesa/PDF/Aufsicht_und_Bewilligungen/Gesundheitsfachpersonen/Infoschreiben_Merkblaetter/2026-03-06_Merkblatt-Impfen_und_Blutentnahme_durch.pdf",
+        "date_raw": "06.03.2026"
+      }
+    },
+    {
+      "canton": "SO",
+      "vaccine": "tbe",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Merkblatt Impfen und Blutentnahme durch Apotheker/-innen (v1.1)",
+        "url": "https://so.ch/fileadmin/internet/ddi/ddi-gesa/PDF/Aufsicht_und_Bewilligungen/Gesundheitsfachpersonen/Infoschreiben_Merkblaetter/2026-03-06_Merkblatt-Impfen_und_Blutentnahme_durch.pdf",
+        "date_raw": "06.03.2026"
+      }
+    },
+    {
+      "canton": "SO",
+      "vaccine": "zoster",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Merkblatt Impfen und Blutentnahme durch Apotheker/-innen (v1.1)",
+        "url": "https://so.ch/fileadmin/internet/ddi/ddi-gesa/PDF/Aufsicht_und_Bewilligungen/Gesundheitsfachpersonen/Infoschreiben_Merkblaetter/2026-03-06_Merkblatt-Impfen_und_Blutentnahme_durch.pdf",
+        "date_raw": "06.03.2026"
+      }
+    },
+    {
+      "canton": "SO",
+      "vaccine": "dtp",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Merkblatt Impfen und Blutentnahme durch Apotheker/-innen (v1.1)",
+        "url": "https://so.ch/fileadmin/internet/ddi/ddi-gesa/PDF/Aufsicht_und_Bewilligungen/Gesundheitsfachpersonen/Infoschreiben_Merkblaetter/2026-03-06_Merkblatt-Impfen_und_Blutentnahme_durch.pdf",
+        "date_raw": "06.03.2026"
+      }
+    },
+    {
+      "canton": "SO",
+      "vaccine": "pneumococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Merkblatt Impfen und Blutentnahme durch Apotheker/-innen (v1.1)",
+        "url": "https://so.ch/fileadmin/internet/ddi/ddi-gesa/PDF/Aufsicht_und_Bewilligungen/Gesundheitsfachpersonen/Infoschreiben_Merkblaetter/2026-03-06_Merkblatt-Impfen_und_Blutentnahme_durch.pdf",
+        "date_raw": "06.03.2026"
+      }
+    },
+    {
+      "canton": "SO",
+      "vaccine": "meningococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "Covered by the general cantonal rule (vaccines per Swiss vaccination plan); confirmed by pharmaSuisse",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Merkblatt Impfen und Blutentnahme durch Apotheker/-innen (v1.1)",
+        "url": "https://so.ch/fileadmin/internet/ddi/ddi-gesa/PDF/Aufsicht_und_Bewilligungen/Gesundheitsfachpersonen/Infoschreiben_Merkblaetter/2026-03-06_Merkblatt-Impfen_und_Blutentnahme_durch.pdf",
+        "date_raw": "06.03.2026"
+      }
+    },
+    {
+      "canton": "SO",
+      "vaccine": "rsv",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "Covered by the general cantonal rule (vaccines per Swiss vaccination plan); confirmed by pharmaSuisse",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Merkblatt Impfen und Blutentnahme durch Apotheker/-innen (v1.1)",
+        "url": "https://so.ch/fileadmin/internet/ddi/ddi-gesa/PDF/Aufsicht_und_Bewilligungen/Gesundheitsfachpersonen/Infoschreiben_Merkblaetter/2026-03-06_Merkblatt-Impfen_und_Blutentnahme_durch.pdf",
+        "date_raw": "06.03.2026"
+      }
+    },
+    {
+      "canton": "SZ",
+      "vaccine": "influenza",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Liste der bewilligten Impfungen (Verfügung 906/2025) + Merkblatt",
+        "url": "https://www.sz.ch/public/upload/assets/91058/Liste_der_bewilligten_Impfungen_zur_Verabreichung_in_Apotheken_im_Kanton_Schwyz.pdf?fp=2",
+        "date_raw": "01.01.2026"
+      }
+    },
+    {
+      "canton": "SZ",
+      "vaccine": "covid19",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Liste der bewilligten Impfungen (Verfügung 906/2025) + Merkblatt",
+        "url": "https://www.sz.ch/public/upload/assets/91058/Liste_der_bewilligten_Impfungen_zur_Verabreichung_in_Apotheken_im_Kanton_Schwyz.pdf?fp=2",
+        "date_raw": "01.01.2026"
+      }
+    },
+    {
+      "canton": "SZ",
+      "vaccine": "tbe",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Liste der bewilligten Impfungen (Verfügung 906/2025) + Merkblatt",
+        "url": "https://www.sz.ch/public/upload/assets/91058/Liste_der_bewilligten_Impfungen_zur_Verabreichung_in_Apotheken_im_Kanton_Schwyz.pdf?fp=2",
+        "date_raw": "01.01.2026"
+      }
+    },
+    {
+      "canton": "SZ",
+      "vaccine": "zoster",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Liste der bewilligten Impfungen (Verfügung 906/2025) + Merkblatt",
+        "url": "https://www.sz.ch/public/upload/assets/91058/Liste_der_bewilligten_Impfungen_zur_Verabreichung_in_Apotheken_im_Kanton_Schwyz.pdf?fp=2",
+        "date_raw": "01.01.2026"
+      }
+    },
+    {
+      "canton": "SZ",
+      "vaccine": "dtp",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Liste der bewilligten Impfungen (Verfügung 906/2025) + Merkblatt",
+        "url": "https://www.sz.ch/public/upload/assets/91058/Liste_der_bewilligten_Impfungen_zur_Verabreichung_in_Apotheken_im_Kanton_Schwyz.pdf?fp=2",
+        "date_raw": "01.01.2026"
+      }
+    },
+    {
+      "canton": "SZ",
+      "vaccine": "pneumococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Liste der bewilligten Impfungen (Verfügung 906/2025) + Merkblatt",
+        "url": "https://www.sz.ch/public/upload/assets/91058/Liste_der_bewilligten_Impfungen_zur_Verabreichung_in_Apotheken_im_Kanton_Schwyz.pdf?fp=2",
+        "date_raw": "01.01.2026"
+      }
+    },
+    {
+      "canton": "SZ",
+      "vaccine": "meningococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "On the SZ list",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Liste der bewilligten Impfungen (Verfügung 906/2025) + Merkblatt",
+        "url": "https://www.sz.ch/public/upload/assets/91058/Liste_der_bewilligten_Impfungen_zur_Verabreichung_in_Apotheken_im_Kanton_Schwyz.pdf?fp=2",
+        "date_raw": "01.01.2026"
+      }
+    },
+    {
+      "canton": "SZ",
+      "vaccine": "rsv",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "On the SZ list",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Liste der bewilligten Impfungen (Verfügung 906/2025) + Merkblatt",
+        "url": "https://www.sz.ch/public/upload/assets/91058/Liste_der_bewilligten_Impfungen_zur_Verabreichung_in_Apotheken_im_Kanton_Schwyz.pdf?fp=2",
+        "date_raw": "01.01.2026"
+      }
+    },
+    {
+      "canton": "TG",
+      "vaccine": "influenza",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Heilmittelverordnung TG § 11a (Stand 01.07.2024)",
+        "url": "https://www.rechtsbuch.tg.ch/api/de/versions/2795/pdf_file",
+        "date_raw": "01.07.2024"
+      }
+    },
+    {
+      "canton": "TG",
+      "vaccine": "covid19",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Heilmittelverordnung TG § 11a (Stand 01.07.2024)",
+        "url": "https://www.rechtsbuch.tg.ch/api/de/versions/2795/pdf_file",
+        "date_raw": "01.07.2024"
+      }
+    },
+    {
+      "canton": "TG",
+      "vaccine": "tbe",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Heilmittelverordnung TG § 11a (Stand 01.07.2024)",
+        "url": "https://www.rechtsbuch.tg.ch/api/de/versions/2795/pdf_file",
+        "date_raw": "01.07.2024"
+      }
+    },
+    {
+      "canton": "TG",
+      "vaccine": "zoster",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Heilmittelverordnung TG § 11a (Stand 01.07.2024)",
+        "url": "https://www.rechtsbuch.tg.ch/api/de/versions/2795/pdf_file",
+        "date_raw": "01.07.2024"
+      }
+    },
+    {
+      "canton": "TG",
+      "vaccine": "dtp",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Heilmittelverordnung TG § 11a (Stand 01.07.2024)",
+        "url": "https://www.rechtsbuch.tg.ch/api/de/versions/2795/pdf_file",
+        "date_raw": "01.07.2024"
+      }
+    },
+    {
+      "canton": "TG",
+      "vaccine": "pneumococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Heilmittelverordnung TG § 11a (Stand 01.07.2024)",
+        "url": "https://www.rechtsbuch.tg.ch/api/de/versions/2795/pdf_file",
+        "date_raw": "01.07.2024"
+      }
+    },
+    {
+      "canton": "TG",
+      "vaccine": "meningococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "Covered by the general cantonal rule (vaccines per Swiss vaccination plan); confirmed by pharmaSuisse",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Heilmittelverordnung TG § 11a (Stand 01.07.2024)",
+        "url": "https://www.rechtsbuch.tg.ch/api/de/versions/2795/pdf_file",
+        "date_raw": "01.07.2024"
+      }
+    },
+    {
+      "canton": "TG",
+      "vaccine": "rsv",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "The cantonal text only refers to the Swiss vaccination plan and does not name this vaccine; the pharmaSuisse overview (11.11.2026) lists it as not allowed. Treated as not allowed: refer to a doctor",
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed (pharmaSuisse; cantonal text is general)",
+      "source": {
+        "title": "Heilmittelverordnung TG § 11a (Stand 01.07.2024)",
+        "url": "https://www.rechtsbuch.tg.ch/api/de/versions/2795/pdf_file",
+        "date_raw": "01.07.2024"
+      }
+    },
+    {
+      "canton": "TI",
+      "vaccine": "influenza",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (older cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Rendiconto Ufficio del farmacista cantonale 2024; Info med 2024",
+        "url": "https://www4.ti.ch/fileadmin/DSS/DSP/UFC/PDF/Rendiconto_OFCT_2024.pdf",
+        "date_raw": "2024"
+      }
+    },
+    {
+      "canton": "TI",
+      "vaccine": "covid19",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (older cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Rendiconto Ufficio del farmacista cantonale 2024; Info med 2024",
+        "url": "https://www4.ti.ch/fileadmin/DSS/DSP/UFC/PDF/Rendiconto_OFCT_2024.pdf",
+        "date_raw": "2024"
+      }
+    },
+    {
+      "canton": "TI",
+      "vaccine": "tbe",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "Extended 2024",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (older cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Rendiconto Ufficio del farmacista cantonale 2024; Info med 2024",
+        "url": "https://www4.ti.ch/fileadmin/DSS/DSP/UFC/PDF/Rendiconto_OFCT_2024.pdf",
+        "date_raw": "2024"
+      }
+    },
+    {
+      "canton": "TI",
+      "vaccine": "zoster",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "Rendiconto Ufficio del farmacista cantonale 2024; Info med 2024",
+        "url": "https://www4.ti.ch/fileadmin/DSS/DSP/UFC/PDF/Rendiconto_OFCT_2024.pdf",
+        "date_raw": "2024"
+      }
+    },
+    {
+      "canton": "TI",
+      "vaccine": "dtp",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "dTpa, extended 2024",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (older cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Rendiconto Ufficio del farmacista cantonale 2024; Info med 2024",
+        "url": "https://www4.ti.ch/fileadmin/DSS/DSP/UFC/PDF/Rendiconto_OFCT_2024.pdf",
+        "date_raw": "2024"
+      }
+    },
+    {
+      "canton": "TI",
+      "vaccine": "pneumococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "Rendiconto Ufficio del farmacista cantonale 2024; Info med 2024",
+        "url": "https://www4.ti.ch/fileadmin/DSS/DSP/UFC/PDF/Rendiconto_OFCT_2024.pdf",
+        "date_raw": "2024"
+      }
+    },
+    {
+      "canton": "TI",
+      "vaccine": "meningococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "Rendiconto Ufficio del farmacista cantonale 2024; Info med 2024",
+        "url": "https://www4.ti.ch/fileadmin/DSS/DSP/UFC/PDF/Rendiconto_OFCT_2024.pdf",
+        "date_raw": "2024"
+      }
+    },
+    {
+      "canton": "TI",
+      "vaccine": "rsv",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "Rendiconto Ufficio del farmacista cantonale 2024; Info med 2024",
+        "url": "https://www4.ti.ch/fileadmin/DSS/DSP/UFC/PDF/Rendiconto_OFCT_2024.pdf",
+        "date_raw": "2024"
+      }
+    },
+    {
+      "canton": "UR",
+      "vaccine": "influenza",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Reglement über die Berufe und Organisationen im Gesundheitswesen (30.2117) Art. 4, Stand 01.09.2023",
+        "url": "https://www.lexfind.ch/tol/18235/de",
+        "date_raw": "01.09.2023"
+      }
+    },
+    {
+      "canton": "UR",
+      "vaccine": "covid19",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Reglement über die Berufe und Organisationen im Gesundheitswesen (30.2117) Art. 4, Stand 01.09.2023",
+        "url": "https://www.lexfind.ch/tol/18235/de",
+        "date_raw": "01.09.2023"
+      }
+    },
+    {
+      "canton": "UR",
+      "vaccine": "tbe",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Reglement über die Berufe und Organisationen im Gesundheitswesen (30.2117) Art. 4, Stand 01.09.2023",
+        "url": "https://www.lexfind.ch/tol/18235/de",
+        "date_raw": "01.09.2023"
+      }
+    },
+    {
+      "canton": "UR",
+      "vaccine": "zoster",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Reglement über die Berufe und Organisationen im Gesundheitswesen (30.2117) Art. 4, Stand 01.09.2023",
+        "url": "https://www.lexfind.ch/tol/18235/de",
+        "date_raw": "01.09.2023"
+      }
+    },
+    {
+      "canton": "UR",
+      "vaccine": "dtp",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Reglement über die Berufe und Organisationen im Gesundheitswesen (30.2117) Art. 4, Stand 01.09.2023",
+        "url": "https://www.lexfind.ch/tol/18235/de",
+        "date_raw": "01.09.2023"
+      }
+    },
+    {
+      "canton": "UR",
+      "vaccine": "pneumococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Reglement über die Berufe und Organisationen im Gesundheitswesen (30.2117) Art. 4, Stand 01.09.2023",
+        "url": "https://www.lexfind.ch/tol/18235/de",
+        "date_raw": "01.09.2023"
+      }
+    },
+    {
+      "canton": "UR",
+      "vaccine": "meningococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "Covered by the general cantonal rule (vaccines per Swiss vaccination plan); confirmed by pharmaSuisse",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "Reglement über die Berufe und Organisationen im Gesundheitswesen (30.2117) Art. 4, Stand 01.09.2023",
+        "url": "https://www.lexfind.ch/tol/18235/de",
+        "date_raw": "01.09.2023"
+      }
+    },
+    {
+      "canton": "UR",
+      "vaccine": "rsv",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "The cantonal text only refers to the Swiss vaccination plan and does not name this vaccine; the pharmaSuisse overview (11.11.2026) lists it as not allowed. Treated as not allowed: refer to a doctor",
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed (pharmaSuisse; cantonal text is general)",
+      "source": {
+        "title": "Reglement über die Berufe und Organisationen im Gesundheitswesen (30.2117) Art. 4, Stand 01.09.2023",
+        "url": "https://www.lexfind.ch/tol/18235/de",
+        "date_raw": "01.09.2023"
+      }
+    },
+    {
+      "canton": "VD",
+      "vaccine": "influenza",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "VD",
+      "vaccine": "covid19",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "VD",
+      "vaccine": "tbe",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "VD",
+      "vaccine": "zoster",
+      "permission": "follow_up_only",
+      "min_age": 16,
+      "prescription": "first_dose_doctor",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "follow_up_only",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "VD",
+      "vaccine": "dtp",
+      "permission": "follow_up_only",
+      "min_age": 16,
+      "prescription": "first_dose_doctor",
+      "note": "From pharmaSuisse overview only. Polio (IPV) not allowed in this canton: no dTpa-IPV combination",
+      "pharmasuisse_permission": "follow_up_only",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "VD",
+      "vaccine": "pneumococcal",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "VD",
+      "vaccine": "meningococcal",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "VD",
+      "vaccine": "rsv",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "From pharmaSuisse overview only",
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed (pharmaSuisse only)",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      }
+    },
+    {
+      "canton": "VS",
+      "vaccine": "influenza",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "vs.ch – Pharmaciens (Service de la santé publique)",
+        "url": "https://www.vs.ch/fr/web/ssp/pharmaciens",
+        "date_raw": "Undated page (checked 02.12.2026)"
+      }
+    },
+    {
+      "canton": "VS",
+      "vaccine": "covid19",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "vs.ch – Pharmaciens (Service de la santé publique)",
+        "url": "https://www.vs.ch/fr/web/ssp/pharmaciens",
+        "date_raw": "Undated page (checked 02.12.2026)"
+      }
+    },
+    {
+      "canton": "VS",
+      "vaccine": "tbe",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "vs.ch – Pharmaciens (Service de la santé publique)",
+        "url": "https://www.vs.ch/fr/web/ssp/pharmaciens",
+        "date_raw": "Undated page (checked 02.12.2026)"
+      }
+    },
+    {
+      "canton": "VS",
+      "vaccine": "zoster",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "vs.ch – Pharmaciens (Service de la santé publique)",
+        "url": "https://www.vs.ch/fr/web/ssp/pharmaciens",
+        "date_raw": "Undated page (checked 02.12.2026)"
+      }
+    },
+    {
+      "canton": "VS",
+      "vaccine": "dtp",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "vs.ch – Pharmaciens (Service de la santé publique)",
+        "url": "https://www.vs.ch/fr/web/ssp/pharmaciens",
+        "date_raw": "Undated page (checked 02.12.2026)"
+      }
+    },
+    {
+      "canton": "VS",
+      "vaccine": "pneumococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "vs.ch – Pharmaciens (Service de la santé publique)",
+        "url": "https://www.vs.ch/fr/web/ssp/pharmaciens",
+        "date_raw": "Undated page (checked 02.12.2026)"
+      }
+    },
+    {
+      "canton": "VS",
+      "vaccine": "meningococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "Covered by the general cantonal rule (vaccines per Swiss vaccination plan); confirmed by pharmaSuisse",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "vs.ch – Pharmaciens (Service de la santé publique)",
+        "url": "https://www.vs.ch/fr/web/ssp/pharmaciens",
+        "date_raw": "Undated page (checked 02.12.2026)"
+      }
+    },
+    {
+      "canton": "VS",
+      "vaccine": "rsv",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "Covered by the general cantonal rule (vaccines per Swiss vaccination plan); confirmed by pharmaSuisse",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "vs.ch – Pharmaciens (Service de la santé publique)",
+        "url": "https://www.vs.ch/fr/web/ssp/pharmaciens",
+        "date_raw": "Undated page (checked 02.12.2026)"
+      }
+    },
+    {
+      "canton": "ZG",
+      "vaccine": "influenza",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Gesundheitsdirektion Zug – Liste der zulässigen Impfungen; Merkblatt Impfen in Apotheken",
+        "url": "https://kr-geschaefte.zug.ch/dokumente/12409/3539-2-17634_Beilage_1_Beschluss-GD.pdf",
+        "date_raw": "21.12.2023 (in force 01.01.2024)"
+      }
+    },
+    {
+      "canton": "ZG",
+      "vaccine": "covid19",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Gesundheitsdirektion Zug – Liste der zulässigen Impfungen; Merkblatt Impfen in Apotheken",
+        "url": "https://kr-geschaefte.zug.ch/dokumente/12409/3539-2-17634_Beilage_1_Beschluss-GD.pdf",
+        "date_raw": "21.12.2023 (in force 01.01.2024)"
+      }
+    },
+    {
+      "canton": "ZG",
+      "vaccine": "tbe",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Gesundheitsdirektion Zug – Liste der zulässigen Impfungen; Merkblatt Impfen in Apotheken",
+        "url": "https://kr-geschaefte.zug.ch/dokumente/12409/3539-2-17634_Beilage_1_Beschluss-GD.pdf",
+        "date_raw": "21.12.2023 (in force 01.01.2024)"
+      }
+    },
+    {
+      "canton": "ZG",
+      "vaccine": "zoster",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Gesundheitsdirektion Zug – Liste der zulässigen Impfungen; Merkblatt Impfen in Apotheken",
+        "url": "https://kr-geschaefte.zug.ch/dokumente/12409/3539-2-17634_Beilage_1_Beschluss-GD.pdf",
+        "date_raw": "21.12.2023 (in force 01.01.2024)"
+      }
+    },
+    {
+      "canton": "ZG",
+      "vaccine": "dtp",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Gesundheitsdirektion Zug – Liste der zulässigen Impfungen; Merkblatt Impfen in Apotheken",
+        "url": "https://kr-geschaefte.zug.ch/dokumente/12409/3539-2-17634_Beilage_1_Beschluss-GD.pdf",
+        "date_raw": "21.12.2023 (in force 01.01.2024)"
+      }
+    },
+    {
+      "canton": "ZG",
+      "vaccine": "pneumococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Gesundheitsdirektion Zug – Liste der zulässigen Impfungen; Merkblatt Impfen in Apotheken",
+        "url": "https://kr-geschaefte.zug.ch/dokumente/12409/3539-2-17634_Beilage_1_Beschluss-GD.pdf",
+        "date_raw": "21.12.2023 (in force 01.01.2024)"
+      }
+    },
+    {
+      "canton": "ZG",
+      "vaccine": "meningococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "On the ZG list (21.12.2023)",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Gesundheitsdirektion Zug – Liste der zulässigen Impfungen; Merkblatt Impfen in Apotheken",
+        "url": "https://kr-geschaefte.zug.ch/dokumente/12409/3539-2-17634_Beilage_1_Beschluss-GD.pdf",
+        "date_raw": "21.12.2023 (in force 01.01.2024)"
+      }
+    },
+    {
+      "canton": "ZG",
+      "vaccine": "rsv",
+      "permission": "not_listed",
+      "min_age": null,
+      "prescription": "doctor_only",
+      "note": "Not on the ZG list (21.12.2023)",
+      "pharmasuisse_permission": "not_listed",
+      "status": "Confirmed",
+      "source": {
+        "title": "Gesundheitsdirektion Zug – Liste der zulässigen Impfungen; Merkblatt Impfen in Apotheken",
+        "url": "https://kr-geschaefte.zug.ch/dokumente/12409/3539-2-17634_Beilage_1_Beschluss-GD.pdf",
+        "date_raw": "21.12.2023 (in force 01.01.2024)"
+      }
+    },
+    {
+      "canton": "ZH",
+      "vaccine": "influenza",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3)",
+        "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html",
+        "date_raw": "22.09.2026"
+      }
+    },
+    {
+      "canton": "ZH",
+      "vaccine": "covid19",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3)",
+        "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html",
+        "date_raw": "22.09.2026"
+      }
+    },
+    {
+      "canton": "ZH",
+      "vaccine": "tbe",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3)",
+        "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html",
+        "date_raw": "22.09.2026"
+      }
+    },
+    {
+      "canton": "ZH",
+      "vaccine": "zoster",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3)",
+        "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html",
+        "date_raw": "22.09.2026"
+      }
+    },
+    {
+      "canton": "ZH",
+      "vaccine": "dtp",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3)",
+        "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html",
+        "date_raw": "22.09.2026"
+      }
+    },
+    {
+      "canton": "ZH",
+      "vaccine": "pneumococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": null,
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed",
+      "source": {
+        "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3)",
+        "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html",
+        "date_raw": "22.09.2026"
+      }
+    },
+    {
+      "canton": "ZH",
+      "vaccine": "meningococcal",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "Covered by the general cantonal rule (vaccines per Swiss vaccination plan); confirmed by pharmaSuisse",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3)",
+        "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html",
+        "date_raw": "22.09.2026"
+      }
+    },
+    {
+      "canton": "ZH",
+      "vaccine": "rsv",
+      "permission": "allowed",
+      "min_age": 16,
+      "prescription": "none_if_general_conditions",
+      "note": "Covered by the general cantonal rule (vaccines per Swiss vaccination plan); confirmed by pharmaSuisse",
+      "pharmasuisse_permission": "allowed",
+      "status": "Confirmed (cantonal text + pharmaSuisse)",
+      "source": {
+        "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3)",
+        "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html",
+        "date_raw": "22.09.2026"
+      }
+    }
+  ],
+  "conditions": [
+    {
+      "canton": "AG",
+      "name": "Aargau",
+      "general_conditions": "Healthy persons who have completed their 16th year; no pregnant women; COVID-19 age per product information.",
+      "source": {
+        "title": "Merkblatt Durchführung von Impfungen in Apotheken (Kantonsapotheker Dienst AG)",
+        "url": "https://www.ag.ch/media/kanton-aargau/dgs/dokumente/gesundheit/dienste-fuer-fachpersonen/berufsbewilligungen/apotheker/merkblatt-impfen-per-11-06-2026.pdf",
+        "date_raw": "11.06.2026"
+      },
+      "second_check": "Cross-checked with Merkblatt of 01.03.2026 (list extended 01.03.2026); matches pharmaSuisse overview 11.11.2026",
+      "status": "Confirmed"
+    },
+    {
+      "canton": "AI",
+      "name": "Appenzell Innerrhoden",
+      "general_conditions": "Persons from 16 (pharmaSuisse). Cantonal general conditions not checked: assume healthy, non-pregnant persons.",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      },
+      "second_check": "Only pharmaSuisse overview; no cantonal text found",
+      "status": "Confirmed (pharmaSuisse only)"
+    },
+    {
+      "canton": "AR",
+      "name": "Appenzell Ausserrhoden",
+      "general_conditions": "Persons from 16; national vaccination plan, non-live vaccines only. Excluded: contraindication, pregnancy (unless prescribed), immunodeficiency, autoimmune disease.",
+      "source": {
+        "title": "Merkblatt zur Anwendung verschreibungspflichtiger Arzneimittel in öffentlichen Apotheken (AR, 2026)",
+        "url": "https://ar.ch/fileadmin/user_upload/Departement_Gesundheit_Soziales/Amt_fuer_Gesundheit/04_AMD/04_Fachstelle_Heilmittelkontrolle/Heilmittelkontrolle/2026_Merkblatt_zur_Anwendung_verschreibungspflichtiger.pdf",
+        "date_raw": "06.2026 (v5.0)"
+      },
+      "second_check": "Exclusions also in Merkblatt Impfen in der Apotheke (Oct 2023, v2.0); matches pharmaSuisse overview 11.11.2026",
+      "status": "Confirmed"
+    },
+    {
+      "canton": "BE",
+      "name": "Bern",
+      "general_conditions": "Healthy persons from 16 (GesV Art. 19). Since 01.01.2026: influenza, TBE, hepatitis A/B, diphtheria, tetanus, pertussis, polio, COVID-19 and further vaccinations per the Swiss vaccination plan.",
+      "source": {
+        "title": "Gesundheitsverordnung BE (BSG 811.111) Art. 19; summary by Apothekerverband des Kantons Bern",
+        "url": "https://apobern.ch/dienstleistungen/",
+        "date_raw": "01.01.2026"
+      },
+      "second_check": "GesV Art. 19 text (belex) confirms 'healthy persons from 16'; vaccine list taken from pharmacists' association (secondary); matches pharmaSuisse overview 11.11.2026",
+      "status": "Confirmed (cantonal text + pharmaSuisse)"
+    },
+    {
+      "canton": "BL",
+      "name": "Basel-Landschaft",
+      "general_conditions": "Vaccines per Swiss vaccination plan, without prescription, persons from 16; no vaccination of pregnant persons.",
+      "source": {
+        "title": "Merkblatt Impfen in Apotheken BL (Amt für Gesundheit, Stand Mai 2026)",
+        "url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/volkswirtschafts-und-gesundheitsdirektion/amt-fur-gesundheit/heilmittel/merkblaetter-und-leitlinien-1/merkblaetter-und-leitlinien/merkblatt-impfen.pdf/@@download/file/Merkblatt%20Impfen.pdf",
+        "date_raw": "05.2026"
+      },
+      "second_check": "Consistent with BS government decision (BS aligned with BL since 2019 practice); matches pharmaSuisse overview 11.11.2026",
+      "status": "Confirmed"
+    },
+    {
+      "canton": "BS",
+      "name": "Basel-Stadt",
+      "general_conditions": "All vaccinations recommended in the Swiss vaccination plan, persons who have completed their 16th year, without prescription.",
+      "source": {
+        "title": "Regierungsratsbeschluss 21.04.2026, Heilmittelverordnung § 12a",
+        "url": "https://www.bs.ch/api/government-resolutions/document/236e4ea47ca7472db56c809a10f69538-332/3/Dokument",
+        "date_raw": "21.04.2026"
+      },
+      "second_check": "Single official source (decision text); in force 5 days after publication; matches pharmaSuisse overview 11.11.2026",
+      "status": "Confirmed (cantonal text + pharmaSuisse)"
+    },
+    {
+      "canton": "FR",
+      "name": "Fribourg",
+      "general_conditions": "Persons of at least 16 without particular risk.",
+      "source": {
+        "title": "Ordonnance DSAS concernant les vaccinations par les pharmaciens (RSF 821.45.112), version 01.01.2024",
+        "url": "https://fr.lexwork.naz.ch/fr/dta/821.45.112.pdf",
+        "date_raw": "01.01.2024"
+      },
+      "second_check": "Cross-checked with fr.ch page (last modified 23.05.2025); matches pharmaSuisse overview 11.11.2026",
+      "status": "Confirmed"
+    },
+    {
+      "canton": "GE",
+      "name": "Genève",
+      "general_conditions": "Available in pharmacies without prescription from 16. Page states that if a vaccine is reimbursed, a prior doctor's prescription is needed (rule before the 2027 reform).",
+      "source": {
+        "title": "ge.ch – Vaccination en pharmacie",
+        "url": "https://www.ge.ch/protection-vaccination/vaccination-pharmacie",
+        "date_raw": "03.07.2026"
+      },
+      "second_check": "Single official page; matches pharmaSuisse overview 11.11.2026",
+      "status": "Confirmed (cantonal text + pharmaSuisse)"
+    },
+    {
+      "canton": "GL",
+      "name": "Glarus",
+      "general_conditions": "Healthy persons from 16 without particular vaccination risk (2020 rule).",
+      "source": {
+        "title": "Verordnung über Berufe und Einrichtungen der Gesundheitsversorgung, Art. 15b (amendment 21.01.2020)",
+        "url": "https://gesetze.gl.ch/frontend/change_document_file_dictionaries/381/download_pdf_file?locale=de",
+        "date_raw": "21.01.2020"
+      },
+      "second_check": "Only the 2020 version found; may have been extended since; matches pharmaSuisse overview 11.11.2026",
+      "status": "Confirmed (older cantonal text + pharmaSuisse)"
+    },
+    {
+      "canton": "GR",
+      "name": "Graubünden",
+      "general_conditions": "Persons at least 16 without particular vaccination risk.",
+      "source": {
+        "title": "Verordnung zum Gesundheitsgesetz (VOzGesG, BR 500.010) Art. 9, Stand 01.01.2025",
+        "url": "https://www.lexfind.ch/tol/8558/de",
+        "date_raw": "01.01.2025"
+      },
+      "second_check": "Consistent with pharmaSuisse table (GR row: mostly 'follow-up only'); matches pharmaSuisse overview 11.11.2026",
+      "status": "Confirmed"
+    },
+    {
+      "canton": "JU",
+      "name": "Jura",
+      "general_conditions": "Persons from 16 (pharmaSuisse). Cantonal general conditions not checked: assume healthy, non-pregnant persons.",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      },
+      "second_check": "Only pharmaSuisse overview; no cantonal text found",
+      "status": "Confirmed (pharmaSuisse only)"
+    },
+    {
+      "canton": "LU",
+      "name": "Luzern",
+      "general_conditions": "Persons over 16 without particular vaccination risk; all vaccinations per current Swiss plan (since 01.05.2025).",
+      "source": {
+        "title": "Medizinalberufeverordnung (SRL 805) § 14 Abs. 1bis",
+        "url": "https://srl.lu.ch/app/de/texts_of_law/805",
+        "date_raw": "01.05.2025"
+      },
+      "second_check": "Cross-checked with press reports 09.04.2025 (all vaccinations per Swiss plan from 01.05.2025). The old 'follow-up only' clause is in the 2020 version and was replaced by the 2025 amendment; matches pharmaSuisse overview 11.11.2026",
+      "status": "Confirmed"
+    },
+    {
+      "canton": "NE",
+      "name": "Neuchâtel",
+      "general_conditions": "Persons at least 16 without particular risks (healthy).",
+      "source": {
+        "title": "Arrêté fixant la liste des vaccins pouvant être administrés par les pharmaciens (05.09.2023)",
+        "url": "https://www.ne.ch/sites/default/files/2025-10/ArreteCE_ListeVaccinsAutorises.pdf",
+        "date_raw": "05.09.2023"
+      },
+      "second_check": "Cross-checked with second copy of the arrêté (ne.ch) and pharmaSuisse overview 11.11.2026, which differs on pneumococcal and meningococcal (shown as allowed) and shingles (no age limit); the cantonal text is used",
+      "status": "Confirmed (cantonal text prevails over pharmaSuisse)"
+    },
+    {
+      "canton": "NW",
+      "name": "Nidwalden",
+      "general_conditions": "Persons from 16 (pharmaSuisse). Cantonal general conditions not checked: assume healthy, non-pregnant persons.",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      },
+      "second_check": "Only pharmaSuisse overview; no cantonal text found",
+      "status": "Confirmed (pharmaSuisse only)"
+    },
+    {
+      "canton": "OW",
+      "name": "Obwalden",
+      "general_conditions": "Persons from 16 (pharmaSuisse). Cantonal general conditions not checked: assume healthy, non-pregnant persons.",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      },
+      "second_check": "Only pharmaSuisse overview; no cantonal text found",
+      "status": "Confirmed (pharmaSuisse only)"
+    },
+    {
+      "canton": "SG",
+      "name": "St. Gallen",
+      "general_conditions": "Persons who have completed their 16th year. Excluded: contraindication, pregnancy, immunodeficiency, autoimmune disease.",
+      "source": {
+        "title": "Heilmittelverordnung (sGS 314.3) Art. 18b (version 01.02.2021)",
+        "url": "https://lexaris.de/book/version/documentflat/head/256645",
+        "date_raw": "01.02.2021"
+      },
+      "second_check": "Only 2021 version read; current law (Stand 01.01.2025) may add vaccines; matches pharmaSuisse overview 11.11.2026",
+      "status": "Confirmed (older cantonal text + pharmaSuisse)"
+    },
+    {
+      "canton": "SH",
+      "name": "Schaffhausen",
+      "general_conditions": "Persons from 16 (pharmaSuisse). Cantonal general conditions not checked: assume healthy, non-pregnant persons.",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      },
+      "second_check": "Only pharmaSuisse overview; no cantonal text found",
+      "status": "Confirmed (pharmaSuisse only)"
+    },
+    {
+      "canton": "SO",
+      "name": "Solothurn",
+      "general_conditions": "Persons who have completed their 16th year, no vaccine-specific health risk (in particular pregnancy).",
+      "source": {
+        "title": "Merkblatt Impfen und Blutentnahme durch Apotheker/-innen (v1.1)",
+        "url": "https://so.ch/fileadmin/internet/ddi/ddi-gesa/PDF/Aufsicht_und_Bewilligungen/Gesundheitsfachpersonen/Infoschreiben_Merkblaetter/2026-03-06_Merkblatt-Impfen_und_Blutentnahme_durch.pdf",
+        "date_raw": "06.03.2026"
+      },
+      "second_check": "Named list + 'further vaccinations per Swiss plan'; matches pharmaSuisse overview 11.11.2026",
+      "status": "Confirmed (cantonal text + pharmaSuisse)"
+    },
+    {
+      "canton": "SZ",
+      "name": "Schwyz",
+      "general_conditions": "Healthy persons from 16; first and follow-up doses; single or combination vaccines.",
+      "source": {
+        "title": "Liste der bewilligten Impfungen (Verfügung 906/2025) + Merkblatt",
+        "url": "https://www.sz.ch/public/upload/assets/91058/Liste_der_bewilligten_Impfungen_zur_Verabreichung_in_Apotheken_im_Kanton_Schwyz.pdf?fp=2",
+        "date_raw": "01.01.2026"
+      },
+      "second_check": "Cross-checked with Merkblatt (22.01.2026) and press release; matches pharmaSuisse overview 11.11.2026",
+      "status": "Confirmed"
+    },
+    {
+      "canton": "TG",
+      "name": "Thurgau",
+      "general_conditions": "Persons from 16 per Swiss vaccination plan, with departmental permit.",
+      "source": {
+        "title": "Heilmittelverordnung TG § 11a (Stand 01.07.2024)",
+        "url": "https://www.rechtsbuch.tg.ch/api/de/versions/2795/pdf_file",
+        "date_raw": "01.07.2024"
+      },
+      "second_check": "Single official source; matches pharmaSuisse overview 11.11.2026",
+      "status": "Confirmed (cantonal text + pharmaSuisse)"
+    },
+    {
+      "canton": "TI",
+      "name": "Ticino",
+      "general_conditions": "Excluded: persons under 16, pregnant women, immunocompromised patients. Vaccine and act paid by patient.",
+      "source": {
+        "title": "Rendiconto Ufficio del farmacista cantonale 2024; Info med 2024",
+        "url": "https://www4.ti.ch/fileadmin/DSS/DSP/UFC/PDF/Rendiconto_OFCT_2024.pdf",
+        "date_raw": "2024"
+      },
+      "second_check": "Flu/COVID confirmed by cantonal circular (01.10.2024); extension to TBE, dTpa, MMR from 2024 report; matches pharmaSuisse overview 11.11.2026",
+      "status": "Confirmed (older cantonal text + pharmaSuisse)"
+    },
+    {
+      "canton": "UR",
+      "name": "Uri",
+      "general_conditions": "Healthy persons from 16; hepatitis follow-ups only if first dose by a doctor.",
+      "source": {
+        "title": "Reglement über die Berufe und Organisationen im Gesundheitswesen (30.2117) Art. 4, Stand 01.09.2023",
+        "url": "https://www.lexfind.ch/tol/18235/de",
+        "date_raw": "01.09.2023"
+      },
+      "second_check": "Single official source; includes 'further vaccinations per national plan'; matches pharmaSuisse overview 11.11.2026",
+      "status": "Confirmed (cantonal text + pharmaSuisse)"
+    },
+    {
+      "canton": "VD",
+      "name": "Vaud",
+      "general_conditions": "Persons from 16 (pharmaSuisse). Cantonal general conditions not checked: assume healthy, non-pregnant persons.",
+      "source": {
+        "title": "pharmaSuisse – Erlaubte Impfungen in der Apotheke nach Kantonen (Stand 11.11.2026)",
+        "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+        "date_raw": "11.11.2026"
+      },
+      "second_check": "Only pharmaSuisse overview; no cantonal text found",
+      "status": "Confirmed (pharmaSuisse only)"
+    },
+    {
+      "canton": "VS",
+      "name": "Valais",
+      "general_conditions": "Persons at least 16 without particular risk of side effects; vaccines in the Swiss vaccination plan.",
+      "source": {
+        "title": "vs.ch – Pharmaciens (Service de la santé publique)",
+        "url": "https://www.vs.ch/fr/web/ssp/pharmaciens",
+        "date_raw": "Undated page (checked 02.12.2026)"
+      },
+      "second_check": "Single official page; matches pharmaSuisse overview 11.11.2026",
+      "status": "Confirmed (cantonal text + pharmaSuisse)"
+    },
+    {
+      "canton": "ZG",
+      "name": "Zug",
+      "general_conditions": "Healthy persons from 16; all vaccinations recommended in Swiss plan at time of decision.",
+      "source": {
+        "title": "Gesundheitsdirektion Zug – Liste der zulässigen Impfungen; Merkblatt Impfen in Apotheken",
+        "url": "https://kr-geschaefte.zug.ch/dokumente/12409/3539-2-17634_Beilage_1_Beschluss-GD.pdf",
+        "date_raw": "21.12.2023 (in force 01.01.2024)"
+      },
+      "second_check": "Cross-checked with Merkblatt (21.12.2023); matches pharmaSuisse overview 11.11.2026",
+      "status": "Confirmed"
+    },
+    {
+      "canton": "ZH",
+      "name": "Zürich",
+      "general_conditions": "Persons from 16, vaccinations per national plan. Not allowed: live vaccines, off-label use, contraindications, pregnancy (unless prescribed), immunodeficiency, autoimmune disease.",
+      "source": {
+        "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3)",
+        "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html",
+        "date_raw": "22.09.2026"
+      },
+      "second_check": "Cross-checked with government press release (Nov 2024) and MedBV amendment 23.10.2024; matches pharmaSuisse overview 11.11.2026",
+      "status": "Confirmed"
+    }
+  ],
+  "national": [
+    {
+      "topic": "What changes",
+      "rule": "Qualified pharmacists may give prophylactic vaccinations under Art. 12a KLV (vaccine + administration) and vaccination advice to insured persons aged 16+ at the expense of OKP, without a medical order, apart from some exceptions.",
+      "source": "BAG – Kommentar zu den Änderungen der KLV vom 9. Juni 2026 (AS 2026 336): https://www.bag.admin.ch/dam/it/sd-web/hB7uwEMylr2J/Kommentar%20zu%20den%20%C3%84nderungen%20der%20KLV%20per%201.7.2026%20und%201.1.2027.pdf"
+    },
+    {
+      "topic": "Examples named by BAG",
+      "rule": "Influenza, COVID-19, TBE (FSME), herpes zoster and various booster vaccinations.",
+      "source": "BAG – Kommentar zu den Änderungen der KLV vom 9. Juni 2026 (AS 2026 336): https://www.bag.admin.ch/dam/it/sd-web/hB7uwEMylr2J/Kommentar%20zu%20den%20%C3%84nderungen%20der%20KLV%20per%201.7.2026%20und%201.1.2027.pdf"
+    },
+    {
+      "topic": "Minimum age",
+      "rule": "16 years for cost coverage.",
+      "source": "BAG – Kommentar zu den Änderungen der KLV vom 9. Juni 2026 (AS 2026 336): https://www.bag.admin.ch/dam/it/sd-web/hB7uwEMylr2J/Kommentar%20zu%20den%20%C3%84nderungen%20der%20KLV%20per%201.7.2026%20und%201.1.2027.pdf"
+    },
+    {
+      "topic": "Medical order needed for OKP cost coverage",
+      "rule": "Immunodeficiency; unknown vaccination status without vaccination record; pregnancy; live vaccines (especially first dose); post-exposure vaccinations (except tetanus prophylaxis after injury with complete basic immunisation); catch-up of basic immunisation against diphtheria, tetanus and/or polio; mpox.",
+      "source": "BAG – Kommentar zu den Änderungen der KLV vom 9. Juni 2026 (AS 2026 336): https://www.bag.admin.ch/dam/it/sd-web/hB7uwEMylr2J/Kommentar%20zu%20den%20%C3%84nderungen%20der%20KLV%20per%201.7.2026%20und%201.1.2027.pdf"
+    },
+    {
+      "topic": "Role of the cantons",
+      "rule": "Cantons grant the authorisation to vaccinate and define which vaccinations it covers (Art. 24 para. 3 HMG). A pharmacist can only bill what the canton allows: combine with Overview.",
+      "source": "BAG – Kommentar zu den Änderungen der KLV vom 9. Juni 2026 (AS 2026 336): https://www.bag.admin.ch/dam/it/sd-web/hB7uwEMylr2J/Kommentar%20zu%20den%20%C3%84nderungen%20der%20KLV%20per%201.7.2026%20und%201.1.2027.pdf"
+    },
+    {
+      "topic": "Pharmacist qualification",
+      "rule": "Federal diploma from 2022 or valid FPH certificate 'Impfen und Blutentnahme'.",
+      "source": "BAG – Kommentar zu den Änderungen der KLV vom 9. Juni 2026 (AS 2026 336): https://www.bag.admin.ch/dam/it/sd-web/hB7uwEMylr2J/Kommentar%20zu%20den%20%C3%84nderungen%20der%20KLV%20per%201.7.2026%20und%201.1.2027.pdf"
+    },
+    {
+      "topic": "Franchise",
+      "rule": "Since 01.01.2026 vaccinations under Art. 12a KLV (and the related advice) are exempt from the franchise; the co-payment (Selbstbehalt) is unchanged.",
+      "source": "BAG – Referenzdokument Prophylaktische Impfungen vom 1. Januar 2027, chapter 2: https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf"
+    },
+    {
+      "topic": "Which indications are reimbursed",
+      "rule": "Defined in BAG 'Art. 12a KLV Referenzdokument Prophylaktische Impfungen' (version of 01.01.2027, replaces the version of 01.07.2026). Use it for per-vaccine OKP conditions.",
+      "source": "https://www.bag.admin.ch/de/prophylaktische-impfungen"
+    }
+  ]
+}
