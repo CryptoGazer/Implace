@@ -27,7 +27,7 @@ def decide(client, monkeypatch, pharmacy: str | None, vaccine: str, *, canton: s
     p = ParsedQuestion(intent="decision", vaccines=[vaccine], age=70, canton=canton,
                        asks=asks or [], q_de="x")  # fmt: skip
     silent = AskResult(kind="rag", answer="", snapshot_id="snap-test")
-    monkeypatch.setattr(seams, "answer_rag", lambda q, lang, chunks: silent)
+    monkeypatch.setattr(seams, "answer_rag", lambda q, lang, chunks, **kw: silent)
     body = {"question": "x", "lang": "de", "parsed": p.model_dump(mode="json"), "records": OLD_DT,
             "facts": FACTS, "pharmacy_canton": pharmacy, "profile": profile}  # fmt: skip
     res = client.post("/api/decide", json=body)
@@ -60,7 +60,7 @@ def tbe(client, monkeypatch, lives_in: str) -> dict:
     # The birth date came from the wheel: the screen sends a profile, the place is in the question.
     p = ParsedQuestion(intent="decision", vaccines=["tbe"], canton=lives_in, q_de="x")
     silent = AskResult(kind="rag", answer="", snapshot_id="snap-test")
-    monkeypatch.setattr(seams, "answer_rag", lambda q, lang, chunks: silent)
+    monkeypatch.setattr(seams, "answer_rag", lambda q, lang, chunks, **kw: silent)
     res = client.post("/api/decide", json={
         "question": "x", "lang": "de", "parsed": p.model_dump(mode="json"), "records": [],
         "facts": FACTS, "pharmacy_canton": "ZH",

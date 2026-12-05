@@ -22,30 +22,36 @@ from app.settings import as_of
 from contracts import (
     AskRequest,
     AskResult,
+    DatePrecision,
     Intent,
     ParsedQuestion,
     ParseResult,
     Plan,
     Profile,
+    VaccinationRecord,
     seams,
 )
 from contracts.fixtures import MOCK_SNAPSHOT_ID, load_b2
 from engine.assess import rulebook
+from engine.dates import age_on
 from llm.client import LLMUnavailable
 from llm.rag import dont_know
 
 router = APIRouter()
+MAX_CONTEXT_DOSES = 8  # the latest doses of the vaccines asked about, for the documents' answer
 
 
 def _profile(req: AskRequest, parsed: ParsedQuestion, today: date) -> Profile | None:
-    # A man named as such ("Mann 55", "homme") is not asked about a pregnancy.
-    male = "m" if named_male(req.question, req.lang) else None
+    # The sex the question's words state (parsed.sex: "Frau", "Monsieur"...); the older word
+    # check for men stays as the fallback for a parse without the field. A man is never asked
+    # about a pregnancy.
+    sex = parsed.sex or ("m" if named_male(req.question, req.lang) else None)
     if req.profile is not None:
         conditions = list(dict.fromkeys([*req.profile.conditions, *parsed.conds]))
         # A canton or town in the question is where the person lives (TBE risk area).
         residence = req.profile.residence_canton or parsed.canton
         return req.profile.model_copy(
-            update={"conditions": conditions, "sex": req.profile.sex or male,
+            update={"conditions": conditions, "sex": req.profile.sex or sex,
                     "residence_canton": residence}
         )  # fmt: skip
     if parsed.age is None:
@@ -55,7 +61,7 @@ def _profile(req: AskRequest, parsed: ParsedQuestion, today: date) -> Profile | 
         birth_date=today - relativedelta(years=parsed.age),
         residence_canton=parsed.canton,
         conditions=parsed.conds,
-        sex=male,
+        sex=sex,
     )
 
 
@@ -103,9 +109,49 @@ def _decide(req: AskRequest, parsed: ParsedQuestion, today: date) -> AskResult:
     )
 
 
+def _when(record: VaccinationRecord) -> str:
+    day = record.date.isoformat() if record.date else "?"
+    return {DatePrecision.YEAR: day[:4], DatePrecision.MONTH: day[:7]}.get(
+        record.date_precision, day
+    )
+
+
+def person_context(req: AskRequest, parsed: ParsedQuestion, today: date) -> str | None:
+    """Who is at the counter, for the documents' answer (Timur's live runs, 05.12): age, sex,
+    conditions, cantons and the booklet's doses of the vaccines asked about. Never a name (the
+    API has none). None for a question about no one, which keeps the general answer."""
+    profile = _profile(req, parsed, today)
+    parts: list[str] = []
+    if profile is not None:
+        parts.append(f"age {age_on(profile.birth_date, today)}")
+        if profile.sex in ("f", "m"):
+            parts.append("woman" if profile.sex == "f" else "man")
+        if profile.conditions:
+            parts.append("conditions: " + ", ".join(str(c) for c in profile.conditions))
+        if profile.residence_canton:
+            parts.append(f"lives in canton {profile.residence_canton}")
+    if parts and req.pharmacy_canton:
+        parts.append(f"pharmacy in canton {req.pharmacy_canton}")
+    asked = {str(v) for v in parsed.vaccines}
+    doses = [
+        r for r in req.records
+        if r.date is not None and (not asked or asked & {str(a) for a in r.antigens})
+    ][-MAX_CONTEXT_DOSES:]  # fmt: skip
+    if doses:
+        parts.append(
+            "booklet: " + "; ".join(f"{'+'.join(map(str, r.antigens))} {_when(r)}" for r in doses)
+        )
+    elif req.records and asked:
+        parts.append("booklet: no dose of " + ", ".join(sorted(asked)))
+    return "; ".join(parts) or None
+
+
 def _rag(req: AskRequest, parsed: ParsedQuestion, today: date) -> AskResult:
-    chunks = seams.search_kb(req.question, parsed.q_de, today, parsed.vaccines)
-    result = seams.answer_rag(req.question, req.lang, chunks)
+    chunks = seams.search_kb(
+        req.question, parsed.q_de, today, parsed.vaccines, lang=req.lang, asks=parsed.asks
+    )
+    context = person_context(req, parsed, today)
+    result = seams.answer_rag(req.question, req.lang, chunks, context=context)
     if result.snapshot_id == MOCK_SNAPSHOT_ID:
         # Knowledge base not connected yet: like the booklet mock, the B2 fixture never passes
         # for an answer to this question.

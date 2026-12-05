@@ -1602,6 +1602,22 @@
      "q_de": {
       "type": "string",
       "title": "Q De"
+     },
+     "sex": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "f",
+         "m",
+         "x"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sex"
      }
     },
     "type": "object",

@@ -28,6 +28,9 @@ class ParsedQuestion(BaseModel):
     conds: list[Condition] = []
     asks: list[AskTopic] = []
     q_de: str  # the question in German, for full-text search over the German documents
+    # Sex only when a word states it ("Frau", "Patientin", "Monsieur", "pregnant"): never from a
+    # first name or a generic masculine ("Patient"). Same type as Profile.sex (agreed 05.12).
+    sex: Literal["f", "m", "x"] | None = None
 
 
 class AskRequest(BaseModel):

@@ -2,7 +2,7 @@
 
 import pytest
 
-from llm.glossary import age_today, find
+from llm.glossary import age_today, find, sex_named
 
 
 @pytest.mark.parametrize(
@@ -154,3 +154,32 @@ def test_cantons_and_towns(text: str, cantons: list[str]) -> None:
 )
 def test_age_today(text: str, stated: int | None, today: int | None) -> None:
     assert age_today(text, stated) == today
+
+
+@pytest.mark.parametrize(
+    ("text", "lang", "sex"),
+    [
+        # Stated by a word: the person's sex (ParsedQuestion.sex, agreed with Timur 05.12).
+        ("Frau, 67 Jahre, Grippe?", "de", "f"),
+        ("Patientin 72, Shingrix?", "de", "f"),
+        ("Ist sie schwanger? 30 Jahre, Keuchhusten", "de", "f"),
+        ("Herr Keller, 40 Jahre, Grippe?", "de", "m"),
+        ("Mann 55 unter Chemotherapie", "de", "m"),
+        ("Femme de 66 ans, rappel diphtérie-tétanos ?", "fr", "f"),
+        ("Madame Rochat, grippe ?", "fr", "f"),
+        ("Un homme de 40 ans, grippe ?", "fr", "m"),
+        ("Donna di 70 anni, influenza?", "it", "f"),
+        ("A 40-year-old man wants a flu shot", "en", "m"),
+        ("A pregnant woman, 32, pertussis?", "en", "f"),
+        # Not stated: nothing is guessed.
+        ("Patient 72, Grippe?", "de", None),  # generic masculine
+        ("Kann man Grippe und Covid am selben Tag geben?", "de", None),  # "man" is a pronoun
+        ("Impfungen in der Schwangerschaft?", "de", None),  # a topic, not a person
+        ("Mannheim, 40 Jahre, Grippe?", "de", None),
+        ("Mutter und Sohn möchten die Grippeimpfung", "de", None),  # two people
+        ("Il a 70 ans, son vaccin contre la grippe ?", "fr", None),  # French "son" = his
+        ("Anna, 45 Jahre, FSME?", "de", None),  # never from a first name
+    ],
+)
+def test_sex_only_when_a_word_states_it(text: str, lang: str, sex: str | None) -> None:
+    assert sex_named(text, lang) == sex

@@ -746,6 +746,8 @@ export interface components {
             asks: components["schemas"]["AskTopic"][];
             /** Q De */
             q_de: string;
+            /** Sex */
+            sex?: ("f" | "m" | "x") | null;
         };
         /**
          * Permission

@@ -3,7 +3,8 @@
 The model only reads: it never answers and never decides. Its prompt stays short (the one
 measured in the eval plus other_vaccines), because a long prompt made the fast model miss its
 timeout. What the eval showed models get wrong systematically is fixed in code by llm/glossary.py
-(vaccine words and brands, out-of-list vaccines, towns, "turns 65 tomorrow"). Everything is
+(vaccine words and brands, out-of-list vaccines, towns, "turns 65 tomorrow", words that
+state the sex: the model reads pronouns and context, a word such as "Frau" decides). Everything is
 checked against the contract enums here; anything outside them is dropped rather than guessed.
 Measure with eval/latency/eval_parse.py (17 counter situations x 5 languages + 60 cantonal).
 """
@@ -20,7 +21,17 @@ CANTONS = sorted(glossary.CANTON_CODES)
 SCHEMA = {
     "type": "object",
     "additionalProperties": False,
-    "required": ["intent", "vaccines", "other_vaccines", "age", "canton", "conds", "asks", "q_de"],
+    "required": [
+        "intent",
+        "vaccines",
+        "other_vaccines",
+        "age",
+        "canton",
+        "conds",
+        "asks",
+        "q_de",
+        "sex",
+    ],
     "properties": {
         "intent": {"type": "string", "enum": [i.value for i in Intent]},
         "vaccines": {
@@ -43,6 +54,7 @@ SCHEMA = {
             "items": {"type": "string", "enum": [a.value for a in AskTopic]},
         },
         "q_de": {"type": "string"},
+        "sex": {"type": ["string", "null"], "enum": ["f", "m", None]},
     },
 }
 
@@ -61,6 +73,9 @@ PROMPT = (
     "- asks: what the pharmacist asks about, each value at most once.\n"
     "- canton: two-letter code if a canton or Swiss city is named, else null.\n"
     "- q_de: the question in German.\n"
+    "- sex: 'f' or 'm' only if the question states the patient's sex (a word, a title, a "
+    "pronoun for the patient, a pregnancy). First names and generic words (Patient, patient, "
+    "client, Kunde, paziente) do not state it: null.\n"
     "Return JSON only.\n"
     "Question: "
 )
@@ -92,6 +107,7 @@ def to_parsed(data: dict, question: str) -> ParsedQuestion:
         conds=_codes(data.get("conds"), Condition),
         asks=_codes(data.get("asks"), AskTopic),
         q_de=str(data.get("q_de") or "").strip() or question,
+        sex=data.get("sex") if data.get("sex") in ("f", "m") else None,
     )
 
 

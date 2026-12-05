@@ -26,7 +26,7 @@ def ask(client, monkeypatch, question: str, lang: str = "de", **parsed) -> dict:
     nothing = {"kind": "unknown", "answer": "", "snapshot_id": "snap-test"}
     from contracts import AskResult
 
-    monkeypatch.setattr(seams, "answer_rag", lambda q, lang, chunks: AskResult(**nothing))
+    monkeypatch.setattr(seams, "answer_rag", lambda q, lang, chunks, **kw: AskResult(**nothing))
     res = client.post(
         "/api/ask", json={"question": question, "lang": lang, "pharmacy_canton": "GE"}
     )
@@ -117,3 +117,11 @@ def test_a_canton_question_names_a_refusal(client, monkeypatch) -> None:
 def test_a_decision_without_age_still_asks_for_it(client, monkeypatch) -> None:
     data = ask(client, monkeypatch, "Braucht sie RSV?", vaccines=["rsv"], asks=["indication"])
     assert data["missing"] == ["age"]
+
+
+# 4c. The parse's sex field (stated words only) reaches the profile.
+def test_parsed_sex_reaches_the_profile(client, monkeypatch) -> None:
+    man = ask(client, monkeypatch, "Patient 40, Grippe?", vaccines=["influenza"], age=40, sex="m")
+    assert "pregnant" not in [q["fact"] for q in man["assessment"]["questions"]]
+    woman = ask(client, monkeypatch, "Patient 40, Grippe?", vaccines=["influenza"], age=40, sex="f")
+    assert "pregnant" in [q["fact"] for q in woman["assessment"]["questions"]]

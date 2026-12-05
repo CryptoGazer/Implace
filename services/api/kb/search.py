@@ -17,11 +17,26 @@ in several editions keeps one, in the question's language when it was found (pic
 Only published versions of the active snapshot that are already published on `as_of` and not
 yet replaced. A version that takes effect later (D02, KLV from 01.01.2027) is found and its
 citation shows the version, so the pharmacist sees from when it applies.
+
+Three fixes for questions that the documents answer but search missed (Timur's runs, 05.12):
+- Vaccine tags in every language. The `vaccines` column was tagged at ingest with German words, so
+  the French and Italian copy of a passage could miss its tag (D01-FR p.43 had no "zoster": a
+  French "Shingrix and flu together?" lost the co-administration page, the German one found it).
+  The question glossary (llm/glossary.py, 5 languages) tags every chunk once per snapshot, in
+  the background; the column tags count as well.
+- A question about giving vaccines together (asks: coadministration) always ranks the section on
+  intervals between vaccinations (D01 5 a, in all three editions): it names no vaccine, so the
+  vaccine boost pushed it out of the top 8.
+- A French or Italian question gets the page of the D01 edition in its language when search found
+  the German page only: the passage of that page closest to the German one (own_editions).
 """
 
 from __future__ import annotations
 
 import logging
+import threading
+import time
+from collections import OrderedDict
 from dataclasses import dataclass
 from datetime import date
 
@@ -41,6 +56,7 @@ class Weights:
     german: float = 1.0
     vaccine: float = 0.3
     fulltext: float = 0.0  # 1.0 automatically when there are no query vectors
+    topic: float = 1.0  # the section a question's topic needs (TOPICS)
 
 
 WEIGHTS = Weights()
@@ -49,6 +65,13 @@ TOP_K = 8  # gold page in the top 8 for 92-95% of questions; the RAG model reads
 POOL = 40  # candidates per ranking
 RRF_K = 60
 # Qwen3-Embedding's query-side instruction: measured, not used by default (see above).
+# Sections a topic of the question needs, in every edition of D01 (section_path, regex).
+TOPICS = {
+    "coadministration": (
+        r"Zeitlicher Abstand zwischen den Impfungen|S.quence d.administration des vaccins"
+        r"|Intervallo di tempo tra le vaccinazioni"
+    ),
+}
 QUERY_INSTRUCT = (
     "Instruct: Given a pharmacist's question, retrieve passages of Swiss official vaccination "
     "documents that answer it\nQuery: "
@@ -60,7 +83,7 @@ WITH snap AS (
     WHERE (%(snapshot)s::text IS NULL AND active) OR id = %(snapshot)s::text
 ),
 live AS (
-    SELECT c.id, c.embedding, c.tsv, c.vaccines
+    SELECT c.id, c.embedding, c.tsv, c.vaccines, c.section_path
     FROM chunks c
     JOIN document_versions v ON v.id = c.version_id
     JOIN snap ON v.id = ANY (snap.version_ids)
@@ -85,7 +108,15 @@ tagged AS (
            %(w_tag)s::float8 AS w
     FROM live WHERE %(w_tag)s::float8 > 0
       AND %(qv_de)s::text IS NOT NULL AND embedding IS NOT NULL
-      AND vaccines && %(vaccines)s::text[]
+      AND (vaccines && %(vaccines)s::text[] OR id = ANY (%(tagged)s::text[]))
+    ORDER BY embedding <=> %(qv_de)s::vector LIMIT {POOL}
+),
+topic AS (
+    SELECT id, row_number() OVER (ORDER BY embedding <=> %(qv_de)s::vector) AS r,
+           %(w_topic)s::float8 AS w
+    FROM live WHERE %(topic)s::text IS NOT NULL
+      AND %(qv_de)s::text IS NOT NULL AND embedding IS NOT NULL
+      AND section_path ~ %(topic)s::text
     ORDER BY embedding <=> %(qv_de)s::vector LIMIT {POOL}
 ),
 lex AS (
@@ -100,7 +131,8 @@ lex AS (
 fused AS (
     SELECT id, sum(w / ({RRF_K} + r)) AS score
     FROM (SELECT * FROM dense_q UNION ALL SELECT * FROM dense_de
-          UNION ALL SELECT * FROM tagged UNION ALL SELECT * FROM lex) AS ranked
+          UNION ALL SELECT * FROM tagged UNION ALL SELECT * FROM topic
+          UNION ALL SELECT * FROM lex) AS ranked
     GROUP BY id
 )
 SELECT {CHUNK_COLUMNS}, f.score
@@ -110,17 +142,90 @@ LIMIT %(k)s
 """
 
 
+TEXTS_SQL = """
+SELECT c.id, c.text, c.lang FROM chunks c
+JOIN knowledge_snapshots k ON c.version_id = ANY (k.version_ids)
+WHERE (%(snapshot)s::text IS NULL AND k.active) OR k.id = %(snapshot)s::text
+"""
+TAGS_TTL_S = 600.0  # a newly activated snapshot is tagged within this time
+_tags: dict[str | None, tuple[float, dict[str, frozenset[str]]]] = {}
+_tagging: set[str | None] = set()
+_tags_lock = threading.Lock()
+
+
+def tag_chunks(rows: list[tuple[str, str, str | None]]) -> dict[str, frozenset[str]]:
+    """vaccine code -> ids of the chunks whose text names it, in the chunk's own language."""
+    from llm import glossary
+
+    found: dict[str, set[str]] = {}
+    for cid, text, lang in rows:
+        for vaccine in glossary.find(text, lang).vaccines:
+            found.setdefault(str(vaccine), set()).add(cid)
+    return {v: frozenset(ids) for v, ids in found.items()}
+
+
+def vaccine_tags(snapshot: str | None, wait: bool = False) -> dict[str, frozenset[str]]:
+    """The glossary's tags of the snapshot's chunks (None = the active one). Tagging ~1000
+    chunks takes ~6 s, so it runs once in the background; until it is done ({}), the column
+    tags alone count. wait=True tags now (eval, warm-up)."""
+    with _tags_lock:
+        at, tags = _tags.get(snapshot, (0.0, {}))
+        fresh = bool(tags) and time.monotonic() - at < TAGS_TTL_S
+        if fresh or (snapshot in _tagging and not wait):
+            return tags
+        _tagging.add(snapshot)
+
+    def work() -> None:
+        from kb import store
+
+        try:
+            rows = store.run(
+                lambda conn: conn.execute(TEXTS_SQL, {"snapshot": snapshot}).fetchall()
+            )
+            done = tag_chunks(rows)
+            with _tags_lock:
+                _tags[snapshot] = (time.monotonic(), done)
+        except Exception as e:  # noqa: BLE001 - the column tags still work
+            log.warning("chunk tagging failed: %s", e)
+        finally:
+            with _tags_lock:
+                _tagging.discard(snapshot)
+
+    if wait:
+        work()
+        return _tags.get(snapshot, (0.0, {}))[1]
+    threading.Thread(target=work, name="kb-tags", daemon=True).start()
+    return tags
+
+
+EMBED_CACHE = 256  # recent questions: a repeated one skips the embedding call (0.3-3 s)
+_embedded: OrderedDict[tuple[str, ...], list[list[float]]] = OrderedDict()
+_embedded_lock = threading.Lock()
+
+
 def embed_queries(query: str, query_de: str, instruct: bool = False) -> tuple[list, list] | None:
-    """(question vector, German vector), one embedding call; None if embeddings fail."""
+    """(question vector, German vector), one embedding call; None if embeddings fail.
+
+    The embedding service is the slow tail of a question (median 0.3 s alone, up to 3-8 s when
+    it queues: Nebius 05.12), so recent questions are kept in memory; nothing is stored."""
     from llm import client
 
     prefix = QUERY_INSTRUCT if instruct else ""
-    texts = list(dict.fromkeys([prefix + query, prefix + (query_de or query)]))
-    try:
-        vectors = client.embed(texts)
-    except client.LLMUnavailable:
-        log.warning("query embedding failed: full-text search only")
-        return None
+    texts = tuple(dict.fromkeys([prefix + query, prefix + (query_de or query)]))
+    with _embedded_lock:
+        vectors = _embedded.get(texts)
+        if vectors is not None:
+            _embedded.move_to_end(texts)
+    if vectors is None:
+        try:
+            vectors = client.embed(list(texts))
+        except client.LLMUnavailable:
+            log.warning("query embedding failed: full-text search only")
+            return None
+        with _embedded_lock:
+            _embedded[texts] = vectors
+            while len(_embedded) > EMBED_CACHE:
+                _embedded.popitem(last=False)
     return vectors[0], vectors[-1]
 
 
@@ -135,13 +240,22 @@ def search(
     snapshot: str | None = None,  # None = the active one; a candidate id to evaluate it
     lang: str | None = None,  # the question's language: its edition of a page is preferred
     editions: bool = True,  # False: every language copy, for pick_editions later (seams)
+    asks: list[str] | tuple[str, ...] = (),  # the question's topics (ParsedQuestion.asks)
+    tags: dict[str, frozenset[str]] | None = None,  # vaccine_tags(); None = look them up
 ) -> list[SourceChunk]:
     w = weights or WEIGHTS
+    if tags is None:
+        tags = vaccine_tags(snapshot)
+    tagged = sorted({cid for v in vaccines for cid in tags.get(str(v), ())})
+    topics = [TOPICS[str(a)] for a in asks if str(a) in TOPICS]
     params = {
         "as_of": as_of,
         "qv": vector_literal(vectors[0]) if vectors else None,
         "qv_de": vector_literal(vectors[1]) if vectors else None,
         "vaccines": list(vaccines),
+        "tagged": tagged,
+        "topic": "|".join(topics) or None,
+        "w_topic": w.topic,
         "q_de": query_de or "",
         "w_q": w.question,
         "w_de": w.german,
@@ -152,7 +266,9 @@ def search(
     }
     rows = conn.execute(SQL, params).fetchall()
     hits = [row_to_chunk(row, score=float(row[-1])) for row in rows]
-    return (pick_editions(hits, lang) if editions else hits)[:k]
+    if not editions:
+        return hits[:k]
+    return own_editions(conn, pick_editions(hits, lang)[:k], lang, snapshot)
 
 
 EDITION_SUFFIX = {"fr": "-FR", "it": "-IT"}  # other languages read the German original
@@ -181,3 +297,51 @@ def pick_editions(hits: list[SourceChunk], lang: str | None) -> list[SourceChunk
         chosen = base + suffix if base + suffix in found else base
         out += [h for h in group if h.doc == chosen]
     return out
+
+
+EDITION_SQL = f"""
+WITH want AS (
+    SELECT g.n, d.embedding AS e, d.page_from AS page, g.doc
+    FROM unnest(%(ids)s::text[], %(docs)s::text[]) WITH ORDINALITY AS g(id, doc, n)
+    JOIN chunks d ON d.id = g.id
+)
+SELECT w.n, {CHUNK_COLUMNS}
+FROM want w
+JOIN LATERAL (
+    SELECT c.id AS cid
+    FROM chunks c
+    JOIN document_versions v ON v.id = c.version_id
+    JOIN knowledge_snapshots k ON v.id = ANY (k.version_ids)
+    WHERE ((%(snapshot)s::text IS NULL AND k.active) OR k.id = %(snapshot)s::text)
+      AND v.source_id = w.doc AND c.page_from = w.page AND c.embedding IS NOT NULL
+    ORDER BY c.embedding <=> w.e
+    LIMIT 1
+) best ON true
+JOIN {CHUNK_JOINS} ON c.id = best.cid
+"""
+
+
+def own_editions(
+    conn: psycopg.Connection, hits: list[SourceChunk], lang: str | None, snapshot: str | None
+) -> list[SourceChunk]:
+    """A French or Italian question quotes the D01 edition in its language: a German D01 or D01T
+    passage is replaced by the passage of the same page in that edition that is closest to it
+    (the editions have the same pages). Kept as it is when the edition has no such page."""
+    suffix = EDITION_SUFFIX.get(lang or "", "")
+    swap = [(i, h) for i, h in enumerate(hits) if suffix and h.doc in ("D01", "D01T")]
+    if not swap:
+        return hits
+    rows = conn.execute(
+        EDITION_SQL,
+        {"ids": [h.id for _, h in swap], "docs": [h.doc + suffix for _, h in swap],
+         "snapshot": snapshot},
+    ).fetchall()  # fmt: skip
+    found = {row[0]: row_to_chunk(row[1:]) for row in rows}
+    out, seen = list(hits), {h.id for h in hits}
+    for n, (i, hit) in enumerate(swap, start=1):
+        twin = found.get(n)
+        if twin is None:
+            continue
+        out[i] = None if twin.id in seen else twin.model_copy(update={"score": hit.score})
+        seen.add(twin.id)
+    return [h for h in out if h is not None]
