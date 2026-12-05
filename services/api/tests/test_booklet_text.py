@@ -62,6 +62,11 @@ def test_typed_rows_become_manual_records_like_a_photo(model: dict) -> None:
     assert "Boostrix 12.03.2019" in call["text"] and TODAY.isoformat() in call["text"]
 
 
+def test_explicit_multiple_dates_survive_in_order(model):
+    res = typed.extract("Shingrix 03.2021 und 06.2021", Lang.DE, TODAY, "s")
+    assert [r.date for r in res.entries] == [date(2021, 3, 1), date(2021, 6, 1)]
+
+
 def test_empty_text_needs_no_model_call(model: dict) -> None:
     res = typed.extract("   \n ", Lang.FR, TODAY, "snap-1")
     assert res.entries == [] and res.warnings == ["no_entries"] and model["calls"] == []

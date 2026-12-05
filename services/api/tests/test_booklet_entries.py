@@ -197,6 +197,15 @@ def test_same_dose_read_twice_counts_once() -> None:
     assert merged == 1 and [r.id for r in kept] == ["p3-1", "p3-2"]
 
 
+def test_partial_date_distinct_rows_survive_duplicate_page():
+    rows = [
+        to_record(row(d_raw="2024", prod="Shingrix"), p, n, None, TODAY)
+        for p in (1, 2)
+        for n in (1, 2)
+    ]
+    assert len(dedupe(rows)[0]) == 2
+
+
 def test_undated_rows_are_never_merged() -> None:
     a = to_record(row(d_raw="??", prod="Vaxigrip"), 1, 1, None, TODAY)
     b = to_record(row(d_raw="??", prod="Vaxigrip"), 1, 2, None, TODAY)

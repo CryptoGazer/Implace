@@ -94,7 +94,9 @@ def _decide(req: AskRequest, parsed: ParsedQuestion, today: date) -> AskResult:
             snapshot_id=seams.load_snapshot().id,
         )
     records = with_question_doses(req.records, req.question, req.lang, today)
-    result = seams.assess(profile, records, today, canton, facts=req.facts)
+    result = seams.assess(
+        profile, records, today, canton, facts={**req.facts, **parsed.fact_updates}
+    )
     if parsed.vaccines:
         asked = set(parsed.vaccines)
         result = result.model_copy(
@@ -147,7 +149,8 @@ def person_context(req: AskRequest, parsed: ParsedQuestion, today: date) -> str 
     # The pharmacist's answers to the engine's follow-up questions ("chronic disease: yes"): asked
     # without them, the documents' answer said "without risk factors not recommended" while the
     # engine, told of a chronic disease, recommended COVID (Timur's run 05.12).
-    answers = [f"{fact.replace('_', ' ')}: {'yes' if v else 'no'}" for fact, v in req.facts.items()]
+    labels = {True: "yes", False: "no", None: "unknown"}
+    answers = [f"{fact.replace('_', ' ')}: {labels[v]}" for fact, v in req.facts.items()]
     if answers:
         parts.append("answers to follow-up questions: " + "; ".join(answers[:MAX_CONTEXT_DOSES]))
     return "; ".join(parts) or None
@@ -169,7 +172,7 @@ RISK_WORDS = {
 }
 
 
-def search_text(parsed: ParsedQuestion, facts: dict[str, bool]) -> str:
+def search_text(parsed: ParsedQuestion, facts: dict[str, bool | None]) -> str:
     risks = [RISK_WORDS[f] for f, yes in facts.items() if yes and f in RISK_WORDS]
     return " ".join([parsed.q_de, *risks]).strip()
 

@@ -105,6 +105,11 @@ def test_undated_doses_from_the_question_are_dropped(client, reader) -> None:
     assert "SELF_REPORTED_DOSE" not in zoster(client)["reasons"]
 
 
+def test_undated_booklet_dose_and_dated_report(client, reader):
+    booklet = FIRST_ZOSTER.model_copy(update={"date": None})
+    assert zoster(client, records=[booklet])["status"] == "SERIES_IN_PROGRESS"
+
+
 def test_a_dose_already_in_the_booklet_stays_documented(client, reader) -> None:
     booklet = FIRST_ZOSTER.model_copy(update={"id": "p1-1", "source": "label"})
     out = zoster(client, records=[booklet])

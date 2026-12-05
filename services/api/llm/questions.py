@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from contracts.enums import AskTopic, Condition, Intent, Lang, VaccineId
 from contracts.questions import ParsedQuestion
+from engine.facts import CONDITION_FACTS
 from llm import glossary
 from llm.client import LLMResult, chat_json
 
@@ -28,6 +29,7 @@ SCHEMA = {
         "age",
         "canton",
         "conds",
+        "absent_conditions",
         "asks",
         "q_de",
         "sex",
@@ -46,6 +48,10 @@ SCHEMA = {
         "conds": {
             "type": "array",
             "maxItems": len(Condition),
+            "items": {"type": "string", "enum": [c.value for c in Condition]},
+        },
+        "absent_conditions": {
+            "type": "array",
             "items": {"type": "string", "enum": [c.value for c in Condition]},
         },
         "asks": {
@@ -71,9 +77,8 @@ PROMPT = (
     "about vaccination.\n"
     "- vaccines: only vaccines the pharmacist asks about for this patient.\n"
     "- other_vaccines: vaccines named in the question that have no code in the list, as written.\n"
-    "- conds: ONLY conditions explicitly stated in the question. An immunosuppressive drug or "
-    "therapy (e.g. methotrexate, chemotherapy) -> 'immunosuppressive_therapy'. Never guess. "
-    "Empty list if none are stated.\n"
+    "- conds: explicitly present conditions; absent_conditions: explicitly negated for this "
+    "patient. Never infer absence. Chemotherapy -> immunosuppressive_therapy.\n"
     "- asks: what the pharmacist asks about, each value at most once.\n"
     "- canton: two-letter code if a canton or Swiss city is named, else null.\n"
     "- q_de: the question in German.\n"
@@ -102,13 +107,17 @@ def to_parsed(data: dict, question: str) -> ParsedQuestion:
     canton = data.get("canton")
     others = data.get("other_vaccines")
     others = [o.strip() for o in others if isinstance(o, str)] if isinstance(others, list) else []
+    conditions = _codes(data.get("conds"), Condition)
+    updates = {CONDITION_FACTS[c]: False for c in _codes(data.get("absent_conditions"), Condition)}
+    updates.update({CONDITION_FACTS[c]: True for c in conditions})
     return ParsedQuestion(
         intent=intent if intent in {i.value for i in Intent} else Intent.REFERENCE,
         vaccines=_codes(data.get("vaccines"), VaccineId),
         other_vaccines=list(dict.fromkeys(o for o in others if o))[:5],
         age=age if isinstance(age, int) and not isinstance(age, bool) and 0 <= age <= 120 else None,
         canton=canton if canton in glossary.CANTON_CODES else None,
-        conds=_codes(data.get("conds"), Condition),
+        conds=conditions,
+        fact_updates=updates,
         asks=_codes(data.get("asks"), AskTopic),
         q_de=str(data.get("q_de") or "").strip() or question,
         sex=data.get("sex") if data.get("sex") in ("f", "m") else None,

@@ -1,5 +1,9 @@
 vaccine: rsv
 rules:
+  - id: rsv.maternal
+    title: Maternal RSV vaccination
+    sources:
+      - {doc: D05, page: 4, quote: "Die EKIF und das BAG empfehlen die Impfung von Schwangeren ab 18 Jahren"}
   - id: rsv.indication.age_75
     title: One RSV dose for everyone from 75
     params: {min_age: 75}

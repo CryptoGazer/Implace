@@ -19,11 +19,12 @@ from __future__ import annotations
 import re
 from datetime import date
 
-from booklet import reader
-from contracts.booklet import ExtractResult
+from booklet import entries, reader
+from contracts.booklet import BookletEntryDraft, ExtractResult
 from contracts.enums import DatePrecision, Lang
 from contracts.records import VaccinationRecord
 from llm.client import chat_json
+from llm.glossary import find
 
 MAX_CHARS = 4000  # a whole booklet typed out is ~1500 characters
 MAX_TOKENS = 2500
@@ -58,6 +59,40 @@ def prompt(today: date, lang: Lang) -> str:
     )
 
 
+_DATE_TOKEN = r"(?:(?:\d{1,2}[./]){1,2})?(?:19|20)\d{2}"
+_LIST = re.compile(
+    rf"(?P<product>[^\d,;]+?)\s+(?:(?P<count>[2-6])\s*(?:x|×|Dosen|doses|dosi)\s*)?"
+    rf"(?P<dates>{_DATE_TOKEN}(?:\s*(?:und|et|and|e|,|;)\s*{_DATE_TOKEN})+)"
+    r"(?:\s+(?P<note>lt\. Pat\.?))?",
+    re.I,
+)
+_RANGE = re.compile(
+    r"(?P<product>[^\d,;]+?)\s+(?P<count>[2-6])\s*[x×]\s*(?P<range>(?:19|20)\d{2}\s*[–-]\s*(?:19|20)\d{2})"
+    rf"(?:,?\s*Booster\s+(?P<booster>{_DATE_TOKEN}))?",
+    re.I,
+)
+
+
+def explicit_rows(line: str) -> list[BookletEntryDraft]:
+    match = _LIST.fullmatch(line) or _RANGE.fullmatch(line)
+    if not match or len(find(match["product"], "*").vaccines) != 1:
+        return []
+
+    def row(raw, note):
+        return BookletEntryDraft(prod=match["product"], d_raw=raw, note=note, conf=1)
+
+    fields = match.groupdict()
+    if fields.get("range"):
+        rows = [row(None, fields["range"]) for _ in range(int(match["count"]))]
+        if fields.get("booster"):
+            rows.append(row(fields["booster"], "Booster"))
+        return rows
+    dates = re.findall(_DATE_TOKEN, match["dates"])
+    if match["count"] and int(match["count"]) != len(dates):
+        return []
+    return [row(raw, fields.get("note")) for raw in dates]
+
+
 def extract(text: str, lang: Lang, today: date, snapshot_id: str) -> ExtractResult:
     """Raises llm.client.LLMUnavailable if the text model and its fallback both fail."""
     warnings: list[str] = []
@@ -66,9 +101,19 @@ def extract(text: str, lang: Lang, today: date, snapshot_id: str) -> ExtractResu
         text, warnings = text[:MAX_CHARS], ["text_too_long"]
     if not text:
         return ExtractResult(entries=[], warnings=["no_entries"], snapshot_id=snapshot_id)
-    messages = [{"role": "user", "content": f"{prompt(today, lang)}\n\nTyped entries:\n{text}"}]
-    result = chat_json("booklet_text", messages, reader.SCHEMA, max_tokens=MAX_TOKENS)
-    page = reader.draft(result.data)
+    explicit, remaining = [], []
+    for line in text.splitlines():
+        certain = explicit_rows(line.strip())
+        if certain:
+            explicit.extend(certain)
+        else:
+            remaining.append(line)
+    page = reader.draft({})
+    if remaining:
+        rest = "\n".join(remaining)
+        messages = [{"role": "user", "content": f"{prompt(today, lang)}\n\nTyped entries:\n{rest}"}]
+        result = chat_json("booklet_text", messages, reader.SCHEMA, max_tokens=MAX_TOKENS)
+        page = reader.draft(result.data)
     # A typed line names its vaccine ("grippe 2025"): with no product that name is the product,
     # so the glossary decides the vaccine instead of flagging an unknown product.
     rows = [
@@ -76,6 +121,8 @@ def extract(text: str, lang: Lang, today: date, snapshot_id: str) -> ExtractResu
     ]
     page = page.model_copy(update={"entries": rows})
     records, birth, birth_raw, more = reader.assemble([(0, page)], today)
+    for i, row in enumerate(explicit):
+        records.append(entries.to_record(row, 0, i + len(rows) + 1, birth, today))
     records = [
         r.model_copy(update={"id": f"t{n}", "page": None, "source": "manual"})
         for n, r in enumerate(expand_counts(records), start=1)

@@ -37,7 +37,7 @@ def read(question: str, lang: Lang, today: date) -> tuple[VaccinationRecord, ...
 def _same(a: VaccinationRecord, b: VaccinationRecord) -> bool:
     """One dose told twice: a shared antigen and dates that overlap ("Nov. 2024" or "2024" in the
     question, 15.11.2024 in the booklet). Two doses must never come of one."""
-    if not set(a.antigens) & set(b.antigens):
+    if a.date is None or b.date is None or not set(a.antigens) & set(b.antigens):
         return False
     (a0, a1), (b0, b1) = record_range(a), record_range(b)
     return a0 <= b1 and b0 <= a1
