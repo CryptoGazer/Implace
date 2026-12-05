@@ -335,11 +335,21 @@ def sex_named(text: str, lang: str | None) -> str | None:
     return named.pop() if len(named) == 1 else None
 
 
+# Parts of the combinations with dT/dTpa ("dTpa-IPV", "DTPa-IPV-Hib"): not a vaccine of their own
+# when the combination is named (the model listed "IPV" as out of our list, eval 05.12).
+_COMBO_PARTS = re.compile(r"^(?:ipv|polio\w*|hib)$")
+
+
 def apply(parsed: ParsedQuestion, text: str, lang: str | None = None) -> ParsedQuestion:
     """The model's parse corrected by the glossary (see the module docstring for the rules)."""
     found = find(text, lang)
-    others = list(found.others)
+    combo = VaccineId.DTP in found.vaccines
+    others = [
+        o for o, k in zip(found.others, found.other_keys, strict=True) if not combo or k != "polio"
+    ]
     for name in parsed.other_vaccines:  # the model's own out-of-list names
+        if combo and _COMBO_PARTS.match(fold(name).strip()):
+            continue  # "dTpa-IPV": polio is part of the combination asked about
         own = find(name, lang)
         known = set(own.other_keys) & set(found.other_keys)
         if not own.vaccines and not known and name.casefold() not in map(str.casefold, others):

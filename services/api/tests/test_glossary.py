@@ -183,3 +183,13 @@ def test_age_today(text: str, stated: int | None, today: int | None) -> None:
 )
 def test_sex_only_when_a_word_states_it(text: str, lang: str, sex: str | None) -> None:
     assert sex_named(text, lang) == sex
+
+
+def test_polio_in_a_dt_combination_is_not_an_out_of_list_vaccine() -> None:
+    from contracts import ParsedQuestion
+    from llm.glossary import apply
+
+    parsed = ParsedQuestion(intent="decision", other_vaccines=["IPV"], q_de="dTpa-IPV?")
+    assert apply(parsed, "Kunde, 45, möchte dTpa-IPV.", "de").other_vaccines == []
+    alone = ParsedQuestion(intent="reference", other_vaccines=["Polio"], q_de="Polio?")
+    assert apply(alone, "Polio-Impfung für die Reise?", "de").other_vaccines == ["Polio"]
