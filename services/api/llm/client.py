@@ -13,6 +13,7 @@ Standard library HTTP only, so the API needs no extra dependency.
 
 from __future__ import annotations
 
+import http.client
 import json
 import logging
 import re
@@ -78,6 +79,10 @@ class LLMUnavailable(RuntimeError):
     """Primary and fallback both failed: the caller shows an honest error, never a guess."""
 
 
+class MalformedReply(ValueError):
+    """The provider answered, but not with a usable chat completion: treated like a failure."""
+
+
 def _post(url: str, api_key: str, body: dict, timeout: float) -> dict:
     req = urllib.request.Request(
         url,
@@ -90,9 +95,25 @@ def _post(url: str, api_key: str, body: dict, timeout: float) -> dict:
         return json.loads(resp.read())
 
 
+def reply_text(resp: object) -> str:
+    """Text of the first choice; content may be a string or a list of text parts."""
+    choices = resp.get("choices") if isinstance(resp, dict) else None
+    if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+        raise MalformedReply("reply has no choices")
+    message = choices[0].get("message")
+    content = message.get("content") if isinstance(message, dict) else None
+    if isinstance(content, list):
+        content = "".join(
+            p.get("text") or "" for p in content if isinstance(p, dict) and p.get("type") == "text"
+        )
+    if not isinstance(content, str) or not content.strip():
+        raise MalformedReply(f"empty reply (finish={choices[0].get('finish_reason')})")
+    return content
+
+
 def parse_json(text: str | None) -> dict | None:
     """The JSON object in a model reply (tolerates ```json fences); None if there is none."""
-    if not text:
+    if not isinstance(text, str) or not text:
         return None
     text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip())
     try:
@@ -139,11 +160,15 @@ def _call(
             if e.code in (400, 422) and fmt is formats[0]:
                 continue  # this model does not take a strict schema: ask for a JSON object
             raise
-        choice = resp["choices"][0]
-        data = parse_json(choice["message"].get("content"))
+        data = parse_json(reply_text(resp))
         if data is None:
-            raise ValueError(f"no JSON object in the reply (finish={choice.get('finish_reason')})")
-        return data, resp.get("usage") or {}
+            raise MalformedReply("no JSON object in the reply")
+        # A strict schema is a request, not a guarantee: `{}` or a half object is not an answer.
+        missing = [k for k in schema.get("required", []) if k not in data]
+        if missing:
+            raise MalformedReply(f"reply lacks required fields {missing}")
+        usage = resp.get("usage")
+        return data, usage if isinstance(usage, dict) else {}
     raise ValueError("unreachable")
 
 
@@ -156,7 +181,9 @@ def chat_json(role: Role, messages: list, schema: dict, max_tokens: int = 800) -
         t0 = time.perf_counter()
         try:
             data, usage = _call(s, model, messages, schema, max_tokens, timeout)
-        except (urllib.error.URLError, TimeoutError, ValueError, KeyError, IndexError) as e:
+        # OSError covers URLError, timeouts and dropped connections; ValueError covers broken
+        # JSON and MalformedReply. Any of them -> next model, never a crash of the whole request.
+        except (OSError, http.client.HTTPException, ValueError) as e:
             seconds = time.perf_counter() - t0
             log.warning("llm role=%s model=%s failed after %.1fs: %s", role, model, seconds, e)
             errors.append(f"{model}: {e}")
