@@ -191,6 +191,8 @@ def _unknown(parsed: ParsedQuestion) -> AskResult:
 
 @router.post("/parse")
 def parse(req: AskRequest) -> ParseResult:
+    if req.parsed is None:
+        seams.warm_search(req.question)  # embedded while the model parses it
     parsed = _parsed(req)
     return ParseResult(parsed=parsed, plan=plan(parsed), snapshot_id=seams.load_snapshot().id)
 

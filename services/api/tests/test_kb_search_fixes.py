@@ -2,6 +2,7 @@
 tags, the co-administration section, the question's own D01 edition, the person's context."""
 
 import re
+import threading
 from datetime import date
 
 from app.routes.ask import person_context
@@ -121,3 +122,24 @@ def test_a_repeated_question_is_embedded_once(monkeypatch) -> None:
     first = search.embed_queries("Grippe und Covid?", "Grippe und Covid?")
     again = search.embed_queries("Grippe und Covid?", "Grippe und Covid?")
     assert first == again and calls == [["Grippe und Covid?"]]  # German: one text, one call
+
+
+def test_the_question_embedded_during_its_parse_is_not_embedded_again(monkeypatch) -> None:
+    from llm import client
+
+    calls = []
+
+    def embed(texts):  # noqa: ANN001, ANN202
+        calls.append(list(texts))
+        return [[2.0]] * len(texts)
+
+    monkeypatch.setattr(client, "embed", embed)
+    search._embedded.clear()
+    search.prefetch("Peut-on vacciner grippe et zona ?")
+    for _ in range(100):  # the prefetch thread
+        if "Peut-on vacciner grippe et zona ?" in search._embedded:
+            break
+        threading.Event().wait(0.01)
+    vectors = search.embed_queries("Peut-on vacciner grippe et zona ?", "Grippe und Zoster?")
+    assert vectors == ([2.0], [2.0])
+    assert calls == [["Peut-on vacciner grippe et zona ?"], ["Grippe und Zoster?"]]  # German only

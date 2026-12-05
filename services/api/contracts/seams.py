@@ -142,6 +142,20 @@ def search_kb(
     )
 
 
+def warm_search(question: str) -> None:
+    """Start embedding the question while it is parsed (kb.search.prefetch), so that the
+    documents' search after the parse does not wait for it. No-op without a key or database."""
+    from llm import client  # the AI layer imports contracts
+
+    if not client.live():
+        return
+    from app.settings import get_settings
+    from kb import search
+
+    if get_settings().database_url:
+        search.prefetch(question)
+
+
 def answer_rag(
     question: str, lang: Lang, chunks: list[SourceChunk], context: str | None = None
 ) -> AskResult:

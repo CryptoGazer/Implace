@@ -60,6 +60,21 @@ class Weights:
 
 
 WEIGHTS = Weights()
+
+
+def weights_for(lang: str | None) -> Weights:
+    """A French or Italian question ranks by its German translation more than by its own words:
+    its own vector pulls passages of its language (D01-FR/IT) and pushes out documents that exist
+    in German only (D02 KLV, D03, D05), so FR answers cited the right document less often than
+    DE ones (eval 05.12). KB_FOREIGN_QUESTION_WEIGHT sets the question's own weight (A/B)."""
+    import os
+
+    if lang not in ("fr", "it"):
+        return WEIGHTS
+    own = float(os.environ.get("KB_FOREIGN_QUESTION_WEIGHT", WEIGHTS.question))
+    return Weights(own, WEIGHTS.german, WEIGHTS.vaccine, WEIGHTS.fulltext, WEIGHTS.topic)
+
+
 EDITIONS = 3  # D01 in German, French and Italian
 TOP_K = 8  # gold page in the top 8 for 92-95% of questions; the RAG model reads all 8
 POOL = 40  # candidates per ranking
@@ -198,35 +213,72 @@ def vaccine_tags(snapshot: str | None, wait: bool = False) -> dict[str, frozense
     return tags
 
 
-EMBED_CACHE = 256  # recent questions: a repeated one skips the embedding call (0.3-3 s)
-_embedded: OrderedDict[tuple[str, ...], list[list[float]]] = OrderedDict()
+EMBED_CACHE = 512  # recent texts: a repeated question skips the embedding call (0.3-8 s)
+EMBED_WAIT_S = 3.0  # how long the search waits for an embedding prefetch already under way
+_embedded: OrderedDict[str, list[float]] = OrderedDict()
+_embedding: dict[str, threading.Event] = {}  # texts a prefetch is embedding right now
 _embedded_lock = threading.Lock()
+
+
+def _remember(texts: list[str], vectors: list[list[float]]) -> None:
+    with _embedded_lock:
+        for text, vector in zip(texts, vectors, strict=True):
+            _embedded[text] = vector
+            _embedded.move_to_end(text)
+        while len(_embedded) > EMBED_CACHE:
+            _embedded.popitem(last=False)
+
+
+def prefetch(text: str) -> None:
+    """Embed the question in the background while it is parsed (/api/parse): the parse takes
+    about a second, the embedding 0.3 s alone and seconds when Nebius queues, so the search
+    finds the question's vector ready. Failures are ignored: the search embeds it again."""
+    from llm import client
+
+    with _embedded_lock:
+        if text in _embedded or text in _embedding:
+            return
+        done = _embedding[text] = threading.Event()
+
+    def work() -> None:
+        try:
+            _remember([text], client.embed([text]))
+        except client.LLMUnavailable:
+            pass
+        finally:
+            with _embedded_lock:
+                _embedding.pop(text, None)
+            done.set()
+
+    threading.Thread(target=work, name="kb-prefetch", daemon=True).start()
 
 
 def embed_queries(query: str, query_de: str, instruct: bool = False) -> tuple[list, list] | None:
     """(question vector, German vector), one embedding call; None if embeddings fail.
 
     The embedding service is the slow tail of a question (median 0.3 s alone, up to 3-8 s when
-    it queues: Nebius 05.12), so recent questions are kept in memory; nothing is stored."""
+    it queues: Nebius 05.12), so recent texts are kept in memory (nothing is stored) and the
+    question is embedded during its parse (prefetch): only the German text is left, if any."""
     from llm import client
 
     prefix = QUERY_INSTRUCT if instruct else ""
-    texts = tuple(dict.fromkeys([prefix + query, prefix + (query_de or query)]))
+    texts = list(dict.fromkeys([prefix + query, prefix + (query_de or query)]))
     with _embedded_lock:
-        vectors = _embedded.get(texts)
-        if vectors is not None:
-            _embedded.move_to_end(texts)
-    if vectors is None:
+        running = [_embedding[t] for t in texts if t in _embedding]
+    for event in running:  # started earlier than we would start now
+        event.wait(EMBED_WAIT_S)
+    with _embedded_lock:
+        have = {t: _embedded[t] for t in texts if t in _embedded}
+    missing = [t for t in texts if t not in have]
+    if missing:
         try:
-            vectors = client.embed(list(texts))
+            vectors = client.embed(missing)
         except client.LLMUnavailable:
             log.warning("query embedding failed: full-text search only")
             return None
-        with _embedded_lock:
-            _embedded[texts] = vectors
-            while len(_embedded) > EMBED_CACHE:
-                _embedded.popitem(last=False)
-    return vectors[0], vectors[-1]
+        _remember(missing, vectors)
+        have.update(zip(missing, vectors, strict=True))
+    return have[texts[0]], have[texts[-1]]
 
 
 def search(
@@ -243,7 +295,7 @@ def search(
     asks: list[str] | tuple[str, ...] = (),  # the question's topics (ParsedQuestion.asks)
     tags: dict[str, frozenset[str]] | None = None,  # vaccine_tags(); None = look them up
 ) -> list[SourceChunk]:
-    w = weights or WEIGHTS
+    w = weights or weights_for(lang)
     if tags is None:
         tags = vaccine_tags(snapshot)
     tagged = sorted({cid for v in vaccines for cid in tags.get(str(v), ())})
