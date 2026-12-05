@@ -179,7 +179,8 @@
       "Puis-je vacciner contre le pneumocoque à NE ?"
     ],
     "residence": "Canton de domicile",
-    "samePharmacy": "comme la pharmacie ({canton})"
+    "samePharmacy": "comme la pharmacie ({canton})",
+    "notInSources": "Pas dans nos sources : {list}. Vérifier dans le plan de vaccination suisse (OFSP), auprès d'un conseil en médecine des voyages ou chez le médecin."
   },
   "condition": {
     "pregnancy": "Grossesse",

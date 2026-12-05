@@ -514,6 +514,11 @@ export interface components {
              * @default []
              */
             vaccines: components["schemas"]["VaccineId"][];
+            /**
+             * Other Vaccines
+             * @default []
+             */
+            other_vaccines: string[];
             /** Age */
             age?: number | null;
             /** Canton */

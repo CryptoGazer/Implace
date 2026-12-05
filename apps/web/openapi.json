@@ -1148,6 +1148,14 @@
       "title": "Vaccines",
       "default": []
      },
+     "other_vaccines": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Other Vaccines",
+      "default": []
+     },
      "age": {
       "anyOf": [
        {

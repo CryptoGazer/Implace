@@ -110,3 +110,21 @@ def test_out_of_scope_is_refused(client, monkeypatch) -> None:
     forbid_rag(monkeypatch)
     data = ask(client)
     assert data["kind"] == "unknown" and data["assessment"] is None
+
+
+def test_vaccine_outside_our_sources_is_unknown(client, monkeypatch) -> None:
+    fake_parse(monkeypatch, other_vaccines=["Gelbfieber"], age=40, canton="ZH")
+    forbid_rag(monkeypatch)
+    data = ask(client)
+    assert data["kind"] == "unknown" and data["assessment"] is None
+    assert data["parsed"]["other_vaccines"] == ["Gelbfieber"]
+
+
+def test_known_and_unknown_vaccines_together(client, monkeypatch) -> None:
+    fake_parse(
+        monkeypatch, vaccines=["influenza"], other_vaccines=["Gelbfieber"], age=70, canton="ZH"
+    )
+    forbid_rag(monkeypatch)
+    data = ask(client)
+    assert [v["vaccine"] for v in data["assessment"]["vaccines"]] == ["influenza"]
+    assert data["parsed"]["other_vaccines"] == ["Gelbfieber"]

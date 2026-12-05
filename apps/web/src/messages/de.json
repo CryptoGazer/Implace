@@ -179,7 +179,8 @@
       "Darf ich in NE gegen Pneumokokken impfen?"
     ],
     "residence": "Wohnkanton",
-    "samePharmacy": "wie Apotheke ({canton})"
+    "samePharmacy": "wie Apotheke ({canton})",
+    "notInSources": "Nicht in unseren Quellen: {list}. Bitte im Schweizerischen Impfplan (BAG), bei einer reisemedizinischen Beratung oder beim Arzt prüfen."
   },
   "condition": {
     "pregnancy": "Schwangerschaft",

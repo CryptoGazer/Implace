@@ -39,6 +39,7 @@ export function Reply({
   const parsed = answer?.parsed;
   const missing = answer?.missing ?? [];
   const outOfScope = parsed?.intent === "out_of_scope";
+  const others = parsed?.other_vaccines ?? [];
   const details = assessment?.vaccines.find((v) => v.vaccine === selected);
 
   return (
@@ -49,6 +50,11 @@ export function Reply({
           {parsed.vaccines.map((v) => (
             <Badge key={v} variant="secondary">
               {t(`vaccine.${v}`)}
+            </Badge>
+          ))}
+          {others.map((v) => (
+            <Badge key={v} variant="outline">
+              {v}
             </Badge>
           ))}
           {parsed.age != null && <Badge variant="secondary">{t("assistant.age", { age: parsed.age })}</Badge>}
@@ -62,6 +68,7 @@ export function Reply({
       )}
 
       {outOfScope && <p>{t("assistant.outOfScope")}</p>}
+      {others.length > 0 && <p>{t("assistant.notInSources", { list: others.join(", ") })}</p>}
       {missing.length > 0 && (
         <p>{missing.map((m) => t(`assistant.missing.${m}`)).join(" ")}</p>
       )}
@@ -83,7 +90,7 @@ export function Reply({
         </div>
       )}
 
-      {answer && !assessment && !answer.answer && !outOfScope && missing.length === 0 && (
+      {answer && !assessment && !answer.answer && !outOfScope && missing.length === 0 && others.length === 0 && (
         <p>{t("assistant.dontKnow")}</p>
       )}
 

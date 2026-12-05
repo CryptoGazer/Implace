@@ -20,6 +20,9 @@ class ParsedQuestion(BaseModel):
 
     intent: Intent
     vaccines: list[VaccineId] = []
+    # Vaccines the question names that are not in VaccineId (e.g. "Gelbfieber"), as written.
+    # Never map them to a VaccineId: the assistant answers "not in our sources" for these.
+    other_vaccines: list[str] = []
     age: int | None = Field(default=None, ge=0, le=120)
     canton: str | None = Field(default=None, min_length=2, max_length=2)
     conds: list[Condition] = []

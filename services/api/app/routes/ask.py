@@ -1,6 +1,7 @@
 """Counter assistant: the model reads the question, the rules engine decides, RAG explains.
 
-parse_question -> DECISION: rules engine with the session context (booklet, canton, answers)
+parse_question -> only vaccines outside our sources: "not in our sources" (kind "unknown")
+               -> DECISION: rules engine with the session context (booklet, canton, answers)
                -> REFERENCE or a co-administration question: search_kb + answer_rag
                -> OUT_OF_SCOPE: polite refusal (kind "unknown")
 The model never produces a status, date, permission or coverage: those come from the engine.
@@ -68,6 +69,11 @@ def ask(req: AskRequest) -> AskResult:
     today = req.as_of or as_of()
     parsed = seams.parse_question(req.question, req.lang)
     if parsed.intent == Intent.OUT_OF_SCOPE:
+        return AskResult(
+            kind="unknown", answer="", parsed=parsed, snapshot_id=seams.load_snapshot().id
+        )
+    if parsed.other_vaccines and not parsed.vaccines:
+        # Only vaccines outside our sources: say so instead of guessing (brief: "I don't know").
         return AskResult(
             kind="unknown", answer="", parsed=parsed, snapshot_id=seams.load_snapshot().id
         )
