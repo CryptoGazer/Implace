@@ -35,7 +35,9 @@ async function request<T>(path: string, init: RequestInit): Promise<{ data: T; m
     const wait = Number(res.headers.get("Retry-After"));
     throw new ApiError(res.status, await res.text(), Number.isFinite(wait) && wait > 0 ? wait : undefined);
   }
-  return { data: (await res.json()) as T, ms: performance.now() - started };
+  // 204 (sign-out) has no body.
+  const data = res.status === 204 ? (undefined as T) : ((await res.json()) as T);
+  return { data, ms: performance.now() - started };
 }
 
 export function extractBooklet(images: Blob[]) {
@@ -99,6 +101,11 @@ export type SessionInfo = Schemas["SessionInfo"];
 /** Whether sign-in is on and who is signed in (no cookie, or expired: login is null). */
 export function authMe() {
   return request<SessionInfo>("/api/auth/me", { method: "GET" });
+}
+
+/** Clears the session cookie; the server keeps nothing about the session. */
+export function authLogout() {
+  return request<void>("/api/auth/logout", { method: "POST" });
 }
 
 /** 401 wrong login or password, 429 too many attempts (ApiError.retryAfter). */
