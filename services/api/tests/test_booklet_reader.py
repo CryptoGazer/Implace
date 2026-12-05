@@ -32,6 +32,7 @@ def entry(sec, d_raw, d, prod, lot=None, src="hand", note=None, conf=0.9) -> dic
 B2_PAGES = {
     # Photo 1: personal data + the diphtheria/tetanus page.
     1: {
+        "holder": "Rochat Jean",  # fictional, like the whole booklet
         "birth": "02.08.1959",
         "entries": [
             entry(DTP, "1977", "1977", "rappel Tétanos", note="recopié"),
@@ -41,6 +42,7 @@ B2_PAGES = {
     },
     # Photo 2: the flu page (with a COVID sticker on it) and "other vaccinations".
     2: {
+        "holder": None,
         "birth": None,
         "entries": [
             entry(FLU, "21.10.2024", "2024-10-21", "Vaxigrip Tetra", "X3K521V", "label", conf=1),
@@ -70,12 +72,14 @@ def vision(monkeypatch: pytest.MonkeyPatch) -> dict:
         photo = SIZES[img.size]
         state["calls"] += 1
         state["prompts"].append(content[0]["text"])
-        assert role == "booklet" and schema is reader.SCHEMA and max_tokens == reader.MAX_TOKENS
+        assert role == "booklet" and schema is reader.PHOTO_SCHEMA
+        assert max_tokens == reader.MAX_TOKENS
         if photo in state["fail"]:
             raise LLMUnavailable("booklet: Qwen: timed out; Nemotron: timed out")
         if photo in state["broken"]:
             raise LLMUnavailable("booklet: Qwen: HTTP Error 503; Nemotron: HTTP Error 503")
-        return LLMResult(B2_PAGES[photo], "Qwen/Qwen3.8-27B", 2.0, False, {})
+        data = {**B2_PAGES[photo], **state.get("holders", {}).get(photo, {})}
+        return LLMResult(data, "Qwen/Qwen3.8-27B", 2.0, False, {})
 
     monkeypatch.setattr(reader, "chat_json", fake)
     return state
@@ -156,14 +160,33 @@ def test_messy_model_rows_are_cleaned_not_fatal() -> None:
     assert first.conf == 0.5 and first.src is None and second.conf == 1.0
 
 
-def test_schema_has_no_field_for_personal_data() -> None:
-    # Only the birth date leaves the personal-data page: no name, no address.
+def test_schema_reads_the_name_only_for_the_one_booklet_check() -> None:
+    # Typed text: rows and the birth date. Photos: also the holder's name, never the address.
     assert (
         set(reader.SCHEMA["properties"]) == set(reader.SCHEMA["required"]) == {"birth", "entries"}
     )
+    photo = reader.PHOTO_SCHEMA
+    assert set(photo["properties"]) == set(photo["required"]) == {"holder", "birth", "entries"}
     row = reader.SCHEMA["properties"]["entries"]["items"]
     fields = {"sec", "d_raw", "d", "prod", "lot", "src", "note", "conf"}
     assert set(row["properties"]) == set(row["required"]) == fields
+    assert photo["properties"]["entries"] is reader.SCHEMA["properties"]["entries"]
+
+
+def test_photos_of_two_booklets_are_flagged_and_the_name_never_leaves(vision: dict) -> None:
+    """A couple's booklets in one upload: the second personal-data page names someone else."""
+    vision["holders"] = {2: {"holder": "Rochat Marie", "birth": "11.04.1962"}}
+    res = reader.extract(photos(), TODAY, "snap-1")
+    assert "name_differs:2" in res.warnings
+    assert "birth_date_conflict" in res.warnings  # two dates: the pharmacist enters it
+    assert len(res.entries) == 7  # nothing dropped: the pharmacist retakes or goes on
+    dumped = res.model_dump_json()
+    assert "Rochat" not in dumped and "Marie" not in dumped and "Jean" not in dumped
+
+
+def test_same_holder_on_two_photos_is_not_flagged(vision: dict) -> None:
+    vision["holders"] = {2: {"holder": "Jean ROCHAT"}}
+    assert reader.extract(photos(), TODAY, "snap-1").warnings == []
 
 
 def test_seam_and_route_without_a_key_keep_the_mock() -> None:
