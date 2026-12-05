@@ -938,6 +938,26 @@
     "title": "Coverage",
     "description": "Basic health insurance (OKP) coverage."
    },
+   "CoverageChange": {
+    "properties": {
+     "coverage": {
+      "$ref": "#/components/schemas/Coverage"
+     },
+     "valid_from": {
+      "type": "string",
+      "format": "date",
+      "title": "Valid From"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "coverage",
+     "valid_from"
+    ],
+    "title": "CoverageChange",
+    "description": "Coverage that applies from a known future date (e.g. new KLV rules on 1 Jan 2027)."
+   },
    "DatePrecision": {
     "type": "string",
     "enum": [
@@ -1659,6 +1679,16 @@
      },
      "coverage": {
       "$ref": "#/components/schemas/Coverage"
+     },
+     "coverage_change": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CoverageChange"
+       },
+       {
+        "type": "null"
+       }
+      ]
      },
      "doctor_required": {
       "type": "boolean",

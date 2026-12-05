@@ -13,6 +13,7 @@ from contracts.assess import (
     AssessResult,
     CalcStep,
     Conflict,
+    CoverageChange,
     FollowUpQuestion,
     VaccineAssessment,
 )
@@ -56,6 +57,7 @@ __all__ = [
     "AssessResult",
     "BookletEntryDraft",
     "CalcStep",
+    "CoverageChange",
     "CantonConditions",
     "CantonData",
     "CantonPermission",

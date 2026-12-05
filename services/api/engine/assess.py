@@ -145,6 +145,7 @@ def assess(
                 due_date=out.due_date,
                 permission=out.permission,
                 coverage=out.coverage,
+                coverage_change=out.coverage_change,
                 doctor_required=bool(out.doctor_reasons),
                 doctor_reasons=out.doctor_reasons,
                 reasons=out.reasons,

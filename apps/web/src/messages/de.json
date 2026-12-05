@@ -72,7 +72,8 @@
     "COVERED": "OKP bezahlt",
     "COVERED_ONLY_WITH_MEDICAL_ORDER": "OKP nur mit ärztlicher Verordnung",
     "NOT_COVERED": "Nicht von der OKP bezahlt",
-    "UNKNOWN": "Kostenübernahme unklar"
+    "UNKNOWN": "Kostenübernahme unklar",
+    "from": "ab {date}: {coverage}, ohne Verordnung"
   },
   "step": {
     "last_dose": "Letzte Dosis",

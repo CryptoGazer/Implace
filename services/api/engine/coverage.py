@@ -1,12 +1,14 @@
-"""Does basic insurance (OKP) pay: Art. 12a KLV (D02) and the medical-order cases (D03)."""
+"""Does basic insurance (OKP) pay: Art. 12a KLV (D02), the medical-order cases and the start
+of pharmacy vaccination without medical order on 1 Jan 2027 (D03)."""
 
-from contracts import Coverage, DoctorReason
+from contracts import Coverage, CoverageChange, DoctorReason
 from engine import facts as F
 from engine.context import Ctx
 from engine.outcome import Outcome
 
 ONLY_12A = "coverage.art12a_only"
 ORDER = "coverage.medical_order"
+WITHOUT_ORDER = "coverage.pharmacy_without_order"
 RSV = "coverage.rsv_not_covered"
 PRODUCT_LIMITS = {
     "pneumococcal": "coverage.pneumococcal_pcv_only",
@@ -37,6 +39,18 @@ def apply(ctx: Ctx, out: Outcome) -> None:
         out.coverage = Coverage.COVERED_ONLY_WITH_MEDICAL_ORDER
         out.use(ORDER)
     else:
-        out.coverage = Coverage.COVERED
+        _without_order(ctx, out)
     if out.indicated and out.vaccine in PRODUCT_LIMITS:
         out.use(PRODUCT_LIMITS[out.vaccine])
+
+
+def _without_order(ctx: Ctx, out: Outcome) -> None:
+    """Paid without medical order only from the day the KLV change takes effect; before that
+    the same pharmacy vaccination is paid on medical order, and the change is announced."""
+    out.use(WITHOUT_ORDER)
+    start = ctx.book.params(WITHOUT_ORDER)["valid_from"]
+    if ctx.as_of >= start:
+        out.coverage = Coverage.COVERED
+        return
+    out.coverage = Coverage.COVERED_ONLY_WITH_MEDICAL_ORDER
+    out.coverage_change = CoverageChange(coverage=Coverage.COVERED, valid_from=start)

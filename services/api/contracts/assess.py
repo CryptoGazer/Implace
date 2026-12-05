@@ -17,6 +17,15 @@ class CalcStep(BaseModel):
     rule_id: str | None = None
 
 
+class CoverageChange(BaseModel):
+    """Coverage that applies from a known future date (e.g. new KLV rules on 1 Jan 2027)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    coverage: Coverage
+    valid_from: date
+
+
 class VaccineAssessment(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -25,6 +34,7 @@ class VaccineAssessment(BaseModel):
     due_date: date | None = None
     permission: Permission
     coverage: Coverage
+    coverage_change: CoverageChange | None = None
     doctor_required: bool
     doctor_reasons: list[DoctorReason] = []
     reasons: list[str] = []

@@ -52,7 +52,18 @@ export function Overview({
                   </span>
                 )}
                 <span className="text-muted-foreground">{t(`permission.${v.permission}`)}</span>
-                <span className="text-muted-foreground">{t(`coverage.${v.coverage}`)}</span>
+                <span className="text-muted-foreground">
+                  {t(`coverage.${v.coverage}`)}
+                  {v.coverage_change && (
+                    <>
+                      {" · "}
+                      {t("coverage.from", {
+                        date: format.dateTime(new Date(v.coverage_change.valid_from), { dateStyle: "medium" }),
+                        coverage: t(`coverage.${v.coverage_change.coverage}`),
+                      })}
+                    </>
+                  )}
+                </span>
                 {(v.conflicts ?? []).length > 0 && (
                   <Badge variant="outline" className="w-fit">
                     {t("overview.conflict")}

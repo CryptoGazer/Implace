@@ -72,7 +72,8 @@
     "COVERED": "Pris en charge par l'AOS",
     "COVERED_ONLY_WITH_MEDICAL_ORDER": "AOS seulement sur prescription médicale",
     "NOT_COVERED": "Non pris en charge par l'AOS",
-    "UNKNOWN": "Prise en charge incertaine"
+    "UNKNOWN": "Prise en charge incertaine",
+    "from": "dès le {date} : {coverage}, sans prescription"
   },
   "step": {
     "last_dose": "Dernière dose",

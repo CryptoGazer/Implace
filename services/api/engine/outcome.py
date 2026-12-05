@@ -8,6 +8,7 @@ from contracts import (
     Citation,
     Conflict,
     Coverage,
+    CoverageChange,
     DoctorReason,
     Permission,
     VaccinationStatus,
@@ -36,6 +37,7 @@ class Outcome:
     asked: set[str] = field(default_factory=set)
     permission: Permission = Permission.UNKNOWN
     coverage: Coverage = Coverage.UNKNOWN
+    coverage_change: CoverageChange | None = None
     extra_citations: list[Citation] = field(default_factory=list)  # not from the rulebook
     conflict_details: list[Conflict] = field(default_factory=list)
 

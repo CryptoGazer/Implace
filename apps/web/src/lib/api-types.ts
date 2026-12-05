@@ -430,6 +430,18 @@ export interface components {
          */
         Coverage: "COVERED" | "COVERED_ONLY_WITH_MEDICAL_ORDER" | "NOT_COVERED" | "UNKNOWN";
         /**
+         * CoverageChange
+         * @description Coverage that applies from a known future date (e.g. new KLV rules on 1 Jan 2027).
+         */
+        CoverageChange: {
+            coverage: components["schemas"]["Coverage"];
+            /**
+             * Valid From
+             * Format: date
+             */
+            valid_from: string;
+        };
+        /**
          * DatePrecision
          * @enum {string}
          */
@@ -697,6 +709,7 @@ export interface components {
             due_date?: string | null;
             permission: components["schemas"]["Permission"];
             coverage: components["schemas"]["Coverage"];
+            coverage_change?: components["schemas"]["CoverageChange"] | null;
             /** Doctor Required */
             doctor_required: boolean;
             /**
