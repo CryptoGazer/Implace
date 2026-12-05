@@ -394,7 +394,7 @@ export interface components {
              * @default {}
              */
             facts: {
-                [key: string]: boolean;
+                [key: string]: boolean | null;
             };
             parsed?: components["schemas"]["ParsedQuestion"] | null;
         };
@@ -456,7 +456,7 @@ export interface components {
              * @default {}
              */
             facts: {
-                [key: string]: boolean;
+                [key: string]: boolean | null;
             };
         };
         /** AssessResult */
@@ -739,6 +739,13 @@ export interface components {
              * @default []
              */
             conds: components["schemas"]["Condition"][];
+            /**
+             * Fact Updates
+             * @default {}
+             */
+            fact_updates: {
+                [key: string]: boolean;
+            };
             /**
              * Asks
              * @default []

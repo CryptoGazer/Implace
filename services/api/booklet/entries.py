@@ -25,6 +25,7 @@ from functools import cache
 
 from contracts.booklet import BookletEntryDraft
 from contracts.enums import DatePrecision, Evidence, VaccineId
+from contracts.products import eligible_antigens
 from contracts.records import VaccinationRecord
 from llm import glossary
 from llm.glossary import fold
@@ -246,7 +247,10 @@ def antigens_of(product: str | None, section: str | None) -> tuple[list[VaccineI
     folded = fold(product or "")
     if vaccines == [VaccineId.DTP] and _TETANUS.search(folded) and not _DIPHTHERIA.search(folded):
         flags.append("tetanus_only")
-    return vaccines, flags
+    credited = eligible_antigens(product, vaccines)
+    if credited != vaccines:
+        flags.append("not_tracked")
+    return credited, flags
 
 
 @dataclass
@@ -326,6 +330,7 @@ def _clean(value: str | None) -> str | None:
 def dedupe(records: list[VaccinationRecord]) -> tuple[list[VaccinationRecord], int]:
     """The same dose read twice (one page photographed twice, or a row repeated) counts once."""
     best: dict[tuple, VaccinationRecord] = {}
+    partial_counts: dict[tuple, int] = {}
     order: list[tuple] = []
     for r in records:
         if r.date is None:
@@ -333,6 +338,10 @@ def dedupe(records: list[VaccinationRecord]) -> tuple[list[VaccinationRecord], i
         else:
             what = tuple(sorted(r.antigens)) or (fold(r.product_raw or ""),)
             key = (what, r.date, r.date_precision)
+            if r.date_precision != DatePrecision.DAY:
+                page_key = (r.page, key, r.lot, fold(r.product_raw or ""))
+                partial_counts[page_key] = partial_counts.get(page_key, 0) + 1
+                key = (*key, r.lot, page_key[-1], partial_counts[page_key])
         if key not in best:
             order.append(key)
             best[key] = r

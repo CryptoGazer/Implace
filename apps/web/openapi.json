@@ -761,7 +761,14 @@
      },
      "facts": {
       "additionalProperties": {
-       "type": "boolean"
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ]
       },
       "type": "object",
       "title": "Facts",
@@ -901,7 +908,14 @@
      },
      "facts": {
       "additionalProperties": {
-       "type": "boolean"
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ]
       },
       "type": "object",
       "title": "Facts",
@@ -1590,6 +1604,14 @@
       "type": "array",
       "title": "Conds",
       "default": []
+     },
+     "fact_updates": {
+      "additionalProperties": {
+       "type": "boolean"
+      },
+      "type": "object",
+      "title": "Fact Updates",
+      "default": {}
      },
      "asks": {
       "items": {

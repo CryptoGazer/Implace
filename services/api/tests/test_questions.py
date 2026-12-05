@@ -50,6 +50,15 @@ def test_without_known_vaccine_words_the_model_decides() -> None:
     assert p.vaccines == ["pneumococcal"]
 
 
+def test_relative_is_not_the_patient():
+    assert final("She is 32 and cares for her father. Is a flu shot due?", "en", sex="f").sex == "f"
+
+
+def test_negative_followup_is_a_fact_update():
+    p = final("Et si elle n'est pas enceinte ?", "fr", absent_conditions=["pregnancy"])
+    assert p.fact_updates == {"pregnant": False}
+
+
 def test_model_only_other_vaccine_drops_its_codes() -> None:
     # A vaccine the glossary does not know: the model names it, so its codes are a guess.
     p = final("Braucht er die Q-Fieber-Impfung?", vaccines=["dtp"], other_vaccines=["Q-Fieber"])

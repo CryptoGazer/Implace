@@ -94,6 +94,9 @@
     "min_interval": "Intervalle minimal"
   },
   "question": {
+    "severe_immunodeficiency": "Existe-t-il une immunodéficience sévère, par exemple après une greffe, ou une immunosuppression intense actuelle ou prévue ?",
+    "maternal_rsv_eligible": "Tous les critères sont-ils réunis : 32+0 à 36+0 semaines, terme entre octobre et mars dans au moins 14 jours, aucune vaccination maternelle antérieure contre le VRS et aucun anticorps prévu pour le nouveau-né ?",
+    "dtpa_this_pregnancy": "Une dose de dTpa a-t-elle déjà été administrée pendant cette grossesse ?",
     "immunodeficiency": "Existe-t-il une immunodéficience ou un traitement immunosuppresseur ?",
     "pregnant": "La personne est-elle enceinte ?",
     "autoimmune": "Existe-t-il une maladie auto-immune ?",
@@ -129,6 +132,9 @@
     "SOURCE_CONFLICT": "Sources contradictoires : la règle cantonale prévaut"
   },
   "reason": {
+    "SEVERE_IMMUNODEFICIENCY": "Immunodéficience sévère dès 18 ans",
+    "RSV_MATERNAL": "Vaccination maternelle contre le VRS : vérifier le terme et les antécédents",
+    "DTPA_PREGNANCY": "dTpa à chaque grossesse, idéalement entre 13 et 26 semaines",
     "AGE_65_PLUS": "Recommandé dès 65 ans",
     "AGE_75_PLUS": "Recommandé dès 75 ans",
     "RISK_GROUP": "Groupe à risque",
@@ -220,6 +226,7 @@
     "autoimmune": "Maladie auto-immune"
   },
   "counter": {
+    "invalidDoseDate": "Corrigez la date ou marquez-la comme illisible.",
     "pharmacy": "Pharmacie",
     "newPerson": "Nouvelle personne",
     "idleCleared": "Après {minutes} minutes sans saisie, les données de la personne ont été effacées.",

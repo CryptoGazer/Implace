@@ -2,7 +2,6 @@
 of pharmacy vaccination without medical order on 1 Jan 2027 (D03)."""
 
 from contracts import Coverage, CoverageChange, DoctorReason
-from engine import facts as F
 from engine.context import Ctx
 from engine.outcome import Outcome
 
@@ -26,7 +25,10 @@ NEEDS_ORDER = {
 
 
 def apply(ctx: Ctx, out: Outcome) -> None:
-    if out.vaccine == "rsv" and ctx.known.get(F.PREGNANT) is not True:
+    if out.vaccine == "rsv" and "RSV_MATERNAL" in out.reasons and not out.indicated:
+        out.coverage = Coverage.UNKNOWN
+        return
+    if out.vaccine == "rsv" and "RSV_MATERNAL" not in out.reasons:
         out.coverage = Coverage.NOT_COVERED
         out.use(RSV)
     elif not out.indicated:

@@ -100,7 +100,7 @@ export function Counter() {
   const [reading, setReading] = useState(false);
   const [birth, setBirth] = useState<string | null>(null);
   const [target, setTarget] = useState<{ year: number; month: number; day: number } | null>(null);
-  const [facts, setFacts] = useState<Record<string, boolean>>({});
+  const [facts, setFacts] = useState<Record<string, boolean | null>>({});
   const [skipped, setSkipped] = useState<string[]>([]);
   const [history, setHistory] = useState<Turn[]>([]);
   const [decision, setDecision] = useState<AskResult | null>(null);
@@ -187,7 +187,7 @@ export function Counter() {
     p: ParseResult,
     q: string,
     born: string | null,
-    given: Record<string, boolean>,
+    given: Record<string, boolean | null>,
   ): AskRequest => ({
     question: q,
     lang,
@@ -248,7 +248,7 @@ export function Counter() {
   const run = async (
     q: string,
     born: string | null,
-    given: Record<string, boolean>,
+    given: Record<string, boolean | null>,
     skip: string[],
     s: number = session.current,
   ) => {
@@ -264,7 +264,25 @@ export function Counter() {
       setParsed(p);
       if (p.parsed.age != null) knownAge.current = p.parsed.age;
       if (p.plan === "unknown") return void finish(s);
-      const req = request(p, q, born, given);
+      const read = bookletNow.current;
+      if (read && born) {
+        const entries = read.entries.map((entry) => {
+          if (!entry.date) return entry;
+          const length = entry.date_precision === "year" ? 4 : entry.date_precision === "month" ? 7 : 10;
+          if (entry.date.slice(0, length) >= born.slice(0, length)) return entry;
+          return { ...entry, flags: [...new Set([...(entry.flags ?? []), "before_birth"])] };
+        });
+        if (entries.some(needsConfirm)) {
+          setStep("1.5");
+          setConfirming(true);
+          setCheckTotal(entries.filter(needsConfirm).length);
+          keepBooklet({ ...read, entries });
+          return;
+        }
+      }
+      const currentFacts = { ...given, ...p.parsed.fact_updates };
+      setFacts(currentFacts);
+      const req = request(p, q, born, currentFacts);
       if (p.plan !== "rules" && !documents.current) {
         documentsRequest.current = withConfirmedAge(req, p, born);
         documents.current = reference(documentsRequest.current).then((r) => r.data);
@@ -450,6 +468,10 @@ export function Counter() {
   const checkEntry = (keep: boolean) => {
     const r = currentCheck;
     if (!r) return;
+    if (keep && r.flags?.some((f) => f === "before_birth" || f === "future_date")) {
+      return setTypeError(t("counter.invalidDoseDate"));
+    }
+    setTypeError(null);
     const answer = keep ? t("counter.check.ok") : t("counter.check.illegible");
     setCheckHistory((h) => [...h, { question: checkQuestion(r), answer }]);
     replaceEntry(r, [settle(r, keep ? "keep" : "drop")]);
@@ -468,7 +490,7 @@ export function Counter() {
       if (data.entries.length === 0) return setTypeError(t("counter.text.nothing"));
       // The pharmacist typed the entry anew: that is its confirmation.
       setCheckHistory((h) => [...h, { question: checkQuestion(r), answer: typed }]);
-      replaceEntry(r, data.entries.map((e) => settle(e, "keep")));
+      replaceEntry(r, data.entries.map((e) => needsConfirm(e) ? e : settle(e, "keep")));
     } catch (e) {
       if (s !== session.current) return;
       setTypeError(typedError(e));
@@ -607,7 +629,7 @@ export function Counter() {
     const s = session.current;
     const label = id === "yes" ? t("answer.yes") : id === "no" ? t("answer.no") : t("counter.dontKnow");
     const asked = t.has(`question.${current.fact}`) ? t(`question.${current.fact}`) : current.fact;
-    const given = id === "skip" ? facts : { ...facts, [current.fact]: id === "yes" };
+    const given = { ...facts, [current.fact]: id === "skip" ? null : id === "yes" };
     const skip = id === "skip" ? [...skipped, current.fact] : skipped;
     setProblem(null);
     if (!again) setHistory((h) => [...h, { question: asked, answer: label }]);

@@ -113,9 +113,10 @@ def assess(
     records: list[VaccinationRecord],
     as_of: date,
     pharmacy_canton: str,
-    facts: dict[str, bool] | None = None,
+    facts: dict[str, bool | None] | None = None,
 ) -> AssessResult:
-    answers = dict(facts or {})
+    supplied = facts or {}
+    answers = {fact: value for fact, value in supplied.items() if value is not None}
     book = rulebook()
 
     def run(given: dict[str, bool]) -> dict[str, Outcome]:
@@ -125,6 +126,11 @@ def assess(
         return {v: o for v, o in outs.items() if _shown(v, o, records)}
 
     outcomes = run(answers)
+    pending = followup.questions(run, answers, outcomes)
+    for fact, _, affected in pending:
+        if fact in supplied and supplied[fact] is None:
+            for vaccine in affected:
+                outcomes[vaccine] = Outcome(vaccine, reasons=["RISK_UNKNOWN"])
     citations: dict[str, Citation] = {}
     vaccines, conflicts = [], []
     for v, out in outcomes.items():
@@ -156,7 +162,9 @@ def assess(
             )
         )
     questions = []
-    for fact, prio, affected in followup.questions(run, answers, outcomes):
+    for fact, prio, affected in pending:
+        if fact in supplied:
+            continue
         conditions, cite = followup.checklist(book, fact)
         questions.append(
             FollowUpQuestion(
