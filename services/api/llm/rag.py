@@ -1,0 +1,292 @@
+"""RAG answer with verbatim citations (PLAN 5.2 steps 6-7): the model proposes, code verifies.
+
+1. The model gets the question and the top passages (id, document, version, section, text) and
+   returns claims: one sentence each, in the language of the question, with the id of the
+   passage that states it and a verbatim German quote from it. NOT_FOUND if they do not answer.
+2. Code checks every quote against the passage text (whitespace, quote marks, dashes and case
+   normalised; "..." may join verbatim pieces). A quote found in another of the given passages
+   is re-attributed to it. Claims without a verified quote are dropped.
+3. The answer shown is the verified claims only, so a sentence the documents do not back never
+   reaches the pharmacist, and the quote shown is the document's own text, not the model's copy.
+   Nothing verified -> the review model reads the same passages once (only then); still
+   nothing -> kind "unknown": the UI says "I don't know" instead of guessing.
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from dataclasses import dataclass
+
+from contracts import AskResult, Citation, Claim, Lang, SourceChunk
+from contracts.enums import AskTopic
+
+MAX_CLAIMS = 4
+MIN_QUOTE_WORDS = 4
+LANG_NAMES = {
+    "de": "German",
+    "fr": "French",
+    "it": "Italian",
+    "rm": "Romansh (Rumantsch Grischun)",
+    "en": "English",
+}
+
+SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["status", "claims"],
+    "properties": {
+        "status": {"type": "string", "enum": ["ANSWERED", "NOT_FOUND"]},
+        "claims": {
+            "type": "array",
+            "maxItems": MAX_CLAIMS,
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["text", "chunk_id", "quote"],
+                "properties": {
+                    "text": {"type": "string"},
+                    "chunk_id": {"type": "string"},
+                    "quote": {"type": "string"},
+                },
+            },
+        },
+    },
+}
+
+SYSTEM = (
+    "You answer a Swiss pharmacist's question at the counter using ONLY the passages of official "
+    "documents given below. Rules:\n"
+    "- Answer with 1 to 4 claims. Each claim is ONE short sentence in {lang}; the first claim "
+    "answers the question directly.\n"
+    "- Each claim carries the id of the passage that states it (chunk_id, exactly as given) and "
+    "a quote: 5 to 40 consecutive words copied VERBATIM from that passage, in German, unchanged.\n"
+    "- Only what the passages state. No outside knowledge, no assumptions, no brand advice.\n"
+    "- Tables are given row by row, cells separated by ' | ' (e.g. 'indication | schedule').\n"
+    "- If the passages answer only part of the question, answer that part.\n"
+    "- If the passages do not answer the question at all, return status NOT_FOUND and no "
+    "claims.\n"
+    "Return JSON only."
+)
+
+
+# ----------------------------------------------------------------------------- verbatim check
+
+_SAME = {
+    "„": '"', "“": '"', "”": '"', "«": '"', "»": '"', "‚": "'", "‘": "'", "’": "'", "`": "'",
+    "–": "-", "—": "-", "‑": "-", "−": "-", " ": " ",
+}  # fmt: skip
+
+
+def _normalise(text: str) -> tuple[str, list[int]]:
+    """Lower-cased text with uniform quotes, dashes and single spaces, and for every character
+    its index in the original (to cut the original span out again)."""
+    out: list[str] = []
+    index: list[int] = []
+    for i, ch in enumerate(text):
+        if ch == "­":  # soft hyphen
+            continue
+        ch = _SAME.get(ch, ch)
+        ch = unicodedata.normalize("NFKC", ch).lower()
+        if ch.isspace():
+            if not out or out[-1] == " ":
+                continue
+            ch = " "
+        for c in ch:
+            out.append(c)
+            index.append(i)
+    while out and out[-1] == " ":
+        out.pop()
+        index.pop()
+    return "".join(out), index
+
+
+def find_quote(passage: str, quote: str) -> str | None:
+    """The passage's own text for `quote`, or None if it is not there verbatim.
+
+    Pieces joined by "..." must each be verbatim and in order; they come back joined by " … ".
+    """
+    norm, index = _normalise(passage)
+    pieces = [p for p in re.split(r"\s*(?:…|\.\.\.)\s*", quote.strip()) if p.strip()]
+    if not pieces or len(quote.split()) < MIN_QUOTE_WORDS:
+        return None
+    spans: list[str] = []
+    start = 0
+    for piece in pieces:
+        needle, _ = _normalise(piece.strip(" \"'„“”«»"))
+        if not needle:
+            return None
+        at = norm.find(needle, start)
+        if at < 0:
+            return None
+        end = at + len(needle)
+        spans.append(passage[index[at] : index[end - 1] + 1])
+        start = end
+    return " … ".join(spans)
+
+
+# ----------------------------------------------------------------------------- answer
+
+
+def _fragment(chunk: SourceChunk) -> str:
+    head = f"[{chunk.id}] {chunk.title or chunk.doc} ({chunk.version})"
+    if chunk.section:
+        head += f" › {chunk.section}"
+    return f"{head}\n{chunk.text}"
+
+
+def messages(question: str, lang: Lang, chunks: list[SourceChunk]) -> list[dict]:
+    passages = "\n\n".join(_fragment(c) for c in chunks)
+    return [
+        {"role": "system", "content": SYSTEM.format(lang=LANG_NAMES.get(lang, "German"))},
+        {"role": "user", "content": f"Passages:\n{passages}\n\nQuestion: {question}"},
+    ]
+
+
+def verify(data: dict, chunks: list[SourceChunk]) -> list[tuple[str, SourceChunk, str]]:
+    """(claim text, passage, verified quote) for every claim whose quote is in a given passage."""
+    if data.get("status") != "ANSWERED":
+        return []
+    by_id = {c.id: c for c in chunks}
+    out = []
+    for claim in (data.get("claims") or [])[:MAX_CLAIMS]:
+        if not isinstance(claim, dict):
+            continue
+        text = str(claim.get("text") or "").strip()
+        quote = str(claim.get("quote") or "")
+        if not text or not quote:
+            continue
+        cited = by_id.get(str(claim.get("chunk_id") or ""))
+        order = ([cited] if cited else []) + [c for c in chunks if c is not cited]
+        for chunk in order:
+            span = find_quote(chunk.text, quote)
+            if span:
+                out.append((text, chunk, span))
+                break
+    return out
+
+
+def build_result(verified: list[tuple[str, SourceChunk, str]], snapshot_id: str) -> AskResult:
+    if not verified:
+        return AskResult(kind="unknown", answer="", snapshot_id=snapshot_id)
+    citations: dict[str, Citation] = {}
+    claims: list[Claim] = []
+    for text, chunk, span in verified:
+        if chunk.id in citations:
+            c = citations[chunk.id]
+            if span not in c.quote:
+                citations[chunk.id] = c.model_copy(update={"quote": f"{c.quote} … {span}"})
+        else:
+            citations[chunk.id] = Citation(
+                id=chunk.id,
+                doc=chunk.doc,
+                title=chunk.title,
+                version=chunk.version,
+                date=chunk.date,
+                page=chunk.page,
+                section=chunk.section,
+                quote=span,
+                url=chunk.url,
+            )
+        claims.append(Claim(text=text, citation_id=chunk.id))
+    return AskResult(
+        kind="rag",
+        answer=" ".join(c.text for c in claims),
+        citations=list(citations.values()),
+        claims=claims,
+        snapshot_id=snapshot_id,
+    )
+
+
+@dataclass
+class Run:
+    verified: list[tuple[str, SourceChunk, str]]
+    proposed: int  # claims the models made, verified or not
+    second_reading: bool  # the review model was asked after the RAG model found nothing
+
+
+def run(question: str, lang: Lang, chunks: list[SourceChunk]) -> Run:
+    """Ask the RAG model; if it finds nothing verifiable, the review model reads the same
+    passages once. Measured on 47 questions (eval/latency/rag_results.md): DeepSeek declines
+    about one answerable question in five although the passage is there; Kimi then answers 11
+    of 17 with verified quotes and invented nothing on the unanswerable ones. Only refusals
+    pay for the second call, and code still checks every quote."""
+    from llm import client
+
+    msgs = messages(question, lang, chunks)
+    result = client.chat_json("rag", msgs, SCHEMA, max_tokens=900)
+    verified = verify(result.data, chunks)
+    proposed = _count(result.data)
+    if verified or result.fallback_used:  # the fallback is the review model already
+        return Run(verified, proposed, False)
+    try:
+        review = client.chat_json("rag_review", msgs, SCHEMA, max_tokens=900)
+    except client.LLMUnavailable:
+        return Run([], proposed, True)  # the first answer stands: nothing verified
+    return Run(verify(review.data, chunks), proposed + _count(review.data), True)
+
+
+def _count(data: dict) -> int:
+    claims = data.get("claims") if data.get("status") == "ANSWERED" else None
+    return len(claims) if isinstance(claims, list) else 0
+
+
+def answer(question: str, lang: Lang, chunks: list[SourceChunk], snapshot_id: str) -> AskResult:
+    """Raises llm.client.LLMUnavailable if the RAG model and its fallback both fail."""
+    if not chunks:
+        return AskResult(kind="unknown", answer="", snapshot_id=snapshot_id)
+    return build_result(run(question, lang, chunks).verified, snapshot_id)
+
+
+# ----------------------------------------------------------------------------- "I don't know"
+
+_DONT_KNOW = {
+    "de": "Dazu finde ich in den offiziellen Dokumenten nichts. Bitte prüfen: {where}.",
+    "fr": "Je ne trouve rien à ce sujet dans les documents officiels. À vérifier : {where}.",
+    "it": "Nei documenti ufficiali non trovo nulla in merito. Da verificare: {where}.",
+    "rm": "En ils documents uffizials na chat jau nagut davart quai. Controllai: {where}.",
+    "en": "I find nothing on this in the official documents. Please check: {where}.",
+}
+_WHERE = {
+    "coverage": {
+        "de": "BAG – Prophylaktische Impfungen (www.bag.admin.ch/de/prophylaktische-impfungen)",
+        "fr": "OFSP – vaccinations prophylactiques (www.bag.admin.ch/de/prophylaktische-impfungen)",
+        "it": "UFSP – vaccinazioni profilattiche (www.bag.admin.ch/de/prophylaktische-impfungen)",
+        "rm": "UFSP – vaccinaziuns profilacticas (www.bag.admin.ch/de/prophylaktische-impfungen)",
+        "en": "FOPH – prophylactic vaccinations (www.bag.admin.ch/de/prophylaktische-impfungen)",
+    },
+    "canton": {
+        "de": "das Kantonsapothekeramt Ihres Kantons",
+        "fr": "le pharmacien cantonal de votre canton",
+        "it": "il farmacista cantonale del vostro cantone",
+        "rm": "il farmacist chantunal da Voss chantun",
+        "en": "your canton's cantonal pharmacist",
+    },
+    "product": {lang: "Swissmedicinfo (www.swissmedicinfo.ch)" for lang in _DONT_KNOW},
+    "patient": {lang: "Infovac (www.infovac.ch)" for lang in _DONT_KNOW},
+    "doctor": {
+        "de": "die behandelnde Ärztin oder den behandelnden Arzt",
+        "fr": "le médecin traitant",
+        "it": "il medico curante",
+        "rm": "la medica u il medi",
+        "en": "the patient's doctor",
+    },
+}
+
+
+def dont_know(lang: Lang, asks: list[AskTopic]) -> str:
+    """'Not in the documents, check here' by topic (PLAN 5.2 step 7). Romansh is a draft."""
+    topics = set(asks)
+    where: list[str] = []
+    if AskTopic.COVERAGE in topics:
+        where.append("coverage")
+    if AskTopic.PHARMACY_PERMISSION in topics:
+        where.append("canton")
+    if topics & {AskTopic.INDICATION, AskTopic.SCHEDULE, AskTopic.COADMINISTRATION}:
+        where.append("product")
+    if not where:
+        where.append("patient")
+    where.append("doctor")
+    lang = lang if lang in _DONT_KNOW else "de"
+    places = ", ".join(_WHERE[w][lang] for w in where[:3])
+    return _DONT_KNOW[lang].format(where=places)

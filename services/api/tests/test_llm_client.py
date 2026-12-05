@@ -148,3 +148,60 @@ def test_content_as_text_parts_is_read(calls: list[dict]) -> None:
         "choices": [{"message": {"content": parts}, "finish_reason": "stop"}]
     }
     assert chat_json("parse", MSGS, SCHEMA).data == {"ok": True}
+
+
+# ----------------------------------------------------------------------------- embeddings
+
+
+def _embed_setup(monkeypatch: pytest.MonkeyPatch, reply_or_error: object) -> list[dict]:
+    monkeypatch.setattr(client, "get_llm_settings", lambda: LLMSettings(_env_file=None))
+    seen: list[dict] = []
+
+    def fake(url: str, key: str, body: dict, timeout: float) -> dict:
+        seen.append({"url": url, "body": body, "timeout": timeout})
+        if isinstance(reply_or_error, BaseException):
+            raise reply_or_error
+        return reply_or_error  # type: ignore[return-value]
+
+    monkeypatch.setattr(client, "_post", fake)
+    return seen
+
+
+def test_embed_keeps_input_order_and_asks_for_1024_dimensions(monkeypatch) -> None:
+    data = [
+        {"index": 1, "embedding": [0.0] * 1023 + [2.0]},
+        {"index": 0, "embedding": [1.0] * 1024},
+    ]
+    seen = _embed_setup(monkeypatch, {"data": data})
+    first, second = client.embed(["a", "b"])
+    assert first[0] == 1.0 and second[-1] == 2.0
+    assert seen[0]["url"].endswith("/embeddings")
+    assert seen[0]["body"] == {
+        "model": "Qwen/Qwen3-Embedding-8B",
+        "input": ["a", "b"],
+        "dimensions": 1024,
+    }
+
+
+@pytest.mark.parametrize(
+    "outcome",
+    [
+        TimeoutError("slow"),
+        http_error(503),
+        {"data": [{"index": 0, "embedding": [1.0] * 8}]},
+        {"x": 1},
+    ],
+)
+def test_embed_failure_or_wrong_shape_is_an_honest_error(monkeypatch, outcome) -> None:
+    _embed_setup(monkeypatch, outcome)
+    with pytest.raises(LLMUnavailable):
+        client.embed(["a"])
+
+
+def test_embed_nothing_makes_no_call(monkeypatch) -> None:
+    assert _embed_setup(monkeypatch, AssertionError("no call")) == [] and client.embed([]) == []
+
+
+def test_rag_review_role_is_the_fallback_model_alone() -> None:
+    s = LLMSettings(_env_file=None)
+    assert route("rag_review", s) == ("moonshotai/Kimi-K3.1-Pro", "", s.rag_timeout_s)
