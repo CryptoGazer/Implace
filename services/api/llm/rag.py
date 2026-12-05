@@ -2,9 +2,10 @@
 
 1. The model gets the question and the top passages (id, document, version, section, text) and
    returns claims: one sentence each, in the language of the question, with the id of the
-   passage that states it and a verbatim German quote from it. NOT_FOUND if they do not answer.
-2. Code checks every quote against the passage text (whitespace, quote marks, dashes and case
-   normalised; "..." may join verbatim pieces). A quote found in another of the given passages
+   passage that states it and a verbatim quote from it (German, or French / Italian for the
+   official FR / IT editions of the Impfplan). NOT_FOUND if they do not answer.
+2. Code checks every quote against the passage text (whitespace, quote marks, hyphens and
+   case normalised; "..." may join verbatim pieces). A quote found in another of the given passages
    is re-attributed to it. Claims without a verified quote are dropped.
 3. The answer shown is the verified claims only, so a sentence the documents do not back never
    reaches the pharmacist, and the quote shown is the document's own text, not the model's copy.
@@ -60,7 +61,8 @@ SYSTEM = (
     "- Answer with 1 to 4 claims. Each claim is ONE short sentence in {lang}; the first claim "
     "answers the question directly.\n"
     "- Each claim carries the id of the passage that states it (chunk_id, exactly as given) and "
-    "a quote: 5 to 40 consecutive words copied VERBATIM from that passage, in German, unchanged.\n"
+    "a quote: 5 to 40 consecutive words copied VERBATIM from that passage, in the passage's own "
+    "language, unchanged.\n"
     "- Only what the passages state. No outside knowledge, no assumptions, no brand advice.\n"
     "- Tables are given row by row, cells separated by ' | ' (e.g. 'indication | schedule').\n"
     "- If the passages answer only part of the question, answer that part.\n"
@@ -78,13 +80,18 @@ _SAME = {
 }  # fmt: skip
 
 
+_HYPHENS = frozenset("-‐‑‒–—−­")
+
+
 def _normalise(text: str) -> tuple[str, list[int]]:
-    """Lower-cased text with uniform quotes, dashes and single spaces, and for every character
+    """Lower-cased text with uniform quotes, no hyphens and single spaces, and for every character
     its index in the original (to cut the original span out again)."""
     out: list[str] = []
     index: list[int] = []
     for i, ch in enumerate(text):
-        if ch == "­":  # soft hyphen
+        # Hyphens and dashes are skipped: line breaks join "sous-unitaire" as "sousunitaire",
+        # and models write "2-3" for "2–3".
+        if ch in _HYPHENS:
             continue
         ch = _SAME.get(ch, ch)
         ch = unicodedata.normalize("NFKC", ch).lower()

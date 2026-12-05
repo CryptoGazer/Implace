@@ -49,6 +49,15 @@ def test_quote_marks_and_line_breaks_do_not_matter() -> None:
     assert rag.find_quote(P19.text, "Impfschemata Personen ab 65 Jahren")
 
 
+def test_hyphens_from_line_breaks_and_dashes_do_not_matter() -> None:
+    fr = "Le vaccin sousunitaire adjuvanté peut être administré en même temps (2–3 doses)."
+    assert (
+        rag.find_quote(fr, "Le vaccin sous-unitaire adjuvanté peut")
+        == "Le vaccin sousunitaire adjuvanté peut"
+    )
+    assert rag.find_quote(fr, "en même temps (2-3 doses)") == "en même temps (2–3 doses)"
+
+
 def test_pieces_joined_by_ellipsis_must_each_be_verbatim_and_in_order() -> None:
     found = rag.find_quote(
         P43.text, "Die gleichzeitige Verabreichung ... ist aus immunologischer Sicht"

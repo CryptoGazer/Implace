@@ -12,6 +12,8 @@ with the vaccine boost at 0.3 92% and the best first place (64%, MRR 0.75). Full
 by common words ("Impfung" is everywhere) and only added noise, so it has weight 0 and is the
 fallback when the query embedding fails (gold page in the top 8 for 67%: worse, never an error).
 The Qwen3-Embedding query instruction did not help (first place 56% vs 62%): queries go plain.
+D01 is also searched in its official French and Italian editions (D01-FR, D01-IT): a page found
+in several editions keeps one, in the question's language when it was found (pick_editions).
 Only published versions of the active snapshot that are already published on `as_of` and not
 yet replaced. A version that takes effect later (D02, KLV from 01.01.2027) is found and its
 citation shows the version, so the pharmacist sees from when it applies.
@@ -42,6 +44,7 @@ class Weights:
 
 
 WEIGHTS = Weights()
+EDITIONS = 3  # D01 in German, French and Italian
 TOP_K = 8  # gold page in the top 8 for 92-95% of questions; the RAG model reads all 8
 POOL = 40  # candidates per ranking
 RRF_K = 60
@@ -52,7 +55,10 @@ QUERY_INSTRUCT = (
 )
 
 SQL = f"""
-WITH snap AS (SELECT id, version_ids FROM knowledge_snapshots WHERE active),
+WITH snap AS (
+    SELECT id, version_ids FROM knowledge_snapshots
+    WHERE (%(snapshot)s::text IS NULL AND active) OR id = %(snapshot)s::text
+),
 live AS (
     SELECT c.id, c.embedding, c.tsv, c.vaccines
     FROM chunks c
@@ -126,6 +132,9 @@ def search(
     vectors: tuple[list, list] | None,
     k: int = TOP_K,
     weights: Weights | None = None,
+    snapshot: str | None = None,  # None = the active one; a candidate id to evaluate it
+    lang: str | None = None,  # the question's language: its edition of a page is preferred
+    editions: bool = True,  # False: every language copy, for pick_editions later (seams)
 ) -> list[SourceChunk]:
     w = weights or WEIGHTS
     params = {
@@ -138,7 +147,35 @@ def search(
         "w_de": w.german,
         "w_tag": w.vaccine,
         "w_lex": w.fulltext if vectors else 1.0,  # without vectors full text is all there is
-        "k": k,
+        "k": k * EDITIONS,  # room for the language copies pick_editions drops
+        "snapshot": snapshot,
     }
     rows = conn.execute(SQL, params).fetchall()
-    return [row_to_chunk(row, score=float(row[-1])) for row in rows]
+    hits = [row_to_chunk(row, score=float(row[-1])) for row in rows]
+    return (pick_editions(hits, lang) if editions else hits)[:k]
+
+
+EDITION_SUFFIX = {"fr": "-FR", "it": "-IT"}  # other languages read the German original
+
+
+def edition_of(doc: str) -> str:
+    """D01-FR and D01-IT are the French and Italian editions of D01 (same pages)."""
+    return doc.split("-")[0]
+
+
+def pick_editions(hits: list[SourceChunk], lang: str | None) -> list[SourceChunk]:
+    """One language edition per page, at the rank of the page's best hit, so the same passage
+    does not take two or three of the TOP_K places (gold page in the top 8: 88% with the
+    copies, 90% without). The edition: the question's language if it was found for that page,
+    else the German original, else whichever was found. A French question gets French quotes.
+    """
+    pages: dict[tuple[str, int | None], list[SourceChunk]] = {}
+    for h in hits:
+        pages.setdefault((edition_of(h.doc), h.page), []).append(h)
+    out: list[SourceChunk] = []
+    for key, group in pages.items():  # dicts keep insertion order: the page's best rank
+        found = {h.doc for h in group}
+        wanted = key[0] + EDITION_SUFFIX.get(lang or "", "")
+        chosen = next(d for d in (wanted, key[0], group[0].doc) if d in found)
+        out += [h for h in group if h.doc == chosen]
+    return out
