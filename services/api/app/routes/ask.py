@@ -22,18 +22,16 @@ from app.settings import as_of
 from contracts import (
     AskRequest,
     AskResult,
-    DatePrecision,
     Intent,
     ParsedQuestion,
     ParseResult,
     Plan,
     Profile,
-    VaccinationRecord,
     seams,
 )
 from contracts.fixtures import MOCK_SNAPSHOT_ID, load_b2
 from engine.assess import rulebook
-from engine.dates import age_on
+from engine.dates import age_on, record_range
 from llm.client import LLMUnavailable
 from llm.rag import dont_know
 
@@ -109,17 +107,13 @@ def _decide(req: AskRequest, parsed: ParsedQuestion, today: date) -> AskResult:
     )
 
 
-def _when(record: VaccinationRecord) -> str:
-    day = record.date.isoformat() if record.date else "?"
-    return {DatePrecision.YEAR: day[:4], DatePrecision.MONTH: day[:7]}.get(
-        record.date_precision, day
-    )
-
-
 def person_context(req: AskRequest, parsed: ParsedQuestion, today: date) -> str | None:
     """Who is at the counter, for the documents' answer (Timur's live runs, 05.12): age, sex,
-    conditions, cantons and the booklet's doses of the vaccines asked about. Never a name (the
-    API has none). None for a question about no one, which keeps the general answer."""
+    conditions, cantons and, for the vaccines asked about, the age at each dose in the booklet.
+    Never a name (the API has none) and never a date: given the dates, the model computed a
+    next dose itself and got it wrong ("nächste 18.10.2031", the engine says 2041: P7); the age
+    at a dose is what picks the rule ("last dose before 65: 20 years"). None for a question
+    about no one, which keeps the general answer."""
     profile = _profile(req, parsed, today)
     parts: list[str] = []
     if profile is not None:
@@ -137,18 +131,55 @@ def person_context(req: AskRequest, parsed: ParsedQuestion, today: date) -> str 
         r for r in req.records
         if r.date is not None and (not asked or asked & {str(a) for a in r.antigens})
     ][-MAX_CONTEXT_DOSES:]  # fmt: skip
-    if doses:
-        parts.append(
-            "booklet: " + "; ".join(f"{'+'.join(map(str, r.antigens))} {_when(r)}" for r in doses)
-        )
+    if doses and profile is not None:
+        born = profile.birth_date
+        ages = [
+            f"{'+'.join(map(str, r.antigens))} at age {age_on(born, record_range(r)[0])}"
+            for r in doses
+        ]
+        parts.append("booklet doses: " + "; ".join(ages))
+    elif doses:
+        parts.append(f"booklet: {len(doses)} dose(s) of " + ", ".join(sorted(asked or {"these"})))
     elif req.records and asked:
         parts.append("booklet: no dose of " + ", ".join(sorted(asked)))
+    # The pharmacist's answers to the engine's follow-up questions ("chronic disease: yes"): asked
+    # without them, the documents' answer said "without risk factors not recommended" while the
+    # engine, told of a chronic disease, recommended COVID (Timur's run 05.12).
+    answers = [f"{fact.replace('_', ' ')}: {'yes' if v else 'no'}" for fact, v in req.facts.items()]
+    if answers:
+        parts.append("answers to follow-up questions: " + "; ".join(answers[:MAX_CONTEXT_DOSES]))
     return "; ".join(parts) or None
+
+
+# Words of the documents' risk-group sections for a "yes" to a follow-up question: the search
+# then finds the section for this person (COVID for a 41-year-old with a chronic disease found
+# only the ">= 65" section, Timur's run 05.12). German: the search text is the German question.
+RISK_WORDS = {
+    "chronic_disease": "Risikogruppe chronische Krankheit erhöhtes Komplikationsrisiko",
+    "immunodeficiency": "Immundefizienz Immunsuppression Risikogruppe",
+    "pregnant": "Schwangerschaft",
+    "autoimmune": "Autoimmunerkrankung",
+    "tbe_risk_area": "FSME-Risikogebiet",
+    "rsv_high_risk": "erhöhtes Risiko RSV Risikogruppe",
+    "rsv_very_high_risk": "sehr hohes Risiko RSV Risikogruppe",
+    "infant_contact": "Kontakt mit Säuglingen",
+    "risk_contact": "Kontakt mit Risikopersonen",
+}
+
+
+def search_text(parsed: ParsedQuestion, facts: dict[str, bool]) -> str:
+    risks = [RISK_WORDS[f] for f, yes in facts.items() if yes and f in RISK_WORDS]
+    return " ".join([parsed.q_de, *risks]).strip()
 
 
 def _rag(req: AskRequest, parsed: ParsedQuestion, today: date) -> AskResult:
     chunks = seams.search_kb(
-        req.question, parsed.q_de, today, parsed.vaccines, lang=req.lang, asks=parsed.asks
+        req.question,
+        search_text(parsed, req.facts),
+        today,
+        parsed.vaccines,
+        lang=req.lang,
+        asks=parsed.asks,
     )
     context = person_context(req, parsed, today)
     result = seams.answer_rag(req.question, req.lang, chunks, context=context)

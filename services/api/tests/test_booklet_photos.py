@@ -10,7 +10,7 @@ from booklet.photos import MAX_SIDE, prepare
 EXIF_ORIENTATION, EXIF_MAKE, EXIF_DATETIME = 0x0112, 0x010F, 0x0132
 
 
-def page(size: tuple[int, int] = (1800, 1300)) -> Image.Image:
+def page(size: tuple[int, int] = (2600, 1880)) -> Image.Image:
     """A booklet-like page: ruled table lines and short dark pen strokes."""
     img = Image.new("RGB", size, (235, 232, 225))
     draw = ImageDraw.Draw(img)
@@ -41,9 +41,9 @@ def test_clean_photo_is_sent_as_jpeg_without_warnings() -> None:
 
 
 def test_phone_photo_is_shrunk_keeping_its_shape() -> None:
-    p = prepare(jpeg(page((2400, 1800))), 1)
+    p = prepare(jpeg(page((3200, 2400))), 1)
     w, h = sent(p).size
-    assert max(w, h) == MAX_SIDE and abs(w / h - 2400 / 1800) < 0.01
+    assert max(w, h) == MAX_SIDE and abs(w / h - 3200 / 2400) < 0.01
 
 
 def test_exif_orientation_is_applied_and_metadata_is_dropped() -> None:
@@ -52,7 +52,7 @@ def test_exif_orientation_is_applied_and_metadata_is_dropped() -> None:
     exif[EXIF_ORIENTATION] = 6
     exif[EXIF_MAKE] = "PhoneMaker"
     exif[EXIF_DATETIME] = "2026:12:05 09:00:00"
-    stored = page().transpose(Image.Transpose.ROTATE_90)  # 1300 x 1800 pixels
+    stored = page().transpose(Image.Transpose.ROTATE_90)  # 1880 x 2600 pixels
     p = prepare(jpeg(stored, exif), 2)
     img = sent(p)
     assert img.width > img.height  # upright again, as the pharmacist saw it

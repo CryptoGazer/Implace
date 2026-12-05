@@ -73,7 +73,10 @@ SYSTEM = (
     "- 'About the person', when given, says who is at the counter (age, sex, doses in their "
     "booklet). Answer with the rule that applies to a person like this (their age group, the "
     "doses they have). Never state this person's status, a due date or a permission: the "
-    "pharmacy's rules engine decides those and shows them next to your answer.\n"
+    "pharmacy's rules engine decides those and shows them next to your answer. If the rule "
+    "depends on something 'About the person' does not state (a chronic disease, a pregnancy, "
+    "immunodeficiency, a risk area), give the rule for both cases, never 'not recommended' for "
+    "this person.\n"
     "Return JSON only."
 )
 
@@ -195,8 +198,27 @@ def verify(data: dict, chunks: list[SourceChunk]) -> list[tuple[str, SourceChunk
         for chunk in order:
             span = find_quote(chunk.text, quote)
             if span:
+                if foreign_dates(text, chunk.text):
+                    break  # a date the passage does not state: computed by the model, dropped
                 out.append((text, chunk, span))
                 break
+    return out
+
+
+# Dates and years in a claim: "18.10.2031", "18/10/2031", "2031-10-18", "2031".
+_DATE = re.compile(r"\b(?:\d{1,2}[./]\d{1,2}[./]\d{2,4}|\d{4}-\d{2}-\d{2}|(?:19|20)\d{2})\b")
+
+
+def foreign_dates(claim: str, passage: str) -> list[str]:
+    """Dates or years of the claim that its passage does not contain. A next dose or due date
+    is the engine's (PLAN 5.2); a model that computes one from the person's context makes
+    mistakes (Timur's P7: "nächste 18.10.2031", right was 2041), so such a claim is dropped."""
+    years = set(re.findall(r"(?:19|20)\d{2}", passage))
+    out = []
+    for d in _DATE.findall(claim):
+        y = re.findall(r"(?:19|20)\d{2}", d)
+        if (y and y[-1] not in years) or (len(d) > 4 and d not in passage and not y):
+            out.append(d)
     return out
 
 

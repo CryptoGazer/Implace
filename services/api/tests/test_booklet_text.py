@@ -80,7 +80,7 @@ def test_too_long_text_is_cut_and_said(model: dict) -> None:
 def test_booklet_text_role_has_its_own_timeout() -> None:
     s = LLMSettings(_env_file=None)
     assert route("booklet_text", s) == (
-        "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
         "moonshotai/Kimi-K3.1-Pro",
         10.0,
     )
