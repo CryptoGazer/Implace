@@ -44,7 +44,8 @@ from kb import search, store  # noqa: E402
 from llm import client, questions, rag  # noqa: E402
 
 TODAY = date(2026, 12, 5)
-QUESTIONS = json.loads((ROOT / "eval/fixtures/rag_questions.json").read_text("utf-8"))["questions"]
+QUESTIONS_FILE = ROOT / "eval/fixtures/rag_questions.json"
+QUESTIONS = json.loads(QUESTIONS_FILE.read_text("utf-8"))["questions"]
 REPORT = Path(__file__).parent / "rag_results.md"
 RAW = cache_dir() / "bench/rag_raw.json"
 SNAPSHOT: str | None = None  # --snapshot: evaluate a candidate before it is activated
@@ -93,8 +94,10 @@ def route(parsed) -> str:  # noqa: ANN001
 
 
 def edition(doc: str) -> str:
-    """D01-FR and D01-IT are D01 in French and Italian, same pages: same gold."""
-    return doc.split("-")[0]
+    """D01-FR / D01-IT (French, Italian editions) and D01T, D05T (their tables, transcribed) are
+    pages of D01 and D05: the same gold."""
+    base = doc.split("-")[0]
+    return base[:-1] if base.endswith("T") else base
 
 
 def gold_rank(q: dict, hits: list) -> int | None:
@@ -297,13 +300,21 @@ def main() -> int:
     ap.add_argument("--rescore", action="store_true")
     ap.add_argument("--langs", help="e.g. de,fr,it,en: every question in each of these languages")
     ap.add_argument("--snapshot", help="a candidate snapshot id (default: the active one)")
+    ap.add_argument("--tag", help="suffix for the report and raw file, e.g. an A/B config name")
+    ap.add_argument("--questions", type=Path, help="another question file, e.g. the tables set")
     args = ap.parse_args()
+    global QUESTIONS
+    if args.questions:
+        QUESTIONS = json.loads(args.questions.read_text("utf-8"))["questions"]
     global SNAPSHOT
     SNAPSHOT = args.snapshot
     report_path, raw_path = REPORT, RAW
     if args.langs:
         report_path = REPORT.with_name("rag_results_langs.md")
         raw_path = RAW.with_name("rag_langs_raw.json")
+    if args.tag:
+        report_path = report_path.with_name(report_path.stem + f"_{args.tag}.md")
+        raw_path = raw_path.with_name(raw_path.stem + f"_{args.tag}.json")
     if args.snapshot:  # a candidate's numbers never overwrite the published report
         report_path = report_path.with_name(report_path.stem + f"_{args.snapshot}.md")
         raw_path = raw_path.with_name(raw_path.stem + f"_{args.snapshot}.json")
