@@ -24,3 +24,6 @@ node_modules/
 
 # Local audit report
 /PROJECT-AUDIT.md
+
+# Timur's personal task queue (local only)
+/QUEUE.md
