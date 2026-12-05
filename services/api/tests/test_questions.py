@@ -132,3 +132,22 @@ def test_seam_runs_the_parser_with_a_key(monkeypatch: pytest.MonkeyPatch) -> Non
         questions, "chat_json", lambda *a, **k: LLMResult(model(age=70), "m", 0.1, False)
     )
     assert seams.parse_question("Kunde, 70, in Chur", Lang.DE).canton == "GR"
+
+
+@pytest.mark.parametrize(
+    ("text", "lang"),
+    [
+        ("She is 32 and cares for her father. Is a flu shot due?", "en"),
+        ("Sie ist 32 und pflegt ihren Vater. Ist die Grippeimpfung fällig?", "de"),
+        ("Elle a 32 ans et s'occupe de son père. Le vaccin contre la grippe ?", "fr"),
+    ],
+)
+def test_a_male_relative_never_makes_a_woman_a_man(text: str, lang: str) -> None:
+    # P5: a wrong "m" drops the pregnancy question and the pregnancy rules without a word.
+    # The model's sex equal to the relative's, and no own word for the patient: unknown.
+    assert final(text, lang, sex="m").sex is None
+    assert final(text, lang, sex="f").sex == "f"
+
+
+def test_a_patient_word_still_wins_over_a_relative() -> None:
+    assert final("Herr Keller, 70, pflegt seinen Vater. Grippe?", "de", sex="m").sex == "m"

@@ -391,17 +391,27 @@ _SEX = {
 }
 
 
+# A relative mentioned as the object of care ("cares for her father") is not the patient.
+_RELATIVE = re.compile(
+    r"\b(?:her|his|their|son|sa|ihre[nmrs]?|seine[nmrs]?|suo|sua)\s+"
+    r"(father|mother|son|daughter|père|mère|fils|fille|Vater|Mutter|Sohn|Tochter|padre|madre)\b",
+    re.IGNORECASE,
+)
+_RELATIVE_SEX = {
+    **dict.fromkeys(["father", "son", "père", "fils", "vater", "sohn", "padre"], "m"),
+    **dict.fromkeys(["mother", "daughter", "mère", "fille", "mutter", "tochter", "madre"], "f"),
+}
+
+
+def relatives_sex(text: str) -> set[str]:
+    """The sexes of the relatives the question names ("her father" -> {"m"})."""
+    return {_RELATIVE_SEX[m.group(1).casefold()] for m in _RELATIVE.finditer(text)}
+
+
 def sex_named(text: str, lang: str | None) -> str | None:
     """'f' or 'm' when the question's words state it (its language and German), else None;
     words for both ("Mutter und Sohn") say nothing about the one person."""
-    # A relative mentioned as the object of care does not identify the patient.
-    text = re.sub(
-        r"\b(?:her|his|their|son|sa|ihre[nmrs]?|seine[nmrs]?|suo|sua)\s+"
-        r"(?:father|mother|son|daughter|père|mère|fils|fille|Vater|Mutter|Sohn|Tochter|padre|madre)\b",
-        "",
-        text,
-        flags=re.IGNORECASE,
-    )
+    text = _RELATIVE.sub("", text)
     langs = list(dict.fromkeys([lang or "de", "de"]))
     named = {
         sex
@@ -410,6 +420,19 @@ def sex_named(text: str, lang: str | None) -> str | None:
         if la in by_lang and by_lang[la].search(text)
     }
     return named.pop() if len(named) == 1 else None
+
+
+def patient_sex(model_sex: str | None, text: str, lang: str | None) -> str | None:
+    """The patient's sex: a word in the question first, else the model's reading. P5: the model
+    read "She ... cares for her father" as "m", and a wrong "m" silently drops the pregnancy
+    question and rules. A model sex equal to a named relative's, with no own word for the
+    patient, is taken as unknown: the pregnancy question is asked, which is harmless for a man."""
+    named = sex_named(text, lang)
+    if named:
+        return named
+    if model_sex in relatives_sex(text):
+        return None
+    return model_sex
 
 
 # Parts of the combinations with dT/dTpa ("dTpa-IPV", "DTPa-IPV-Hib"): not a vaccine of their own
@@ -451,6 +474,6 @@ def apply(
             "other_vaccines": others[:5],
             "canton": canton,
             "age": counted if born else age_today(text, parsed.age),
-            "sex": sex_named(text, lang) or parsed.sex,
+            "sex": patient_sex(parsed.sex, text, lang),
         }
     )
