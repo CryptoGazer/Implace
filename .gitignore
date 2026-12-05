@@ -30,3 +30,7 @@ node_modules/
 
 # Timur's local bug list (status of findings from live runs)
 /BUGS.md
+
+# Pasha's experiment logs (local only): what worked, and what failed to come back to
+/EXPERIMENTS_OK.md
+/EXPERIMENTS_FAILED.md

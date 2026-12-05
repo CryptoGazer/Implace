@@ -148,13 +148,31 @@ def _fragment(chunk: SourceChunk) -> str:
     return f"{head}\n{chunk.text}"
 
 
+# A/B (eval 05.12): the RAG model answered NOT_FOUND on about a third of the questions whose
+# passage it had. RAG_PROMPT=answer_more adds this line; off unless the env asks for it.
+ANSWER_MORE = (
+    "- Before NOT_FOUND, read every passage: a passage that states the rule for the question's "
+    "vaccines, age group or situation answers it, also in other words or in a table row. "
+    "NOT_FOUND only when no passage is about what is asked.\n"
+)
+
+
+def _system(lang: Lang) -> str:
+    import os
+
+    system = SYSTEM.format(lang=LANG_NAMES.get(lang, "German"))
+    if os.environ.get("RAG_PROMPT") == "answer_more":
+        system = system.replace("Return JSON only.", ANSWER_MORE + "Return JSON only.")
+    return system
+
+
 def messages(
     question: str, lang: Lang, chunks: list[SourceChunk], context: str | None = None
 ) -> list[dict]:
     passages = "\n\n".join(_fragment(c) for c in chunks)
     person = f"About the person: {context}\n\n" if context else ""
     return [
-        {"role": "system", "content": SYSTEM.format(lang=LANG_NAMES.get(lang, "German"))},
+        {"role": "system", "content": _system(lang)},
         {"role": "user", "content": f"Passages:\n{passages}\n\n{person}Question: {question}"},
     ]
 

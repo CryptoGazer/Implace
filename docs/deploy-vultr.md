@@ -5,7 +5,7 @@
 - **web** — экран Тимура, Next.js;
 - **api** — FastAPI.
 
-Всё приложение живёт на одном адресе: `https://implace.xyz` открывает экран, `https://implace.xyz/api/...` уходит в API. Поэтому вопросов с CORS нет, а cookie входа работает сама. База знаний — Neon, ветка `demo` (Франкфурт, уже загружена: `snap-0002`). Модели — Nebius. На сервере ничего о пациентах не хранится.
+Всё приложение живёт на одном адресе: `https://implace.xyz` открывает экран, `https://implace.xyz/api/...` уходит в API. Поэтому вопросов с CORS нет, а cookie входа работает сама. База знаний — Neon, ветка `demo` (Франкфурт, уже загружена: `snap-0003`). Модели — Nebius. На сервере ничего о пациентах не хранится.
 
 ```
 iPad / ноутбук ──HTTPS──> implace.xyz (Vultr, Frankfurt)
@@ -22,25 +22,52 @@ iPad / ноутбук ──HTTPS──> implace.xyz (Vultr, Frankfurt)
 
 | Что | Зачем | Кто |
 |---|---|---|
-| Тимур вливает `timur` → `main` | Новый экран Implace пока только в `timur`. Деплоим `main` | Тимур |
-| Сменить пароль Neon (Neon Console → проект → Roles → `neondb_owner` → Reset password) и обновить `.env` у всех | Старый пароль навсегда в истории git (`chat.md`, 03:29), а сервер смотрит в интернет | Паша |
-| Создать учётки фармацевтов для демо | См. шаг 5 | Паша |
-| SSH-ключ на Mac: `ls ~/.ssh/id_ed25519.pub`, если нет — `ssh-keygen -t ed25519` | Вход на сервер без пароля | Паша |
+| `main` содержит всё (PR #14, `b74aaa8` и новее) | Деплоим только `main` | готово |
+| Сменить пароль Neon: Neon Console → проект → **Branches** → `demo` → **Roles** → `neondb_owner` → **Reset password**. Обновить `DATABASE_URL` в `.env` у всех | Старый пароль навсегда в истории git, а сервер смотрит в интернет | Паша |
+| Учётки фармацевтов для демо | Шаг 5 | Паша |
+| SSH-ключ на Mac: `ls ~/.ssh/id_ed25519.pub`; если нет — `ssh-keygen -t ed25519` | Вход на сервер без пароля | Паша |
 
 ---
 
-## 1. Сервер на Vultr
+## 1. Сервер на Vultr (экраны портала на декабрь 2026)
 
-1. [my.vultr.com](https://my.vultr.com) → **Deploy +** → **Deploy New Server**.
-2. **Type:** Cloud Compute (Shared CPU), **Regular Performance** хватит.
-3. **Location:** Europe → **Frankfurt** (там же Neon: запросы к базе ~0,1 с).
-4. **Image:** Ubuntu **24.04 LTS** x64.
-5. **Plan:** **2 GB RAM**, 1–2 vCPU, около $10–15/мес — точная цена видна в панели. Платится из твоих $90 кредитов.
-   - Тариф за $2,50 — только IPv6 и 0,5 GB. iPad в Wi-Fi площадки может не иметь IPv6, а на 0,5 GB не соберётся Next.js. Не подходит.
-6. **SSH Keys:** Add New → вставить содержимое `~/.ssh/id_ed25519.pub`.
-7. **Additional features:** IPv6 можно включить; Auto Backups — по желанию (+20% к цене).
-8. **Hostname:** `implace` → **Deploy Now**. Через 1–2 минуты на странице сервера будет **IPv4-адрес**: дальше это `<IP>`.
-9. Брандмауэр Vultr (по желанию, второй слой): **Network → Firewall → Add Firewall Group**. Правила: TCP 22 (лучше только со своего IP), TCP 80, TCP 443, UDP 443. Привязать группу к серверу.
+**1.1. Брандмауэр — создать заранее, чтобы выбрать его при создании сервера.**
+
+1. [my.vultr.com](https://my.vultr.com) → левое меню **Network** → **Firewall Groups** → **Create Firewall Group**.
+2. **Name:** `implace-web` → **Add Firewall Group**.
+3. Открыть группу → в **Inbound IPv4 Rules** нажимать **Add Rule** для каждого правила:
+
+   | Protocol | Port | Source | Notes |
+   |---|---|---|---|
+   | SSH (TCP 22) | 22 | твой IP (`curl -4 ifconfig.me` на Mac) или Anywhere | SSH |
+   | TCP | 80 | Anywhere (0.0.0.0/0) | Let's Encrypt и редирект на HTTPS |
+   | TCP | 443 | Anywhere | HTTPS |
+   | UDP | 443 | Anywhere | HTTP/3 (необязательно) |
+
+   Если включаешь IPv6 (шаг 1.2), те же правила добавить в **Inbound IPv6 Rules**. Пока в группе нет ни одного правила, она ничего не фильтрует.
+
+**1.2. Сервер.**
+
+1. **Compute** → **Instances** → **Create Instance +** (или синяя кнопка **Deploy +** вверху справа).
+2. **Тип:** **Dedicated CPU** или **Shared CPU**. Нагрузка у нас маленькая (модели работают в Nebius), но сборке Next.js нужно 2–3 GB памяти.
+   - **Рекомендую: Dedicated CPU → Plan Selection → VX1 → `vx1-g-2c-8g`** (2 vCPU, 8 GB, около $0,06/ч ≈ $1,5 в сутки). Процессор не делится с соседями, памяти хватает на сборку без swap.
+   - Дешевле: **Dedicated CPU → General Purpose → `voc-g-1c-4gb-30s`** ($30/мес, 1 vCPU, 4 GB): соберётся, но медленнее.
+   - Ещё дешевле: **Shared CPU**, 2 vCPU / 4 GB (категории **Cloud Compute**, **High Frequency** или **High Performance**). Хватит, но CPU делится с соседями. Планы 0,5–1 GB не подходят.
+   - Деньги списываются по часам из кредитов. После хакатона — **Destroy** (раздел 10).
+3. **Location:** **Frankfurt, DE (EMEA)**, не Amsterdam. Neon `demo` тоже во Франкфурте (AWS `eu-central-1`), поэтому каждый запрос к базе идёт около 1–2 мс вместо около 10. Справа в **Summary** проверить: **Type**, **Plan**, **Location**, **Availability: Available**, **Total Cost**.
+4. **Configure →**. Вторая страница:
+   - **Image Selection and Configuration** → **Operating System** → **Ubuntu** → **24.04 LTS x64**.
+   - **Server Settings**:
+     - **SSH Keys** → **Add SSH Key** → вставить содержимое `~/.ssh/id_ed25519.pub` (имя, например, `pasha-mac`) → отметить его;
+     - **Firewall Group** → `implace-web` (из 1.1);
+     - **IP Address** и **Startup Script** не трогать.
+   - **Server 1 Hostname:** `implace`; **Server 1 Label:** `implace-demo`.
+   - **Additional Features**:
+     - **Instance Connectivity:** «Instance(s) with Public IP», Public IPv4 включён. IPv6 — по желанию (тогда AAAA-запись в шаге 2 и IPv6-правила в 1.1).
+     - **Automatic Backups:** включены по умолчанию (+20% к цене). Для демо можно выключить: снять галочку → «Yes, I understand the risks.» → **Disable Automatic Backups**. Код в git, база в Neon, на сервере нечего терять.
+     - **VPC Network**, **DDoS Protection**, **Cloud-Init User Data** — не нужны.
+     - **Limited User Login** — не включать: гайд ниже работает от `root`, а затем от своего пользователя `deploy`. Если включишь, Vultr создаст `linuxuser` с sudo, и все команды шага 3 нужно выполнять через `sudo`.
+5. **Deploy**. Через 1–2 минуты статус сервера **Running**. На странице сервера (**Overview**) есть **IP Address** — дальше это `<IP>`. Там же **Username** и **Password**: нужны, только если ключ не сработал (вход через **View Console**).
 
 ## 2. Домен на Spaceship → сервер
 
@@ -63,6 +90,9 @@ iPad / ноутбук ──HTTPS──> implace.xyz (Vultr, Frankfurt)
 
 ```bash
 ssh root@<IP>
+
+# На образах Ubuntu от Vultr ufw уже включён и пропускает только SSH: порты 80/443 открываем ниже,
+# иначе Caddy не получит сертификат.
 
 # Обновления и пользователь для деплоя
 apt update && apt -y upgrade
@@ -137,6 +167,7 @@ nano .env.production
 - `NEBIUS_API_KEY`;
 - `DATABASE_URL` — строка Neon **demo**, с новым паролем;
 - `AUTH_USERS`, `AUTH_SECRET`;
+- `ELEVENLABS_API_KEY` — для голосового ввода (без него работает распознавание браузера);
 - модели и таймауты, если в локальном `.env` они отличаются от значений по умолчанию.
 
 Файл `deploy/.env.production` в `.gitignore`: в git он не попадёт.
