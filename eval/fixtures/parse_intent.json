@@ -1,0 +1,401 @@
+{
+ "_about": "AGY-B2 (2026-12-05): is a question about the person at the counter 'decision' and a knowledge question 'reference'? ip* = which vaccines are recommended, due or missing for 'her', 'a young woman', 'a 25-year-old', 'today' or nobody named: the pharmacist means the patient in front of them, and 'reference' would route to the documents only and drop the booklet that was read. ir* = knowledge that does not depend on the patient (scheme, co-administration, products, prices, groups in general); 'decision' there costs less (the engine runs and may ask for the age, the documents' answer still comes). DE and FR, the product languages. Before the prompt rule: DeepSeek-fast 30/66 person questions right, Inkling 45/66.",
+ "items": [
+  {
+   "id": "ip00:fr",
+   "case": "ip00",
+   "lang": "fr",
+   "q": "Quels vaccins sont recommandés aujourd'hui pour cette jeune femme ?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ip01:fr",
+   "case": "ip01",
+   "lang": "fr",
+   "q": "Quels vaccins sont recommandés aujourd'hui pour une jeune femme ?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ip02:fr",
+   "case": "ip02",
+   "lang": "fr",
+   "q": "Quels vaccins sont recommandés pour une jeune femme ?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ip03:fr",
+   "case": "ip03",
+   "lang": "fr",
+   "q": "Quels vaccins recommande-t-on aujourd'hui à une jeune femme ?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ip04:fr",
+   "case": "ip04",
+   "lang": "fr",
+   "q": "Quels sont les vaccins recommandés pour une femme de 25 ans ?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ip05:fr",
+   "case": "ip05",
+   "lang": "fr",
+   "q": "Quels vaccins sont recommandés aujourd'hui ?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ip06:fr",
+   "case": "ip06",
+   "lang": "fr",
+   "q": "Quels vaccins sont recommandés ?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ip07:fr",
+   "case": "ip07",
+   "lang": "fr",
+   "q": "Vaccins recommandés ?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ip08:fr",
+   "case": "ip08",
+   "lang": "fr",
+   "q": "Quels vaccins lui manquent ?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ip09:fr",
+   "case": "ip09",
+   "lang": "fr",
+   "q": "Monsieur de 70 ans : quels vaccins recommander aujourd'hui ?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ip10:fr",
+   "case": "ip10",
+   "lang": "fr",
+   "q": "Que recommandez-vous pour cet homme de 45 ans ?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ip11:de",
+   "case": "ip11",
+   "lang": "de",
+   "q": "Welche Impfungen werden dieser jungen Frau heute empfohlen?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ip12:de",
+   "case": "ip12",
+   "lang": "de",
+   "q": "Welche Impfungen werden heute einer jungen Frau empfohlen?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ip13:de",
+   "case": "ip13",
+   "lang": "de",
+   "q": "Welche Impfungen sind für eine junge Frau empfohlen?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ip14:de",
+   "case": "ip14",
+   "lang": "de",
+   "q": "Welche Impfungen sind heute empfohlen?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ip15:de",
+   "case": "ip15",
+   "lang": "de",
+   "q": "Welche Impfungen werden empfohlen?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ip16:de",
+   "case": "ip16",
+   "lang": "de",
+   "q": "Empfohlene Impfungen?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ip17:de",
+   "case": "ip17",
+   "lang": "de",
+   "q": "Welche Impfungen werden für eine 25-jährige Frau empfohlen?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ip18:de",
+   "case": "ip18",
+   "lang": "de",
+   "q": "Welche Impfungen fehlen ihm?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ip19:de",
+   "case": "ip19",
+   "lang": "de",
+   "q": "Mann, 70 Jahre: welche Impfungen heute?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ip20:de",
+   "case": "ip20",
+   "lang": "de",
+   "q": "Was sollte er heute impfen lassen?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ip21:de",
+   "case": "ip21",
+   "lang": "de",
+   "q": "Ist sie vollständig geimpft?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ir00:de",
+   "case": "ir00",
+   "lang": "de",
+   "q": "Kann ich Grippe und Gürtelrose am selben Tag impfen?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "ir01:de",
+   "case": "ir01",
+   "lang": "de",
+   "q": "Kann man Grippe und Covid am selben Tag impfen?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "ir02:de",
+   "case": "ir02",
+   "lang": "de",
+   "q": "Ab welchem Alter übernimmt die OKP die Herpes-Zoster-Impfung und mit welchem Impfstoff?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "ir03:de",
+   "case": "ir03",
+   "lang": "de",
+   "q": "Für welche Erwachsenen wird die RSV-Impfung empfohlen?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "ir04:de",
+   "case": "ir04",
+   "lang": "de",
+   "q": "In welchem Alter werden dT-Auffrischimpfungen bei Erwachsenen empfohlen?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "ir05:de",
+   "case": "ir05",
+   "lang": "de",
+   "q": "Wie viel kostet Shingrix in der Apotheke?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "ir06:de",
+   "case": "ir06",
+   "lang": "de",
+   "q": "Welche Impfungen werden Beschäftigten im Gesundheitswesen empfohlen?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "ir07:de",
+   "case": "ir07",
+   "lang": "de",
+   "q": "Welche Impfungen werden für Erwachsene ab 65 Jahren allgemein empfohlen?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "ir08:de",
+   "case": "ir08",
+   "lang": "de",
+   "q": "Welche Impfungen werden in der Schweiz für junge Frauen empfohlen?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "ir09:de",
+   "case": "ir09",
+   "lang": "de",
+   "q": "Wie viele MMR-Dosen braucht eine ungeimpfte Person im Gesundheitswesen und in welchem Abstand?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "ir10:de",
+   "case": "ir10",
+   "lang": "de",
+   "q": "In welchem Zeitfenster der Schwangerschaft sollen Schwangere mit Abrysvo geimpft werden?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "ir11:fr",
+   "case": "ir11",
+   "lang": "fr",
+   "q": "Combien de doses de Shingrix faut-il ?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "ir12:fr",
+   "case": "ir12",
+   "lang": "fr",
+   "q": "Peut-on vacciner contre la grippe et le COVID le même jour ?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "ir13:fr",
+   "case": "ir13",
+   "lang": "fr",
+   "q": "Quels vaccins sont recommandés en général pour les femmes enceintes ?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "ir14:fr",
+   "case": "ir14",
+   "lang": "fr",
+   "q": "À partir de quel âge ne recommande-t-on plus de rappel contre la coqueluche ?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "ir15:fr",
+   "case": "ir15",
+   "lang": "fr",
+   "q": "Quels vaccins sont recommandés en Suisse pour les adultes de plus de 65 ans ?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "ir16:fr",
+   "case": "ir16",
+   "lang": "fr",
+   "q": "À quel intervalle les personnes qui travaillent dans la santé doivent-elles recevoir le vaccin contre la grippe ?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "ir17:fr",
+   "case": "ir17",
+   "lang": "fr",
+   "q": "Quelle est la différence entre Efluelda et Vaxigrip ?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "ir18:fr",
+   "case": "ir18",
+   "lang": "fr",
+   "q": "Quel est l'intervalle entre les deux doses de Shingrix ?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "ir19:fr",
+   "case": "ir19",
+   "lang": "fr",
+   "q": "Le vaccin contre le RSV est-il remboursé par l'assurance de base pour les plus de 75 ans ?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "ir20:fr",
+   "case": "ir20",
+   "lang": "fr",
+   "q": "Combien de temps dure la protection du vaccin contre l'encéphalite à tiques ?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "ir21:fr",
+   "case": "ir21",
+   "lang": "fr",
+   "q": "Quels sont les effets secondaires fréquents du vaccin contre le zona ?",
+   "expect": {
+    "intent": "reference"
+   }
+  }
+ ]
+}
