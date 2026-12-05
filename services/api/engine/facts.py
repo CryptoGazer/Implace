@@ -16,6 +16,7 @@ RSV_HIGH_RISK = "rsv_high_risk"
 TBE_RISK_AREA = "tbe_risk_area"  # lives or stays in a TBE risk area (all CH except TI)
 TBE_OTHER_DOSES = "tbe_other_doses"  # TBE doses not in this booklet
 INFANT_CONTACT = "infant_contact"  # regular contact with infants < 6 months
+RISK_CONTACT = "risk_contact"  # regular contact with risk persons or infants < 6 months (flu)
 
 CONDITION_FACTS: dict[Condition, str] = {
     Condition.PREGNANCY: PREGNANT,

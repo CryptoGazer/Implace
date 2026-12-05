@@ -7,9 +7,13 @@ from contracts import Profile, VaccinationRecord
 from engine.context import Ctx
 from engine.outcome import Outcome
 from engine.rulebook import RuleBook
-from engine.vaccines import dtp
+from engine.vaccines import covid19, dtp, influenza
 
-EVALUATORS = {"dtp": dtp.evaluate}
+EVALUATORS = {
+    "dtp": dtp.evaluate,
+    "influenza": influenza.evaluate,
+    "covid19": covid19.evaluate,
+}
 
 
 @cache
