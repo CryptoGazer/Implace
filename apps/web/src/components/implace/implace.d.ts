@@ -310,6 +310,8 @@ export interface Source {
 
 /** One vaccine: syringe + name, status (word + glyph), due, place, payment; click opens why, calculation, sources. */
 export interface VaccineCardProps {
+  /** App addition: due now (e.g. an overdue series dose): never folded away in Answer. */
+  urgent?: boolean;
   lang?: Lang;
   /** By disease or antigen — never a product or brand. */
   name: string;

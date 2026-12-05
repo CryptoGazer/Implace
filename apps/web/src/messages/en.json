@@ -281,6 +281,8 @@
       "year": "Change year",
       "month": "Change month"
     },
-    "birthPicked": "Date of birth: {date}"
+    "birthPicked": "Date of birth: {date}",
+    "typeBooklet": "Type the vaccinations",
+    "fromCanton": "Cantonal rule"
   }
 }

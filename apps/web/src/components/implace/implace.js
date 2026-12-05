@@ -7,6 +7,8 @@
 // The booklet's skip reads "Ohne Impfausweis weiter" (Pasha, chat 2026-12-05): a visible way on.
 // The send syringe's hover hint shows on an empty field too (Timur: a hint is most useful then).
 // DateWheel takes `goBack` (visible back buttons in the app: the hidden ones were not found).
+// Answer keeps `urgent` cards up top; BookletNotice words timeout_page and name_differs and lists
+// no photo lines under "none readable".
 // Types: implace.d.ts.
 import * as React from "react";
   // src/util.js
@@ -816,6 +818,8 @@ void main(){
           photo_blurry: (n) => `Foto ${n}: unscharf – einzelne Zeilen fehlen vielleicht.`,
           photo_dark: (n) => `Foto ${n}: zu dunkel – einzelne Zeilen fehlen vielleicht.`,
           page_unreadable: (n) => `Foto ${n}: nicht lesbar – die übrigen Fotos sind gelesen.`,
+          timeout_page: (n) => `Foto ${n}: nicht rechtzeitig gelesen – bitte nochmals versuchen.`,
+          name_differs: (n) => `Foto ${n}: anderer Name als auf dem ersten Foto – aus einem anderen Impfausweis?`,
           not_an_image: (n) => `Datei ${n} ist kein Bild.`
         },
         reason: {
@@ -913,6 +917,8 @@ void main(){
           photo_blurry: (n) => `Photo ${n} : floue – des lignes manquent peut-être.`,
           photo_dark: (n) => `Photo ${n} : trop sombre – des lignes manquent peut-être.`,
           page_unreadable: (n) => `Photo ${n} : illisible – les autres photos ont été lues.`,
+          timeout_page: (n) => `Photo ${n} : pas lue à temps – veuillez réessayer.`,
+          name_differs: (n) => `Photo ${n} : autre nom que sur la première photo – d’un autre carnet ?`,
           not_an_image: (n) => `Le fichier ${n} n’est pas une image.`
         },
         reason: {
@@ -1010,6 +1016,8 @@ void main(){
           photo_blurry: (n) => `Photo ${n}: blurry – some lines may be missing.`,
           photo_dark: (n) => `Photo ${n}: too dark – some lines may be missing.`,
           page_unreadable: (n) => `Photo ${n}: unreadable – the other photos were read.`,
+          timeout_page: (n) => `Photo ${n}: not read in time – please try again.`,
+          name_differs: (n) => `Photo ${n}: a different name than on the first photo – from another booklet?`,
           not_an_image: (n) => `File ${n} is not an image.`
         },
         reason: {
@@ -2290,7 +2298,8 @@ void main(){
 
   // src/Booklet.jsx
   var PHOTO_SOFT = ["photo_small", "photo_blurry", "photo_dark"];
-  var PHOTO_HARD = ["page_unreadable", "not_an_image"];
+  // App change: a photo that timed out was not read either (worded on its own in booklet.photo).
+  var PHOTO_HARD = ["page_unreadable", "timeout_page", "not_an_image"];
   var WHOLE = ["no_entries", "too_many_photos", "service_unavailable"];
   var DATE = ["birth_date_conflict", "birth_date_unclear"];
   function readWarnings(warnings = [], photos) {
@@ -2320,7 +2329,7 @@ void main(){
     const r = readWarnings(warnings, photos);
     const go = onContinue || onSkip;
     const lineText = (l) => s.photo[l.code] ? s.photo[l.code](l.n) : `${l.code} ${l.n}`;
-    return /* @__PURE__ */ React.createElement("section", { className: "im-notice im-step-in", lang, "aria-live": "polite" }, r.failed ? /* @__PURE__ */ React.createElement("div", { className: "im-notice-block" }, /* @__PURE__ */ React.createElement("p", { className: "im-notice-h heading" }, /* @__PURE__ */ React.createElement(Icon, { name: "missing", size: 16, className: "is-hard" }), s.failedHead), /* @__PURE__ */ React.createElement("ul", { className: "im-notice-list body" }, r.whole.map((c) => /* @__PURE__ */ React.createElement("li", { key: c, className: "im-notice-item" }, s.reason[c] || c)), r.allUnreadable && !r.whole.length && /* @__PURE__ */ React.createElement("li", { className: "im-notice-item" }, s.reason.all_unreadable), !r.whole.length && r.lines.map((l) => /* @__PURE__ */ React.createElement("li", { key: l.n, className: "im-notice-item" }, lineText(l)))), /* @__PURE__ */ React.createElement("div", { className: "im-notice-actions" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-tile control is-primary", onClick: () => onType && onType() }, s.type), /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-textbtn control", onClick: () => onOtherPhoto && onOtherPhoto() }, s.otherPhoto), /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-textbtn control", onClick: () => onSkip && onSkip() }, st.skip))) : r.lines.length > 0 ? /* @__PURE__ */ React.createElement("div", { className: "im-notice-block" }, /* @__PURE__ */ React.createElement("p", { className: "im-notice-h heading" }, s.partialHead), /* @__PURE__ */ React.createElement("ul", { className: "im-notice-list" }, r.lines.map((l) => /* @__PURE__ */ React.createElement("li", { key: l.n, className: "im-notice-item" }, /* @__PURE__ */ React.createElement(Icon, { name: l.hard ? "missing" : "illegible", size: 16, className: l.hard ? "is-hard" : void 0 }), /* @__PURE__ */ React.createElement("span", { className: "im-notice-text body" }, lineText(l)), /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-textbtn control", onClick: () => onRetake && onRetake(l.n) }, s.retake)))), /* @__PURE__ */ React.createElement("div", { className: "im-notice-actions" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-tile control", onClick: () => onType && onType() }, s.typeMissing), !r.date && go && /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-textbtn control", onClick: () => go() }, s.continueRead))) : null, r.date && !r.failed && /* @__PURE__ */ React.createElement("div", { className: "im-notice-block" }, /* @__PURE__ */ React.createElement("p", { className: "im-notice-h heading" }, /* @__PURE__ */ React.createElement(Icon, { name: "missing", size: 16 }), s.dateHead), /* @__PURE__ */ React.createElement("p", { className: "im-notice-item body" }, s.reason[r.date]), /* @__PURE__ */ React.createElement("div", { className: "im-notice-actions" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-tile control is-primary", onClick: () => go && go() }, s.toDate))));
+    return /* @__PURE__ */ React.createElement("section", { className: "im-notice im-step-in", lang, "aria-live": "polite" }, r.failed ? /* @__PURE__ */ React.createElement("div", { className: "im-notice-block" }, /* @__PURE__ */ React.createElement("p", { className: "im-notice-h heading" }, /* @__PURE__ */ React.createElement(Icon, { name: "missing", size: 16, className: "is-hard" }), s.failedHead), /* @__PURE__ */ React.createElement("ul", { className: "im-notice-list body" }, r.whole.map((c) => /* @__PURE__ */ React.createElement("li", { key: c, className: "im-notice-item" }, s.reason[c] || c)), r.allUnreadable && !r.whole.length && /* @__PURE__ */ React.createElement("li", { className: "im-notice-item" }, s.reason.all_unreadable), !r.whole.length && !r.allUnreadable && r.lines.map((l) => /* @__PURE__ */ React.createElement("li", { key: l.n, className: "im-notice-item" }, lineText(l)))), /* @__PURE__ */ React.createElement("div", { className: "im-notice-actions" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-tile control is-primary", onClick: () => onType && onType() }, s.type), /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-textbtn control", onClick: () => onOtherPhoto && onOtherPhoto() }, s.otherPhoto), /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-textbtn control", onClick: () => onSkip && onSkip() }, st.skip))) : r.lines.length > 0 ? /* @__PURE__ */ React.createElement("div", { className: "im-notice-block" }, /* @__PURE__ */ React.createElement("p", { className: "im-notice-h heading" }, s.partialHead), /* @__PURE__ */ React.createElement("ul", { className: "im-notice-list" }, r.lines.map((l) => /* @__PURE__ */ React.createElement("li", { key: l.n, className: "im-notice-item" }, /* @__PURE__ */ React.createElement(Icon, { name: l.hard ? "missing" : "illegible", size: 16, className: l.hard ? "is-hard" : void 0 }), /* @__PURE__ */ React.createElement("span", { className: "im-notice-text body" }, lineText(l)), /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-textbtn control", onClick: () => onRetake && onRetake(l.n) }, s.retake)))), /* @__PURE__ */ React.createElement("div", { className: "im-notice-actions" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-tile control", onClick: () => onType && onType() }, s.typeMissing), !r.date && go && /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-textbtn control", onClick: () => go() }, s.continueRead))) : null, r.date && !r.failed && /* @__PURE__ */ React.createElement("div", { className: "im-notice-block" }, /* @__PURE__ */ React.createElement("p", { className: "im-notice-h heading" }, /* @__PURE__ */ React.createElement(Icon, { name: "missing", size: 16 }), s.dateHead), /* @__PURE__ */ React.createElement("p", { className: "im-notice-item body" }, s.reason[r.date]), /* @__PURE__ */ React.createElement("div", { className: "im-notice-actions" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-tile control is-primary", onClick: () => go && go() }, s.toDate))));
   }
   function BookletText({ lang = "de", value, defaultValue = "", onChange, onSubmit, reading = false, error = null, placeholder, autoFocus = false, hint, rows = 3 }) {
     const s = t(lang).booklet;
@@ -3226,8 +3235,10 @@ void main(){
     const s = t(lang);
     const [showRest, setShowRest] = useState(false);
     const sorted = [...vaccines].sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status));
-    const main = afterScan ? sorted.filter((v) => ACTION_STATUSES.includes(v.status)) : vaccines;
-    const rest = afterScan ? sorted.filter((v) => !ACTION_STATUSES.includes(v.status)) : [];
+    // App change: a card marked `urgent` (e.g. an overdue series dose) is never folded away.
+    const act = (v) => ACTION_STATUSES.includes(v.status) || v.urgent;
+    const main = afterScan ? sorted.filter(act) : vaccines;
+    const rest = afterScan ? sorted.filter((v) => !act(v)) : [];
     const card = (v, i) => /* @__PURE__ */ React.createElement(VaccineCard, { key: v.id || v.name, lang, ...v, texture, absorb, delay: i * stagger, play, reducedMotion });
     return /* @__PURE__ */ React.createElement("section", { className: "im-answer", lang }, summary && /* @__PURE__ */ React.createElement("p", { className: "im-answer-sum lead" }, summary), /* @__PURE__ */ React.createElement("div", { className: "im-grid" }, main.map(card)), rest.length > 0 && !showRest && /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-rest", onClick: () => setShowRest(true), "aria-expanded": false }, /* @__PURE__ */ React.createElement("span", { className: "im-rest-count status" }, s.more(rest.length)), /* @__PURE__ */ React.createElement("span", { className: "im-rest-list body-sm" }, rest.map((v) => /* @__PURE__ */ React.createElement("span", { key: v.id || v.name, className: "im-rest-item" }, /* @__PURE__ */ React.createElement(Icon, { name: v.status, size: 14 }), /* @__PURE__ */ React.createElement("span", null, v.name), /* @__PURE__ */ React.createElement("span", { className: "im-rest-st" }, v.statusText || s.status[v.status])))), /* @__PURE__ */ React.createElement("span", { className: "im-rest-more control" }, s.showAll)), rest.length > 0 && showRest && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "im-grid" }, rest.map((v, i) => card(v, i))), /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-textbtn control", onClick: () => setShowRest(false), "aria-expanded": true }, s.collapse)));
   }

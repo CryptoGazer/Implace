@@ -281,6 +281,8 @@
       "year": "Changer l’année",
       "month": "Changer le mois"
     },
-    "birthPicked": "Date de naissance : {date}"
+    "birthPicked": "Date de naissance : {date}",
+    "typeBooklet": "Saisir les vaccins",
+    "fromCanton": "Règle cantonale"
   }
 }

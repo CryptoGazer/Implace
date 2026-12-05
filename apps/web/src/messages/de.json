@@ -281,6 +281,8 @@
       "year": "Jahr ändern",
       "month": "Monat ändern"
     },
-    "birthPicked": "Geburtsdatum: {date}"
+    "birthPicked": "Geburtsdatum: {date}",
+    "typeBooklet": "Impfungen eintippen",
+    "fromCanton": "Kantonale Regel"
   }
 }

@@ -109,6 +109,7 @@ export function vaccineCard(
 ): VaccineCardProps & { id: string } {
   return {
     id: v.vaccine,
+    urgent: dueNow(v, today),
     name: t(`vaccine.${v.vaccine}`),
     status: STATUS[v.status],
     due: due(v, today, t),
@@ -188,20 +189,25 @@ export function needsCheck(r: VaccinationRecord): boolean {
 const WHOLE = new Set(["no_entries", "too_many_photos", "service_unavailable"]);
 
 /**
- * The reader's warnings in the codes the design's BookletNotice knows: a photo that timed out was
- * not read (page_unreadable); merged duplicate pages are no problem. An empty reading with no
+ * The reader's warnings for the design's BookletNotice; merged duplicate pages are no problem. An empty reading with no
  * reason of its own says so (no_entries), unless every photo was unreadable.
  */
 export function noticeCodes(read: ExtractResult, photos: number): string[] {
-  const codes = read.warnings.flatMap((w) => {
-    const [kind, n] = w.split(":");
-    if (kind === "duplicates_merged") return [];
-    return kind === "timeout_page" ? [`page_unreadable:${n}`] : [w];
-  });
-  const hard = new Set(codes.filter((c) => /^(page_unreadable|not_an_image):/.test(c)).map((c) => c.split(":")[1]));
+  // duplicates_merged:N counts merged entries: a note, not a problem. timeout_page keeps its own
+  // wording ("nicht rechtzeitig gelesen") and counts as not read.
+  const codes = read.warnings.filter((w) => !w.startsWith("duplicates_merged"));
+  const hard = new Set(
+    codes.filter((c) => /^(page_unreadable|timeout_page|not_an_image):/.test(c)).map((c) => c.split(":")[1]),
+  );
   const allUnreadable = photos > 0 && hard.size >= photos;
   if (read.entries.length === 0 && !allUnreadable && !codes.some((c) => WHOLE.has(c))) codes.push("no_entries");
   return codes;
+}
+
+/** An entry to confirm before the engine sees it. What the pharmacist typed in is not asked back:
+ * they just wrote it (a month or a year alone is still noted under the records). */
+export function needsConfirm(r: VaccinationRecord): boolean {
+  return r.source !== "manual" && needsCheck(r);
 }
 
 /** Booklet warning codes ("photo_blurry:2") as sentences; unknown codes are shown as they are. */
