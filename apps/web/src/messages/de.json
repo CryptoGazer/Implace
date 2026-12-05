@@ -272,6 +272,9 @@
       "ok": "Stimmt",
       "illegible": "Unleserlich",
       "correct": "Korrigieren"
-    }
+    },
+    "ageConflict": "Im Ausweis: {date} ({age} J.), in der Frage: {asked} J. – was stimmt?",
+    "useBooklet": "Ausweis: {date}",
+    "useQuestion": "Frage: {asked} J."
   }
 }

@@ -27,6 +27,13 @@ export function swissDate(iso: string): string {
   return m && y ? `${m}.${y}` : iso; // a month-only date ("2026-02")
 }
 
+/** Full years on a day, both as YYYY-MM-DD. */
+export function ageOn(birthIso: string, onIso: string): number {
+  const [by, bm, bd] = birthIso.split("-").map(Number);
+  const [y, m, d] = onIso.split("-").map(Number);
+  return y - by - (m < bm || (m === bm && d < bd) ? 1 : 0);
+}
+
 /** A booklet entry's date as precisely as it was read: 1977, 06.2013 or 14.05.2019. */
 export function recordDate(r: VaccinationRecord): string {
   if (!r.date) return r.date_raw ?? "—";
@@ -153,6 +160,25 @@ export function recordLabel(r: VaccinationRecord, t: T): string {
 const CHECK_BELOW = 0.85;
 /** Flags that describe an entry but cast no doubt on it ('lt. Pat.', 'recopié', not our vaccine). */
 export const INFORMATIVE = new Set(["self_reported", "transcribed", "not_tracked"]);
+
+const DATE_FLAGS = new Set([
+  "illegible_date",
+  "low_confidence_date",
+  "future_date",
+  "before_birth",
+  "exp_as_date",
+  "year_only",
+  "month_only",
+]);
+const PRODUCT_FLAGS = new Set(["unknown_product", "fuzzy_product"]);
+
+/** What made the reader unsure of an entry, in the design's words (EntryCheck `doubt`). */
+export function doubt(r: VaccinationRecord): "date" | "product" | "other" {
+  const flags = r.flags ?? [];
+  if (flags.some((f) => PRODUCT_FLAGS.has(f))) return "product";
+  if (flags.some((f) => DATE_FLAGS.has(f)) || r.confidence < CHECK_BELOW) return "date";
+  return "other";
+}
 
 /** Flagged or uncertain entries are marked "prüfen" (Pasha's reader: any flag or confidence < 0.85). */
 export function needsCheck(r: VaccinationRecord): boolean {

@@ -6,7 +6,8 @@
 - `reading`: сервер разбирает текст. Поле только для чтения, поршень вдавлен, над полем точки и «Eingaben werden gelesen …».
 - `error`: одна строка над полем, например «Zeile 4: kein Datum erkannt.» Текст остаётся в поле.
 - `placeholder` — если нужен свой. По умолчанию пример на языке `lang`.
-- `autoFocus` — когда поле открыто из `BookletNotice`.
+- `autoFocus` — когда поле открыто из `BookletNotice` или `EntryCheck`.
+- `hint` — своя строка над полем (в `EntryCheck`: «Eintrag so eintippen, wie er im Ausweis steht – Impfung und Datum.»), `rows` — начальная высота в строках, по умолчанию 3.
 
 **Правила**
 - Как `QueryField`: подложка `mist`, углы острые, справа шприц отправки. Поле растёт до 8 строк, дальше прокручивается.

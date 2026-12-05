@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Implace","components":[{"name":"Texture"},{"name":"Splash"},{"name":"LangSwitch"},{"name":"QueryField"},{"name":"BookletDrop"},{"name":"BookletNotice"},{"name":"BookletText"},{"name":"DateWheel"},{"name":"Thinking"},{"name":"Clarify"},{"name":"Syringe"},{"name":"VaccineCard"},{"name":"Answer"},{"name":"Icon"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Implace","components":[{"name":"Texture"},{"name":"Splash"},{"name":"LangSwitch"},{"name":"SignIn"},{"name":"QueryField"},{"name":"BookletDrop"},{"name":"BookletNotice"},{"name":"BookletText"},{"name":"DateWheel"},{"name":"Thinking"},{"name":"Clarify"},{"name":"EntryCheck"},{"name":"Syringe"},{"name":"VaccineCard"},{"name":"Answer"},{"name":"Icon"}]} */
 /* Implace design system — React components. Needs window.React and window.ReactDOM (18+). Assigns window.Implace. */
 (() => {
   // src/util.js
@@ -86,10 +86,29 @@
     }
   };
   function MicCompact({ on }) {
-    return /* @__PURE__ */ React.createElement("svg", { className: cx("im-mic-svg", on && "is-on"), viewBox: "0 0 16 24", width: "16", height: "24", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("rect", { className: "im-i-fill", x: "5.5", y: "1", width: "5", height: "11" }), /* @__PURE__ */ React.createElement("path", { className: "im-i-stroke", style: { strokeWidth: 1.4 }, d: "M3 8.5v2.5a5 5 0 0 0 10 0v-2.5" }), /* @__PURE__ */ React.createElement("rect", { className: "im-i-fill", x: "7.3", y: "16", width: "1.4", height: "5.5" }), /* @__PURE__ */ React.createElement("rect", { className: "im-i-fill", x: "4.5", y: "21.5", width: "7", height: "1.8" }));
+    return /* @__PURE__ */ React.createElement("svg", { className: cx("im-mic-svg", on && "is-on"), viewBox: "0 0 16 24", width: "16", height: "24", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("rect", { className: "im-i-fill im-mic-head", x: "5.5", y: "1", width: "5", height: "11" }), /* @__PURE__ */ React.createElement("path", { className: "im-i-stroke", style: { strokeWidth: 1.4 }, d: "M3 8.5v2.5a5 5 0 0 0 10 0v-2.5" }), /* @__PURE__ */ React.createElement("rect", { className: "im-i-fill", x: "7.3", y: "16", width: "1.4", height: "5.5" }), /* @__PURE__ */ React.createElement("rect", { className: "im-i-fill", x: "4.5", y: "21.5", width: "7", height: "1.8" }));
   }
+  // The flange belongs to the barrel and never moves. Pressing moves the rod and thumb; a stopper
+  // (hidden behind the flange at rest) rises inside the barrel, the glass content shrinks from below
+  // and the emptied barrel shows as glass-fog.
   function SendSyringe({ pressed }) {
-    return /* @__PURE__ */ React.createElement("svg", { className: cx("im-send-svg", pressed && "is-pressed"), viewBox: "0 0 24 40", width: "24", height: "40", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("rect", { className: "im-i-needle", x: "11.3", y: "0.5", width: "1.4", height: "9" }), /* @__PURE__ */ React.createElement("path", { className: "im-i-needle", d: "M9.6 9.2h4.8l.6 2.4H9z" }), /* @__PURE__ */ React.createElement("path", { className: "im-i-body", d: "M8.2 11.6h7.6l1.2 15.4H7z" }), /* @__PURE__ */ React.createElement("g", { className: "im-send-plunger" }, /* @__PURE__ */ React.createElement("rect", { className: "im-i-needle", x: "3.5", y: "27", width: "17", height: "2.4" }), /* @__PURE__ */ React.createElement("rect", { className: "im-i-needle", x: "10.9", y: "29.4", width: "2.2", height: "6.4" }), /* @__PURE__ */ React.createElement("rect", { className: "im-i-needle", x: "7", y: "35.6", width: "10", height: "2.4" })));
+    const E = React.createElement;
+    return E(
+      "svg",
+      { className: cx("im-send-svg", pressed && "is-pressed"), viewBox: "0 0 24 40", width: "24", height: "40", "aria-hidden": "true" },
+      E("rect", { className: "im-i-needle", x: "11.3", y: "0.5", width: "1.4", height: "9" }),
+      E("path", { className: "im-i-needle", d: "M9.6 9.2h4.8l.6 2.4H9z" }),
+      E("path", { className: "im-i-empty", d: "M8.2 11.6h7.6l1.2 15.4H7z" }),
+      E("path", { className: "im-i-body im-send-content", d: "M8.2 11.6h7.6l1.2 15.4H7z" }),
+      E(
+        "g",
+        { className: "im-send-plunger" },
+        E("rect", { className: "im-i-needle", x: "7.5", y: "27", width: "9", height: "1.6" }),
+        E("rect", { className: "im-i-needle", x: "10.9", y: "27.5", width: "2.2", height: "8.3" }),
+        E("rect", { className: "im-i-needle", x: "7", y: "35.6", width: "10", height: "2.4" })
+      ),
+      E("rect", { className: "im-i-needle", x: "3.5", y: "27", width: "17", height: "2.4" })
+    );
   }
   function Icon({ name, size, title, className, style }) {
     const isStatus = Object.prototype.hasOwnProperty.call(STATUS, name);
@@ -123,7 +142,7 @@ precision highp float;
 precision mediump float;
 #endif
 uniform vec2 uRes;
-uniform float uTime, uDrive, uDensity, uShape, uFlood, uVariant, uSeed, uPx;
+uniform float uTime, uDrive, uDensity, uShape, uFlood, uVariant, uSeed, uPx, uBigMix;
 uniform vec3 uFog, uMid, uDeep;
 
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -195,6 +214,9 @@ void main(){
     float brad = 0.13 + 0.27 * bhr * bhr;
     vec2 bjit = (vec2(hash(bcell + btick * 1.91 + 7.0), hash(bcell + btick * 2.73 + 1.7)) - 0.5) * 2.0 * (0.48 - brad);
     float bprob = (ink * ink * 0.75 + body * 0.03) * bigAmt;
+    // light steps (TEXTURE_BIG): large droplets at uBigMix of the dust's count over the same area
+    // (a large cell holds nine dust cells), so a few already show before the dust gathers
+    bprob = max(bprob, uBigMix * 9.0 * (ink * ink * (0.08 + 0.6 * dustAmt) + body * 0.015 * dustAmt));
     float bon = step(hash(bcell + btick * 3.7 + 4.1), bprob);
     float bd = length(frag / bigPx - bcell - 0.5 - bjit) * bigPx;
     float br = brad * bigPx;
@@ -236,7 +258,7 @@ void main(){
       gl.enableVertexAttribArray(loc);
       gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
       const u = {};
-      ["uRes", "uTime", "uDrive", "uDensity", "uShape", "uFlood", "uPx", "uVariant", "uSeed", "uFog", "uMid", "uDeep"].forEach((n) => u[n] = gl.getUniformLocation(prog, n));
+      ["uRes", "uTime", "uDrive", "uDensity", "uShape", "uFlood", "uPx", "uVariant", "uSeed", "uBigMix", "uFog", "uMid", "uDeep"].forEach((n) => u[n] = gl.getUniformLocation(prog, n));
       gl.clearColor(0, 0, 0, 0);
       return { gl, u };
     } catch (e) {
@@ -445,6 +467,7 @@ void main(){
           gl.uniform1f(u.uFlood, cur.flood);
           gl.uniform1f(u.uVariant, 0);
           gl.uniform1f(u.uSeed, seed);
+          gl.uniform1f(u.uBigMix, cur.bigMix || 0);
           gl.uniform3fv(u.uFog, colors.fog);
           gl.uniform3fv(u.uMid, colors.mid);
           gl.uniform3fv(u.uDeep, colors.deep);
@@ -464,14 +487,14 @@ void main(){
       }
     };
   }
-  function Texture({ variant = "fog", density = 0.15, flood = 0, absorb, reducedMotion, className, style, seed = 3.7 }) {
+  function Texture({ variant = "fog", density = 0.15, flood = 0, bigMix = 0, absorb, reducedMotion, className, style, seed = 3.7 }) {
     const ref = useRef(null);
     const flyRef = useRef(null);
     const absorbRef = useRef(() => {
     });
     const rm = useReducedMotion(reducedMotion);
     const target = useRef({ density, flood, rm });
-    target.current = { density: clamp(density, 0, 1), flood: clamp(flood, 0, 1), rm };
+    target.current = { density: clamp(density, 0, 1), flood: clamp(flood, 0, 1), bigMix: clamp(bigMix, 0, 1), rm };
     const kick = useRef(() => {
     });
     const lines = variant === "lines";
@@ -479,7 +502,7 @@ void main(){
     useEffect(() => {
       hiddenRef.current = false;
       kick.current();
-    }, [density, flood, rm]);
+    }, [density, flood, bigMix, rm]);
     const pendingRef = useRef(false);
     useEffect(() => {
       if (!absorb) return void 0;
@@ -491,7 +514,7 @@ void main(){
       const canvas = ref.current;
       if (!canvas) return void 0;
       const eng = lines ? makeLines(canvas, seed) : makeFog(canvas, seed);
-      const cur = { density: target.current.density, shape: target.current.density, flood: target.current.flood };
+      const cur = { density: target.current.density, shape: target.current.density, flood: target.current.flood, bigMix: target.current.bigMix };
       let colors = null;
       let colorsAt = -1e9;
       let raf = 0;
@@ -677,6 +700,7 @@ void main(){
           cur.density += (tg.density - cur.density) * kD;
           cur.shape += (tg.density - cur.shape) * kS;
           cur.flood += (tg.flood - cur.flood) * kF;
+          cur.bigMix += (tg.bigMix - cur.bigMix) * kD;
         }
         const settled = Math.abs(tg.density - cur.density) < 2e-3 && Math.abs(tg.density - cur.shape) < 2e-3 && Math.abs(tg.flood - cur.flood) < 2e-3;
         if (!tg.rm) eng.step(dt, cur);
@@ -724,7 +748,12 @@ void main(){
     }, [seed, lines]);
     return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("canvas", { key: lines ? "lines" : "fog", ref, className: "im-texture" + (className ? " " + className : ""), style, "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("canvas", { ref: flyRef, className: "im-texture im-texture-fly", style, "aria-hidden": "true" }));
   }
-  var TEXTURE_STEPS = { 0: 0.04, 1: 0.1, 1.5: 0.16, 2: 0.24, 3: 0.32, 4: 0.4, 5: 0.92, 6: 0.05 };
+  // steps 1 and 1.5 are 10% and 15% denser than they were (0.10, 0.16); to step back to +5% / +10%:
+  // 1: 0.105, 1.5: 0.176; to undo: 1: 0.1, 1.5: 0.16
+  var TEXTURE_STEPS = { 0: 0.04, 1: 0.11, 1.5: 0.184, 2: 0.24, 3: 0.32, 4: 0.4, 5: 0.92, 6: 0.05 };
+  // large droplets per dust droplet, over the same area, on the light steps (fog only); elsewhere they
+  // only appear as the dust gathers
+  var TEXTURE_BIG = { 1: 0.15, 1.5: 0.15 };
 
   // src/i18n.js
   var STRINGS = {
@@ -753,6 +782,7 @@ void main(){
       send: "Senden",
       mic: "Diktieren",
       micStop: "Diktat beenden",
+      speak: "Sprechen",
       dropTitle: "Impfausweis hierher ziehen",
       dropOver: "Loslassen zum Einlesen",
       dropPick: "oder Foto / PDF auswählen",
@@ -800,6 +830,28 @@ void main(){
         textKeys: "Enter – neue Zeile · Ctrl/⌘ + Enter – senden",
         textReading: "Eingaben werden gelesen …"
       },
+      signin: {
+        login: "Benutzername oder GLN",
+        password: "Passwort",
+        submit: "Anmelden",
+        checking: "Wird geprüft …",
+        failed: "Anmeldung fehlgeschlagen",
+        tooMany: (n) => n > 0 ? `Zu viele Versuche – in ${n} s erneut` : "Zu viele Versuche – bitte später erneut",
+        expired: "Sitzung abgelaufen – bitte neu anmelden",
+        signOut: "Abmelden"
+      },
+      check: {
+        count: (i, n) => `${i} von ${n}`,
+        asWritten: "Im Ausweis steht:",
+        doubt: { date: "Datum unsicher", product: "Impfstoff nicht erkannt", other: "Eintrag unsicher" },
+        question: "Stimmt das?",
+        confirm: "Stimmt",
+        illegible: "Unleserlich",
+        correct: "Korrigieren",
+        back: "Zurück",
+        hint: "Eintrag so eintippen, wie er im Ausweis steht – Impfung und Datum.",
+        photo: "Ausschnitt aus dem Impfausweis"
+      },
       quote: ["„", "“"]
     },
     fr: {
@@ -827,6 +879,7 @@ void main(){
       send: "Envoyer",
       mic: "Dicter",
       micStop: "Arrêter la dictée",
+      speak: "Parler",
       dropTitle: "Glissez le carnet de vaccination ici",
       dropOver: "Relâchez pour lire le carnet",
       dropPick: "ou choisissez une photo / un PDF",
@@ -874,6 +927,28 @@ void main(){
         textKeys: "Entrée – nouvelle ligne · Ctrl/⌘ + Entrée – envoyer",
         textReading: "Lecture de la saisie …"
       },
+      signin: {
+        login: "Nom d’utilisateur ou GLN",
+        password: "Mot de passe",
+        submit: "Se connecter",
+        checking: "Vérification …",
+        failed: "Échec de la connexion",
+        tooMany: (n) => n > 0 ? `Trop d’essais – réessayer dans ${n} s` : "Trop d’essais – réessayer plus tard",
+        expired: "Session expirée – veuillez vous reconnecter",
+        signOut: "Se déconnecter"
+      },
+      check: {
+        count: (i, n) => `${i} sur ${n}`,
+        asWritten: "Dans le carnet :",
+        doubt: { date: "Date incertaine", product: "Vaccin non reconnu", other: "Inscription incertaine" },
+        question: "Est-ce exact ?",
+        confirm: "C’est exact",
+        illegible: "Illisible",
+        correct: "Corriger",
+        back: "Retour",
+        hint: "Saisissez l’inscription telle qu’elle figure dans le carnet – vaccin et date.",
+        photo: "Extrait du carnet de vaccination"
+      },
       quote: ["« ", " »"]
     },
     en: {
@@ -901,6 +976,7 @@ void main(){
       send: "Send",
       mic: "Dictate",
       micStop: "Stop dictation",
+      speak: "Speak",
       dropTitle: "Drop the vaccination booklet here",
       dropOver: "Release to read",
       dropPick: "or choose a photo / PDF",
@@ -948,6 +1024,28 @@ void main(){
         textKeys: "Enter – new line · Ctrl/⌘ + Enter – send",
         textReading: "Reading your entries …"
       },
+      signin: {
+        login: "Username or GLN",
+        password: "Password",
+        submit: "Sign in",
+        checking: "Checking …",
+        failed: "Sign-in failed",
+        tooMany: (n) => n > 0 ? `Too many attempts – try again in ${n} s` : "Too many attempts – try again later",
+        expired: "Session expired – please sign in again",
+        signOut: "Sign out"
+      },
+      check: {
+        count: (i, n) => `${i} of ${n}`,
+        asWritten: "The booklet says:",
+        doubt: { date: "Date uncertain", product: "Vaccine not recognised", other: "Entry uncertain" },
+        question: "Is this right?",
+        confirm: "That’s right",
+        illegible: "Illegible",
+        correct: "Edit",
+        back: "Back",
+        hint: "Type the entry as it stands in the booklet – vaccination and date.",
+        photo: "Excerpt from the vaccination booklet"
+      },
       quote: ["“", "”"]
     }
   };
@@ -969,15 +1067,22 @@ void main(){
     const [n, setN] = useState(rm ? text.length : 0);
     const [typing, setTyping] = useState(!rm);
     const [out, setOut] = useState(false);
+    const [gone, setGone] = useState(false);
     const timers = useRef([]);
     const done = useRef(false);
     const rootRef = useRef(null);
+    const caretRef = useRef(null);
     const finish = () => {
       if (done.current) return;
       done.current = true;
       timers.current.forEach(clearTimeout);
       setOut(true);
-      timers.current = [setTimeout(() => onDone && onDone(), 320)];
+      timers.current = [setTimeout(() => {
+        const el = caretRef.current;
+        const r = !rm && el ? el.getBoundingClientRect() : null;
+        onDone && onDone(r && r.width && r.height ? { left: r.left, top: r.top, width: r.width, height: r.height } : null);
+        timers.current.push(setTimeout(() => setGone(true), 80));
+      }, 320)];
     };
     useEffect(() => {
       const at = (ms, fn) => timers.current.push(setTimeout(fn, ms));
@@ -1017,17 +1122,228 @@ void main(){
       "div",
       {
         ref: rootRef,
-        className: cx("im-splash", contained && "is-contained", out && "is-out"),
+        className: cx("im-splash", contained && "is-contained", out && "is-out", gone && "is-gone"),
         onClick: finish,
         tabIndex: -1,
         "aria-label": text
       },
-      /* @__PURE__ */ React.createElement("div", { className: "im-splash-word wordmark", "aria-hidden": "true" }, text.slice(0, n).split("").map((ch, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: cx("im-key", rm && "is-still") }, ch)), /* @__PURE__ */ React.createElement("span", { className: cx("im-caret", !typing && !rm && "is-blinking", rm && "is-hidden") })),
+      /* @__PURE__ */ React.createElement("div", { className: "im-splash-word wordmark", "aria-hidden": "true" }, text.slice(0, n).split("").map((ch, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: cx("im-key", rm && "is-still") }, ch)), /* @__PURE__ */ React.createElement("span", { ref: caretRef, className: cx("im-caret", !typing && !rm && "is-blinking", rm && "is-hidden") })),
       /* @__PURE__ */ React.createElement("span", { className: "im-splash-hint caption" }, t(lang).skipIntro)
     );
   }
 
   // src/Controls.jsx
+  var EMERGE_MS = 660;
+  var MIC_R = 22;
+  // the lifted capsule's top in the microphone button (34px button, 24px icon, capsule at y 1, lifted 3px)
+  var MIC_CAP_TOP = 3;
+
+  // src/SendButton.jsx — the syringe send button with its hover hint.
+  // On hover (or keyboard focus) the syringe leans, the plunger gives a little, and the word
+  // hops out under it like a desk lamp: crouch, leap, land with a squash. Leaving without a
+  // press plays the way back, always from wherever the motion is at that moment.
+  var E_RISE = "cubic-bezier(0.2, 0.8, 0.4, 1)";
+  var E_FALL = "cubic-bezier(0.6, 0, 0.9, 0.5)";
+  var E_SET = "cubic-bezier(0.3, 0, 0.3, 1)";
+  var tf = (x, y, sx, sy) => `translate(${x}px, ${y}px) scale(${sx}, ${sy})`;
+  var tilt = (deg, y) => `rotate(${deg}deg) translateY(${y}px)`;
+  // The word sits on a half circle cupped around the syringe's foot, the mirror of the microphone's
+  // arch, as far from the pressed plunger as the arch is from the lifted capsule. The syringe leans
+  // toward the text, the plunger gives, the word pops out of the foot like a desk lamp: crouch,
+  // stretch out, land in a squash.
+  var SEND_HINT = {
+    arc: {
+      syr: {
+        inMs: 440,
+        in: [{ offset: 0, easing: E_SET }, { offset: 0.3, transform: tilt(3, 0.5), easing: "cubic-bezier(0.4, 0, 0.2, 1)" }, { offset: 0.72, transform: tilt(-13, 1.5), easing: E_SET }, { offset: 1, transform: tilt(-10, 1) }],
+        outMs: 360,
+        out: [{ offset: 0, easing: E_SET }, { offset: 0.55, transform: tilt(2.5, 0), easing: E_SET }, { offset: 1, transform: tilt(0, 0) }]
+      },
+      word: {
+        inMs: 600, inDelay: 90,
+        in: [
+          { offset: 0, transform: tf(0, 0, 0.25, 0.25), opacity: 0, easing: E_SET },
+          { offset: 0.16, transform: tf(0, 0, 0.6, 0.32), opacity: 1, easing: "cubic-bezier(0.5, 0, 0.3, 1)" },
+          { offset: 0.4, transform: tf(0, 0, 0.9, 1.16), opacity: 1, easing: E_RISE },
+          { offset: 0.56, transform: tf(0, 0, 1.03, 1.05), easing: E_FALL },
+          { offset: 0.72, transform: tf(0, 0, 1.12, 0.86), easing: E_RISE },
+          { offset: 0.87, transform: tf(0, 0, 0.98, 1.03), easing: E_SET },
+          { offset: 1, transform: tf(0, 0, 1, 1), opacity: 1 }
+        ],
+        outMs: 320,
+        out: [
+          { offset: 0, easing: E_SET },
+          { offset: 0.3, transform: tf(0, 0, 1.1, 0.84), opacity: 1, easing: E_RISE },
+          { offset: 0.55, transform: tf(0, 0, 0.92, 1.1), opacity: 1, easing: E_FALL },
+          { offset: 1, transform: tf(0, 0, 0.25, 0.25), opacity: 0 }
+        ]
+      }
+    },
+    // reduced motion: no tilt and no hop, the word only fades
+    fade: {
+      word: {
+        inMs: 160, inDelay: 0,
+        in: [{ offset: 0, transform: tf(0, 0, 1, 1), opacity: 0 }, { offset: 1, transform: tf(0, 0, 1, 1), opacity: 1 }],
+        outMs: 140,
+        out: [{ offset: 0 }, { offset: 1, transform: tf(0, 0, 1, 1), opacity: 0 }]
+      }
+    }
+  };
+  var ARC_LAYOUT = {
+    // the mirror of the microphone's arch (MIC_ARC): same radius, never stretched
+    arc: { span: 200, r0: 28, gapMin: 4, insetEm: 0.5, fill: false, dir: "down" }
+  };
+  // the microphone's arch, spaced so its letters read as far apart as the cup's (measured on the
+  // rendered ink in Source Serif 4: the arch's tops fan out, so it takes a smaller gap than the cup)
+  var MIC_ARC = { dir: "up", r0: 28, span: 200, gapMin: 2.5, inset: 0, fill: false };
+  // where the pressed plunger's end sits in the send button, and how far the word keeps from it:
+  // the same gap the microphone's arch keeps from the lifted capsule
+  var SEND_FOOT = 41;
+  var ARC_CLEAR_EM = 0.98;
+  var SEND_HINTS = ["arc"];
+  // Letters on a half circle, by their measured widths. "up" arches over the centre, tops outward;
+  // "down" cups under it, tops inward. Where the letters crowd — at their bases for the arch, at their
+  // tops for the cup — the spacing is measured on that circle and never drops under gapMin, so a cup
+  // spreads its letters instead of squeezing their tops together. With fill, a short word is spread
+  // to fill the span; a long one widens the radius. Returns { r, ext } with each letter's centre.
+  function layArc(els, o) {
+    const ws = els.map((el) => el.offsetWidth || 7);
+    const hs = els.map((el) => el.offsetHeight || 18);
+    const n = els.length;
+    const total = ws.reduce((a, b) => a + b, 0);
+    const span = o.span * Math.PI / 180;
+    const gapMin = o.gapMin || 0;
+    const ext = [];
+    let r;
+    const inset = o.inset || 0;
+    r = Math.max(o.r0, (total + gapMin * (n - 1)) / span + inset);
+    const ri = r - inset;
+    const gap = n > 1 ? o.fill === false ? gapMin : Math.max(gapMin, (span * ri - total) / (n - 1)) : 0;
+    let at = -(total + gap * (n - 1)) / 2;
+    els.forEach((el, i) => {
+      const th = (at + ws[i] / 2) / ri;
+      at += ws[i] + gap;
+      const phi = o.dir === "up" ? -Math.PI / 2 + th : Math.PI / 2 - th;
+      const rot = o.dir === "up" ? th : -th;
+      const x = r * Math.cos(phi), y = r * Math.sin(phi);
+      el.style.left = x.toFixed(2) + "px";
+      el.style.top = y.toFixed(2) + "px";
+      el.style.transform = `translate(-50%, -50%) rotate(${(rot * 180 / Math.PI).toFixed(2)}deg)`;
+      const c = Math.abs(Math.cos(rot)), sn = Math.abs(Math.sin(rot));
+      ext.push({ x, y, hx: ws[i] / 2 * c + hs[i] / 2 * sn, hy: ws[i] / 2 * sn + hs[i] / 2 * c });
+    });
+    return { r, ext };
+  }
+  function clearArc(els) {
+    els.forEach((el) => {
+      el.style.left = el.style.top = el.style.transform = "";
+    });
+  }
+  // re-lay when the webfonts arrive and widths change
+  function useArcLayout(lay, deps) {
+    useLayoutEffect(() => {
+      let alive = true;
+      lay();
+      const f = document.fonts;
+      const again = () => alive && lay();
+      if (f && f.ready) f.ready.then(again);
+      if (f && f.addEventListener) f.addEventListener("loadingdone", again);
+      return () => {
+        alive = false;
+        if (f && f.removeEventListener) f.removeEventListener("loadingdone", again);
+      };
+    }, deps);
+  }
+  // play from the current state: the computed style already holds a running animation's value
+  function hintPlay(el, frames, ms, delay, fromCurrent) {
+    if (!el || typeof el.animate !== "function") return;
+    const cs = getComputedStyle(el);
+    const cur = { transform: cs.transform && cs.transform !== "none" ? cs.transform : "none", opacity: cs.opacity };
+    if (el.getAnimations) el.getAnimations().forEach((a) => a.cancel());
+    let fs = frames;
+    if (fromCurrent || !frames[0].transform) fs = [Object.assign({}, frames[0], cur, { offset: 0 })].concat(frames.slice(1));
+    el.animate(fs, { duration: ms, delay: fromCurrent ? 0 : delay || 0, fill: "both" });
+  }
+  function SendButton({ lang = "de", label, hintText, pressed = false, disabled = false, empty = false, hint = "arc", reducedMotion, type = "submit", onClick }) {
+    const s = t(lang);
+    const rm = useReducedMotion(reducedMotion);
+    const v = hint && SEND_HINT[hint] && hint !== "fade" ? hint : null;
+    const mode = v ? rm ? "fade" : v : null;
+    const off = disabled || empty;
+    const [on, setOn] = useState(false);
+    const wrap = useRef(null);
+    const shown = useRef(false);
+    const word = hintText || s.send;
+    const lay = v && ARC_LAYOUT[v];
+    const arc = lay ? v : null;
+    useArcLayout(() => {
+      const w = wrap.current;
+      if (!w) return;
+      const els = Array.prototype.slice.call(w.querySelectorAll(".im-send-hint-l"));
+      const inner = w.querySelector(".im-send-hint-in");
+      const hintEl = w.querySelector(".im-send-hint");
+      if (!lay) {
+        clearArc(els);
+        if (inner) inner.style.transformOrigin = "";
+        if (hintEl) hintEl.style.top = "";
+        return;
+      }
+      const fs = hintEl ? parseFloat(getComputedStyle(hintEl).fontSize) || 13 : 13;
+      const res = layArc(els, Object.assign({}, lay, { inset: (lay.insetEm || 0) * fs }));
+      // the cup's inner text edge (x-height, 0.19em inside the letter centres) keeps the microphone's gap
+      if (hintEl) hintEl.style.top = (SEND_FOOT - (res.r - 0.19 * fs - ARC_CLEAR_EM * fs)).toFixed(1) + "px";
+      if (inner) inner.style.transformOrigin = "0px 0px";
+    }, [arc, word]);
+    const run = (enter) => {
+      const w = wrap.current;
+      const spec = mode && SEND_HINT[mode];
+      if (!w || !spec || shown.current === enter) return;
+      shown.current = enter;
+      setOn(enter);
+      const svg = w.querySelector(".im-send-svg");
+      const inner = w.querySelector(".im-send-hint-in");
+      const letters = Array.prototype.slice.call(w.querySelectorAll(".im-send-hint-l"));
+      if (spec.syr) hintPlay(svg, enter ? spec.syr.in : spec.syr.out, enter ? spec.syr.inMs : spec.syr.outMs, 0, true);
+      if (spec.word) {
+        const vis = inner && parseFloat(getComputedStyle(inner).opacity) > 0.02;
+        hintPlay(inner, enter ? spec.word.in : spec.word.out, enter ? spec.word.inMs : spec.word.outMs, spec.word.inDelay, !enter || vis);
+      }
+    };
+    // a new variant or language starts from rest
+    useEffect(() => {
+      const w = wrap.current;
+      shown.current = false;
+      setOn(false);
+      if (w) w.querySelectorAll(".im-send-svg, .im-send-hint-in, .im-send-hint-l").forEach((el) => el.getAnimations && el.getAnimations().forEach((a) => a.cancel()));
+    }, [mode, word]);
+    // the field was emptied under the pointer: the syringe can't send, so the hint goes back
+    useEffect(() => {
+      if (off) run(false);
+    }, [off]);
+    const enter = (e) => {
+      if (off || e.pointerType === "touch") return;
+      run(true);
+    };
+    const leave = (e) => {
+      if (e.pointerType === "touch") return;
+      run(false);
+    };
+    return /* @__PURE__ */ React.createElement(
+      "span",
+      {
+        ref: wrap,
+        className: "im-send-wrap",
+        onPointerEnter: mode ? enter : void 0,
+        onPointerLeave: mode ? leave : void 0,
+        onFocus: mode ? (e) => {
+          if (!off && e.target.matches && e.target.matches(":focus-visible")) run(true);
+        } : void 0,
+        onBlur: mode ? () => run(false) : void 0
+      },
+      /* @__PURE__ */ React.createElement("button", { type, className: cx("im-iconbtn", "im-send", empty && "is-empty", on && "is-hint"), "data-hint": mode || void 0, "aria-label": label || s.send, disabled: off, onClick }, /* @__PURE__ */ React.createElement(SendSyringe, { pressed })),
+      mode && /* @__PURE__ */ React.createElement("span", { className: "im-send-hint caption", "data-v": mode, "data-arc": arc || void 0, "aria-hidden": "true", lang }, /* @__PURE__ */ React.createElement("span", { className: "im-send-hint-in" }, Array.from(word).map((ch, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: "im-send-hint-l" }, ch === " " ? "\xA0" : ch))))
+    );
+  }
   function LangSwitch({ value = "de", onChange, langs = ["en", "de", "fr"], label }) {
     const refs = useRef([]);
     const onKey = (e, i) => {
@@ -1054,6 +1370,133 @@ void main(){
       l.toUpperCase()
     ))));
   }
+  // src/MicButton.jsx — the dictation button with its hover hint. On hover (or keyboard focus) the
+  // capsule lifts out of its holder and turns glass, and the speak word bursts out of it letter by
+  // letter onto a half circle over the microphone — flung out like a comic balloon, overshooting and
+  // springing back onto the arc. Leaving pulls the letters back into the capsule, last one first.
+  function micIn(r, i) {
+    const sg = i % 2 ? 1 : -1;
+    return [
+      { offset: 0, transform: `translateY(${r}px) scale(0.2) rotate(${28 * sg}deg)`, opacity: 0, easing: "cubic-bezier(0.15, 0.85, 0.35, 1)" },
+      { offset: 0.14, opacity: 1 },
+      { offset: 0.46, transform: `translateY(${(-0.24 * r).toFixed(1)}px) scale(1.2) rotate(${-7 * sg}deg)`, opacity: 1, easing: E_SET },
+      { offset: 0.66, transform: `translateY(${(0.09 * r).toFixed(1)}px) scale(0.93) rotate(${3 * sg}deg)`, easing: E_SET },
+      { offset: 0.84, transform: `translateY(${(-0.03 * r).toFixed(1)}px) scale(1.03) rotate(${-1 * sg}deg)`, easing: E_SET },
+      { offset: 1, transform: "translateY(0px) scale(1) rotate(0deg)", opacity: 1 }
+    ];
+  }
+  function micOut(r, i) {
+    const sg = i % 2 ? 1 : -1;
+    return [
+      { offset: 0, easing: E_SET },
+      { offset: 0.3, transform: `translateY(${(-0.12 * r).toFixed(1)}px) scale(1.08) rotate(${4 * sg}deg)`, opacity: 1, easing: "cubic-bezier(0.55, 0, 0.85, 0.4)" },
+      { offset: 1, transform: `translateY(${r}px) scale(0.2) rotate(${-20 * sg}deg)`, opacity: 0 }
+    ];
+  }
+  function MicButton({ lang = "de", listening = false, disabled = false, onMic, hint = true, hintText, reducedMotion }) {
+    const s = t(lang);
+    const rm = useReducedMotion(reducedMotion);
+    const mode = hint ? rm ? "fade" : "burst" : null;
+    const [on, setOn] = useState(false);
+    const wrap = useRef(null);
+    const shown = useRef(false);
+    const radius = useRef(MIC_R);
+    const word = hintText || s.speak;
+    useArcLayout(() => {
+      const w = wrap.current;
+      if (!w) return;
+      const hintEl = w.querySelector(".im-mic-hint");
+      const fs = hintEl ? parseFloat(getComputedStyle(hintEl).fontSize) || 13 : 13;
+      // spaced like Д1 under the syringe: at least 4px where the letters crowd (here their bases)
+      const res = layArc(Array.prototype.slice.call(w.querySelectorAll(".im-arc-l")), Object.assign({}, ARC_LAYOUT.arc, MIC_ARC));
+      // the arch's baselines keep the same gap from the lifted capsule as the cup keeps from the plunger
+      if (hintEl) hintEl.style.top = (MIC_CAP_TOP - ARC_CLEAR_EM * fs + res.r - 0.29 * fs).toFixed(1) + "px";
+      radius.current = res.r;
+
+    }, [mode, word]);
+    const run = (enter) => {
+      const w = wrap.current;
+      if (!w || !mode || shown.current === enter) return;
+      shown.current = enter;
+      setOn(enter);
+      if (mode === "fade") {
+        const spec = SEND_HINT.fade.word;
+        hintPlay(w.querySelector(".im-mic-hint-in"), enter ? spec.in : spec.out, enter ? spec.inMs : spec.outMs, 0, true);
+        return;
+      }
+      const gs = Array.prototype.slice.call(w.querySelectorAll(".im-arc-g"));
+      const r = radius.current, n = gs.length;
+      gs.forEach((g, i) => {
+        if (enter) hintPlay(g, micIn(r, i), 560, 90 + i * 30, parseFloat(getComputedStyle(g).opacity) > 0.02);
+        else {
+          hintPlay(g, micOut(r, i), 240, 0, true);
+          const a = g.getAnimations ? g.getAnimations()[0] : null;
+          if (a) a.effect.updateTiming({ delay: (n - 1 - i) * 25 });
+        }
+      });
+    };
+    useEffect(() => {
+      const w = wrap.current;
+      shown.current = false;
+      setOn(false);
+      if (w) w.querySelectorAll(".im-arc-g, .im-mic-hint-in").forEach((el) => el.getAnimations && el.getAnimations().forEach((a) => a.cancel()));
+    }, [mode, word]);
+    useEffect(() => {
+      if (disabled) run(false);
+    }, [disabled]);
+    return /* @__PURE__ */ React.createElement(
+      "span",
+      {
+        ref: wrap,
+        className: "im-mic-wrap",
+        onPointerEnter: mode ? (e) => {
+          if (!disabled && e.pointerType !== "touch") run(true);
+        } : void 0,
+        onPointerLeave: mode ? (e) => {
+          if (e.pointerType !== "touch") run(false);
+        } : void 0,
+        onFocus: mode ? (e) => {
+          if (!disabled && e.target.matches && e.target.matches(":focus-visible")) run(true);
+        } : void 0,
+        onBlur: mode ? () => run(false) : void 0
+      },
+      /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          className: cx("im-iconbtn", "im-mic", listening && "is-on", on && "is-hint"),
+          "aria-pressed": listening,
+          "aria-label": listening ? s.micStop : s.mic,
+          onClick: () => onMic && onMic(!listening),
+          disabled
+        },
+        /* @__PURE__ */ React.createElement(MicCompact, { on: listening })
+      ),
+      mode && /* @__PURE__ */ React.createElement("span", { className: "im-mic-hint caption", "data-v": mode, "aria-hidden": "true", lang }, /* @__PURE__ */ React.createElement("span", { className: "im-mic-hint-in" }, Array.from(word).map((ch, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: "im-arc-l" }, /* @__PURE__ */ React.createElement("span", { className: "im-arc-g" }, ch === " " ? "\xA0" : ch)))))
+    );
+  }
+  // step 0 → 1: a field grows out of the splash caret (QueryField, SignIn); returns the --im-from-* style
+  function useEmerge(formRef, from, rm) {
+    const [emerge, setEmerge] = useState(null);
+    useLayoutEffect(() => {
+      const el = formRef.current;
+      const c = from && typeof from.getBoundingClientRect === "function" ? from.getBoundingClientRect() : from;
+      if (rm || !el || !c || !c.width || !c.height) return void 0;
+      const f = el.getBoundingClientRect();
+      if (!f.width || !f.height) return void 0;
+      const k = el.offsetWidth ? f.width / el.offsetWidth : 1;
+      const cl = c.left != null ? c.left : c.x, ct = c.top != null ? c.top : c.y;
+      setEmerge({
+        "--im-from-x": ((cl + c.width / 2 - (f.left + f.width / 2)) / k).toFixed(1) + "px",
+        "--im-from-y": ((ct + c.height / 2 - (f.top + f.height / 2)) / k).toFixed(1) + "px",
+        "--im-from-sx": (c.width / f.width).toFixed(4),
+        "--im-from-sy": (c.height / f.height).toFixed(4)
+      });
+      const id = setTimeout(() => setEmerge(null), EMERGE_MS);
+      return () => clearTimeout(id);
+    }, []);
+    return emerge;
+  }
   function QueryField({
     lang = "de",
     value,
@@ -1064,20 +1507,27 @@ void main(){
     listening = false,
     placeholder,
     autoFocus = false,
-    disabled = false
+    disabled = false,
+    from,
+    reducedMotion,
+    sendHint = "arc",
+    micHint = true
   }) {
     const s = t(lang);
+    const rm = useReducedMotion(reducedMotion);
     const [inner, setInner] = useState(defaultValue);
     const v = value != null ? value : inner;
     const [pressed, setPressed] = useState(false);
     const ta = useRef(null);
     const tm = useRef(0);
+    const formRef = useRef(null);
     useLayoutEffect(() => {
       const el = ta.current;
       if (!el) return;
       el.style.height = "auto";
       el.style.height = el.scrollHeight + "px";
     }, [v, lang]);
+    const emerge = useEmerge(formRef, from, rm);
     useEffect(() => {
       if (autoFocus && ta.current) ta.current.focus({ preventScroll: true });
       return () => clearTimeout(tm.current);
@@ -1098,7 +1548,9 @@ void main(){
     return /* @__PURE__ */ React.createElement(
       "form",
       {
-        className: cx("im-field", listening && "is-listening", disabled && "is-disabled"),
+        ref: formRef,
+        className: cx("im-field", listening && "is-listening", disabled && "is-disabled", emerge && "is-emerging"),
+        style: emerge || void 0,
         onSubmit: (e) => {
           e.preventDefault();
           submit();
@@ -1124,18 +1576,10 @@ void main(){
           }
         }
       ),
-      /* @__PURE__ */ React.createElement("div", { className: "im-field-actions" }, /* @__PURE__ */ React.createElement(
-        "button",
-        {
-          type: "button",
-          className: cx("im-iconbtn", "im-mic", listening && "is-on"),
-          "aria-pressed": listening,
-          "aria-label": listening ? s.micStop : s.mic,
-          onClick: () => onMic && onMic(!listening),
-          disabled
-        },
-        /* @__PURE__ */ React.createElement(MicCompact, { on: listening })
-      ), /* @__PURE__ */ React.createElement("button", { type: "submit", className: cx("im-iconbtn", "im-send", empty && "is-empty"), "aria-label": s.send, disabled: disabled || empty }, /* @__PURE__ */ React.createElement(SendSyringe, { pressed })))
+      /* @__PURE__ */ React.createElement("div", { className: "im-field-actions" }, /* @__PURE__ */ React.createElement(MicButton, { lang, listening, disabled, onMic, hint: micHint, reducedMotion: rm }), /* @__PURE__ */ React.createElement(SendButton, { lang, pressed, disabled, empty, hint: sendHint, reducedMotion: rm, onClick: (e) => {
+        e.preventDefault();
+        submit();
+      } }))
     );
   }
   function BookletDrop({ lang = "de", onFile, onSkip, reading = false, accept = "image/*,application/pdf" }) {
@@ -1858,7 +2302,7 @@ void main(){
     const lineText = (l) => s.photo[l.code] ? s.photo[l.code](l.n) : `${l.code} ${l.n}`;
     return /* @__PURE__ */ React.createElement("section", { className: "im-notice im-step-in", lang, "aria-live": "polite" }, r.failed ? /* @__PURE__ */ React.createElement("div", { className: "im-notice-block" }, /* @__PURE__ */ React.createElement("p", { className: "im-notice-h heading" }, /* @__PURE__ */ React.createElement(Icon, { name: "missing", size: 16, className: "is-hard" }), s.failedHead), /* @__PURE__ */ React.createElement("ul", { className: "im-notice-list body" }, r.whole.map((c) => /* @__PURE__ */ React.createElement("li", { key: c, className: "im-notice-item" }, s.reason[c] || c)), r.allUnreadable && !r.whole.length && /* @__PURE__ */ React.createElement("li", { className: "im-notice-item" }, s.reason.all_unreadable), !r.whole.length && r.lines.map((l) => /* @__PURE__ */ React.createElement("li", { key: l.n, className: "im-notice-item" }, lineText(l)))), /* @__PURE__ */ React.createElement("div", { className: "im-notice-actions" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-tile control is-primary", onClick: () => onType && onType() }, s.type), /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-textbtn control", onClick: () => onOtherPhoto && onOtherPhoto() }, s.otherPhoto), /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-textbtn control", onClick: () => onSkip && onSkip() }, st.skip))) : r.lines.length > 0 ? /* @__PURE__ */ React.createElement("div", { className: "im-notice-block" }, /* @__PURE__ */ React.createElement("p", { className: "im-notice-h heading" }, s.partialHead), /* @__PURE__ */ React.createElement("ul", { className: "im-notice-list" }, r.lines.map((l) => /* @__PURE__ */ React.createElement("li", { key: l.n, className: "im-notice-item" }, /* @__PURE__ */ React.createElement(Icon, { name: l.hard ? "missing" : "illegible", size: 16, className: l.hard ? "is-hard" : void 0 }), /* @__PURE__ */ React.createElement("span", { className: "im-notice-text body" }, lineText(l)), /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-textbtn control", onClick: () => onRetake && onRetake(l.n) }, s.retake)))), /* @__PURE__ */ React.createElement("div", { className: "im-notice-actions" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-tile control", onClick: () => onType && onType() }, s.typeMissing), !r.date && go && /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-textbtn control", onClick: () => go() }, s.continueRead))) : null, r.date && !r.failed && /* @__PURE__ */ React.createElement("div", { className: "im-notice-block" }, /* @__PURE__ */ React.createElement("p", { className: "im-notice-h heading" }, /* @__PURE__ */ React.createElement(Icon, { name: "missing", size: 16 }), s.dateHead), /* @__PURE__ */ React.createElement("p", { className: "im-notice-item body" }, s.reason[r.date]), /* @__PURE__ */ React.createElement("div", { className: "im-notice-actions" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-tile control is-primary", onClick: () => go && go() }, s.toDate))));
   }
-  function BookletText({ lang = "de", value, defaultValue = "", onChange, onSubmit, reading = false, error = null, placeholder, autoFocus = false }) {
+  function BookletText({ lang = "de", value, defaultValue = "", onChange, onSubmit, reading = false, error = null, placeholder, autoFocus = false, hint, rows = 3 }) {
     const s = t(lang).booklet;
     const [inner, setInner] = useState(defaultValue);
     const v = value != null ? value : inner;
@@ -1889,7 +2333,7 @@ void main(){
       onSubmit && onSubmit(text);
     };
     const empty = !v.trim();
-    return /* @__PURE__ */ React.createElement("div", { className: "im-btext-wrap", lang }, error ? /* @__PURE__ */ React.createElement("p", { className: "im-btext-msg is-error body-sm", role: "alert" }, /* @__PURE__ */ React.createElement(Icon, { name: "missing", size: 16, className: "is-hard" }), error) : reading ? /* @__PURE__ */ React.createElement("p", { className: "im-btext-msg body-sm", role: "status" }, /* @__PURE__ */ React.createElement(Thinking, { lang, className: "is-small" }), s.textReading) : /* @__PURE__ */ React.createElement("p", { className: "im-btext-msg body-sm" }, s.textHint), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "im-btext-wrap", lang }, error ? /* @__PURE__ */ React.createElement("p", { className: "im-btext-msg is-error body-sm", role: "alert" }, /* @__PURE__ */ React.createElement(Icon, { name: "missing", size: 16, className: "is-hard" }), error) : reading ? /* @__PURE__ */ React.createElement("p", { className: "im-btext-msg body-sm", role: "status" }, /* @__PURE__ */ React.createElement(Thinking, { lang, className: "is-small" }), s.textReading) : /* @__PURE__ */ React.createElement("p", { className: "im-btext-msg body-sm" }, hint || s.textHint), /* @__PURE__ */ React.createElement(
       "form",
       {
         className: cx("im-field", "im-btext", reading && "is-reading"),
@@ -1903,13 +2347,13 @@ void main(){
         {
           ref: ta,
           className: "im-field-input im-btext-input body",
-          rows: 3,
+          rows,
           value: v,
           readOnly: reading,
           "aria-busy": reading || void 0,
           "aria-invalid": error ? true : void 0,
           placeholder: placeholder || s.textPlaceholder,
-          "aria-label": s.textHint,
+          "aria-label": hint || s.textHint,
           onChange: (e) => set(e.target.value),
           onKeyDown: (e) => {
             if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
@@ -1919,8 +2363,369 @@ void main(){
           }
         }
       ),
-      /* @__PURE__ */ React.createElement("div", { className: "im-field-actions" }, /* @__PURE__ */ React.createElement("button", { type: "submit", className: cx("im-iconbtn", "im-send", (empty || reading) && "is-empty"), "aria-label": s.textSend, disabled: empty || reading }, /* @__PURE__ */ React.createElement(SendSyringe, { pressed: pressed || reading })))
+      /* @__PURE__ */ React.createElement("div", { className: "im-field-actions" }, /* @__PURE__ */ React.createElement("button", { type: "submit", className: cx("im-iconbtn", "im-send", (empty || reading) && "is-empty"), "aria-label": s.textSend, disabled: empty || reading, onClick: (e) => {
+        e.preventDefault();
+        submit();
+      } }, /* @__PURE__ */ React.createElement(SendSyringe, { pressed: pressed || reading })))
     ), /* @__PURE__ */ React.createElement("p", { className: "im-btext-keys caption" }, s.textKeys));
+  }
+
+  // src/EntryCheck.jsx — step 1.5: the pharmacist confirms an entry the reader was unsure of, one at a
+  // time, before the entries go into the calculation. The crop of the booklet line, what was read
+  // (disease, date as precise as it was read, the line as written), why it is unsure — a word and an
+  // icon, never colour alone — and three tiles. Answered entries rise, blur and fade as in Clarify.
+  var DOUBT_ICON = { date: "illegible", product: "missing", other: "missing" };
+  function EntryCheck({ lang = "de", entry, image, index = 1, total = 1, history = [], onConfirm, onIllegible, onCorrect, reading = false, error = null, hotkeys = true, reducedMotion }) {
+    const s = t(lang).check;
+    const rm = useReducedMotion(reducedMotion);
+    const [mode, setMode] = useState("ask");
+    const [chosen, setChosen] = useState(null);
+    const tiles = useRef([]);
+    const wrap = useRef(null);
+    const hadFocus = useRef(false);
+    const tm = useRef(0);
+    const key = index + ":" + (entry ? entry.label + entry.date : "");
+    useEffect(() => {
+      setMode("ask");
+      setChosen(null);
+      if (hadFocus.current && tiles.current[0]) tiles.current[0].focus({ preventScroll: true });
+    }, [key]);
+    useEffect(() => () => clearTimeout(tm.current), []);
+    const opts = [
+      { id: "confirm", label: s.confirm, primary: true },
+      { id: "illegible", label: s.illegible },
+      { id: "correct", label: s.correct }
+    ];
+    const pick = (id) => {
+      if (chosen || mode !== "ask" || !entry) return;
+      hadFocus.current = !!(wrap.current && wrap.current.contains(document.activeElement));
+      if (id === "correct") {
+        setMode("correct");
+        return;
+      }
+      setChosen(id);
+      clearTimeout(tm.current);
+      tm.current = setTimeout(() => {
+        if (id === "confirm") onConfirm && onConfirm();
+        else onIllegible && onIllegible();
+      }, rm ? 60 : 240);
+    };
+    useEffect(() => {
+      if (!hotkeys || mode !== "ask") return void 0;
+      const onKey = (e) => {
+        const tag = e.target && e.target.tagName || "";
+        if (/INPUT|TEXTAREA|SELECT/.test(tag) || e.metaKey || e.ctrlKey || e.altKey) return;
+        const n = parseInt(e.key, 10);
+        if (n >= 1 && n <= opts.length) {
+          e.preventDefault();
+          pick(opts[n - 1].id);
+        }
+      };
+      window.addEventListener("keydown", onKey);
+      return () => window.removeEventListener("keydown", onKey);
+    });
+    const past = history.slice(-3);
+    return /* @__PURE__ */ React.createElement(
+      "section",
+      { ref: wrap, className: cx("im-ec", rm && "is-still"), lang },
+      /* @__PURE__ */ React.createElement("div", { className: "im-ec-past", "aria-hidden": "true" }, past.map((h, i) => {
+        const depth = past.length - i;
+        return /* @__PURE__ */ React.createElement(
+          "div",
+          { key: history.length - past.length + i, className: cx("im-ec-past-item", "d" + depth, depth === 1 && "is-new") },
+          /* @__PURE__ */ React.createElement("p", { className: "im-ec-past-q body" }, h.question),
+          /* @__PURE__ */ React.createElement("p", { className: "im-ec-past-a control" }, h.answer)
+        );
+      })),
+      entry && /* @__PURE__ */ React.createElement(
+        "div",
+        { key, className: "im-ec-cur" },
+        /* @__PURE__ */ React.createElement("p", { className: "im-ec-count caption", "aria-live": "polite" }, s.count(index, total)),
+        image && /* @__PURE__ */ React.createElement("img", { className: "im-ec-img", src: image, alt: s.photo }),
+        /* @__PURE__ */ React.createElement(
+          "div",
+          { className: "im-ec-read" },
+          /* @__PURE__ */ React.createElement(
+            "p",
+            { className: "im-ec-entry" },
+            /* @__PURE__ */ React.createElement("span", { className: "im-ec-label vaccine-name" }, entry.label),
+            /* @__PURE__ */ React.createElement("span", { className: "im-ec-date vaccine-name" }, entry.date)
+          ),
+          entry.asWritten && /* @__PURE__ */ React.createElement("p", { className: "im-ec-written body-sm" }, s.asWritten, " ", entry.asWritten),
+          /* @__PURE__ */ React.createElement("p", { className: "im-ec-doubt status" }, /* @__PURE__ */ React.createElement(Icon, { name: DOUBT_ICON[entry.doubt] || "missing", size: 16 }), s.doubt[entry.doubt] || s.doubt.other)
+        ),
+        /* @__PURE__ */ React.createElement(
+          "div",
+          { role: "group", "aria-labelledby": "ec-q-" + index },
+          /* @__PURE__ */ React.createElement("p", { id: "ec-q-" + index, className: "im-ec-q question" }, s.question),
+          mode === "ask" ? /* @__PURE__ */ React.createElement("div", { className: "im-tiles" }, opts.map((o, i) => /* @__PURE__ */ React.createElement(
+            "button",
+            {
+              key: o.id,
+              ref: (el) => tiles.current[i] = el,
+              type: "button",
+              className: cx("im-tile control", o.primary && "is-primary", chosen === o.id && "is-chosen", chosen && chosen !== o.id && "is-dim"),
+              "aria-pressed": chosen === o.id,
+              "aria-keyshortcuts": String(i + 1),
+              onClick: () => pick(o.id)
+            },
+            o.label
+          ))) : /* @__PURE__ */ React.createElement(
+            "div",
+            { className: "im-ec-fix" },
+            /* @__PURE__ */ React.createElement(BookletText, { lang, defaultValue: entry.label + " " + entry.date, hint: s.hint, rows: 1, reading, error, autoFocus: true, onSubmit: (text) => onCorrect && onCorrect(text) }),
+            !reading && /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-textbtn control im-ec-back", onClick: () => setMode("ask") }, s.back)
+          )
+        )
+      )
+    );
+  }
+
+  // src/SignIn.jsx — the pharmacist signs in. The same field as QueryField: two lines inside one tonal
+  // plate, placeholders only. Where QueryField has its syringe there is a grey padlock, built from the
+  // syringe's own parts (needle and hub, barrel, plunger), so that on success it opens, fills with
+  // glass and its parts flow into the send syringe — a morph of shapes, not a swap of pictures. Then
+  // the field is the step-1 question field.
+  var arcPts = (cx, cy, r, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => {
+    const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180;
+    return [cx + r * Math.cos(a), cy - r * Math.sin(a)];
+  });
+  var LOCK = {
+    shackle: [[6.5, 19], [6.5, 12]].concat(arcPts(12, 12, 5.5, 180, 0, 10), [[17.5, 12], [17.5, 19], [15.5, 19], [15.5, 12]], arcPts(12, 12, 3.5, 0, 180, 10), [[8.5, 12], [8.5, 19]]),
+    body: [[5, 18], [19, 18], [19, 31], [5, 31]],
+    key: [[11.2, 22], [12.8, 22], [12.8, 27.2], [11.2, 27.2]],
+    flange: [[12, 31], [12, 31], [12, 31], [12, 31]],
+    rod: [[12, 31], [12, 31], [12, 31], [12, 31]],
+    thumb: [[12, 31], [12, 31], [12, 31], [12, 31]]
+  };
+  // the send syringe of SendSyringe, part for part
+  var SYRINGE = {
+    shackle: [[9, 11.6], [9.6, 9.2], [11.3, 9.2], [11.3, 0.5], [12.7, 0.5], [12.7, 9.2], [14.4, 9.2], [15, 11.6]],
+    body: [[8.2, 11.6], [15.8, 11.6], [17, 27], [7, 27]],
+    key: [[12, 19], [12, 19], [12, 19], [12, 19]],
+    flange: [[3.5, 27], [20.5, 27], [20.5, 29.4], [3.5, 29.4]],
+    rod: [[10.9, 29.4], [13.1, 29.4], [13.1, 35.8], [10.9, 35.8]],
+    thumb: [[7, 35.6], [17, 35.6], [17, 38], [7, 38]]
+  };
+  // the open padlock: the shackle lifts out of the body and swings on its left leg
+  var turn = (pts, cx, cy, deg, dy) => {
+    const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+    return pts.map(([x, y]) => [cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c + dy]);
+  };
+  var LOCK_OPEN = Object.assign({}, LOCK, { shackle: turn(LOCK.shackle, 7.5, 18, -16, -4.5) });
+  // both outlines resampled by length, so any part can flow into any other
+  function resample(pts, n) {
+    const ring = pts.concat([pts[0]]);
+    const seg = [];
+    let total = 0;
+    for (let i = 0; i < ring.length - 1; i++) {
+      const l = Math.hypot(ring[i + 1][0] - ring[i][0], ring[i + 1][1] - ring[i][1]);
+      seg.push(l);
+      total += l;
+    }
+    if (total === 0) return Array.from({ length: n }, () => pts[0].slice());
+    const out = [];
+    for (let k = 0; k < n; k++) {
+      let d = total * k / n, i = 0;
+      while (i < seg.length - 1 && d > seg[i]) d -= seg[i++];
+      const t2 = seg[i] ? d / seg[i] : 0;
+      out.push([lerp(ring[i][0], ring[i + 1][0], t2), lerp(ring[i][1], ring[i + 1][1], t2)]);
+    }
+    return out;
+  }
+  var LOCK_N = { shackle: 48, body: 4, key: 4, flange: 4, rod: 4, thumb: 4 };
+  var shapeOf = (src) => {
+    const o = {};
+    Object.keys(LOCK_N).forEach((k) => o[k] = LOCK_N[k] === 4 ? src[k] : resample(src[k], LOCK_N[k]));
+    return o;
+  };
+  var SH_LOCK = shapeOf(LOCK), SH_OPEN = shapeOf(LOCK_OPEN), SH_SYRINGE = shapeOf(SYRINGE);
+  var mixShape = (a, b, e) => {
+    const o = {};
+    Object.keys(a).forEach((k) => o[k] = a[k].map((p, i) => [lerp(p[0], b[k][i][0], e), lerp(p[1], b[k][i][1], e)]));
+    return o;
+  };
+  var ptsAttr = (pts) => pts.map((p) => p[0].toFixed(2) + "," + p[1].toFixed(2)).join(" ");
+  // the springs of the syringe and the microphone: the capsule's lift, the plunger's give
+  var springOut = (x) => {
+    const c1 = 1.25, c3 = c1 + 1, y = x - 1;
+    return 1 + c3 * y * y * y + c1 * y * y;
+  };
+
+  var SIGNIN_OPEN_MS = 320, SIGNIN_HOLD_MS = 120, SIGNIN_MORPH_MS = 460, SIGNIN_SETTLE_MS = 260;
+  function LockIcon({ partsRef }) {
+    const P = (k, cls) => /* @__PURE__ */ React.createElement("polygon", { ref: (el) => partsRef.current[k] = el, className: cls, points: ptsAttr(SH_LOCK[k]) });
+    return /* @__PURE__ */ React.createElement("svg", { className: "im-lock-svg", viewBox: "0 0 24 40", width: "24", height: "40", "aria-hidden": "true" }, P("body", "im-lock-body"), P("key", "im-lock-key"), /* @__PURE__ */ React.createElement("g", { className: "im-lock-shackle-g" }, P("shackle", "im-lock-shackle")), P("flange", "im-lock-plunger"), P("rod", "im-lock-plunger"), P("thumb", "im-lock-plunger"));
+  }
+  function SignIn({ lang = "de", onSubmit, busy = false, error = null, retryAfter = 0, onUnlocked, from, autoFocus = true, reducedMotion }) {
+    const s = t(lang);
+    const si = s.signin;
+    const rm = useReducedMotion(reducedMotion);
+    const [login, setLogin] = useState("");
+    const [pass, setPass] = useState("");
+    const [phase, setPhase] = useState("locked");
+    const [shake, setShake] = useState(0);
+    const [note, setNote] = useState(null);
+    const [wait, setWait] = useState(0);
+    const formRef = useRef(null);
+    const loginRef = useRef(null);
+    const passRef = useRef(null);
+    const parts = useRef({});
+    const raf = useRef(0);
+    const timers = useRef([]);
+    const sent = useRef(false);
+    const prevBusy = useRef(busy);
+    const emerge = useEmerge(formRef, from, rm);
+    const at = (ms, fn) => timers.current.push(setTimeout(fn, ms));
+    useEffect(() => {
+      if (autoFocus && loginRef.current) loginRef.current.focus({ preventScroll: true });
+      return () => {
+        timers.current.forEach(clearTimeout);
+        cancelAnimationFrame(raf.current);
+      };
+    }, []);
+    const draw = (shape) => Object.keys(shape).forEach((k) => {
+      const el = parts.current[k];
+      if (el) el.setAttribute("points", ptsAttr(shape[k]));
+    });
+    const tween = (a, b, ms, ease, done) => {
+      cancelAnimationFrame(raf.current);
+      const t0 = performance.now();
+      const tick = (now) => {
+        const x = Math.min(1, (now - t0) / ms);
+        draw(mixShape(a, b, ease(x)));
+        if (x < 1) raf.current = requestAnimationFrame(tick);
+        else done && done();
+      };
+      raf.current = requestAnimationFrame(tick);
+    };
+    const unlock = () => {
+      if (rm) {
+        draw(SH_SYRINGE);
+        setPhase("field");
+        onUnlocked && onUnlocked();
+        return;
+      }
+      setPhase("open");
+      tween(SH_LOCK, SH_OPEN, SIGNIN_OPEN_MS, springOut, () => {
+        at(SIGNIN_HOLD_MS, () => {
+          setPhase("morph");
+          tween(SH_OPEN, SH_SYRINGE, SIGNIN_MORPH_MS, easeInOutCubic, () => {
+            setPhase("field");
+            at(SIGNIN_SETTLE_MS, () => onUnlocked && onUnlocked());
+          });
+        });
+      });
+    };
+    // the server's answer: busy ends without an error — open; with one — shudder, clear the password
+    useEffect(() => {
+      const was = prevBusy.current;
+      prevBusy.current = busy;
+      if (!was || busy || !sent.current) return;
+      sent.current = false;
+      if (!error) unlock();
+      else fail(error);
+    }, [busy, error]);
+    const fail = (code) => {
+      setPass("");
+      setShake((n) => n + 1);
+      if (code === "tooMany" && retryAfter > 0) setWait(Math.ceil(retryAfter));
+      else {
+        setNote(code);
+        at(code === "expired" ? 6e3 : 3200, () => setNote((n) => n === code ? null : n));
+      }
+      if (passRef.current) passRef.current.focus({ preventScroll: true });
+    };
+    useEffect(() => {
+      if (wait <= 0) return void 0;
+      const id = setTimeout(() => setWait((w) => w - 1), 1e3);
+      return () => clearTimeout(id);
+    }, [wait]);
+    const ready = login.trim() && pass && !busy && wait <= 0 && phase === "locked";
+    const submit = () => {
+      if (!ready) return;
+      sent.current = true;
+      setNote(null);
+      onSubmit && onSubmit(login.trim(), pass);
+    };
+    const passHolder = wait > 0 ? si.tooMany(wait) : note === "failed" ? si.failed : note === "expired" ? si.expired : note === "tooMany" ? si.tooMany(0) : si.password;
+    const done = phase === "morph" || phase === "field";
+    return /* @__PURE__ */ React.createElement(
+      "form",
+      {
+        ref: formRef,
+        className: cx("im-field", "im-signin", emerge && "is-emerging", "is-" + phase, busy && "is-busy"),
+        style: emerge || void 0,
+        lang,
+        "aria-busy": busy || void 0,
+        autoComplete: "on",
+        onSubmit: (e) => {
+          e.preventDefault();
+          submit();
+        }
+      },
+      /* @__PURE__ */ React.createElement(
+        "div",
+        { className: "im-signin-lines" },
+        /* @__PURE__ */ React.createElement("input", {
+          ref: loginRef,
+          className: "im-signin-input query",
+          type: "text",
+          name: "username",
+          autoComplete: "username",
+          autoCapitalize: "off",
+          spellCheck: false,
+          value: login,
+          placeholder: si.login,
+          "aria-label": si.login,
+          disabled: done,
+          onChange: (e) => setLogin(e.target.value),
+          onKeyDown: (e) => {
+            if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              if (passRef.current) passRef.current.focus();
+            }
+          }
+        }),
+        /* @__PURE__ */ React.createElement("input", {
+          ref: passRef,
+          className: cx("im-signin-input query", note && "is-note"),
+          type: "password",
+          name: "password",
+          autoComplete: "current-password",
+          value: pass,
+          placeholder: passHolder,
+          "aria-label": si.password,
+          "aria-describedby": note || wait > 0 ? "im-signin-note" : void 0,
+          disabled: done,
+          onChange: (e) => {
+            setPass(e.target.value);
+            if (note && note !== "expired") setNote(null);
+          },
+          onKeyDown: (e) => {
+            if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              submit();
+            }
+          }
+        }),
+        /* @__PURE__ */ React.createElement("span", { id: "im-signin-note", className: "im-sr", role: "status" }, note || wait > 0 ? passHolder : busy ? si.checking : ""),
+        /* @__PURE__ */ React.createElement("span", { className: "im-signin-ghost query", "aria-hidden": "true" }, s.placeholder)
+      ),
+      /* @__PURE__ */ React.createElement(
+        "div",
+        { className: "im-field-actions" },
+        /* @__PURE__ */ React.createElement("span", { className: "im-signin-mic", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(MicCompact, { on: false })),
+        /* @__PURE__ */ React.createElement(
+          "button",
+          { key: shake, type: "submit", className: cx("im-iconbtn", "im-send", "im-lock", !ready && !done && "is-empty", shake && "is-shake"), "aria-label": si.submit, disabled: !ready, onClick: (e) => {
+            e.preventDefault();
+            submit();
+          } },
+          /* @__PURE__ */ React.createElement(LockIcon, { partsRef: parts })
+        )
+      )
+    );
   }
 
   // src/Clarify.jsx
@@ -2553,6 +3358,22 @@ void main(){
       { q: "Is she regularly in contact with infants under 6 months?", o: ["Yes", "No"] }
     ]
   };
+  // fictional crops of a booklet line for the previews: handwriting on a warm page, the unsure part smudged
+  function bookletCrop(left, right, smudge) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 200"><defs><filter id="b"><feGaussianBlur stdDeviation="${smudge === "date" ? 2.6 : 0.4}"/></filter><filter id="c"><feGaussianBlur stdDeviation="${smudge === "product" ? 2.4 : 0.4}"/></filter><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#efe8d9"/><stop offset="1" stop-color="#e3dac6"/></linearGradient></defs><rect width="600" height="200" fill="url(#g)"/><path d="M0 52H600M0 148H600" stroke="#c9bfa9" stroke-width="2"/><path d="M372 0V200" stroke="#c9bfa9" stroke-width="2"/><text x="24" y="40" font-family="Arial, sans-serif" font-size="15" fill="#8d8371">Impfung / Vaccin</text><text x="388" y="40" font-family="Arial, sans-serif" font-size="15" fill="#8d8371">Datum / Date</text><g transform="rotate(-1.5 300 110)" font-family="'Segoe Script','Bradley Hand','Snell Roundhand',cursive" font-style="italic" fill="#2b2f3a"><text x="30" y="118" font-size="34" filter="url(#c)">${left}</text><text x="398" y="118" font-size="38" filter="url(#b)">${right}</text></g></svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+  var CHECK_LABEL = {
+    dt: { de: "Diphtherie / Tetanus", fr: "Diphtérie / Tétanos", en: "Diphtheria / Tetanus" },
+    hb: { de: "Hepatitis B", fr: "Hépatite B", en: "Hepatitis B" },
+    pn: { de: "Pneumokokken", fr: "Pneumocoques", en: "Pneumococcus" }
+  };
+  var CHECK_ENTRIES = [
+    { k: "dt", date: "1977", asWritten: "rappel Tétanos (recopié) · 1977", doubt: "date", image: bookletCrop("rappel Tétanos (recopié)", "?? 1977", "date") },
+    { k: "hb", date: "14.05.2019", asWritten: "Hep. B … · 14.5.19", doubt: "product", image: bookletCrop("Hep. B Impfst. 2/3", "14.5.19", "product") },
+    { k: "pn", date: "06.2013", asWritten: "Pneumo · 6/13", doubt: "date" }
+  ];
+  var checks = (lang) => CHECK_ENTRIES.map((e) => ({ entry: { label: CHECK_LABEL[e.k][lang] || CHECK_LABEL[e.k].de, date: e.date, asWritten: e.asWritten, doubt: e.doubt }, image: e.image }));
   var SAMPLE = {
     birth: { year: 1958, month: 6, day: 14 },
     today: "2026-12-05",
@@ -2562,7 +3383,9 @@ void main(){
     vaccine,
     asked: (lang) => [vaccine("dt", lang, true), vaccine("hz", lang, true)],
     scan: (lang) => ["dt", "hz", "pn", "hb", "fsme", "flu", "mmr"].map((k) => vaccine(k, lang, k === "dt" || k === "hz")),
-    all: (lang) => Object.keys(V).map((k) => vaccine(k, lang, true))
+    all: (lang) => Object.keys(V).map((k) => vaccine(k, lang, true)),
+    // unsure booklet entries for EntryCheck: [{ entry, image }]; the third has no crop
+    checks
   };
 
   // src/index.jsx
@@ -2578,13 +3401,19 @@ void main(){
     DateWheel,
     Thinking,
     Clarify,
+    EntryCheck,
+    SignIn,
     Syringe,
     VaccineCard,
     Answer,
     Icon,
     SendSyringe,
+    SendButton,
+    SEND_HINTS,
+    MicButton,
     MicCompact,
     TEXTURE_STEPS,
+    TEXTURE_BIG,
     STATUS_LOOK,
     ACTION_STATUSES,
     STATUS_ORDER,

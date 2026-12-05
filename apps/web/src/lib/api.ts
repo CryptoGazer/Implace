@@ -19,6 +19,8 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
+    /** Seconds, from Retry-After (429 on too many sign-in attempts). */
+    public retryAfter?: number,
   ) {
     super(message);
   }
@@ -26,8 +28,13 @@ export class ApiError extends Error {
 
 async function request<T>(path: string, init: RequestInit): Promise<{ data: T; ms: number }> {
   const started = performance.now();
-  const res = await fetch(`${API_URL}${path}`, init);
-  if (!res.ok) throw new ApiError(res.status, await res.text());
+  // The session cookie (HttpOnly, set by /api/auth/login) goes along; locally the web app and
+  // the API are on different ports.
+  const res = await fetch(`${API_URL}${path}`, { ...init, credentials: "include" });
+  if (!res.ok) {
+    const wait = Number(res.headers.get("Retry-After"));
+    throw new ApiError(res.status, await res.text(), Number.isFinite(wait) && wait > 0 ? wait : undefined);
+  }
   return { data: (await res.json()) as T, ms: performance.now() - started };
 }
 
@@ -85,4 +92,16 @@ export function decide(body: AskRequest) {
 /** The documents' answer (RAG), fetched once per question. */
 export function reference(body: AskRequest) {
   return post<AskResult>("/api/reference", body);
+}
+
+export type SessionInfo = Schemas["SessionInfo"];
+
+/** Whether sign-in is on and who is signed in (no cookie, or expired: login is null). */
+export function authMe() {
+  return request<SessionInfo>("/api/auth/me", { method: "GET" });
+}
+
+/** 401 wrong login or password, 429 too many attempts (ApiError.retryAfter). */
+export function authLogin(login: string, password: string) {
+  return post<SessionInfo>("/api/auth/login", { login, password });
 }

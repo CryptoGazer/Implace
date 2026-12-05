@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   Answer,
@@ -10,19 +10,25 @@ import {
   BookletText,
   Clarify,
   DateWheel,
+  EntryCheck,
   LangSwitch,
   QueryField,
   readWarnings,
+  SignIn,
   Splash,
   Texture,
+  TEXTURE_BIG,
   TEXTURE_STEPS,
   Thinking,
   type BirthDate,
+  type CaretRect,
   type Lang,
 } from "@/components/implace/implace";
 import { useLocaleSwitch } from "@/components/locale-provider";
 import {
   ApiError,
+  authLogin,
+  authMe,
   bookletText,
   decide,
   demoBooklet,
@@ -41,6 +47,8 @@ import { CantonSwitch } from "./canton-switch";
 import { useDictation } from "./dictation";
 import {
   INFORMATIVE,
+  ageOn,
+  doubt,
   needsCheck,
   noticeCodes,
   recordDate,
@@ -59,7 +67,9 @@ import {
  * waiting: the question is parsed while the pharmacist drops the booklet.
  * Nothing about the person is stored: no localStorage, cookies or URL; a reload forgets all.
  */
-type Step = "0" | "1" | "1.5" | "2" | "3" | "4" | "5" | "6";
+// "in": sign-in (only when the server has it on: AUTH_USERS), between the splash and step 1.
+type Step = "0" | "in" | "1" | "1.5" | "2" | "3" | "4" | "5" | "6";
+type SignInError = "failed" | "tooMany" | "expired";
 type Problem = {
   kind: "model" | "offline" | "readerOff" | "tooLarge" | "failed";
   status?: number;
@@ -105,7 +115,14 @@ export function Counter() {
   // "confirms one unclear entry"); a correction is typed into BookletText.
   const [confirming, setConfirming] = useState(false);
   const [checkHistory, setCheckHistory] = useState<Turn[]>([]);
-  const [correcting, setCorrecting] = useState<VaccinationRecord | null>(null);
+  const [checkTotal, setCheckTotal] = useState(0);
+  // Sign-in; the splash's caret grows into the first field.
+  const [signBusy, setSignBusy] = useState(false);
+  const [signError, setSignError] = useState<SignInError | null>(null);
+  const [retryAfter, setRetryAfter] = useState<number | undefined>(undefined);
+  const [caret, setCaret] = useState<CaretRect | null>(null);
+  // The step a lapsed session interrupted: after signing in again the pharmacist is back there.
+  const resume = useRef<Step>("1");
   const [typing, setTyping] = useState(false);
   const [typeError, setTypeError] = useState<string | null>(null);
   // A birth date read from the booklet waits for the pharmacist's confirmation.
@@ -127,6 +144,13 @@ export function Counter() {
   const records = booklet?.entries ?? [];
 
   const fail = (e: unknown, retry: () => void) => {
+    if (e instanceof ApiError && e.status === 401) {
+      // The session lapsed (12 h) or was revoked: sign in again, then retry from here.
+      resume.current = step === "in" ? "1" : step;
+      setSignError("expired");
+      setStep("in");
+      return setProblem({ kind: "failed", status: 401, retry });
+    }
     if (!(e instanceof ApiError)) return setProblem({ kind: "offline", retry });
     if (e.status === 503) {
       const model = e.message.includes("Language model");
@@ -227,7 +251,8 @@ export function Counter() {
     setTypeError(null);
     setConfirming(false);
     setCheckHistory([]);
-    setCorrecting(null);
+    setCheckTotal(0);
+    setCaret(null);
     setPendingBirth(null);
     setQuestion("");
     setText("");
@@ -251,6 +276,7 @@ export function Counter() {
   const submit = (q: string) => {
     dictation.stop();
     const s = session.current;
+    setCaret(null);
     setQuestion(q);
     setText("");
     setParsed(null);
@@ -273,6 +299,8 @@ export function Counter() {
     if (read?.birth_date) {
       const [year, month, day] = read.birth_date.split("-").map(Number);
       setTarget({ year, month, day });
+      // The parse runs alongside; its age is compared with the booklet's date at the wheel.
+      parsing.current?.then((p) => s === session.current && setParsed(p)).catch(() => undefined);
       return setStep("2"); // the wheel spins to it by itself and calls onBirth
     }
     setStep("3");
@@ -311,7 +339,10 @@ export function Counter() {
   const confirmThen = (read: ExtractResult) => {
     setBooklet(read);
     if (read.entries.some(needsCheck)) {
-      setCheckHistory([]);
+      if (!confirming) {
+        setCheckHistory([]);
+        setCheckTotal(read.entries.filter(needsCheck).length);
+      }
       return setConfirming(true);
     }
     setConfirming(false);
@@ -332,16 +363,42 @@ export function Counter() {
     confirmThen({ ...booklet, entries });
   };
 
-  const onCheck = (id: string) => {
+  /** EntryCheck "Stimmt" / "Unleserlich": the entry is confirmed, or goes on without its date. */
+  const checkEntry = (keep: boolean) => {
     const r = currentCheck;
     if (!r) return;
-    const label = id === "ok" ? t("counter.check.ok") : id === "illegible" ? t("counter.check.illegible") : t("counter.check.correct");
-    if (id === "correct") {
-      setTypeError(null);
-      return setCorrecting(r);
+    const answer = keep ? t("counter.check.ok") : t("counter.check.illegible");
+    setCheckHistory((h) => [...h, { question: checkQuestion(r), answer }]);
+    replaceEntry(r, [settle(r, keep ? "keep" : "drop")]);
+  };
+
+  /** EntryCheck "Korrigieren": the typed line is read like BookletText and replaces the entry. */
+  const correctEntry = async (typed: string) => {
+    const r = currentCheck;
+    if (!r) return;
+    const s = session.current;
+    setTyping(true);
+    setTypeError(null);
+    try {
+      const { data } = await bookletText(typed, lang);
+      if (s !== session.current) return;
+      if (data.entries.length === 0) return setTypeError(t("counter.text.nothing"));
+      // The pharmacist typed the entry anew: that is its confirmation.
+      setCheckHistory((h) => [...h, { question: checkQuestion(r), answer: typed }]);
+      replaceEntry(r, data.entries.map((e) => settle(e, "keep")));
+    } catch (e) {
+      if (s !== session.current) return;
+      setTypeError(typedError(e));
+    } finally {
+      if (s === session.current) setTyping(false);
     }
-    setCheckHistory((h) => [...h, { question: checkQuestion(r), answer: label }]);
-    replaceEntry(r, [settle(r, id === "ok" ? "keep" : "drop")]);
+  };
+
+  const typedError = (e: unknown) => {
+    if (!(e instanceof ApiError)) return t("counter.problem.offline");
+    if (e.status === 503) return t("counter.text.off");
+    if (e.status === 422) return t("counter.text.tooLong");
+    return t("counter.text.failed", { status: e.status });
   };
 
   const readPhotos = async (files: File[]) => {
@@ -396,13 +453,6 @@ export function Counter() {
       const { data } = await bookletText(typed, lang);
       if (s !== session.current) return;
       if (data.entries.length === 0) return setTypeError(t("counter.text.nothing"));
-      if (correcting) {
-        // The pharmacist typed the entry anew: that is its confirmation.
-        const old = correcting;
-        setCorrecting(null);
-        setCheckHistory((h) => [...h, { question: checkQuestion(old), answer: typed }]);
-        return replaceEntry(old, data.entries.map((e) => settle(e, "keep")));
-      }
       const before = booklet ? withoutUnclearDate(booklet) : null;
       const merged: ExtractResult = {
         entries: [...(before?.entries ?? []), ...data.entries],
@@ -415,10 +465,7 @@ export function Counter() {
       confirmThen(merged);
     } catch (e) {
       if (s !== session.current) return;
-      if (!(e instanceof ApiError)) setTypeError(t("counter.problem.offline"));
-      else if (e.status === 503) setTypeError(t("counter.text.off"));
-      else if (e.status === 422) setTypeError(t("counter.text.tooLong"));
-      else setTypeError(t("counter.text.failed", { status: e.status }));
+      setTypeError(typedError(e));
     } finally {
       if (s === session.current) setTyping(false);
     }
@@ -453,6 +500,18 @@ export function Counter() {
     confirmBirth(date, 350); // let the chosen day be seen before the next step
   };
 
+  // The age the question gave ("Patientin 55"), checked against the booklet's birth date.
+  const askedAge = parsed?.parsed.age ?? null;
+
+  /** The question's age wins over the booklet's date: no birth date, the engine uses the age. */
+  const chooseAskedAge = () => {
+    const s = session.current;
+    setPendingBirth(null);
+    setBirth(null);
+    window.clearTimeout(birthTimer.current);
+    birthTimer.current = window.setTimeout(() => void run(question, null, facts, skipped, s), 0);
+  };
+
   // The wheel ends 16 years ago by default; a booklet date outside that must not be moved silently.
   const thisYear = Number(asOf.slice(0, 4));
   const wheelMax = Math.min(thisYear, Math.max(thisYear - 16, target?.year ?? 0));
@@ -480,12 +539,50 @@ export function Counter() {
     }
   };
 
-  const currentCheck = confirming && !correcting ? booklet?.entries.find(needsCheck) : undefined;
-  const checkDate = recordDate;
-  const checkQuestion = (r: VaccinationRecord) =>
-    t("counter.check.question", { entry: recordLabel(r, t), date: checkDate(r) });
+  const currentCheck = confirming ? booklet?.entries.find(needsCheck) : undefined;
+  const openChecks = booklet?.entries.filter(needsCheck).length ?? 0;
+  // The answered line in EntryCheck's history, as the design writes it: "Diphtherie / Tetanus · 1977".
+  const checkQuestion = (r: VaccinationRecord) => `${recordLabel(r, t)} · ${recordDate(r)}`;
   const asWritten = (r: VaccinationRecord) =>
     [r.product_raw, r.date_raw].filter(Boolean).join(" · ");
+
+  // Is sign-in on? Asked once; without an answer (API down) the counter opens as before. A ref,
+  // because the splash calls back with the handler it was first given.
+  const needSignIn = useRef<boolean | null>(null);
+  useEffect(() => {
+    authMe()
+      .then(({ data }) => {
+        needSignIn.current = data.enabled && !data.login;
+        // The answer came after the splash: nothing asked yet, so sign in now.
+        if (needSignIn.current) setStep((now) => (now === "1" ? "in" : now));
+      })
+      .catch(() => {
+        needSignIn.current = false;
+      });
+  }, []);
+
+  /** After the splash: sign in first when the server asks for it, else straight to the question. */
+  const afterSplash = (from: CaretRect | null) => {
+    splashShown = true;
+    setCaret(from);
+    resume.current = "1";
+    setStep(needSignIn.current ? "in" : "1");
+  };
+
+  const signIn = async (login: string, password: string) => {
+    setSignBusy(true);
+    try {
+      await authLogin(login, password);
+      needSignIn.current = false;
+      setSignError(null); // busy ends with no error: the padlock opens and becomes the syringe
+    } catch (e) {
+      const tooMany = e instanceof ApiError && e.status === 429;
+      setRetryAfter(tooMany ? (e as ApiError).retryAfter : undefined);
+      setSignError(tooMany ? "tooMany" : "failed");
+    } finally {
+      setSignBusy(false);
+    }
+  };
 
   const conditions = current?.conditions ?? [];
   const conditionSource =
@@ -495,15 +592,20 @@ export function Counter() {
   const p = parsed?.parsed;
   const others = p?.other_vaccines ?? [];
   const warnings = booklet?.warnings ?? [];
-  const density = TEXTURE_STEPS[step];
+  const density = TEXTURE_STEPS[step === "in" ? "1" : step];
 
   return (
     <div className="ct-root" lang={lang}>
-      <Texture variant={TEXTURE} density={density} absorb={step === "6" ? absorb : undefined} />
+      <Texture
+        variant={TEXTURE}
+        density={density}
+        bigMix={(TEXTURE_BIG as Partial<Record<string, number>>)[step] ?? 0}
+        absorb={step === "6" ? absorb : undefined}
+      />
 
       <header className="ct-top">
         <span>
-          {step !== "0" && step !== "1" && (
+          {step !== "0" && step !== "in" && step !== "1" && (
             <button type="button" className="im-textbtn control" onClick={reset}>
               {t("counter.newPerson")}
             </button>
@@ -518,11 +620,26 @@ export function Counter() {
       {step === "0" && (
         <Splash
           lang={lang}
-          onDone={() => {
-            splashShown = true;
-            setStep("1");
-          }}
+          onDone={afterSplash}
         />
+      )}
+
+      {step === "in" && (
+        <main className="ct-stage" key="sin">
+          <SignIn
+            lang={lang}
+            from={caret}
+            busy={signBusy}
+            error={signError}
+            retryAfter={retryAfter}
+            onSubmit={(login, password) => void signIn(login, password)}
+            onUnlocked={() => {
+              setCaret(null);
+              setStep(resume.current);
+            }}
+            autoFocus
+          />
+        </main>
       )}
 
       {step === "1" && (
@@ -534,6 +651,7 @@ export function Counter() {
             onSubmit={submit}
             listening={dictation.listening}
             onMic={dictation.supported ? (on) => (on ? dictation.start() : dictation.stop()) : undefined}
+            from={caret}
             autoFocus
           />
         </main>
@@ -542,35 +660,23 @@ export function Counter() {
       {step === "1.5" && (
         <main className="ct-stage" key="s15">
           <p className="ct-asked body">{question}</p>
-          {correcting ? (
-            <div className="ct-typed">
-              <BookletText
-                lang={lang}
-                defaultValue={`${recordLabel(correcting, t)} ${checkDate(correcting)}`}
-                onSubmit={(typed) => void submitTyped(typed)}
-                reading={typing}
-                error={typeError}
-                autoFocus
-              />
-            </div>
-          ) : confirming && currentCheck ? (
-            <Clarify
+          {confirming && currentCheck ? (
+            <EntryCheck
               lang={lang}
+              entry={{
+                label: recordLabel(currentCheck, t),
+                date: recordDate(currentCheck),
+                asWritten: asWritten(currentCheck) || undefined,
+                doubt: doubt(currentCheck),
+              }}
+              index={Math.max(1, checkTotal - openChecks + 1)}
+              total={Math.max(checkTotal, openChecks)}
               history={checkHistory}
-              question={checkQuestion(currentCheck)}
-              options={[
-                { id: "ok", label: t("counter.check.ok") },
-                { id: "illegible", label: t("counter.check.illegible") },
-                { id: "correct", label: t("counter.check.correct") },
-              ]}
-              extra={
-                asWritten(currentCheck) ? (
-                  <p className="caption">
-                    {t("counter.check.asWritten", { raw: asWritten(currentCheck) })}
-                  </p>
-                ) : undefined
-              }
-              onAnswer={(id) => onCheck(id)}
+              onConfirm={() => checkEntry(true)}
+              onIllegible={() => checkEntry(false)}
+              onCorrect={(typed) => void correctEntry(typed)}
+              reading={typing}
+              error={typeError}
             />
           ) : typingOpen ? (
             <div className="ct-typed">
@@ -617,7 +723,7 @@ export function Counter() {
               e.target.value = "";
             }}
           />
-          {!reading && !typingOpen && !confirming && !correcting && (
+          {!reading && !typingOpen && !confirming && (
             <p className="ct-demo body-sm">
               <button type="button" className="im-textbtn" onClick={() => void loadDemo()}>
                 {t("counter.demo")}
@@ -638,14 +744,33 @@ export function Counter() {
             onChange={onBirth}
             autoFocus
           />
-          {pendingBirth && (
+          {pendingBirth && askedAge != null && Math.abs(ageOn(pendingBirth.iso, asOf) - askedAge) > 1 ? (
+            // The booklet and the question disagree: the pharmacist decides, nothing is taken silently.
+            <div className="ct-confirm" role="alert">
+              <p className="body-sm">
+                {t("counter.ageConflict", {
+                  date: swissDate(pendingBirth.iso),
+                  age: ageOn(pendingBirth.iso, asOf),
+                  asked: askedAge,
+                })}
+              </p>
+              <div className="ct-confirm-choices">
+                <button type="button" className="im-tile control" onClick={() => confirmBirth(pendingBirth, 0)}>
+                  {t("counter.useBooklet", { date: swissDate(pendingBirth.iso) })}
+                </button>
+                <button type="button" className="im-tile control" onClick={chooseAskedAge}>
+                  {t("counter.useQuestion", { asked: askedAge })}
+                </button>
+              </div>
+            </div>
+          ) : pendingBirth ? (
             <div className="ct-confirm">
               <p className="body-sm">{t("counter.birthFromBooklet", { date: swissDate(pendingBirth.iso) })}</p>
               <button type="button" className="im-tile control is-primary" onClick={() => confirmBirth(pendingBirth, 0)}>
                 {t("counter.confirm")}
               </button>
             </div>
-          )}
+          ) : null}
         </main>
       )}
 
@@ -795,7 +920,7 @@ export function Counter() {
         </main>
       )}
 
-      {problem && (
+      {problem && step !== "in" && (
         <p className="ct-problem body" role="alert">
           {problem.kind === "failed"
             ? t("assistant.failed", { status: problem.status ?? 0 })
