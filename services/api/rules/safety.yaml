@@ -16,6 +16,8 @@ rules:
         quote: "Versicherte mit unbekanntem Impfstatus: wenn kein Impfausweis oder sonstige Dokumentation vorliegt, benötigt es eine medizinische Abklärung"
   - id: safety.pregnancy
     title: Pregnancy -> medical order
+    # Our call, not from a source: pregnancy is only asked about up to this age.
+    params: {ask_until_age: 50}
     sources:
       - doc: D03
         page: 4

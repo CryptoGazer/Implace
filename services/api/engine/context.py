@@ -27,6 +27,10 @@ class Ctx:
         if profile.sex == "m":
             known[F.PREGNANT] = False
         known.update({k: v for k, v in answers.items() if v is not None})
+        if F.PREGNANT not in known:
+            limit = book.params("safety.pregnancy")["ask_until_age"]
+            if age_on(profile.birth_date, as_of) > limit:
+                known[F.PREGNANT] = False  # not asked beyond this age
         return cls(profile, records, as_of, canton.upper(), book, known)
 
     @property

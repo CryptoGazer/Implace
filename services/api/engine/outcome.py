@@ -3,7 +3,23 @@
 from dataclasses import dataclass, field
 from datetime import date
 
-from contracts import CalcStep, DoctorReason, VaccinationStatus
+from contracts import (
+    CalcStep,
+    Citation,
+    Conflict,
+    Coverage,
+    DoctorReason,
+    Permission,
+    VaccinationStatus,
+)
+
+ACTIONABLE = {
+    VaccinationStatus.BOOSTER_DUE,
+    VaccinationStatus.CATCH_UP_NEEDED,
+    VaccinationStatus.SERIES_IN_PROGRESS,
+    VaccinationStatus.INFO_MISSING,
+    VaccinationStatus.UNREADABLE_ENTRY,
+}
 
 
 @dataclass
@@ -18,6 +34,15 @@ class Outcome:
     doctor_reasons: list[DoctorReason] = field(default_factory=list)
     conflicts: list[str] = field(default_factory=list)
     asked: set[str] = field(default_factory=set)
+    permission: Permission = Permission.UNKNOWN
+    coverage: Coverage = Coverage.UNKNOWN
+    extra_citations: list[Citation] = field(default_factory=list)  # not from the rulebook
+    conflict_details: list[Conflict] = field(default_factory=list)
+
+    @property
+    def actionable(self) -> bool:
+        """Something may be given now or soon: only then do referral reasons matter."""
+        return self.status in ACTIONABLE
 
     def use(self, rule_id: str) -> None:
         if rule_id not in self.rule_ids:
