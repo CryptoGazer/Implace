@@ -539,6 +539,14 @@
       "maxLength": 2,
       "minLength": 2,
       "title": "Pharmacy Canton"
+     },
+     "facts": {
+      "additionalProperties": {
+       "type": "boolean"
+      },
+      "type": "object",
+      "title": "Facts",
+      "default": {}
      }
     },
     "type": "object",

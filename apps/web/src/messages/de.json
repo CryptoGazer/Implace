@@ -1,5 +1,10 @@
 {
-  "app": { "title": "Impf-Navigator", "subtitle": "Prototyp · Daten: Booklet B2 (Mock)", "snapshot": "Wissensstand: Snapshot {id}", "answeredIn": "Beantwortet in {seconds} s" },
+  "app": {
+    "title": "Impf-Navigator",
+    "subtitle": "Prototyp · Ausweis-Lesung: Mock B2 · Regeln: echte Engine",
+    "snapshot": "Wissensstand: Snapshot {id}",
+    "answeredIn": "Beantwortet in {seconds} s"
+  },
   "form": {
     "title": "Neue Abklärung",
     "birthDate": "Geburtsdatum",
@@ -13,12 +18,135 @@
     "error": "Der Server antwortet nicht. Läuft die API auf {url}?",
     "clear": "Sitzung beenden"
   },
-  "overview": { "title": "Übersicht", "due": "Fällig ab {date}", "doctor": "Arzt nötig", "records": "{count} Einträge gelesen", "questions": "Offene Fragen" },
-  "details": { "title": "Details", "why": "Warum", "sources": "Quellen", "calc": "Berechnung anzeigen", "hideCalc": "Berechnung ausblenden", "page": "S. {page}", "close": "Schliessen" },
-  "vaccine": { "influenza": "Grippe", "covid19": "COVID-19", "tbe": "FSME", "zoster": "Gürtelrose (Herpes zoster)", "dtp": "Diphtherie-Tetanus(-Pertussis)", "pneumococcal": "Pneumokokken", "men_acwy": "Meningokokken ACWY", "men_b": "Meningokokken B", "rsv": "RSV", "mmr": "MMR", "hepb": "Hepatitis B", "hepa": "Hepatitis A", "hpv": "HPV" },
-  "status": { "UP_TO_DATE": "Aktuell", "BOOSTER_DUE": "Auffrischung fällig", "CATCH_UP_NEEDED": "Nachholimpfung nötig", "SERIES_IN_PROGRESS": "Serie läuft", "NOT_INDICATED": "Nicht empfohlen", "INFO_MISSING": "Angaben fehlen", "UNREADABLE_ENTRY": "Eintrag unleserlich" },
-  "permission": { "ALLOWED": "In dieser Apotheke möglich", "ALLOWED_WITH_CONDITIONS": "Möglich mit Bedingungen", "FOLLOW_UP_ONLY": "Nur Folgedosen", "NOT_ALLOWED": "Nicht in der Apotheke – Arzt", "CONFLICT": "Quellen widersprechen sich – Arzt", "UNKNOWN": "Unklar" },
-  "coverage": { "COVERED": "OKP bezahlt", "COVERED_ONLY_WITH_MEDICAL_ORDER": "OKP nur mit ärztlicher Verordnung", "NOT_COVERED": "Nicht von der OKP bezahlt", "UNKNOWN": "Kostenübernahme unklar" },
-  "step": { "last_dose": "Letzte Dosis", "dose_1": "1. Dosis", "age_at_last_dose": "Alter bei letzter Dosis", "add_interval": "Intervall", "due": "Fällig ab" },
-  "question": { "rsv_high_risk": "Hat die Person ein hohes Risiko (z. B. chronische Herz- oder Lungenkrankheit)?", "tbe_history": "Gibt es FSME-Impfungen ausserhalb dieses Ausweises?" }
+  "overview": {
+    "title": "Übersicht",
+    "due": "Fällig ab {date}",
+    "doctor": "Arzt nötig",
+    "records": "{count} Einträge gelesen",
+    "questions": "Offene Fragen (nur wenn die Antwort etwas ändert)",
+    "conflict": "Quellenkonflikt"
+  },
+  "details": {
+    "title": "Details",
+    "why": "Warum",
+    "sources": "Quellen",
+    "calc": "Berechnung anzeigen",
+    "hideCalc": "Berechnung ausblenden",
+    "page": "S. {page}",
+    "close": "Schliessen"
+  },
+  "vaccine": {
+    "influenza": "Grippe",
+    "covid19": "COVID-19",
+    "tbe": "FSME",
+    "zoster": "Gürtelrose (Herpes zoster)",
+    "dtp": "Diphtherie-Tetanus(-Pertussis)",
+    "pneumococcal": "Pneumokokken",
+    "men_acwy": "Meningokokken ACWY",
+    "men_b": "Meningokokken B",
+    "rsv": "RSV",
+    "mmr": "MMR",
+    "hepb": "Hepatitis B",
+    "hepa": "Hepatitis A",
+    "hpv": "HPV"
+  },
+  "status": {
+    "UP_TO_DATE": "Aktuell",
+    "BOOSTER_DUE": "Auffrischung fällig",
+    "CATCH_UP_NEEDED": "Nachholimpfung nötig",
+    "SERIES_IN_PROGRESS": "Serie läuft",
+    "NOT_INDICATED": "Nicht empfohlen",
+    "INFO_MISSING": "Angaben fehlen",
+    "UNREADABLE_ENTRY": "Eintrag unleserlich"
+  },
+  "permission": {
+    "ALLOWED": "In dieser Apotheke möglich",
+    "ALLOWED_WITH_CONDITIONS": "Möglich mit Bedingungen",
+    "FOLLOW_UP_ONLY": "Nur Folgedosen",
+    "NOT_ALLOWED": "Nicht in der Apotheke – Arzt",
+    "CONFLICT": "Quellen widersprechen sich – Arzt",
+    "UNKNOWN": "Unklar"
+  },
+  "coverage": {
+    "COVERED": "OKP bezahlt",
+    "COVERED_ONLY_WITH_MEDICAL_ORDER": "OKP nur mit ärztlicher Verordnung",
+    "NOT_COVERED": "Nicht von der OKP bezahlt",
+    "UNKNOWN": "Kostenübernahme unklar"
+  },
+  "step": {
+    "last_dose": "Letzte Dosis",
+    "dose_1": "1. Dosis",
+    "age_at_last_dose": "Alter bei letzter Dosis",
+    "add_interval": "Intervall",
+    "due": "Fällig ab",
+    "dose_2": "2. Dosis",
+    "booster_at_age": "Auffrischung im Alter von",
+    "earliest_next": "Frühestens wieder",
+    "season_from": "Saisonimpfung ab",
+    "dose_this_season": "Dosis dieser Saison"
+  },
+  "question": {
+    "immunodeficiency": "Besteht eine Immunschwäche oder eine immunsuppressive Therapie?",
+    "pregnant": "Ist die Person schwanger?",
+    "autoimmune": "Besteht eine Autoimmunerkrankung?",
+    "anaphylaxis": "Gab es früher eine schwere allergische Reaktion (Anaphylaxie)?",
+    "chronic_disease": "Besteht eine chronische Krankheit (z. B. Herz, Lunge, Diabetes)?",
+    "risk_contact": "Regelmässiger Kontakt mit Risikopersonen oder Säuglingen unter 6 Monaten?",
+    "infant_contact": "Regelmässiger Kontakt mit Säuglingen unter 6 Monaten?",
+    "rsv_high_risk": "Besteht ein hohes Risiko für eine schwere RSV-Erkrankung (z. B. chronische Herz- oder Lungenkrankheit)?",
+    "tbe_risk_area": "Hält sich die Person zeitweise in einem FSME-Risikogebiet auf (ganze Schweiz ausser Tessin)?",
+    "tbe_other_doses": "Gibt es FSME-Impfungen, die nicht in diesem Ausweis stehen?",
+    "dtp_basic_complete": "Wurden insgesamt mindestens 3 Impfungen gegen Diphtherie/Tetanus erhalten?"
+  },
+  "answer": {
+    "yes": "Ja",
+    "no": "Nein",
+    "reset": "Antworten zurücksetzen"
+  },
+  "doctor": {
+    "PREGNANCY": "Schwangerschaft: nur auf ärztliche Anordnung",
+    "IMMUNODEFICIENCY": "Immunschwäche: nur auf ärztliche Anordnung",
+    "UNKNOWN_STATUS": "Kein Impfausweis: ärztliche Abklärung nötig",
+    "CATCH_UP_BASIC_DTP": "Nachholen der dT-Grundimmunisierung: ärztlich",
+    "CANTON_EXCLUSION_AUTOIMMUNE": "Kanton schliesst Autoimmunerkrankungen aus",
+    "ANAPHYLAXIS_HISTORY": "Anaphylaxie in der Vorgeschichte",
+    "CANTON_NOT_ALLOWED": "In diesem Kanton nicht in der Apotheke",
+    "SOURCE_CONFLICT": "Quellen widersprechen sich: kantonale Regel gilt"
+  },
+  "reason": {
+    "AGE_65_PLUS": "Empfohlen ab 65 Jahren",
+    "AGE_75_PLUS": "Empfohlen ab 75 Jahren",
+    "RISK_GROUP": "Risikogruppe",
+    "RISK_UNKNOWN": "Risiko noch unklar",
+    "HIGH_RISK_65_74": "65–74 Jahre mit hohem Risiko",
+    "IMMUNODEFICIENCY_50_PLUS": "Ab 50 mit Immunschwäche",
+    "RISK_AREA": "Wohnt im FSME-Risikogebiet",
+    "ADOLESCENT": "Jugendliche 11–15 Jahre",
+    "ADOLESCENT_CATCH_UP": "Nachholen bis zum 20. Geburtstag",
+    "DTP_BOOSTER_INTERVAL_BY_AGE": "Intervall nach Alter bei der letzten Dosis",
+    "BASIC_SERIES_NOT_DOCUMENTED": "Grundimmunisierung nicht vollständig dokumentiert",
+    "BASIC_SERIES_INCOMPLETE": "Grundimmunisierung unvollständig",
+    "SEASON_DOSE_DUE": "Impfung für diese Saison fällig",
+    "DOSE_THIS_SEASON": "In dieser Saison bereits geimpft",
+    "MIN_INTERVAL_NOT_REACHED": "Mindestabstand noch nicht erreicht",
+    "HIGH_DOSE_PREFERRED": "Hochdosis-Impfstoff bevorzugt",
+    "ON_REQUEST_POSSIBLE": "Auf Wunsch möglich",
+    "SECOND_DOSE_DUE": "2. Dosis fällig",
+    "NEXT_DOSE_DUE": "Nächste Dosis fällig",
+    "SERIES_COMPLETE": "Serie abgeschlossen",
+    "SERIES_INCOMPLETE": "Serie unvollständig: fortsetzen, nicht neu beginnen",
+    "SINGLE_DOSE_DONE": "Einmalige Dosis erhalten",
+    "NO_DOSES": "Noch keine Dosis",
+    "NO_RECORDS": "Keine Einträge im Ausweis",
+    "DOSES_NOT_DOCUMENTED": "Dosen ausserhalb des Ausweises: Nachweis nötig",
+    "NO_PCV": "Noch kein Konjugatimpfstoff (PCV)",
+    "PCV13_ONLY": "Bisher nur PCV13",
+    "PCV15_ONLY": "Bisher nur PCV15",
+    "PPV23_ONLY": "Bisher nur Polysaccharidimpfstoff (PPV23)",
+    "HIGHER_VALENT_PCV_DONE": "Höher valenter PCV bereits erhalten",
+    "PRODUCT_UNKNOWN": "Impfstoff nicht lesbar: bitte prüfen",
+    "UNDATED_ENTRY": "Eintrag ohne lesbares Datum",
+    "BELOW_CANTON_MIN_AGE": "Unter dem kantonalen Mindestalter",
+    "FIRST_DOSE_BY_DOCTOR": "Erste Dosis beim Arzt"
+  }
 }

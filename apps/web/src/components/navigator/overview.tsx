@@ -3,6 +3,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { AssessResult, VaccineAssessment } from "@/lib/api";
 
@@ -12,10 +13,14 @@ export function Overview({
   result,
   selected,
   onSelect,
+  onAnswer,
+  busy,
 }: {
   result: AssessResult;
   selected: string | null;
   onSelect: (vaccine: VaccineAssessment["vaccine"]) => void;
+  onAnswer: (fact: string, value: boolean) => void;
+  busy: boolean;
 }) {
   const t = useTranslations();
   const format = useFormatter();
@@ -48,6 +53,11 @@ export function Overview({
                 )}
                 <span className="text-muted-foreground">{t(`permission.${v.permission}`)}</span>
                 <span className="text-muted-foreground">{t(`coverage.${v.coverage}`)}</span>
+                {(v.conflicts ?? []).length > 0 && (
+                  <Badge variant="outline" className="w-fit">
+                    {t("overview.conflict")}
+                  </Badge>
+                )}
                 {v.doctor_required && (
                   <Badge variant="destructive" className="w-fit">
                     {t("overview.doctor")}
@@ -61,9 +71,20 @@ export function Overview({
       {result.questions.length > 0 && (
         <div className="grid gap-1 rounded-lg border p-3 text-sm">
           <strong>{t("overview.questions")}</strong>
-          <ul className="list-disc pl-5">
+          {/* Fixed yes/no answers: the engine re-runs with the answer, no model involved. */}
+          <ul className="grid gap-2">
             {result.questions.map((q) => (
-              <li key={q.id}>{t.has(`question.${q.id}`) ? t(`question.${q.id}`) : q.id}</li>
+              <li key={q.id} className="flex flex-wrap items-center justify-between gap-2">
+                <span>{t.has(`question.${q.fact}`) ? t(`question.${q.fact}`) : q.fact}</span>
+                <span className="flex gap-2">
+                  <Button size="sm" variant="outline" disabled={busy} onClick={() => onAnswer(q.fact, true)}>
+                    {t("answer.yes")}
+                  </Button>
+                  <Button size="sm" variant="outline" disabled={busy} onClick={() => onAnswer(q.fact, false)}>
+                    {t("answer.no")}
+                  </Button>
+                </span>
+              </li>
             ))}
           </ul>
         </div>
