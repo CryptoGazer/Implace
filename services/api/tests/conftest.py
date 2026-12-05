@@ -5,8 +5,14 @@ import uuid
 from collections.abc import Iterator
 
 import pytest
+from dotenv import dotenv_values
 
-TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL", "")
+from app.settings import ROOT_ENV
+
+# Environment first (CI), then the repo-root .env (local runs without exporting anything).
+TEST_DATABASE_URL = (
+    os.environ.get("TEST_DATABASE_URL") or dotenv_values(ROOT_ENV).get("TEST_DATABASE_URL") or ""
+).replace("postgresql+psycopg://", "postgresql://", 1)
 
 requires_db = pytest.mark.skipif(not TEST_DATABASE_URL, reason="TEST_DATABASE_URL not set")
 
