@@ -1,4 +1,5 @@
-"""Do all photos come from one booklet? The holder's name, compared across photos.
+"""Do all photos come from one booklet? The holder's name, compared across photos. Also the
+holder's sex as the personal-data page states it (sex_of).
 
 The risk it covers: photos of two booklets in one upload (a couple's booklets on the counter),
 whose doses would otherwise be read as one person's history.
@@ -62,3 +63,30 @@ def warnings(names: list[tuple[int, str | None]]) -> list[str]:
         elif not same_person(first, found):
             out.append(f"name_differs:{index}")
     return out
+
+
+# The sex field of the personal-data page (Geschlecht / Sexe / Sesso), as written. Anything else
+# ("x", "divers", an illegible mark) is not guessed: the question decides, or nobody does.
+_SEX_WORDS = {
+    "f": {"w", "f", "weiblich", "feminin", "femminile", "female", "frau", "femme", "donna"},
+    "m": {"m", "mannlich", "maennlich", "masculin", "maschile", "male", "mann", "homme", "uomo"},
+}
+_SEX_LABELS = {"geschlecht", "sexe", "sesso", "sex"}
+
+
+def _sex(raw: str | None) -> str | None:
+    if not raw or "?" in raw:
+        return None
+    text = unicodedata.normalize("NFKD", raw.casefold())
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    found = [w for w in re.split(r"[^a-z]+", text) if w and w not in _SEX_LABELS]
+    if len(found) != 1:
+        return None
+    return next((sex for sex, names in _SEX_WORDS.items() if found[0] in names), None)
+
+
+def sex_of(raws: list[str | None]) -> str | None:
+    """'f' or 'm' when the photos that show the sex field agree on it, else None (bug 18:
+    without it, a man was asked about a pregnancy). Only what is written, never from a name."""
+    found = {_sex(raw) for raw in raws if raw and raw.strip()}
+    return found.pop() if len(found) == 1 and None not in found else None

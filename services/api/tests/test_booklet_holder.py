@@ -45,3 +45,21 @@ def test_warnings_name_each_photo_that_differs_from_the_first_name() -> None:
     assert holder.warnings(names) == ["name_differs:4"]
     assert holder.warnings([(1, "Meier Laura"), (2, None), (3, None)]) == []
     assert holder.warnings([]) == []
+
+
+@pytest.mark.parametrize(
+    ("raws", "sex"),
+    [
+        (["w"], "f"), (["W"], "f"), (["weiblich"], "f"), (["f"], "f"), (["féminin"], "f"),
+        (["Femminile"], "f"), (["female"], "f"),
+        (["m"], "m"), (["M"], "m"), (["männlich"], "m"), (["masculin"], "m"),
+        (["maschile"], "m"), (["Geschlecht: m"], "m"),
+        ([None, "m"], "m"),  # the dose pages show no sex
+        (["m", "m"], "m"),  # the personal-data page photographed twice
+        # Not stated, illegible or two different answers: nothing is guessed.
+        ([None], None), ([], None), (["?"], None), (["m?"], None), (["x"], None),
+        (["divers"], None), (["m", "w"], None),
+    ],
+)  # fmt: skip
+def test_sex_only_when_the_page_states_it(raws: list, sex: str | None) -> None:
+    assert holder.sex_of(raws) == sex

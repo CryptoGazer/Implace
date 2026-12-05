@@ -47,6 +47,9 @@ class ExtractResult(BaseModel):
     # Read from the personal-data page; a proposal for the profile that the pharmacist confirms.
     birth_date: date | None = None
     birth_date_raw: str | None = None
+    # The holder's sex if the personal-data page states it ("Geschlecht: m"), else None; like the
+    # birth date a proposal: a question that states another sex makes the screen ask (bug 18).
+    sex: Literal["f", "m"] | None = None
     # Codes, e.g. page_unreadable:2, birth_date_unclear, timeout_page:3.
     warnings: list[str] = []
     snapshot_id: str

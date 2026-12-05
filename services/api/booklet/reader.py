@@ -4,8 +4,9 @@ The model only copies what is written; booklet/entries.py decides dates, vaccine
 Prompt and schema are the ones the model suite measured (docs/models.md: Qwen3.8-27B 97% of
 dates on clean photos, 90% over five photo conditions, 8/8 traps). Nothing is stored: the photos
 and the result live in memory for the request only. From the personal-data page the result keeps
-the birth date and nothing else: the holder's name is read only to check that all photos come
-from one booklet (booklet/holder.py) and is dropped in the request; the address is never read.
+the birth date and the sex if written (bug 18); the holder's name is read only to check that all
+photos come from one booklet (booklet/holder.py) and is dropped in the request; the address is
+never read.
 
 Format-agnostic on purpose: no template per booklet layout. Any booklet is a set of pages with a
 section heading and a table of dated rows (printed sticker or handwriting); the photos can come
@@ -72,16 +73,22 @@ SCHEMA = {
 }
 
 
-# The photo schema adds the holder's name, read only for the one-booklet check (booklet/holder.py).
-# Typed text (booklet/text.py) uses SCHEMA: it has no personal-data page.
+# The photo schema adds the holder's name, read only for the one-booklet check (booklet/holder.py),
+# and the sex field as written (holder.sex_of decides f / m / unknown). Typed text
+# (booklet/text.py) uses SCHEMA: it has no personal-data page.
 PHOTO_SCHEMA = {
     **SCHEMA,
-    "required": ["holder", *SCHEMA["required"]],
+    "required": ["holder", "sex", *SCHEMA["required"]],
     "properties": {
         "holder": {
             "type": ["string", "null"],
             "description": "Booklet holder's own name (surname and first name fields of the "
             "personal-data page) exactly as written, or null if this photo does not show it",
+        },
+        "sex": {
+            "type": ["string", "null"],
+            "description": "The sex field of the personal-data page (Geschlecht/Sexe/Sesso) "
+            "exactly as written, or null if this photo does not show it or it is empty",
         },
         **SCHEMA["properties"],
     },
@@ -104,7 +111,8 @@ def prompt(today: date) -> str:
         "missing digits, and lower 'conf'. "
         "'holder' is the booklet holder's own name from the personal-data page (Name/Nom/Cognome "
         "and Vorname/Prénom/Nome); null if this photo does not show that page. Never a doctor's "
-        "or stamp name."
+        "or stamp name. 'sex' is the Geschlecht/Sexe/Sesso field of that page exactly as "
+        "written; null if not shown or empty. Never guess it from the name."
     )
 
 
@@ -152,11 +160,17 @@ def draft(data: dict) -> BookletPageDraft:
     return BookletPageDraft(birth=_text(data.get("birth")), entries=rows)
 
 
-def read_page(
-    photo: Prepared, today: date
-) -> tuple[BookletPageDraft | None, PageTrace, str | None]:
-    """The page draft, how it was read, and the holder's name if the photo shows it. The name
-    is for holder.warnings only: it is kept out of the draft and the trace (eval stores both)."""
+@dataclass(frozen=True)
+class Personal:
+    """The personal-data page as read: the name (for holder.warnings only) and the sex field.
+    Kept out of the draft and the trace, which the eval stores."""
+
+    name: str | None = None
+    sex: str | None = None
+
+
+def read_page(photo: Prepared, today: date) -> tuple[BookletPageDraft | None, PageTrace, Personal]:
+    """The page draft, how it was read, and the personal-data fields if the photo shows them."""
     trace = PageTrace(photo.index)
     content = [
         {"type": "text", "text": prompt(today)},
@@ -169,11 +183,12 @@ def read_page(
         )
     except LLMUnavailable as e:
         trace.seconds, trace.error = time.perf_counter() - t0, str(e)
-        return None, trace, None
+        return None, trace, Personal()
     page = draft(result.data)
     trace.seconds, trace.model, trace.fallback = result.seconds, result.model, result.fallback_used
     trace.usage, trace.rows, trace.draft = result.usage, len(page.entries), page
-    return page, trace, _text(result.data.get("holder"))
+    personal = Personal(_text(result.data.get("holder")), _text(result.data.get("sex")))
+    return page, trace, personal
 
 
 def assemble(pages: list[tuple[int, BookletPageDraft]], today: date) -> tuple[
@@ -221,7 +236,7 @@ def extract_with_trace(
     warnings += more
     # Photos of two booklets (a couple's): the screen asks to retake the photo named here.
     warnings += holder.warnings(
-        [(photo.index, name) for photo, (_, _, name) in zip(readable, pages, strict=True)]
+        [(photo.index, who.name) for photo, (_, _, who) in zip(readable, pages, strict=True)]
     )
     if readable and not records and not any(t.error for t in traces):
         warnings.append("no_entries")
@@ -229,6 +244,7 @@ def extract_with_trace(
         entries=records,
         birth_date=birth,
         birth_date_raw=birth_raw,
+        sex=holder.sex_of([who.sex for _, _, who in pages]),
         warnings=warnings,
         snapshot_id=snapshot_id,
     )

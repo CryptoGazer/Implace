@@ -171,7 +171,9 @@ def test_schema_reads_the_name_only_for_the_one_booklet_check() -> None:
         set(reader.SCHEMA["properties"]) == set(reader.SCHEMA["required"]) == {"birth", "entries"}
     )
     photo = reader.PHOTO_SCHEMA
-    assert set(photo["properties"]) == set(photo["required"]) == {"holder", "birth", "entries"}
+    assert (
+        set(photo["properties"]) == set(photo["required"]) == {"holder", "sex", "birth", "entries"}
+    )
     row = reader.SCHEMA["properties"]["entries"]["items"]
     fields = {"sec", "d_raw", "d", "prod", "lot", "src", "note", "conf"}
     assert set(row["properties"]) == set(row["required"]) == fields
@@ -231,3 +233,21 @@ def test_dates_from_a_blurry_photo_are_always_marked_for_checking(
     marked = {r.id for r in res.entries if "low_confidence_date" in r.flags}
     assert marked == {"p2-1", "p2-2", "p2-3", "p2-4"}  # photo 1 is sharp: its rows stay as read
     assert "photo_blurry:2" in res.warnings
+
+
+def test_the_sex_written_in_the_booklet_reaches_the_screen(vision: dict) -> None:
+    # Bug 18: the pregnancy question is asked of a man when only the question is read.
+    vision["holders"] = {1: {"holder": "Jean Rochat", "sex": "m"}}
+    res = reader.extract(photos(), TODAY, "snap-1")
+    assert res.sex == "m"
+    assert "Rochat" not in res.model_dump_json()  # the name still never leaves
+
+
+def test_no_sex_on_the_page_or_two_answers_give_none(vision: dict) -> None:
+    assert reader.extract(photos(), TODAY, "snap-1").sex is None
+    vision["holders"] = {1: {"sex": "w"}, 2: {"sex": "m"}}
+    assert reader.extract(photos(), TODAY, "snap-1").sex is None
+
+
+def test_typed_text_has_no_sex_field() -> None:
+    assert "sex" not in reader.SCHEMA["properties"]
