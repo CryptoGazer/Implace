@@ -1,0 +1,26 @@
+vaccine: zoster
+rules:
+  - id: zoster.indication.age_65
+    title: Immunocompetent people from 65
+    params: {min_age: 65}
+    sources:
+      - doc: D01
+        page: 15
+        section: "1.5 b) Herpes Zoster"
+        quote: "Immunkompetente Personen ab dem Alter von 65 Jahren profitieren von der Impfung gegen Herpes Zoster"
+  - id: zoster.indication.immunodeficiency
+    title: From 50 with immunodeficiency (vaccination then needs a medical order)
+    params: {min_age: 50}
+    sources:
+      - doc: D01
+        page: 24
+        section: "3.1 d) Herpes Zoster"
+        quote: "Personen im Alter von ≥ 50 Jahren mit einer aktuellen oder zukünftigen (insbesondere zellulären) Immunschwäche"
+  - id: zoster.series.dose2_interval
+    title: 2 doses of the adjuvanted subunit vaccine, 0 and 2 months
+    params: {doses: 2, interval_months: 2}
+    sources:
+      - doc: D01
+        page: 15
+        section: "1.5 b) Herpes Zoster"
+        quote: "Immunkompetente Personen im Alter von 65 Jahren und älter: 2 Dosen des adjuvantierten Subunit-Impfstoffs"

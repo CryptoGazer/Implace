@@ -1,0 +1,40 @@
+vaccine: pneumococcal
+rules:
+  - id: pneumococcal.indication.age_65
+    title: One conjugate vaccine (PCV) dose for everyone from 65
+    params: {min_age: 65}
+    sources:
+      - doc: D01
+        page: 15
+        section: "1.5 d) Pneumokokken"
+        quote: "Seit 2024 wird allen Personen im Alter von ≥ 65 Jahre eine einmalige Impfdosis mit einem zugelassenen und vergüteten konjugierten Pneumokokken-Impfstoff (PCV) als ergänzende Impfung empfohlen"
+  - id: pneumococcal.indication.risk
+    title: Risk groups of any age (chronic diseases, immunodeficiency)
+    sources:
+      - doc: D01
+        page: 26
+        section: "3.1 h) Pneumokokken"
+        quote: "Unabhängig vom Alter führen verschiedene chronische Grundkrankheiten und weitere Risikofaktoren zu einem erhöhten Risiko für eine invasive Pneumokokkenerkrankung (IPE)"
+  - id: pneumococcal.prior_vaccines
+    title: What earlier pneumococcal vaccines mean from 65
+    params:
+      # Product names are only read to classify booklet entries; nothing is recommended by brand.
+      types:
+        pcv13: ["pcv13", "prevenar 13", "prevenar13", "prevnar 13"]
+        pcv15: ["pcv15", "vaxneuvance"]
+        pcv_high: ["pcv20", "pcv21", "prevenar 20", "prevenar20", "apexxnar", "capvaxive"]
+        ppv23: ["ppv23", "pneumovax", "ppsv23"]
+      gap_months: 12
+    sources:
+      - doc: D01
+        page: 16
+        section: "1.5 d) Pneumokokken"
+        quote: "Bisher nur mit PCV13 geimpft: 1 Dosis mit PCV21 oder PCV20, wenn die PCV13-Impfdosis ≥ 1 Jahr zurückliegt."
+      - doc: D01
+        page: 16
+        section: "1.5 d) Pneumokokken"
+        quote: "Bereits höher valenter PCV als PCV15 im Alter von ≥ 65 Jahren erhalten: aktuell keine weitere PCV-Impfdosis empfohlen."
+      - doc: D01
+        page: 16
+        section: "1.5 d) Pneumokokken"
+        quote: "Nur Polysaccharidimpfstoff (PPV23) bisher erhalten (vor ≥ 12 Monaten): 1 Dosis mit einem der höher valenten PCV."

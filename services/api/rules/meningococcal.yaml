@@ -1,0 +1,30 @@
+vaccine: meningococcal
+rules:
+  - id: meningococcal.indication.adolescents
+    title: ACWY and B for adolescents 11–15, catch-up until the 20th birthday
+    params: {from_age: 11, catch_up_until_age: 20}
+    sources:
+      - doc: D01
+        page: 14
+        section: "1.3 d) Meningokokken der Serogruppen A,C,W,Y und B"
+        quote: "allen Jugendlichen im Alter von 11– 15 Jahren als ergänzende Impfung empfohlen"
+      - doc: D01
+        page: 14
+        section: "1.3 d) Meningokokken der Serogruppen A,C,W,Y und B"
+        quote: "verabreicht und bis zum 20. Geburtstag nachgeholt werden"
+  - id: men_acwy.single_dose
+    title: MenACWY, 1 dose
+    params: {doses: 1}
+    sources:
+      - doc: D01
+        page: 14
+        section: "1.3 d) Meningokokken der Serogruppen A,C,W,Y und B"
+        quote: "Impfschema für die ergänzende Impfung gegen Meningokokken der Serogruppen A,C,W,Y mit MCV-ACWY"
+  - id: men_b.series
+    title: MenB, 2 doses at least 1 month apart
+    params: {doses: 2, interval_months: 1}
+    sources:
+      - doc: D01
+        page: 14
+        section: "1.3 d) Meningokokken der Serogruppen A,C,W,Y und B"
+        quote: "2 Dosen 4CMenB (Minimalintervall 1 Monat)."

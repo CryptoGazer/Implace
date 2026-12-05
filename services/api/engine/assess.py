@@ -7,12 +7,18 @@ from contracts import Profile, VaccinationRecord
 from engine.context import Ctx
 from engine.outcome import Outcome
 from engine.rulebook import RuleBook
-from engine.vaccines import covid19, dtp, influenza
+from engine.vaccines import covid19, dtp, influenza, meningococcal, pneumococcal, rsv, tbe, zoster
 
 EVALUATORS = {
     "dtp": dtp.evaluate,
     "influenza": influenza.evaluate,
     "covid19": covid19.evaluate,
+    "tbe": tbe.evaluate,
+    "zoster": zoster.evaluate,
+    "pneumococcal": pneumococcal.evaluate,
+    "rsv": rsv.evaluate,
+    "men_acwy": meningococcal.evaluate_acwy,
+    "men_b": meningococcal.evaluate_b,
 }
 
 
