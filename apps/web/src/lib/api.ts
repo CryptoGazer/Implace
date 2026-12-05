@@ -8,6 +8,8 @@ export type VaccineAssessment = Schemas["VaccineAssessment"];
 export type VaccinationRecord = Schemas["VaccinationRecord"];
 export type ExtractResult = Schemas["ExtractResult"];
 export type Citation = Schemas["Citation"];
+export type AskRequest = Schemas["AskRequest"];
+export type AskResult = Schemas["AskResult"];
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -35,6 +37,14 @@ export function extractBooklet(images: Blob[]) {
 
 export function assess(body: AssessRequest) {
   return request<AssessResult>("/api/assess", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export function ask(body: AskRequest) {
+  return request<AskResult>("/api/ask", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),

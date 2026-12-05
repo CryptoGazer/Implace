@@ -1,7 +1,7 @@
 {
   "app": {
     "title": "Navigateur vaccinal",
-    "subtitle": "Prototype · Lecture du carnet : mock B2 · Règles : moteur réel",
+    "subtitle": "Assistant de vaccination en pharmacie · règles sourcées · rien n'est enregistré",
     "snapshot": "Base de connaissances : snapshot {id}",
     "answeredIn": "Répondu en {seconds} s"
   },
@@ -148,5 +148,45 @@
     "UNDATED_ENTRY": "Entrée sans date lisible",
     "BELOW_CANTON_MIN_AGE": "Sous l'âge minimal cantonal",
     "FIRST_DOSE_BY_DOCTOR": "Première dose chez le médecin"
+  },
+  "assistant": {
+    "context": "Personne au comptoir",
+    "read": "Lire le carnet",
+    "reviewHint": "Vérifier les entrées lues : les incertaines sont marquées. Exclure les fausses, puis réévaluer.",
+    "check": "à vérifier",
+    "exclude": "exclure",
+    "include": "réintégrer",
+    "reassess": "Réévaluer",
+    "empty": "Photographier le carnet ou charger la démo – ou poser directement une question, p. ex. « Patiente de 55 ans, grippe et zona ensemble aujourd'hui ? Remboursé ? Autorisé à ZH ? »",
+    "placeholder": "Question dans vos mots (FR, DE, IT, EN) …",
+    "send": "Demander",
+    "understood": "Compris :",
+    "age": "{age} ans",
+    "outOfScope": "Je ne peux pas répondre : je réponds seulement aux questions sur la vaccination en pharmacie.",
+    "dontKnow": "Les sources officielles ne répondent pas à cette question. Consulter le plan de vaccination suisse (OFSP) ou le canton.",
+    "missing": {
+      "age": "Indiquer l'âge ou la date de naissance.",
+      "canton": "Choisir le canton de la pharmacie."
+    },
+    "summaryDue": "À faire maintenant : {list}.",
+    "summaryNothing": "Rien à faire immédiatement.",
+    "summaryDoctor": "{count, plural, one {# vaccination nécessite} other {# vaccinations nécessitent}} un médecin.",
+    "summaryQuestions": "{count, plural, one {# question reste} other {# questions restent}} ouverte(s).",
+    "warnings": "{count, plural, one {# remarque} other {# remarques}} à la lecture",
+    "suggestions": [
+      "Qu'est-ce qui est dû aujourd'hui ?",
+      "Grippe et zona ensemble aujourd'hui ? Patiente 55 ans, ZH",
+      "Puis-je vacciner contre le pneumocoque à NE ?"
+    ],
+    "residence": "Canton de domicile",
+    "samePharmacy": "comme la pharmacie ({canton})"
+  },
+  "condition": {
+    "pregnancy": "Grossesse",
+    "immunodeficiency": "Immunodéficience",
+    "immunosuppressive_therapy": "Traitement immunosuppresseur",
+    "chronic_disease": "Maladie chronique",
+    "anaphylaxis": "Anaphylaxie",
+    "autoimmune": "Maladie auto-immune"
   }
 }

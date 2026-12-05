@@ -1,7 +1,7 @@
 {
   "app": {
     "title": "Impf-Navigator",
-    "subtitle": "Prototyp · Ausweis-Lesung: Mock B2 · Regeln: echte Engine",
+    "subtitle": "Assistent für die Impfabklärung in der Apotheke · Regeln mit Quellen · nichts wird gespeichert",
     "snapshot": "Wissensstand: Snapshot {id}",
     "answeredIn": "Beantwortet in {seconds} s"
   },
@@ -148,5 +148,45 @@
     "UNDATED_ENTRY": "Eintrag ohne lesbares Datum",
     "BELOW_CANTON_MIN_AGE": "Unter dem kantonalen Mindestalter",
     "FIRST_DOSE_BY_DOCTOR": "Erste Dosis beim Arzt"
+  },
+  "assistant": {
+    "context": "Person am Schalter",
+    "read": "Ausweis lesen",
+    "reviewHint": "Gelesene Einträge prüfen: unsichere sind markiert. Falsche ausschliessen, dann neu bewerten.",
+    "check": "prüfen",
+    "exclude": "ausschliessen",
+    "include": "wieder aufnehmen",
+    "reassess": "Neu bewerten",
+    "empty": "Impfausweis fotografieren oder Demo laden – oder direkt fragen, z. B. «Patientin 55, Grippe und Gürtelrose heute zusammen? Bezahlt? In ZH erlaubt?»",
+    "placeholder": "Frage in eigenen Worten (DE, FR, IT, EN) …",
+    "send": "Fragen",
+    "understood": "Verstanden:",
+    "age": "{age} Jahre",
+    "outOfScope": "Dazu kann ich nichts sagen: Ich beantworte nur Fragen zu Impfungen in der Apotheke.",
+    "dontKnow": "Das steht nicht in den offiziellen Quellen. Bitte im Schweizerischen Impfplan (BAG) oder beim Kanton nachsehen.",
+    "missing": {
+      "age": "Bitte Alter oder Geburtsdatum angeben.",
+      "canton": "Bitte den Kanton der Apotheke wählen."
+    },
+    "summaryDue": "Jetzt fällig: {list}.",
+    "summaryNothing": "Nichts sofort fällig.",
+    "summaryDoctor": "{count, plural, one {# Impfung braucht} other {# Impfungen brauchen}} einen Arzt.",
+    "summaryQuestions": "{count, plural, one {# Frage ist} other {# Fragen sind}} offen.",
+    "warnings": "{count, plural, one {# Hinweis} other {# Hinweise}} beim Lesen",
+    "suggestions": [
+      "Was ist heute fällig?",
+      "Grippe und Gürtelrose heute zusammen? Patientin 55, ZH",
+      "Darf ich in NE gegen Pneumokokken impfen?"
+    ],
+    "residence": "Wohnkanton",
+    "samePharmacy": "wie Apotheke ({canton})"
+  },
+  "condition": {
+    "pregnancy": "Schwangerschaft",
+    "immunodeficiency": "Immunschwäche",
+    "immunosuppressive_therapy": "Immunsuppressive Therapie",
+    "chronic_disease": "Chronische Krankheit",
+    "anaphylaxis": "Anaphylaxie",
+    "autoimmune": "Autoimmunerkrankung"
   }
 }

@@ -212,12 +212,31 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** AskRequest */
+        /**
+         * AskRequest
+         * @description A counter question plus the session context the assistant already has.
+         */
         AskRequest: {
             /** Question */
             question: string;
             lang: components["schemas"]["Lang"];
             profile?: components["schemas"]["Profile"] | null;
+            /**
+             * Records
+             * @default []
+             */
+            records: components["schemas"]["VaccinationRecord"][];
+            /** Pharmacy Canton */
+            pharmacy_canton?: string | null;
+            /** As Of */
+            as_of?: string | null;
+            /**
+             * Facts
+             * @default {}
+             */
+            facts: {
+                [key: string]: boolean;
+            };
         };
         /**
          * AskResult
@@ -242,6 +261,12 @@ export interface components {
              */
             claims: components["schemas"]["Claim"][];
             parsed?: components["schemas"]["ParsedQuestion"] | null;
+            assessment?: components["schemas"]["AssessResult"] | null;
+            /**
+             * Missing
+             * @default []
+             */
+            missing: ("age" | "canton")[];
             /** Snapshot Id */
             snapshot_id: string;
         };

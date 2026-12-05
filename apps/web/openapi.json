@@ -440,6 +440,47 @@
         "type": "null"
        }
       ]
+     },
+     "records": {
+      "items": {
+       "$ref": "#/components/schemas/VaccinationRecord"
+      },
+      "type": "array",
+      "title": "Records",
+      "default": []
+     },
+     "pharmacy_canton": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2,
+        "minLength": 2
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pharmacy Canton"
+     },
+     "as_of": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "As Of"
+     },
+     "facts": {
+      "additionalProperties": {
+       "type": "boolean"
+      },
+      "type": "object",
+      "title": "Facts",
+      "default": {}
      }
     },
     "type": "object",
@@ -447,7 +488,8 @@
      "question",
      "lang"
     ],
-    "title": "AskRequest"
+    "title": "AskRequest",
+    "description": "A counter question plus the session context the assistant already has."
    },
    "AskResult": {
     "properties": {
@@ -489,6 +531,28 @@
         "type": "null"
        }
       ]
+     },
+     "assessment": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AssessResult"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "missing": {
+      "items": {
+       "type": "string",
+       "enum": [
+        "age",
+        "canton"
+       ]
+      },
+      "type": "array",
+      "title": "Missing",
+      "default": []
      },
      "snapshot_id": {
       "type": "string",
