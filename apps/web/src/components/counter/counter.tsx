@@ -669,9 +669,10 @@ export function Counter() {
 
           <p className="caption ct-meta">
             {t("assistant.asOf", { date: swissDate(asOf) })}
-            {(result?.snapshot_id ?? docs?.snapshot_id) && (
-              <> · {t("app.snapshot", { id: result?.snapshot_id ?? docs?.snapshot_id ?? "" })}</>
-            )}
+            {/* Both knowledge states an answer rests on: the engine's rules and the documents' snapshot. */}
+            {[...new Set([result?.snapshot_id, docs?.snapshot_id].filter(Boolean))].map((id) => (
+              <span key={id}> · {t("app.snapshot", { id: id ?? "" })}</span>
+            ))}
           </p>
 
           <div className="ct-next">
