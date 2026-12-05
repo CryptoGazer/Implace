@@ -283,6 +283,7 @@
     },
     "birthPicked": "Date of birth: {date}",
     "typeBooklet": "Type the vaccinations",
-    "fromCanton": "Cantonal rule"
+    "fromCanton": "Cantonal rule",
+    "ageContext": "age according to the booklet: {age}"
   }
 }

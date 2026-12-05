@@ -154,6 +154,13 @@ export function Counter() {
 
   const dictation = useDictation(lang, setText);
   const records = booklet?.entries ?? [];
+  // What the requests send: set together with the state, so a request made in the same handler
+  // (right after the booklet, after "Unleserlich") sends these entries, not the screen's last render.
+  const bookletNow = useRef<ExtractResult | null>(null);
+  const keepBooklet = (b: ExtractResult | null) => {
+    bookletNow.current = b;
+    setBooklet(b);
+  };
 
   const fail = (e: unknown, retry: () => void) => {
     if (e instanceof ApiError && e.status === 401) {
@@ -182,11 +189,28 @@ export function Counter() {
     lang,
     parsed: { ...p.parsed, age: p.parsed.age ?? knownAge.current },
     profile: born ? { birth_date: born, conditions: [] } : null,
-    records,
+    records: bookletNow.current?.entries ?? [],
     pharmacy_canton: canton,
     as_of: asOf,
     facts: given,
   });
+
+  /**
+   * The documents' answer reads the question's text. When the pharmacist chose the booklet's birth
+   * date over an age in the question, the text says so, else the answer is built on the wrong age.
+   */
+  const withConfirmedAge = (req: AskRequest, p: ParseResult, born: string | null): AskRequest => {
+    const asked = p.parsed.age;
+    if (!born || asked == null) return req;
+    const age = ageOn(born, asOf);
+    if (Math.abs(age - asked) <= 1) return req;
+    const note = ` (${t("counter.ageContext", { age })})`;
+    return {
+      ...req,
+      question: req.question + note,
+      parsed: { ...p.parsed, age, q_de: `${p.parsed.q_de} (Alter laut Impfausweis: ${age} Jahre)` },
+    };
+  };
 
   /** The parse needs only the question; the context comes with /api/decide. */
   const question0 = (q: string): AskRequest => ({ question: q, lang, records: [], facts: {} });
@@ -232,7 +256,7 @@ export function Counter() {
       if (p.plan === "unknown") return void finish(s);
       const req = request(p, q, born, given);
       if (p.plan !== "rules" && !documents.current) {
-        documents.current = reference(req).then((r) => r.data);
+        documents.current = reference(withConfirmedAge(req, p, born)).then((r) => r.data);
         documents.current.catch(() => undefined); // reported when awaited in finish()
       }
       if (p.plan === "rag") return void finish(s);
@@ -278,7 +302,7 @@ export function Counter() {
     setQuestion("");
     setText("");
     setParsed(null);
-    setBooklet(null);
+    keepBooklet(null);
     setReading(false);
     setBirth(null);
     setTarget(null);
@@ -296,6 +320,9 @@ export function Counter() {
   /** Step 1: the parse starts now and runs while the pharmacist drops the booklet. */
   const submit = (q: string) => {
     dictation.stop();
+    // Answers still in flight for the previous question (a follow-up, a decide) are dropped.
+    session.current += 1;
+    window.clearTimeout(birthTimer.current);
     const s = session.current;
     setCaret(null);
     setQuestion(q);
@@ -358,7 +385,7 @@ export function Counter() {
 
   /** Anything the reader could not do stops at BookletNotice; a clean reading goes straight on. */
   const takeBooklet = (read: ExtractResult, count: number) => {
-    setBooklet(read);
+    keepBooklet(read);
     const codes = noticeCodes(read, count);
     const r = readWarnings(codes, count);
     if (r.failed || r.lines.length > 0 || r.date) return setNotice(codes);
@@ -367,7 +394,7 @@ export function Counter() {
 
   /** Uncertain entries first (one Clarify question each), then on as after any booklet. */
   const confirmThen = (read: ExtractResult) => {
-    setBooklet(read);
+    keepBooklet(read);
     if (read.entries.some(needsConfirm)) {
       if (!confirming) {
         setCheckHistory([]);
@@ -470,7 +497,7 @@ export function Counter() {
   const skipBooklet = () => {
     setNotice(null);
     setTypingOpen(false);
-    setBooklet(null);
+    keepBooklet(null);
     void afterBooklet(null);
   };
 
@@ -515,8 +542,16 @@ export function Counter() {
   };
 
   /** The birth date is set: on to the engine, in the session it was chosen in. */
-  const confirmBirth = (date: BirthDate, delay: number) => {
+  const confirmBirth = async (date: BirthDate, delay: number, decided = false) => {
     const s = session.current;
+    if (target && !decided) {
+      // "Bestätigen" may come before the question is parsed: compare with its age once it is.
+      const p = await parsing.current?.catch(() => null);
+      if (s !== session.current) return;
+      if (p) setParsed(p);
+      const asked = p?.parsed.age;
+      if (asked != null && Math.abs(ageOn(date.iso, asOf) - asked) > 1) return setPendingBirth(date);
+    }
     setPendingBirth(null);
     setBirth(date.iso);
     window.clearTimeout(birthTimer.current);
@@ -639,6 +674,14 @@ export function Counter() {
   const result = decision?.assessment ?? null;
   // An answer from the cantonal table alone (no person, no cards): see services/api/app/canton_answer.py.
   const cantonAnswer = !result && decision?.answer ? decision : null;
+  const nothingToShow =
+    !result &&
+    !cantonAnswer &&
+    !docs?.answer &&
+    parsed?.parsed.intent !== "out_of_scope" &&
+    (parsed?.parsed.other_vaccines ?? []).length === 0 &&
+    parsed?.plan !== "unknown" &&
+    parsed?.plan !== "rag";
   const p = parsed?.parsed;
   const others = p?.other_vaccines ?? [];
   const warnings = booklet?.warnings ?? [];
@@ -758,7 +801,7 @@ export function Counter() {
               }}
               onOtherPhoto={() => {
                 setNotice(null);
-                setBooklet(null);
+                keepBooklet(null);
                 photos.current = [];
                 setPhotoCount(0);
               }}
@@ -839,7 +882,7 @@ export function Counter() {
                 })}
               </p>
               <div className="ct-confirm-choices">
-                <button type="button" className="im-tile control" onClick={() => confirmBirth(pendingBirth, 0)}>
+                <button type="button" className="im-tile control" onClick={() => void confirmBirth(pendingBirth, 0, true)}>
                   {t("counter.useBooklet", { date: swissDate(pendingBirth.iso) })}
                 </button>
                 <button type="button" className="im-tile control" onClick={chooseAskedAge}>
@@ -854,7 +897,7 @@ export function Counter() {
                   ? t("counter.birthFromBooklet", { date: swissDate(pendingBirth.iso) })
                   : t("counter.birthPicked", { date: swissDate(pendingBirth.iso) })}
               </p>
-              <button type="button" className="im-tile control is-primary" onClick={() => confirmBirth(pendingBirth, 0)}>
+              <button type="button" className="im-tile control is-primary" onClick={() => void confirmBirth(pendingBirth, 0)}>
                 {t("counter.confirm")}
               </button>
             </div>
@@ -908,6 +951,8 @@ export function Counter() {
           {others.length > 0 && !docs?.answer && (
             <p className="lead">{t("assistant.notInSources", { list: others.join(", ") })}</p>
           )}
+          {/* Nothing else to show (a service gave an empty answer): never a blank screen. */}
+          {nothingToShow && <p className="lead">{t("assistant.dontKnow")}</p>}
           {!cantonAnswer && ((parsed?.plan === "unknown" && p?.intent !== "out_of_scope") ||
             (parsed?.plan === "rag" && !docs?.answer && others.length === 0)) && (
             <p className="lead">{t("assistant.dontKnow")}</p>
