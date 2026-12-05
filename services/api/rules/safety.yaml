@@ -17,7 +17,7 @@ rules:
   - id: safety.pregnancy
     title: Pregnancy -> medical order
     # Our call, not from a source: pregnancy is only asked about up to this age.
-    params: {ask_until_age: 50}
+    params: {ask_until_age: 57}
     sources:
       - doc: D03
         page: 4

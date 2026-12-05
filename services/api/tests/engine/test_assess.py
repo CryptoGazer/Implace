@@ -1,5 +1,7 @@
 """Full assessment: canton permission, OKP coverage, doctor referral, follow-up questions."""
 
+import pytest
+
 from contracts import (
     AssessResult,
     Coverage,
@@ -117,6 +119,21 @@ def test_no_question_when_the_answer_changes_nothing() -> None:
     facts = [q.fact for q in run(B3, [dose("dtp", "2020-01-01")], "ZH").questions]
     assert "chronic_disease" not in facts  # 78: indicated by age anyway
     assert "pregnant" not in facts
+
+
+@pytest.mark.parametrize(
+    ("birth", "sex", "asked"),
+    [
+        ("1996-01-01", "f", True),  # 30
+        ("1969-06-01", "f", True),  # 57: last age asked (rules/safety.yaml ask_until_age)
+        ("1968-06-01", "f", False),  # 58
+        ("1948-06-11", "f", False),  # 78
+        ("1986-01-01", "m", False),
+    ],
+)
+def test_pregnancy_is_asked_only_up_to_57(birth: str, sex: str, asked: bool) -> None:
+    facts = [q.fact for q in run(person(birth, sex), [], "ZH").questions]
+    assert ("pregnant" in facts) is asked
 
 
 def test_answer_removes_the_question_and_changes_the_result() -> None:
