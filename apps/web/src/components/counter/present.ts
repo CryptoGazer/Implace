@@ -51,22 +51,30 @@ function value(v: string | number | null | undefined): string | undefined {
 }
 
 /**
- * The calculation on the card leads to its due line ("fällig seit ..."), which says the result:
- * the "due" step is left out, and so is a lone step that only repeats that date (flu: "season
- * from 15.10.2026"); with more steps it stays, it explains the jump (COVID: earliest 03.05.2026,
- * season from 15.10.2026). Intervals and ages read as words ("+20y" -> "+20 Jahre", "45" ->
- * "45 Jahre"), a date with a note as a Swiss date ("2019-05-15 (PPV23)" -> "15.05.2019 (PPV23)").
+ * The calculation on the card (the brief: show how the next date was found), without its "due"
+ * step: the card's due line says the result ("fällig seit ..."). Every other step stays, also a
+ * lone "season from 15.10.2026": it is where the date comes from. Intervals and ages read as words
+ * ("+20y" -> "+20 Jahre", "45" -> "45 Jahre"), a date with a note as a Swiss date
+ * ("2019-05-15 (PPV23)" -> "15.05.2019 (PPV23)").
  */
 function steps(v: Vaccine, t: T): VaccineCardProps["calculation"] {
-  const kept = (v.calculation ?? []).filter((s) => s.step !== "due");
-  const lone = kept.length === 1 && !!v.due_date && kept[0].value === v.due_date;
-  return (lone ? [] : kept).map((s) => ({
+  return calcSteps(v).map((s) => ({
     label: t.has(`step.${s.step}`) ? t(`step.${s.step}`) : s.step,
     value:
       s.step === "age_at_last_dose"
         ? t("step.years", { n: Number(s.value) })
         : stepValue(String(s.value ?? ""), t),
   }));
+}
+
+function calcSteps(v: Vaccine) {
+  return (v.calculation ?? []).filter((s) => s.step !== "due");
+}
+
+/** The due line goes when the calculation's last step already names that date ("season from"). */
+function dueLine(v: Vaccine, today: string, t: T): VaccineCardProps["due"] {
+  const last = calcSteps(v).at(-1);
+  return last && v.due_date && last.value === v.due_date ? undefined : due(v, today, t);
 }
 
 function stepValue(raw: string, t: T): string | undefined {
@@ -147,7 +155,7 @@ export function vaccineCard(
     urgent: dueNow(v, today),
     name: t(`vaccine.${v.vaccine}`),
     status: STATUS[v.status],
-    due: due(v, today, t),
+    due: dueLine(v, today, t),
     place: place(v, t),
     payment: payment(v, t),
     why: why(v, t),
