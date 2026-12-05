@@ -41,6 +41,7 @@ import { CantonSwitch } from "./canton-switch";
 import { useDictation } from "./dictation";
 import {
   INFORMATIVE,
+  ageOn,
   needsCheck,
   noticeCodes,
   recordDate,
@@ -273,6 +274,8 @@ export function Counter() {
     if (read?.birth_date) {
       const [year, month, day] = read.birth_date.split("-").map(Number);
       setTarget({ year, month, day });
+      // The parse runs alongside; its age is compared with the booklet's date at the wheel.
+      parsing.current?.then((p) => s === session.current && setParsed(p)).catch(() => undefined);
       return setStep("2"); // the wheel spins to it by itself and calls onBirth
     }
     setStep("3");
@@ -451,6 +454,18 @@ export function Counter() {
     // Read from the booklet, the wheel spins to it by itself: the pharmacist confirms or corrects.
     if (target) return setPendingBirth(date);
     confirmBirth(date, 350); // let the chosen day be seen before the next step
+  };
+
+  // The age the question gave ("Patientin 55"), checked against the booklet's birth date.
+  const askedAge = parsed?.parsed.age ?? null;
+
+  /** The question's age wins over the booklet's date: no birth date, the engine uses the age. */
+  const chooseAskedAge = () => {
+    const s = session.current;
+    setPendingBirth(null);
+    setBirth(null);
+    window.clearTimeout(birthTimer.current);
+    birthTimer.current = window.setTimeout(() => void run(question, null, facts, skipped, s), 0);
   };
 
   // The wheel ends 16 years ago by default; a booklet date outside that must not be moved silently.
@@ -638,14 +653,33 @@ export function Counter() {
             onChange={onBirth}
             autoFocus
           />
-          {pendingBirth && (
+          {pendingBirth && askedAge != null && Math.abs(ageOn(pendingBirth.iso, asOf) - askedAge) > 1 ? (
+            // The booklet and the question disagree: the pharmacist decides, nothing is taken silently.
+            <div className="ct-confirm" role="alert">
+              <p className="body-sm">
+                {t("counter.ageConflict", {
+                  date: swissDate(pendingBirth.iso),
+                  age: ageOn(pendingBirth.iso, asOf),
+                  asked: askedAge,
+                })}
+              </p>
+              <div className="ct-confirm-choices">
+                <button type="button" className="im-tile control" onClick={() => confirmBirth(pendingBirth, 0)}>
+                  {t("counter.useBooklet", { date: swissDate(pendingBirth.iso) })}
+                </button>
+                <button type="button" className="im-tile control" onClick={chooseAskedAge}>
+                  {t("counter.useQuestion", { asked: askedAge })}
+                </button>
+              </div>
+            </div>
+          ) : pendingBirth ? (
             <div className="ct-confirm">
               <p className="body-sm">{t("counter.birthFromBooklet", { date: swissDate(pendingBirth.iso) })}</p>
               <button type="button" className="im-tile control is-primary" onClick={() => confirmBirth(pendingBirth, 0)}>
                 {t("counter.confirm")}
               </button>
             </div>
-          )}
+          ) : null}
         </main>
       )}
 

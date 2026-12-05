@@ -27,6 +27,13 @@ export function swissDate(iso: string): string {
   return m && y ? `${m}.${y}` : iso; // a month-only date ("2026-02")
 }
 
+/** Full years on a day, both as YYYY-MM-DD. */
+export function ageOn(birthIso: string, onIso: string): number {
+  const [by, bm, bd] = birthIso.split("-").map(Number);
+  const [y, m, d] = onIso.split("-").map(Number);
+  return y - by - (m < bm || (m === bm && d < bd) ? 1 : 0);
+}
+
 /** A booklet entry's date as precisely as it was read: 1977, 06.2013 or 14.05.2019. */
 export function recordDate(r: VaccinationRecord): string {
   if (!r.date) return r.date_raw ?? "—";
