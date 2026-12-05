@@ -129,3 +129,67 @@ def test_ingest_is_idempotent(kb, monkeypatch) -> None:
     assert (again["status"], again["embedded_now"], len(calls)) == ("unchanged", 0, 1)
     rebuilt = ingest.ingest_document(kb, "D04", ingest.DOCUMENTS["D04"], rebuild=True)
     assert rebuilt["status"] == "re-chunked" and rebuilt["version_id"] == first["version_id"]
+
+
+@requires_db
+def test_a_candidate_snapshot_is_invisible_until_activated_and_can_be_rolled_back(kb) -> None:
+    v1 = add_version(kb, "D01", "de", date(2026, 2, 1), date(2026, 2, 1))
+    [de] = add_chunks(kb, "D01", v1, [("Grippe und Zoster am selben Tag.", 0, ())])
+    first, _ = store.publish_snapshot(kb, "t")
+    v2 = add_version(kb, "D02", "fr", date(2026, 2, 1), date(2026, 2, 1))
+    [fr] = add_chunks(kb, "D02", v2, [("Grippe et zona le même jour.", 0, ())])
+    candidate, created = store.publish_snapshot(kb, "t", activate=False)
+    assert created and candidate != first and store.active_snapshot(kb) == first
+    assert store.publish_snapshot(kb, "t", activate=False) == (candidate, False)
+
+    def found(snapshot: str | None = None) -> set[str]:
+        hits = search.search(kb, "Grippe", DEMO_DAY, [], (unit(0), unit(0)), snapshot=snapshot)
+        return {h.id for h in hits}
+
+    assert found() == {de}  # answers still come from the active snapshot
+    assert found(candidate) == {de, fr}  # the eval reads the candidate
+    store.activate_snapshot(kb, candidate)
+    assert store.active_snapshot(kb) == candidate and found() == {de, fr}
+    store.activate_snapshot(kb, first)  # rollback
+    assert found() == {de}
+    with pytest.raises(ValueError):
+        store.activate_snapshot(kb, "snap-9999")
+
+
+@requires_db
+def test_ingest_registers_a_source_the_metadata_sheet_lacks(kb) -> None:
+    doc = ingest.DOCUMENTS["D01-FR"]
+    ingest.register_source(kb, "D01-FR", doc)
+    ingest.register_source(kb, "D01-FR", doc)  # idempotent
+    row = kb.execute(
+        "SELECT title, lang, version_label, kind FROM sources WHERE id = 'D01-FR'"
+    ).fetchone()
+    assert row == (
+        "Plan de vaccination suisse 2026",
+        "FR",
+        "État : février 2026",
+        "federal_guideline",
+    )
+
+
+def test_one_edition_per_page_in_the_questions_language() -> None:
+    def chunk(cid: str, doc: str, page: int) -> "search.SourceChunk":
+        return search.SourceChunk(
+            id=cid, doc=doc, version="v", date="2026-02-01", page=page, text="x"
+        )
+
+    hits = [
+        chunk("it43", "D01-IT", 43),
+        chunk("de43", "D01", 43),
+        chunk("fr43", "D01-FR", 43),
+        chunk("fr43b", "D01-FR", 43),
+        chunk("it15", "D01-IT", 15),
+        chunk("d02", "D02", 43),
+    ]
+
+    def ids(lang: str | None) -> list[str]:
+        return [h.id for h in search.pick_editions(hits, lang)]
+
+    assert ids("fr") == ["fr43", "fr43b", "it15", "d02"]  # p15 has no French copy found
+    assert ids("de") == ids("en") == ["de43", "it15", "d02"]  # the German original
+    assert ids("it") == ["it43", "it15", "d02"]
