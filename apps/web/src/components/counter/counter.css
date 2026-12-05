@@ -62,7 +62,7 @@
 .ct-conditions li { break-inside: avoid; margin-bottom: var(--space-1); }
 .ct-conditions .caption { color: var(--ink-muted); margin: 0; }
 
-.ct-docs, .ct-records, .ct-meta { width: min(100%, var(--measure-answer)); }
+.ct-docs, .ct-records { width: min(100%, var(--measure-answer)); }
 .ct-docs { display: grid; gap: var(--space-3); }
 .ct-docs h2 { margin: 0; color: var(--ink-muted); }
 .ct-docs-text { margin: 0; white-space: pre-line; font-family: var(--font-text); }
@@ -71,7 +71,6 @@
 .ct-rec-date { font-variant-numeric: tabular-nums; min-width: 6.5em; }
 .ct-check { color: var(--ink); font-family: var(--font-display); font-weight: 600; }
 .ct-notes { list-style: none; margin: 0; padding: 0; color: var(--ink); display: grid; gap: var(--space-1); font-family: var(--font-text); }
-.ct-meta { color: var(--ink-muted); margin: 0; }
 .ct-next { margin-top: var(--space-6); }
 
 .ct-problem {
