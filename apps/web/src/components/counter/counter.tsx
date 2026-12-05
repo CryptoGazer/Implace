@@ -44,6 +44,7 @@ import {
 } from "@/lib/api";
 
 import { CantonSwitch } from "./canton-switch";
+import { type Known, NOBODY, carry, remember } from "./carry";
 import { useDictation } from "./dictation";
 import { IDLE_MS, useIdleReset } from "./idle";
 import {
@@ -142,6 +143,8 @@ export function Counter() {
   // goes straight to the answer, with the age the first question gave if no birth date was set.
   const bookletDone = useRef(false);
   const knownAge = useRef<number | null>(null);
+  // The sex and the canton of residence earlier questions stated (CTX-1), for the same gaps.
+  const known = useRef<Known>(NOBODY);
 
   // Late answers of an earlier person or question are dropped: every reset starts a new session,
   // and every request and timer carries the session it was started in.
@@ -191,7 +194,7 @@ export function Counter() {
   ): AskRequest => ({
     question: q,
     lang,
-    parsed: { ...p.parsed, age: p.parsed.age ?? knownAge.current },
+    parsed: carry({ ...p.parsed, age: p.parsed.age ?? knownAge.current }, known.current),
     profile: born ? { birth_date: born, conditions: [] } : null,
     records: bookletNow.current?.entries ?? [],
     pharmacy_canton: canton,
@@ -263,6 +266,7 @@ export function Counter() {
       if (s !== session.current) return;
       setParsed(p);
       if (p.parsed.age != null) knownAge.current = p.parsed.age;
+      known.current = remember(known.current, p.parsed);
       if (p.plan === "unknown") return void finish(s);
       const read = bookletNow.current;
       if (read && born) {
@@ -316,6 +320,7 @@ export function Counter() {
     setIntroHint(false); // "Neue Person": the hints were shown once already
     bookletDone.current = false;
     knownAge.current = null;
+    known.current = NOBODY;
     window.clearTimeout(birthTimer.current);
     parsing.current = null;
     documents.current = null;
