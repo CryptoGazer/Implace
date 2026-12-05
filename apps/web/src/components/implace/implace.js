@@ -11,6 +11,7 @@
 // no photo lines under "none readable". Vaccine cards and the folded list show the status as words
 // only: the status pictograms repeated the text next to them (Timur, 05.12).
 // The vaccine card's caret stays with the last word of its name (nameWithCaret), also when the name wraps.
+// VisitPlan + goToCard: the visit plan above the cards (design: VisitPlan); cards carry data-vaccine.
 // QueryField `hintFor` and the buttons' `show` play the hover hints without a pointer (Timur, 05.12).
 // The calculation stands on the card under the status, not behind "Berechnung anzeigen" inside
 // the opened card: two clicks hid what the brief asks to show (Timur, 05.12).
@@ -3221,6 +3222,7 @@ void main(){
     return [str.slice(0, k + 1), React.createElement("span", { key: "tail", className: "im-vcard-name-tail" }, str.slice(k + 1), caret)];
   }
   function VaccineCard({
+    id: cardId,
     lang = "de",
     name,
     status = "current",
@@ -3253,7 +3255,7 @@ void main(){
     const payText = payment === "insurance" || payment === "self" ? s.pay[payment] : payment;
     const q = s.quote;
     const action = ACTION_STATUSES.includes(status);
-    return /* @__PURE__ */ React.createElement("article", { className: cx("im-vcard", isOpen && "is-open", action && "is-action"), lang }, /* @__PURE__ */ React.createElement(Syringe, { status, texture, absorb, height: syringeHeight, width: 44, delay, play, reducedMotion, seed: (name || "").length + 3 }), /* @__PURE__ */ React.createElement("div", { className: "im-vcard-text" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-vcard-head", "aria-expanded": isOpen, "aria-controls": id + "-d", onClick: toggle }, /* @__PURE__ */ React.createElement("span", { className: "im-vcard-name vaccine-name" }, ...nameWithCaret(name)), /* @__PURE__ */ React.createElement("span", { className: "im-vcard-status status" }, statusText || s.status[status]), calculation.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "im-calc im-vcard-calc" }, calculation.map((st, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: "im-calc-step" }, /* @__PURE__ */ React.createElement("span", { className: "im-calc-n ui-label" }, i + 1), /* @__PURE__ */ React.createElement("span", { className: "im-calc-l body-sm" }, st.label), st.value && /* @__PURE__ */ React.createElement("span", { className: "im-calc-v status" }, st.value)))), due && /* @__PURE__ */ React.createElement("span", { className: "im-vcard-line body-sm" }, due), placeText && /* @__PURE__ */ React.createElement("span", { className: cx("im-vcard-line body-sm", place === "doctor" && "is-strong") }, placeText), payText && /* @__PURE__ */ React.createElement("span", { className: "im-vcard-line body-sm" }, payText)), /* @__PURE__ */ React.createElement("div", { className: "im-vcard-details", id: id + "-d", hidden: !isOpen }, why && /* @__PURE__ */ React.createElement("section", { className: "im-vsec" }, /* @__PURE__ */ React.createElement("h4", { className: "im-vsec-h ui-label" }, s.why), /* @__PURE__ */ React.createElement("p", { className: "body" }, why)), sources.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "im-vsec" }, /* @__PURE__ */ React.createElement("h4", { className: "im-vsec-h ui-label" }, s.sources), sources.map((src, i) => {
+    return /* @__PURE__ */ React.createElement("article", { className: cx("im-vcard", isOpen && "is-open", action && "is-action"), lang, "data-vaccine": cardId }, /* @__PURE__ */ React.createElement(Syringe, { status, texture, absorb, height: syringeHeight, width: 44, delay, play, reducedMotion, seed: (name || "").length + 3 }), /* @__PURE__ */ React.createElement("div", { className: "im-vcard-text" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-vcard-head", "aria-expanded": isOpen, "aria-controls": id + "-d", onClick: toggle }, /* @__PURE__ */ React.createElement("span", { className: "im-vcard-name vaccine-name" }, ...nameWithCaret(name)), /* @__PURE__ */ React.createElement("span", { className: "im-vcard-status status" }, statusText || s.status[status]), calculation.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "im-calc im-vcard-calc" }, calculation.map((st, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: "im-calc-step" }, /* @__PURE__ */ React.createElement("span", { className: "im-calc-n ui-label" }, i + 1), /* @__PURE__ */ React.createElement("span", { className: "im-calc-l body-sm" }, st.label), st.value && /* @__PURE__ */ React.createElement("span", { className: "im-calc-v status" }, st.value)))), due && /* @__PURE__ */ React.createElement("span", { className: "im-vcard-line body-sm" }, due), placeText && /* @__PURE__ */ React.createElement("span", { className: cx("im-vcard-line body-sm", place === "doctor" && "is-strong") }, placeText), payText && /* @__PURE__ */ React.createElement("span", { className: "im-vcard-line body-sm" }, payText)), /* @__PURE__ */ React.createElement("div", { className: "im-vcard-details", id: id + "-d", hidden: !isOpen }, why && /* @__PURE__ */ React.createElement("section", { className: "im-vsec" }, /* @__PURE__ */ React.createElement("h4", { className: "im-vsec-h ui-label" }, s.why), /* @__PURE__ */ React.createElement("p", { className: "body" }, why)), sources.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "im-vsec" }, /* @__PURE__ */ React.createElement("h4", { className: "im-vsec-h ui-label" }, s.sources), sources.map((src, i) => {
       const ql = t(src.lang || lang).quote;
       const meta = [
         src.document,
@@ -3263,6 +3265,44 @@ void main(){
       ].filter(Boolean);
       return /* @__PURE__ */ React.createElement("figure", { key: i, className: "im-source" }, /* @__PURE__ */ React.createElement("blockquote", { className: "quote", lang: src.lang || lang }, ql[0], src.quote, ql[1]), /* @__PURE__ */ React.createElement("figcaption", { className: "caption" }, meta.join(" · "), src.url && /* @__PURE__ */ React.createElement(React.Fragment, null, " · ", /* @__PURE__ */ React.createElement("a", { className: "im-link", href: src.url, target: "_blank", rel: "noreferrer noopener" }, s.open, /* @__PURE__ */ React.createElement(Icon, { name: "external", size: 12 })))));
     })))));
+  }
+  // App addition (design: VisitPlan) — one column per visit, left to right in time; today's on mist.
+  // Only vaccine names; a name goes to its card below, which lights up once.
+  function VisitPlan({ visits = [], onGo }) {
+    if (!visits.length) return null;
+    return React.createElement(
+      "div",
+      { className: "im-plan" },
+      React.createElement(
+        "div",
+        { className: "im-plan-cols", style: { "--n": visits.length } },
+        visits.map((v) => React.createElement(
+          "div",
+          { key: v.id, className: cx("im-plan-c", v.now && "is-now") },
+          React.createElement("p", { className: "im-plan-h vaccine-name" }, v.label),
+          v.items.map((it) => React.createElement(
+            "div",
+            { key: it.vaccine + it.label, className: "body" },
+            React.createElement("button", { type: "button", className: "im-plan-name", onClick: () => onGo && onGo(it.vaccine) }, it.label)
+          ))
+        ))
+      )
+    );
+  }
+  /** Scroll to a vaccine's card (unfolding the rest if it is there) and light it up once. */
+  function goToCard(root, vaccine, reducedMotion, tries = 0) {
+    const el = root && root.querySelector('.im-vcard[data-vaccine="' + vaccine + '"]');
+    if (!el) {
+      const more = root && root.querySelector(".im-rest");
+      if (!more || tries > 3) return;
+      more.click();
+      setTimeout(() => goToCard(root, vaccine, reducedMotion, tries + 1), 60);
+      return;
+    }
+    el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
+    el.classList.remove("im-flash");
+    void el.offsetWidth;
+    el.classList.add("im-flash");
   }
   function Answer({ lang = "de", summary, vaccines = [], afterScan = false, play = true, texture = "fog", absorb = false, reducedMotion, stagger = 140 }) {
     const s = t(lang);
@@ -3470,6 +3510,8 @@ void main(){
     Syringe,
     VaccineCard,
     Answer,
+    VisitPlan,
+    goToCard,
     Icon,
     SendSyringe,
     SendButton,

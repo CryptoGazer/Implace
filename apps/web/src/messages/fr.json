@@ -77,6 +77,12 @@
     "UNKNOWN": "Prise en charge incertaine",
     "from": "dès le {date} : {coverage}, sans prescription"
   },
+  "plan": {
+    "now": "Aujourd’hui ici",
+    "doctor": "Chez le médecin",
+    "from": "Dès le {date}",
+    "dose": "{n, selectordinal, one {#re} other {#e}} dose"
+  },
   "step": {
     "years": "{n, plural, one {# an} other {# ans}}",
     "plusYears": "+{n, plural, one {# an} other {# ans}}",

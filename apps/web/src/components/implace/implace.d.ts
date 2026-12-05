@@ -370,6 +370,13 @@ export declare function Texture(props: TextureProps): ReactElement;
 export declare function Splash(props: SplashProps): ReactElement;
 export declare function LangSwitch(props: LangSwitchProps): ReactElement;
 export declare function QueryField(props: QueryFieldProps): ReactElement;
+/** One visit of the plan: "Heute hier" (now, on mist), "Beim Arzt", "Ab <date>"; names only. */
+export interface Visit { id: string; label: string; now: boolean; items: { vaccine: string; label: string }[] }
+export interface VisitPlanProps { visits: Visit[]; onGo?: (vaccine: string) => void }
+/** The visit plan above the cards (design: VisitPlan): one column per visit, left to right in time. */
+export declare function VisitPlan(props: VisitPlanProps): ReactElement | null;
+/** Scroll to a vaccine's card (data-vaccine), unfolding the folded rest if needed, and light it up once. */
+export declare function goToCard(root: ParentNode | null, vaccine: string, reducedMotion?: boolean): void;
 export declare function BookletDrop(props: BookletDropProps): ReactElement;
 export declare function BookletNotice(props: BookletNoticeProps): ReactElement;
 export declare function BookletText(props: BookletTextProps): ReactElement;

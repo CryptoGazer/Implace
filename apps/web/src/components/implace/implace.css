@@ -343,6 +343,22 @@
 .im-vcard-name { display: block; margin-bottom: var(--space-1); color: var(--ink); transition: color 0.15s; }
 .im-vcard-name .im-vcard-caret { display: inline-block; vertical-align: -1px; margin-left: 6px; }
 .im-vcard-name-tail { white-space: nowrap; }
+/* App addition (design: VisitPlan): one column per visit, today's on mist; names only, each going to its card. */
+.im-plan { container-type: inline-size; width: 100%; }
+.im-plan-cols { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--space-3); align-items: stretch; }
+.im-plan-c { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) 20px; }
+.im-plan-c.is-now { background: var(--mist); }
+.im-plan-h { margin: 0 0 var(--space-1); color: var(--ink-soft); }
+.im-plan-c.is-now .im-plan-h { color: var(--ink); }
+.im-plan-name { appearance: none; border: 0; background: none; margin: 0; padding: 0; cursor: pointer; color: var(--ink); text-align: left; border-radius: 0; font: inherit; }
+.im-plan-name:hover { color: var(--glass-ink); }
+.im-plan-name:focus-visible { outline: 2px solid var(--glass-ink); outline-offset: 2px; }
+/* A narrow answer column (iPad upright): the visits stack instead of squeezing. */
+@container (max-width: 520px) { .im-plan-cols { grid-template-columns: minmax(0, 1fr); } }
+/* A card reached from the plan lights up once. */
+.im-vcard.im-flash { animation: im-flash 1.4s ease-out; }
+@keyframes im-flash { 0%, 30% { background: var(--glass-fog); } 100% { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .im-vcard.im-flash { animation: none; } }
 .im-vcard-head:hover .im-vcard-name { color: var(--glass-ink); }
 .im-vcard-caret { color: var(--ink-muted); transition: transform 0.25s; }
 .im-vcard.is-open .im-vcard-caret { transform: rotate(90deg); }

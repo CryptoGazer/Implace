@@ -4,7 +4,7 @@
  */
 import type { useTranslations } from "next-intl";
 
-import type { Source, Status, VaccineCardProps } from "@/components/implace/implace";
+import type { Source, Status, VaccineCardProps, Visit } from "@/components/implace/implace";
 import type { AssessResult, Citation, ExtractResult, VaccinationRecord } from "@/lib/api";
 
 type T = ReturnType<typeof useTranslations>;
@@ -176,20 +176,61 @@ const INCOMPLETE = new Set(["INFO_MISSING", "UNREADABLE_ENTRY"]);
  * The one-line summary above the syringes. "Nothing due" only when nothing is missing and no
  * question was skipped: an incomplete answer never reassures.
  */
-export function summary(result: AssessResult, today: string, open: number, t: T): string {
+export function summary(result: AssessResult, today: string, open: number, t: T, withPlan = false): string {
   const names = (vs: Vaccine[]) => vs.map((v) => t(`vaccine.${v.vaccine}`)).join(", ");
   const dueList = result.vaccines.filter((v) => dueNow(v, today));
   const incomplete = result.vaccines.filter((v) => INCOMPLETE.has(v.status));
   const doctor = result.vaccines.filter((v) => v.doctor_required);
   return [
-    dueList.length > 0 && t("assistant.summaryDue", { list: names(dueList) }),
-    dueList.length === 0 && incomplete.length === 0 && open === 0 && t("assistant.summaryNothing"),
+    // With the visit plan above the cards, what is due and who goes to the doctor is the plan's.
+    !withPlan && dueList.length > 0 && t("assistant.summaryDue", { list: names(dueList) }),
+    !withPlan && dueList.length === 0 && incomplete.length === 0 && open === 0 && t("assistant.summaryNothing"),
     incomplete.length > 0 && t("assistant.summaryIncomplete", { list: names(incomplete) }),
-    doctor.length > 0 && t("assistant.summaryDoctor", { count: doctor.length }),
+    !withPlan && doctor.length > 0 && t("assistant.summaryDoctor", { count: doctor.length }),
     open > 0 && t("assistant.summaryQuestions", { count: open }),
   ]
     .filter(Boolean)
     .join(" ");
+}
+
+const PLANNED = new Set(["BOOSTER_DUE", "CATCH_UP_NEEDED", "SERIES_IN_PROGRESS"]);
+
+/**
+ * The visit plan above the cards (design: VisitPlan), built only from what the engine decided per
+ * vaccine: due now and the pharmacy may give it (no doctor, the canton allows) -> "Heute hier"; due
+ * now but a doctor is needed or the canton does not allow it -> "Beim Arzt"; a later dose ->
+ * "Ab <date>", one visit per date, a series dose named by its number. Under two vaccines: none.
+ */
+export function visitPlan(result: AssessResult, today: string, t: T): Visit[] | null {
+  const name = (v: Vaccine) => t(`vaccine.${v.vaccine}`).replace(/-/g, "\u2011");
+  const here: Visit["items"] = [];
+  const doctor: Visit["items"] = [];
+  const later = new Map<string, Visit["items"]>();
+  for (const v of result.vaccines) {
+    if (!PLANNED.has(v.status)) continue;
+    if (dueNow(v, today)) {
+      const allowed = !v.doctor_required && (v.permission === "ALLOWED" || v.permission === "FOLLOW_UP_ONLY");
+      (allowed ? here : doctor).push({ vaccine: v.vaccine, label: name(v) });
+    } else if (v.due_date && v.due_date > today) {
+      const n = nextDose(v);
+      const label = n ? `${name(v)}, ${t("plan.dose", { n })}` : name(v);
+      later.set(v.due_date, [...(later.get(v.due_date) ?? []), { vaccine: v.vaccine, label }]);
+    }
+  }
+  const visits: Visit[] = [];
+  if (here.length) visits.push({ id: "now", label: t("plan.now"), now: true, items: here });
+  if (doctor.length) visits.push({ id: "doctor", label: t("plan.doctor"), now: false, items: doctor });
+  for (const [date, items] of [...later].sort(([a], [b]) => a.localeCompare(b))) {
+    visits.push({ id: date, label: t("plan.from", { date: swissDate(date) }), now: false, items });
+  }
+  return visits.reduce((n, v) => n + v.items.length, 0) >= 2 ? visits : null;
+}
+
+/** The number of a series' next dose: one after the last dose its calculation names ("dose_1" -> 2). */
+function nextDose(v: Vaccine): number | null {
+  if (v.status !== "SERIES_IN_PROGRESS") return null;
+  const last = Math.max(0, ...(v.calculation ?? []).map((s) => Number(/^dose_(\d+)$/.exec(s.step)?.[1] ?? 0)));
+  return last ? last + 1 : null;
 }
 
 /** A booklet entry as the pharmacist reads it: vaccines outside our list show what was printed. */

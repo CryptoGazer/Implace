@@ -77,6 +77,12 @@
     "UNKNOWN": "Kostenübernahme unklar",
     "from": "ab {date}: {coverage}, ohne Verordnung"
   },
+  "plan": {
+    "now": "Heute hier",
+    "doctor": "Beim Arzt",
+    "from": "Ab {date}",
+    "dose": "{n}. Dosis"
+  },
   "step": {
     "years": "{n, plural, one {# Jahr} other {# Jahre}}",
     "plusYears": "+{n, plural, one {# Jahr} other {# Jahre}}",

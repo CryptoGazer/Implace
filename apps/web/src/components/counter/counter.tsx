@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 
 import {
   Answer,
+  VisitPlan,
+  goToCard,
   BookletDrop,
   BookletNotice,
   BookletText,
@@ -56,6 +58,7 @@ import {
   recordLabel,
   source,
   summary,
+  visitPlan,
   swissDate,
   vaccineCard,
   warningText,
@@ -673,6 +676,8 @@ export function Counter() {
     current?.citation && decision?.assessment ? decision.assessment.citations[current.citation] : undefined;
 
   const result = decision?.assessment ?? null;
+  // The visit plan above the cards (design: VisitPlan); none under two vaccines due.
+  const plan = result ? visitPlan(result, asOf, t) : null;
   // An answer from the cantonal table alone (no person, no cards): see services/api/app/canton_answer.py.
   const cantonAnswer = !result && decision?.answer ? decision : null;
   const nothingToShow =
@@ -987,10 +992,16 @@ export function Counter() {
             </section>
           )}
 
+          {plan && (
+            <VisitPlan
+              visits={plan}
+              onGo={(vaccine) => goToCard(document.querySelector(".ct-col"), vaccine)}
+            />
+          )}
           {result && (
             <Answer
               lang={lang}
-              summary={summary(result, asOf, skipped.length, t)}
+              summary={summary(result, asOf, skipped.length, t, !!plan)}
               vaccines={result.vaccines.map((v) => vaccineCard(v, result.citations, asOf, t))}
               afterScan={records.length > 0 && (p?.vaccines ?? []).length === 0}
               texture={TEXTURE}

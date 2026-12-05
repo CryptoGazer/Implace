@@ -77,6 +77,12 @@
     "UNKNOWN": "Coverage unclear",
     "from": "from {date}: {coverage}, without an order"
   },
+  "plan": {
+    "now": "Today here",
+    "doctor": "At the doctor",
+    "from": "From {date}",
+    "dose": "dose {n}"
+  },
   "step": {
     "years": "{n, plural, one {# year} other {# years}}",
     "plusYears": "+{n, plural, one {# year} other {# years}}",
