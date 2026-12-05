@@ -21,6 +21,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass
+from datetime import date
 from functools import cache
 
 from contracts.enums import VaccineId
@@ -291,6 +292,74 @@ def age_today(text: str, stated: int | None) -> int | None:
     return stated
 
 
+_MONTHS = {
+    name: i + 1
+    for names in (
+        "januar februar marz april mai juni juli august september oktober november dezember",
+        "janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre",
+        "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre "
+        "dicembre",
+        "january february march april may june july august september october november december",
+    )
+    for i, name in enumerate(names.split())
+}
+_MONTH = "|".join(sorted(_MONTHS, key=len, reverse=True))
+_YEAR = r"((?:19|20)\d{2})"
+# A word that says a birth date follows (on folded text: "né" is "ne", "März" is "marz").
+_BORN = (
+    r"(?:(?<![a-z])(?:geboren|geb\.?|geburtsdatum|nee?|nata|nato|data\s+di\s+nascita"
+    r"|date\s+de\s+naissance|born|dob|date\s+of\s+birth)|\*)"
+    r"\s*[:,]?\s*(?:(?:am|le|il|on|the|den)\s+)?"
+)
+_BIRTH_DATE = re.compile(
+    _BORN
+    + r"(?:(\d{1,2})\s*[./]\s*(\d{1,2})\s*[./]\s*"
+    + _YEAR
+    + r"|(\d{1,2})\.?\s*("
+    + _MONTH
+    + r")\s+"
+    + _YEAR
+    + r"|"
+    + _YEAR
+    + r"-(\d{2})-(\d{2}))(?!\d)"
+)
+_BIRTH_YEAR = re.compile(
+    r"(?<![a-z])(?:jahrgang|jg\.?|geburtsjahr|geboren|geb\.?|nee?\s+en|nata\s+nel|nato\s+nel"
+    r"|born\s+in|classe|annee\s+de\s+naissance)\s*:?\s*" + _YEAR + r"(?![\d./-])"
+)
+
+
+def age_from_birth(text: str, today: date) -> tuple[bool, int | None]:
+    """(a birth date or year is named, the age it gives on `today`).
+
+    The parse model does not know today's date and counted ages from birth dates one year short
+    (CL-2: "geboren 01.06.1961" -> 64 on 06.12.2026). A full birth date gives the age in
+    completed years, as D02 section 3 counts it. A birth year alone gives 64 or 65: no age, so
+    the screen asks the birth date. A date after today is not a birth date the engine can use.
+    """
+    folded = _fold(text)
+    m = _BIRTH_DATE.search(folded)
+    if m:
+        g = m.groups()
+        if g[0]:
+            day, month, year = int(g[0]), int(g[1]), int(g[2])
+        elif g[3]:
+            day, month, year = int(g[3]), _MONTHS[g[4]], int(g[5])
+        else:
+            year, month, day = int(g[6]), int(g[7]), int(g[8])
+        try:
+            born = date(year, month, day)
+        except ValueError:
+            return True, None
+        if born > today:
+            return True, None
+        years = today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+        return True, years if years <= 120 else None
+    if _BIRTH_YEAR.search(folded):
+        return True, None
+    return False, None
+
+
 # Words that state the person's sex, per language. The parse model reads the sex from the
 # whole question (a pronoun, the context); a word found here wins over it, as the vaccine
 # words do, because it cannot be misread. Not generic masculines ("Patient", "le patient",
@@ -348,9 +417,16 @@ def sex_named(text: str, lang: str | None) -> str | None:
 _COMBO_PARTS = re.compile(r"^(?:ipv|polio\w*|hib)$")
 
 
-def apply(parsed: ParsedQuestion, text: str, lang: str | None = None) -> ParsedQuestion:
+def apply(
+    parsed: ParsedQuestion, text: str, lang: str | None = None, today: date | None = None
+) -> ParsedQuestion:
     """The model's parse corrected by the glossary (see the module docstring for the rules)."""
     found = find(text, lang)
+    if today is None:
+        from app.settings import as_of  # the date answers are computed for (Zurich)
+
+        today = as_of()
+    born, counted = age_from_birth(text, today)
     combo = VaccineId.DTP in found.vaccines
     others = [
         o for o, k in zip(found.others, found.other_keys, strict=True) if not combo or k != "polio"
@@ -374,7 +450,7 @@ def apply(parsed: ParsedQuestion, text: str, lang: str | None = None) -> ParsedQ
             "vaccines": vaccines,
             "other_vaccines": others[:5],
             "canton": canton,
-            "age": age_today(text, parsed.age),
+            "age": counted if born else age_today(text, parsed.age),
             "sex": sex_named(text, lang) or parsed.sex,
         }
     )
