@@ -6,6 +6,7 @@
 // BookletText's reading line is a <div>, since it holds Thinking's <div> (a <p> cannot).
 // The booklet's skip reads "Ohne Impfausweis weiter" (Pasha, chat 2026-12-05): a visible way on.
 // The send syringe's hover hint shows on an empty field too (Timur: a hint is most useful then).
+// DateWheel takes `goBack` (visible back buttons in the app: the hidden ones were not found).
 // Types: implace.d.ts.
 import * as React from "react";
   // src/util.js
@@ -1666,6 +1667,7 @@ void main(){
     target,
     onChange,
     onPhaseChange,
+    goBack,
     size = 400,
     reducedMotion,
     autoFocus = false
@@ -1938,6 +1940,12 @@ void main(){
       setPhase("month");
       kick();
     };
+    // App addition: visible "Jahr ändern / Monat ändern" buttons outside the wheel step back here.
+    useEffect(() => {
+      if (!goBack) return;
+      if (goBack.to === "year") backToYear();
+      else if (live.current.phase === "day") backToMonth();
+    }, [goBack && goBack.key]);
     useLayoutEffect(() => {
       const measure = () => {
         if (measureEl.current && measureEl.current.offsetWidth) st.current.natW = measureEl.current.offsetWidth;

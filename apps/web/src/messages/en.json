@@ -276,6 +276,11 @@
     "ageConflict": "Booklet: {date} ({age} y), question: {asked} y – which is right?",
     "useBooklet": "Booklet: {date}",
     "useQuestion": "Question: {asked} y",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "wheel": {
+      "year": "Change year",
+      "month": "Change month"
+    },
+    "birthPicked": "Date of birth: {date}"
   }
 }

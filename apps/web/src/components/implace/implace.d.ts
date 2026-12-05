@@ -236,6 +236,8 @@ export interface DateWheelProps {
   target?: { year: number; month?: number; day?: number } | null;
   onChange?: (date: BirthDate) => void;
   onPhaseChange?: (phase: 'year' | 'month' | 'day') => void;
+  /** App addition: step back to the year or the month; a new `key` each time. */
+  goBack?: { to: 'year' | 'month'; key: number } | null;
   /** Side of the square, px. Default 400 (wheel-size). */
   size?: number;
   reducedMotion?: boolean;

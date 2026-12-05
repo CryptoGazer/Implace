@@ -130,6 +130,9 @@ export function Counter() {
   const [typeError, setTypeError] = useState<string | null>(null);
   // A birth date read from the booklet waits for the pharmacist's confirmation.
   const [pendingBirth, setPendingBirth] = useState<BirthDate | null>(null);
+  // The wheel's step, for the visible "Jahr ändern / Monat ändern" buttons under it.
+  const [wheelPhase, setWheelPhase] = useState<"year" | "month" | "day">("year");
+  const [wheelBack, setWheelBack] = useState<{ to: "year" | "month"; key: number } | null>(null);
   const [photoCount, setPhotoCount] = useState(0);
 
   // Late answers of an earlier person or question are dropped: every reset starts a new session,
@@ -498,9 +501,14 @@ export function Counter() {
 
   const onBirth = (date: BirthDate) => {
     if (step !== "2") return;
-    // Read from the booklet, the wheel spins to it by itself: the pharmacist confirms or corrects.
-    if (target) return setPendingBirth(date);
-    confirmBirth(date, 350); // let the chosen day be seen before the next step
+    // Read from the booklet or picked by hand: nothing moves on until "Bestätigen", so a wrong
+    // year or month can still be changed with the buttons under the wheel.
+    setPendingBirth(date);
+  };
+
+  const stepBack = (to: "year" | "month") => {
+    setPendingBirth(null);
+    setWheelBack((b) => ({ to, key: (b?.key ?? 0) + 1 }));
   };
 
   // The age the question gave ("Patientin 55"), checked against the booklet's birth date.
@@ -763,8 +771,22 @@ export function Counter() {
             minYear={wheelMin}
             maxYear={wheelMax}
             onChange={onBirth}
+            onPhaseChange={setWheelPhase}
+            goBack={wheelBack}
             autoFocus
           />
+          {wheelPhase !== "year" && (
+            <p className="ct-wheel-back body-sm">
+              {wheelPhase === "day" && (
+                <button type="button" className="im-textbtn control" onClick={() => stepBack("month")}>
+                  ‹ {t("counter.wheel.month")}
+                </button>
+              )}
+              <button type="button" className="im-textbtn control" onClick={() => stepBack("year")}>
+                ‹ {t("counter.wheel.year")}
+              </button>
+            </p>
+          )}
           {pendingBirth && askedAge != null && Math.abs(ageOn(pendingBirth.iso, asOf) - askedAge) > 1 ? (
             // The booklet and the question disagree: the pharmacist decides, nothing is taken silently.
             <div className="ct-confirm" role="alert">
@@ -786,7 +808,11 @@ export function Counter() {
             </div>
           ) : pendingBirth ? (
             <div className="ct-confirm">
-              <p className="body-sm">{t("counter.birthFromBooklet", { date: swissDate(pendingBirth.iso) })}</p>
+              <p className="body-sm">
+                {target
+                  ? t("counter.birthFromBooklet", { date: swissDate(pendingBirth.iso) })
+                  : t("counter.birthPicked", { date: swissDate(pendingBirth.iso) })}
+              </p>
               <button type="button" className="im-tile control is-primary" onClick={() => confirmBirth(pendingBirth, 0)}>
                 {t("counter.confirm")}
               </button>
