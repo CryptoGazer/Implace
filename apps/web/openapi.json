@@ -118,6 +118,120 @@
     }
    }
   },
+  "/api/parse": {
+   "post": {
+    "summary": "Parse",
+    "operationId": "parse_api_parse_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AskRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ParseResult"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/decide": {
+   "post": {
+    "summary": "Decide",
+    "operationId": "decide_api_decide_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AskRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AskResult"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/reference": {
+   "post": {
+    "summary": "Reference",
+    "operationId": "reference_api_reference_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AskRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AskResult"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/ask": {
    "post": {
     "summary": "Ask",
@@ -500,6 +614,16 @@
       "type": "object",
       "title": "Facts",
       "default": {}
+     },
+     "parsed": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ParsedQuestion"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "type": "object",
@@ -1192,6 +1316,35 @@
      "en"
     ],
     "title": "Lang"
+   },
+   "ParseResult": {
+    "properties": {
+     "parsed": {
+      "$ref": "#/components/schemas/ParsedQuestion"
+     },
+     "plan": {
+      "type": "string",
+      "enum": [
+       "unknown",
+       "rules",
+       "rag",
+       "rules+rag"
+      ],
+      "title": "Plan"
+     },
+     "snapshot_id": {
+      "type": "string",
+      "title": "Snapshot Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "parsed",
+     "plan",
+     "snapshot_id"
+    ],
+    "title": "ParseResult",
+    "description": "Step one of the assistant: what the question says and which steps follow."
    },
    "ParsedQuestion": {
     "properties": {

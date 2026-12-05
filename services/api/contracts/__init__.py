@@ -42,7 +42,7 @@ from contracts.enums import (
     VaccinationStatus,
     VaccineId,
 )
-from contracts.questions import AskRequest, AskResult, Claim, ParsedQuestion
+from contracts.questions import AskRequest, AskResult, Claim, ParsedQuestion, ParseResult, Plan
 from contracts.records import Profile, VaccinationRecord
 
 __all__ = [
@@ -77,6 +77,8 @@ __all__ = [
     "Lang",
     "NationalRule",
     "ParsedQuestion",
+    "ParseResult",
+    "Plan",
     "Permission",
     "Prescription",
     "Profile",

@@ -1,9 +1,13 @@
 """Counter assistant: the model reads the question, the rules engine decides, RAG explains.
 
-parse_question -> only vaccines outside our sources: "not in our sources" (kind "unknown")
-               -> DECISION: rules engine with the session context (booklet, canton, answers)
-               -> REFERENCE or a co-administration question: search_kb + answer_rag
-               -> OUT_OF_SCOPE: polite refusal (kind "unknown")
+In steps, so the screen can hide the waiting: /api/parse reads the question (and says which
+steps follow) while the pharmacist drops the booklet; /api/decide runs the engine, again after
+every follow-up answer; /api/reference fetches the documents' answer once. /api/ask is all three.
+
+plan "unknown": out of scope, or only vaccines outside our sources ("not in our sources")
+     "rules":   DECISION, rules engine with the session context (booklet, canton, answers)
+     "rag":     REFERENCE, search_kb + answer_rag
+     "rules+rag": DECISION about two or more vaccines: engine plus the documents' answer
 The model never produces a status, date, permission or coverage: those come from the engine.
 """
 
@@ -13,7 +17,16 @@ from dateutil.relativedelta import relativedelta
 from fastapi import APIRouter
 
 from app.settings import as_of
-from contracts import AskRequest, AskResult, AskTopic, Intent, ParsedQuestion, Profile, seams
+from contracts import (
+    AskRequest,
+    AskResult,
+    Intent,
+    ParsedQuestion,
+    ParseResult,
+    Plan,
+    Profile,
+    seams,
+)
 
 router = APIRouter()
 
@@ -64,24 +77,60 @@ def _rag(req: AskRequest, parsed: ParsedQuestion, today: date) -> AskResult:
     return seams.answer_rag(req.question, req.lang, chunks)
 
 
+def plan(parsed: ParsedQuestion) -> Plan:
+    if parsed.intent == Intent.OUT_OF_SCOPE:
+        return "unknown"
+    if parsed.other_vaccines and not parsed.vaccines:
+        # Only vaccines outside our sources: say so instead of guessing (brief: "I don't know").
+        return "unknown"
+    if parsed.intent == Intent.REFERENCE:
+        return "rag"
+    # Two or more vaccines also get the documents' answer (giving them together). Decided by the
+    # count, not by the parser's `asks`, so the same question in DE and FR gets the same answer.
+    return "rules+rag" if len(parsed.vaccines) >= 2 else "rules"
+
+
+def _parsed(req: AskRequest) -> ParsedQuestion:
+    return req.parsed or seams.parse_question(req.question, req.lang)
+
+
+def _unknown(parsed: ParsedQuestion) -> AskResult:
+    return AskResult(kind="unknown", answer="", parsed=parsed, snapshot_id=seams.load_snapshot().id)
+
+
+@router.post("/parse")
+def parse(req: AskRequest) -> ParseResult:
+    parsed = _parsed(req)
+    return ParseResult(parsed=parsed, plan=plan(parsed), snapshot_id=seams.load_snapshot().id)
+
+
+@router.post("/decide")
+def decide(req: AskRequest) -> AskResult:
+    parsed = _parsed(req)
+    if plan(parsed) not in ("rules", "rules+rag"):
+        return _unknown(parsed)
+    return _decide(req, parsed, req.as_of or as_of())
+
+
+@router.post("/reference")
+def reference(req: AskRequest) -> AskResult:
+    parsed = _parsed(req)
+    if plan(parsed) == "unknown":
+        return _unknown(parsed)
+    return _rag(req, parsed, req.as_of or as_of()).model_copy(update={"parsed": parsed})
+
+
 @router.post("/ask")
 def ask(req: AskRequest) -> AskResult:
     today = req.as_of or as_of()
-    parsed = seams.parse_question(req.question, req.lang)
-    if parsed.intent == Intent.OUT_OF_SCOPE:
-        return AskResult(
-            kind="unknown", answer="", parsed=parsed, snapshot_id=seams.load_snapshot().id
-        )
-    if parsed.other_vaccines and not parsed.vaccines:
-        # Only vaccines outside our sources: say so instead of guessing (brief: "I don't know").
-        return AskResult(
-            kind="unknown", answer="", parsed=parsed, snapshot_id=seams.load_snapshot().id
-        )
-    if parsed.intent == Intent.REFERENCE:
+    parsed = _parsed(req)
+    steps = plan(parsed)
+    if steps == "unknown":
+        return _unknown(parsed)
+    if steps == "rag":
         return _rag(req, parsed, today).model_copy(update={"parsed": parsed})
-
     decision = _decide(req, parsed, today)
-    if AskTopic.COADMINISTRATION in parsed.asks:
+    if steps == "rules+rag":
         rag = _rag(req, parsed, today)
         decision = decision.model_copy(
             update={"answer": rag.answer, "citations": rag.citations, "claims": rag.claims}

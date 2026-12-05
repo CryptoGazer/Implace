@@ -1,0 +1,117 @@
+"""The assistant in steps, so the screen can hide the waiting (Implace flow, steps 1 -> 6):
+/api/parse reads the question while the pharmacist drops the booklet, /api/decide runs the
+engine again on every follow-up answer, /api/reference fetches the documents' answer once.
+/api/ask stays the same three steps in one call."""
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.main import create_app
+from contracts import AskResult, ParsedQuestion, seams
+from llm.client import LLMUnavailable
+
+
+@pytest.fixture
+def client() -> TestClient:
+    return TestClient(create_app())
+
+
+def parsed(**kw) -> ParsedQuestion:
+    base = {"intent": "decision", "vaccines": [], "q_de": "x"}
+    return ParsedQuestion.model_validate({**base, **kw})
+
+
+def fake_parse(monkeypatch, **kw) -> None:
+    monkeypatch.setattr(seams, "parse_question", lambda text, lang: parsed(**kw))
+
+
+def forbid(monkeypatch, name: str) -> None:
+    def boom(*a, **k):
+        raise AssertionError(f"{name} must not run here")
+
+    monkeypatch.setattr(seams, name, boom)
+
+
+def fake_rag(monkeypatch, text: str = "RAG text") -> None:
+    rag = AskResult(kind="rag", answer=text, snapshot_id="s")
+    monkeypatch.setattr(seams, "answer_rag", lambda q, lang, chunks: rag)
+
+
+def post(client: TestClient, path: str, **body) -> dict:
+    res = client.post(path, json={"question": "?", "lang": "de", **body})
+    assert res.status_code == 200, res.text
+    return res.json()
+
+
+@pytest.mark.parametrize(
+    "kw,plan",
+    [
+        ({"vaccines": ["zoster"]}, "rules"),
+        ({}, "rules"),
+        ({"vaccines": ["influenza", "zoster"]}, "rules+rag"),
+        ({"intent": "reference", "vaccines": ["zoster"]}, "rag"),
+        ({"intent": "out_of_scope"}, "unknown"),
+        ({"other_vaccines": ["Gelbfieber"]}, "unknown"),
+    ],
+    ids=["one vaccine", "none named", "two vaccines", "reference", "out of scope", "outside"],
+)
+def test_parse_returns_what_the_assistant_will_do(client, monkeypatch, kw, plan) -> None:
+    fake_parse(monkeypatch, **kw)
+    forbid(monkeypatch, "answer_rag")
+    data = post(client, "/api/parse")
+    assert data["plan"] == plan
+    assert data["parsed"]["intent"] == kw.get("intent", "decision")
+    assert data["snapshot_id"]
+
+
+@pytest.mark.parametrize("path", ["/api/parse", "/api/ask"])
+def test_a_model_outage_is_an_honest_503(client, monkeypatch, path) -> None:
+    def down(text, lang):
+        raise LLMUnavailable("both models failed")
+
+    monkeypatch.setattr(seams, "parse_question", down)
+    res = client.post(path, json={"question": "?", "lang": "de"})
+    assert res.status_code == 503
+    assert res.json() == {"detail": "Language model unavailable"}
+
+
+def test_decide_reuses_the_parsed_question(client, monkeypatch) -> None:
+    forbid(monkeypatch, "parse_question")
+    forbid(monkeypatch, "answer_rag")
+    given = parsed(vaccines=["influenza", "zoster"], age=70, canton="ZH").model_dump(mode="json")
+    data = post(client, "/api/decide", parsed=given, facts={"immunodeficiency": False})
+    assert data["kind"] == "rules"
+    assert [v["vaccine"] for v in data["assessment"]["vaccines"]] == ["influenza", "zoster"]
+    assert data["answer"] == ""
+
+
+def test_decide_without_age_asks_for_it(client, monkeypatch) -> None:
+    forbid(monkeypatch, "parse_question")
+    given = parsed(vaccines=["zoster"]).model_dump(mode="json")
+    data = post(client, "/api/decide", parsed=given, pharmacy_canton="ZH")
+    assert data["missing"] == ["age"] and data["assessment"] is None
+
+
+def test_reference_answers_once_from_the_documents(client, monkeypatch) -> None:
+    forbid(monkeypatch, "parse_question")
+    fake_rag(monkeypatch)
+    given = parsed(intent="reference", vaccines=["zoster"]).model_dump(mode="json")
+    data = post(client, "/api/reference", parsed=given)
+    assert data["kind"] == "rag" and data["answer"] == "RAG text"
+    assert data["parsed"]["vaccines"] == ["zoster"]
+
+
+def test_two_vaccines_get_the_documents_answer_whatever_the_parser_put_in_asks(
+    client, monkeypatch
+) -> None:
+    # DE and FR parses of the same question differed in `asks`; the vaccine count does not.
+    fake_parse(monkeypatch, vaccines=["influenza", "zoster"], age=70, canton="ZH", asks=[])
+    fake_rag(monkeypatch)
+    data = post(client, "/api/ask")
+    assert data["kind"] == "rules" and data["answer"] == "RAG text"
+
+
+def test_one_vaccine_stays_with_the_engine(client, monkeypatch) -> None:
+    fake_parse(monkeypatch, vaccines=["zoster"], age=70, canton="ZH", asks=["coadministration"])
+    forbid(monkeypatch, "answer_rag")
+    assert post(client, "/api/ask")["answer"] == ""
