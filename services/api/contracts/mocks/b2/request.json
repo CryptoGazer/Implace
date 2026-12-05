@@ -1,0 +1,22 @@
+{
+  "profile": {"birth_date": "1959-08-02", "sex": "m", "residence_canton": "NE"},
+  "as_of": "2026-12-05",
+  "pharmacy_canton": "NE",
+  "records": [
+    {"id": "r1", "antigens": ["dtp"], "product_raw": "rappel Tétanos (recopié)", "date_raw": "1977",
+     "date": "1977-01-01", "date_precision": "year", "source": "handwritten", "evidence": "transcribed",
+     "confidence": 0.8, "page": 2, "flags": ["year_only", "tetanus_only"]},
+    {"id": "r2", "antigens": ["dtp"], "product_raw": "Td", "date_raw": "14.05.1984", "date": "1984-05-14",
+     "source": "handwritten", "evidence": "documented", "confidence": 0.9, "page": 2},
+    {"id": "r3", "antigens": ["dtp"], "product_raw": "Td", "date_raw": "07.09.2004", "date": "2004-09-07",
+     "source": "label", "evidence": "documented", "confidence": 0.95, "page": 2},
+    {"id": "r4", "antigens": ["influenza"], "date_raw": "21.10.2024", "date": "2024-10-21",
+     "source": "label", "evidence": "documented", "confidence": 0.95, "page": 3},
+    {"id": "r5", "antigens": ["influenza"], "date_raw": "03.11.2025", "date": "2025-11-03",
+     "source": "label", "evidence": "documented", "confidence": 0.95, "page": 3},
+    {"id": "r6", "antigens": ["covid19"], "product_raw": "LP.8.1", "date_raw": "03.11.2025",
+     "date": "2025-11-03", "source": "label", "evidence": "documented", "confidence": 0.95, "page": 3},
+    {"id": "r7", "antigens": ["zoster"], "product_raw": "1re dose", "date_raw": "15.10.2026",
+     "date": "2026-10-15", "source": "label", "evidence": "documented", "confidence": 0.95, "page": 4}
+  ]
+}

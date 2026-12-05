@@ -1,0 +1,62 @@
+"""Functions where the team's parts meet. Owners replace bodies only, never signatures.
+
+All bodies return the B2 mock for now.
+"""
+
+from datetime import date
+
+from pydantic import BaseModel
+
+from contracts.admin import SourceChunk
+from contracts.assess import AssessResult
+from contracts.booklet import ExtractResult
+from contracts.enums import Lang, VaccineId
+from contracts.fixtures import MOCK_SNAPSHOT_ID, load_b2
+from contracts.questions import AskResult, ParsedQuestion
+from contracts.records import Profile, VaccinationRecord
+
+
+class Snapshot(BaseModel):
+    """Published knowledge snapshot the engine runs on (rules, cantons, citations)."""
+
+    id: str
+
+
+# --- Timur: rules engine ---------------------------------------------------
+
+
+def load_snapshot() -> Snapshot:
+    return Snapshot(id=MOCK_SNAPSHOT_ID)
+
+
+def assess(
+    profile: Profile,
+    records: list[VaccinationRecord],
+    as_of: date,
+    pharmacy_canton: str,
+    snapshot: Snapshot | None = None,
+) -> AssessResult:
+    return load_b2().assess
+
+
+# --- Pasha: AI and knowledge base ------------------------------------------
+
+
+def extract_booklet(images: list[bytes]) -> ExtractResult:
+    return ExtractResult(
+        entries=load_b2().request.records, warnings=[], snapshot_id=MOCK_SNAPSHOT_ID
+    )
+
+
+def parse_question(text: str, lang: Lang) -> ParsedQuestion:
+    return load_b2().parsed
+
+
+def search_kb(
+    query: str, query_de: str, as_of: date, vaccines: list[VaccineId]
+) -> list[SourceChunk]:
+    return []
+
+
+def answer_rag(question: str, lang: Lang, chunks: list[SourceChunk]) -> AskResult:
+    return load_b2().ask
