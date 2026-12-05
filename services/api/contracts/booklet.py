@@ -1,26 +1,51 @@
-"""Booklet reader output."""
+"""Booklet reader output (PLAN section 6).
+
+The vision model fills BookletPageDraft for one photo (two pages). Code then normalizes dates,
+maps products to antigens with the glossary, sets flags and returns VaccinationRecord objects.
+Field names are short on purpose: they are output tokens, and output tokens are the slow part.
+"""
 
 from datetime import date
+from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 from contracts.records import VaccinationRecord
 
 
 class BookletEntryDraft(BaseModel):
-    """Raw entry as the vision model returns it; field names agreed with Pasha."""
+    """One filled table row exactly as the vision model returns it."""
 
-    sec: str | None = None
-    d_raw: str | None = None
-    d: date | None = None
-    prod: str | None = None
+    model_config = ConfigDict(extra="forbid")
+
+    sec: str | None = None  # section heading of the page the row is on, as printed
+    d_raw: str | None = None  # administration date exactly as written, e.g. '19/1.16', '?.06.2013'
+    # Model's normalization, re-checked in code: YYYY-MM-DD, YYYY-MM (day illegible) or YYYY.
+    # A plain string on purpose: `date` would reject the year-only rows that real booklets have.
+    d: str | None = None
+    prod: str | None = None  # product / vaccine name as written
     lot: str | None = None
-    src: str | None = None
-    note: str | None = None
-    conf: float
+    src: Literal["label", "hand"] | None = None  # printed sticker or handwriting
+    note: str | None = None  # dose marks and remarks: '1/2', '1re dose', 'lt. Pat.', 'recopié'
+    conf: float = Field(ge=0, le=1)  # confidence for the date
+
+
+class BookletPageDraft(BaseModel):
+    """Vision-model output for one photo."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    birth: str | None = None  # date of birth exactly as written, if this photo shows it
+    entries: list[BookletEntryDraft] = []
 
 
 class ExtractResult(BaseModel):
+    """What POST /api/booklet/extract returns. Nothing here is stored."""
+
     entries: list[VaccinationRecord]
+    # Read from the personal-data page; a proposal for the profile that the pharmacist confirms.
+    birth_date: date | None = None
+    birth_date_raw: str | None = None
+    # Codes, e.g. page_unreadable:2, birth_date_unclear, timeout_page:3.
     warnings: list[str] = []
     snapshot_id: str

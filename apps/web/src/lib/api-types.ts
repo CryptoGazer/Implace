@@ -219,7 +219,10 @@ export interface components {
             lang: components["schemas"]["Lang"];
             profile?: components["schemas"]["Profile"] | null;
         };
-        /** AskResult */
+        /**
+         * AskResult
+         * @description kind 'unknown' = the documents do not answer it; the UI says so instead of guessing.
+         */
         AskResult: {
             /**
              * Kind
@@ -233,9 +236,21 @@ export interface components {
              * @default []
              */
             citations: components["schemas"]["Citation"][];
+            /**
+             * Claims
+             * @default []
+             */
+            claims: components["schemas"]["Claim"][];
+            parsed?: components["schemas"]["ParsedQuestion"] | null;
             /** Snapshot Id */
             snapshot_id: string;
         };
+        /**
+         * AskTopic
+         * @description What the pharmacist wants to know.
+         * @enum {string}
+         */
+        AskTopic: "indication" | "coadministration" | "coverage" | "pharmacy_permission" | "schedule";
         /** AssessRequest */
         AssessRequest: {
             profile: components["schemas"]["Profile"];
@@ -330,6 +345,22 @@ export interface components {
             /** Url */
             url?: string | null;
         };
+        /**
+         * Claim
+         * @description One sentence of a RAG answer and the citation that backs it.
+         */
+        Claim: {
+            /** Text */
+            text: string;
+            /** Citation Id */
+            citation_id: string;
+        };
+        /**
+         * Condition
+         * @description Conditions that change the decision; parsed from questions or entered in the profile.
+         * @enum {string}
+         */
+        Condition: "pregnancy" | "immunodeficiency" | "immunosuppressive_therapy" | "chronic_disease" | "anaphylaxis" | "autoimmune";
         /** Conflict */
         Conflict: {
             /** Id */
@@ -370,10 +401,17 @@ export interface components {
             /** Snapshot Id */
             snapshot_id: string;
         };
-        /** ExtractResult */
+        /**
+         * ExtractResult
+         * @description What POST /api/booklet/extract returns. Nothing here is stored.
+         */
         ExtractResult: {
             /** Entries */
             entries: components["schemas"]["VaccinationRecord"][];
+            /** Birth Date */
+            birth_date?: string | null;
+            /** Birth Date Raw */
+            birth_date_raw?: string | null;
             /**
              * Warnings
              * @default []
@@ -420,10 +458,47 @@ export interface components {
             vector: boolean | null;
         };
         /**
+         * Intent
+         * @description What a counter question is about; decides between the rules engine and RAG.
+         * @enum {string}
+         */
+        Intent: "decision" | "reference" | "out_of_scope";
+        /**
          * Lang
          * @enum {string}
          */
         Lang: "de" | "fr" | "it" | "rm" | "en";
+        /**
+         * ParsedQuestion
+         * @description Facts extracted from a free-text question in any of the 5 languages. Codes only.
+         *
+         *     conds holds only conditions the question states explicitly: the parser must never guess one,
+         *     because a condition can turn "pharmacy may vaccinate" into "doctor required".
+         */
+        ParsedQuestion: {
+            intent: components["schemas"]["Intent"];
+            /**
+             * Vaccines
+             * @default []
+             */
+            vaccines: components["schemas"]["VaccineId"][];
+            /** Age */
+            age?: number | null;
+            /** Canton */
+            canton?: string | null;
+            /**
+             * Conds
+             * @default []
+             */
+            conds: components["schemas"]["Condition"][];
+            /**
+             * Asks
+             * @default []
+             */
+            asks: components["schemas"]["AskTopic"][];
+            /** Q De */
+            q_de: string;
+        };
         /**
          * Permission
          * @description May this pharmacy give the vaccine (pharmacy canton decides).
@@ -445,7 +520,7 @@ export interface components {
              * Conditions
              * @default []
              */
-            conditions: string[];
+            conditions: components["schemas"]["Condition"][];
             /** Pregnant */
             pregnant?: boolean | null;
         };
@@ -454,12 +529,17 @@ export interface components {
             /** Snapshot Id */
             snapshot_id: string;
         };
-        /** SourceChunk */
+        /**
+         * SourceChunk
+         * @description A passage of an official document: a search hit or the target of a citation link.
+         */
         SourceChunk: {
             /** Id */
             id: string;
             /** Doc */
             doc: string;
+            /** Title */
+            title?: string | null;
             /** Version */
             version: string;
             /** Date */
@@ -468,8 +548,14 @@ export interface components {
             page?: number | null;
             /** Section */
             section?: string | null;
+            /** Lang */
+            lang?: string | null;
+            /** Url */
+            url?: string | null;
             /** Text */
             text: string;
+            /** Score */
+            score?: number | null;
         };
         /** SourceInfo */
         SourceInfo: {
@@ -489,6 +575,10 @@ export interface components {
         /**
          * VaccinationRecord
          * @description One dose, read from a booklet or entered by hand.
+         *
+         *     Common flags: year_only, month_only, illegible_date, low_confidence_date, section_mismatch
+         *     (e.g. COVID written on the flu page), self_reported ('lt. Pat.'), transcribed ('recopié'),
+         *     unknown_product, not_tracked (vaccine outside VaccineId, e.g. cholera).
          */
         VaccinationRecord: {
             /** Id */
@@ -497,6 +587,8 @@ export interface components {
             antigens: components["schemas"]["VaccineId"][];
             /** Product Raw */
             product_raw?: string | null;
+            /** Lot */
+            lot?: string | null;
             /** Date Raw */
             date_raw?: string | null;
             /** Date */
@@ -516,6 +608,10 @@ export interface components {
              * @default 1
              */
             confidence: number;
+            /** Section Raw */
+            section_raw?: string | null;
+            /** Note Raw */
+            note_raw?: string | null;
             /** Page */
             page?: number | null;
             /** Bbox */

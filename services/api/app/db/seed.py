@@ -1,4 +1,4 @@
-"""Seed the source registry from 04_Sources_metadata.xlsx and create empty snapshot #0.
+"""Seed the source registry from 04_Sources_metadata.xlsx and create the empty snapshot snap-0000.
 
 Run: `uv run python -m app.db.seed` (after migrate).
 """
@@ -12,6 +12,7 @@ import psycopg
 
 from app.settings import get_settings
 
+EMPTY_SNAPSHOT_ID = "snap-0000"
 SOURCES_XLSX = Path(__file__).resolve().parents[4] / "data" / "04_Sources_metadata.xlsx"
 
 # Kind and authority rank per source (PLAN 5A hierarchy: 1 federal, 2 cantonal text,
@@ -93,10 +94,11 @@ def seed(conn: psycopg.Connection, sources: list[SourceSeed]) -> None:
                 ],
             )
         conn.execute(
-            "INSERT INTO knowledge_snapshots (id, note, is_active)"
-            " SELECT 0, 'empty snapshot #0 (seed)', NOT EXISTS"
-            " (SELECT 1 FROM knowledge_snapshots WHERE is_active)"
-            " ON CONFLICT (id) DO NOTHING"
+            "INSERT INTO knowledge_snapshots (id, note, active)"
+            " SELECT %s, 'empty snapshot (seed)', NOT EXISTS"
+            " (SELECT 1 FROM knowledge_snapshots WHERE active)"
+            " ON CONFLICT (id) DO NOTHING",
+            [EMPTY_SNAPSHOT_ID],
         )
 
 
@@ -108,7 +110,7 @@ def main() -> int:
     sources = load_sources(SOURCES_XLSX)
     with psycopg.connect(url, autocommit=True) as conn:
         seed(conn, sources)
-    print(f"seeded {len(sources)} sources, snapshot #0")
+    print(f"seeded {len(sources)} sources, snapshot {EMPTY_SNAPSHOT_ID}")
     return 0
 
 
