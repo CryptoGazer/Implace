@@ -61,7 +61,7 @@ def photos() -> list[bytes]:
 @pytest.fixture
 def vision(monkeypatch: pytest.MonkeyPatch) -> dict:
     """Fake vision model: answers per photo; `fail` lists photos whose call fails."""
-    state: dict = {"calls": 0, "fail": set(), "prompts": []}
+    state: dict = {"calls": 0, "fail": set(), "broken": set(), "prompts": []}
 
     def fake(role, messages, schema, max_tokens):
         content = messages[0]["content"]
@@ -73,6 +73,8 @@ def vision(monkeypatch: pytest.MonkeyPatch) -> dict:
         assert role == "booklet" and schema is reader.SCHEMA and max_tokens == reader.MAX_TOKENS
         if photo in state["fail"]:
             raise LLMUnavailable("booklet: Qwen: timed out; Nemotron: timed out")
+        if photo in state["broken"]:
+            raise LLMUnavailable("booklet: Qwen: HTTP Error 503; Nemotron: HTTP Error 503")
         return LLMResult(B2_PAGES[photo], "Qwen/Qwen3.8-27B", 2.0, False, {})
 
     monkeypatch.setattr(reader, "chat_json", fake)
@@ -116,7 +118,12 @@ def test_one_unreadable_photo_does_not_lose_the_others(vision: dict) -> None:
     vision["fail"] = {2}
     res = reader.extract(photos(), TODAY, "snap-1")
     assert [r.page for r in res.entries] == [1, 1, 1]
-    assert res.warnings == ["page_unreadable:2", "timeout_page:2"]
+    assert res.warnings == ["timeout_page:2"]  # one code per photo: the screen shows one sentence
+
+
+def test_a_photo_the_models_fail_on_otherwise_is_unreadable(vision: dict) -> None:
+    vision["broken"] = {1}
+    assert reader.extract(photos(), TODAY, "snap-1").warnings == ["page_unreadable:1"]
 
 
 def test_not_an_image_is_skipped_without_a_model_call(vision: dict) -> None:
