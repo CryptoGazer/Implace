@@ -101,7 +101,13 @@
     "tbe_risk_area": "Does the person spend time in a TBE risk area (all of Switzerland except Ticino)?",
     "tbe_other_doses": "Are there TBE vaccinations that are not in this booklet?",
     "dtp_basic_complete": "Were at least 3 diphtheria/tetanus vaccinations received in total?",
-    "rsv_very_high_risk": "Does any of the following apply (very high risk of severe RSV disease)?"
+    "rsv_very_high_risk": "Does any of the following apply (very high risk of severe RSV disease)?",
+    "zoster_other_doses": "Has the person already had a shingles vaccination?",
+    "pneumococcal_other_doses": "Has the person already had a pneumococcal vaccination?",
+    "men_acwy_other_doses": "Has the person already had a meningococcal ACWY vaccination?",
+    "men_b_other_doses": "Has the person already had a meningococcal B vaccination?",
+    "influenza_this_season": "Has the person already had a flu vaccination this season?",
+    "covid19_this_season": "Has the person already had a COVID-19 vaccination this season?"
   },
   "answer": {
     "yes": "Yes",
@@ -154,7 +160,10 @@
     "BELOW_CANTON_MIN_AGE": "Below the cantonal minimum age",
     "FIRST_DOSE_BY_DOCTOR": "First dose by a doctor",
     "VERY_HIGH_RISK_18_64": "18–64 with a very high risk",
-    "INTERVAL_TOO_SHORT": "Interval between doses too short – check the entries"
+    "INTERVAL_TOO_SHORT": "Interval between doses too short – check the entries",
+    "SEASON_UNKNOWN": "Without a booklet it is unclear whether a dose was given this season",
+    "DOSE_THIS_SEASON_REPORTED": "Already vaccinated this season, according to the person",
+    "DTP_STATUS_UNKNOWN": "Unknown status: one dose, then measure tetanus antibodies – or treat as unvaccinated"
   },
   "assistant": {
     "context": "Person at the counter",
@@ -252,9 +261,17 @@
       "nothing": "No vaccination recognised – one per line, with a date.",
       "tooLong": "At most 4000 characters.",
       "failed": "The text could not be read (error {status}).",
-      "skip": "Skip"
+      "skip": "Skip",
+      "patientHint": "What the person remembers counts too: add “lt. Pat.” after it."
     },
     "birthFromBooklet": "Read from the booklet: {date} – please check.",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "check": {
+      "question": "{entry}, {date} – is that right?",
+      "asWritten": "In the booklet: {raw}",
+      "ok": "Correct",
+      "illegible": "Illegible",
+      "correct": "Correct it"
+    }
   }
 }

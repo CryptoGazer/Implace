@@ -27,6 +27,14 @@ export function swissDate(iso: string): string {
   return m && y ? `${m}.${y}` : iso; // a month-only date ("2026-02")
 }
 
+/** A booklet entry's date as precisely as it was read: 1977, 06.2013 or 14.05.2019. */
+export function recordDate(r: VaccinationRecord): string {
+  if (!r.date) return r.date_raw ?? "—";
+  if (r.date_precision === "year") return r.date.slice(0, 4);
+  if (r.date_precision === "month") return swissDate(r.date.slice(0, 7));
+  return swissDate(r.date);
+}
+
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 function value(v: string | number | null | undefined): string | undefined {
@@ -76,8 +84,14 @@ export function source(c: Citation): Source {
     date: c.date ? swissDate(c.date) : undefined,
     page: c.page ?? undefined,
     url: c.url ?? undefined,
-    lang: "de",
+    lang: quoteLang(c.doc),
   };
+}
+
+/** The language a quote is in: D01-FR / D01-IT are the official French and Italian editions. */
+export function quoteLang(doc: string): Source["lang"] {
+  const suffix = /-(FR|IT)$/i.exec(doc)?.[1]?.toLowerCase();
+  return (suffix ?? "de") as Source["lang"];
 }
 
 export function vaccineCard(
@@ -137,11 +151,12 @@ export function recordLabel(r: VaccinationRecord, t: T): string {
 }
 
 const CHECK_BELOW = 0.85;
+/** Flags that describe an entry but cast no doubt on it ('lt. Pat.', 'recopié', not our vaccine). */
+export const INFORMATIVE = new Set(["self_reported", "transcribed", "not_tracked"]);
 
 /** Flagged or uncertain entries are marked "prüfen" (Pasha's reader: any flag or confidence < 0.85). */
 export function needsCheck(r: VaccinationRecord): boolean {
-  const informative = new Set(["self_reported", "transcribed", "not_tracked"]);
-  return r.confidence < CHECK_BELOW || (r.flags ?? []).some((f) => !informative.has(f));
+  return r.confidence < CHECK_BELOW || (r.flags ?? []).some((f) => !INFORMATIVE.has(f));
 }
 
 const WHOLE = new Set(["no_entries", "too_many_photos", "service_unavailable"]);

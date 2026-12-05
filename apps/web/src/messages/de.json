@@ -101,7 +101,13 @@
     "tbe_risk_area": "Hält sich die Person zeitweise in einem FSME-Risikogebiet auf (ganze Schweiz ausser Tessin)?",
     "tbe_other_doses": "Gibt es FSME-Impfungen, die nicht in diesem Ausweis stehen?",
     "dtp_basic_complete": "Wurden insgesamt mindestens 3 Impfungen gegen Diphtherie/Tetanus erhalten?",
-    "rsv_very_high_risk": "Trifft einer der folgenden Punkte zu (sehr hohes Risiko für eine schwere RSV-Erkrankung)?"
+    "rsv_very_high_risk": "Trifft einer der folgenden Punkte zu (sehr hohes Risiko für eine schwere RSV-Erkrankung)?",
+    "zoster_other_doses": "Hat die Person schon eine Impfung gegen Gürtelrose erhalten?",
+    "pneumococcal_other_doses": "Hat die Person schon eine Impfung gegen Pneumokokken erhalten?",
+    "men_acwy_other_doses": "Hat die Person schon eine Impfung gegen Meningokokken ACWY erhalten?",
+    "men_b_other_doses": "Hat die Person schon eine Impfung gegen Meningokokken B erhalten?",
+    "influenza_this_season": "Wurde die Person in dieser Saison schon gegen Grippe geimpft?",
+    "covid19_this_season": "Wurde die Person in dieser Saison schon gegen COVID-19 geimpft?"
   },
   "answer": {
     "yes": "Ja",
@@ -154,7 +160,10 @@
     "BELOW_CANTON_MIN_AGE": "Unter dem kantonalen Mindestalter",
     "FIRST_DOSE_BY_DOCTOR": "Erste Dosis beim Arzt",
     "VERY_HIGH_RISK_18_64": "18–64 Jahre mit sehr hohem Risiko",
-    "INTERVAL_TOO_SHORT": "Abstand zwischen den Dosen zu kurz – Einträge prüfen"
+    "INTERVAL_TOO_SHORT": "Abstand zwischen den Dosen zu kurz – Einträge prüfen",
+    "SEASON_UNKNOWN": "Ohne Ausweis unklar, ob diese Saison schon geimpft",
+    "DOSE_THIS_SEASON_REPORTED": "Laut Person diese Saison schon geimpft",
+    "DTP_STATUS_UNKNOWN": "Impfstatus unbekannt: eine Dosis, danach Tetanus-Antikörper bestimmen – oder als ungeimpft betrachten"
   },
   "assistant": {
     "context": "Person am Schalter",
@@ -252,9 +261,17 @@
       "nothing": "Keine Impfung erkannt – bitte eine pro Zeile, mit Datum.",
       "tooLong": "Höchstens 4000 Zeichen.",
       "failed": "Der Text konnte nicht gelesen werden (Fehler {status}).",
-      "skip": "Überspringen"
+      "skip": "Überspringen",
+      "patientHint": "Angaben der Person gehen auch: mit «lt. Pat.» dahinter."
     },
     "birthFromBooklet": "Aus dem Ausweis gelesen: {date} – bitte prüfen.",
-    "confirm": "Bestätigen"
+    "confirm": "Bestätigen",
+    "check": {
+      "question": "{entry}, {date} – stimmt das?",
+      "asWritten": "Im Ausweis steht: {raw}",
+      "ok": "Stimmt",
+      "illegible": "Unleserlich",
+      "correct": "Korrigieren"
+    }
   }
 }

@@ -4,6 +4,7 @@
 // module (React from the app, exports instead of window.Implace). Changes to the reference:
 // BookletDrop takes several photos (onFiles); Clarify shows `extra` under the current question;
 // BookletText's reading line is a <div>, since it holds Thinking's <div> (a <p> cannot).
+// The booklet's skip reads "Ohne Impfausweis weiter" (Pasha, chat 2026-12-05): a visible way on.
 // Types: implace.d.ts.
 import * as React from "react";
   // src/util.js
@@ -762,7 +763,7 @@ void main(){
       dropOver: "Loslassen zum Einlesen",
       dropPick: "oder Foto / PDF auswählen",
       reading: "Ausweis wird gelesen …",
-      skip: "Überspringen",
+      skip: "Ohne Impfausweis weiter",
       thinking: "Einen Moment …",
       year: "Geburtsjahr",
       month: "Geburtsmonat",
@@ -836,7 +837,7 @@ void main(){
       dropOver: "Relâchez pour lire le carnet",
       dropPick: "ou choisissez une photo / un PDF",
       reading: "Lecture du carnet …",
-      skip: "Passer",
+      skip: "Continuer sans carnet",
       thinking: "Un instant …",
       year: "Année de naissance",
       month: "Mois de naissance",
@@ -910,7 +911,7 @@ void main(){
       dropOver: "Release to read",
       dropPick: "or choose a photo / PDF",
       reading: "Reading the booklet …",
-      skip: "Skip",
+      skip: "Continue without booklet",
       thinking: "One moment …",
       year: "Year of birth",
       month: "Month of birth",

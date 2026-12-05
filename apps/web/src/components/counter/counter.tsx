@@ -34,13 +34,16 @@ import {
   type AskResult,
   type ExtractResult,
   type ParseResult,
+  type VaccinationRecord,
 } from "@/lib/api";
 
 import { CantonSwitch } from "./canton-switch";
 import { useDictation } from "./dictation";
 import {
+  INFORMATIVE,
   needsCheck,
   noticeCodes,
+  recordDate,
   recordLabel,
   source,
   summary,
@@ -96,6 +99,11 @@ export function Counter() {
   // Step 1.5 when the booklet was not (fully) read: the design's BookletNotice, then BookletText.
   const [notice, setNotice] = useState<string[] | null>(null);
   const [typingOpen, setTypingOpen] = useState(false);
+  // Uncertain booklet entries are confirmed one by one before they reach the engine (GSK:
+  // "confirms one unclear entry"); a correction is typed into BookletText.
+  const [confirming, setConfirming] = useState(false);
+  const [checkHistory, setCheckHistory] = useState<Turn[]>([]);
+  const [correcting, setCorrecting] = useState<VaccinationRecord | null>(null);
   const [typing, setTyping] = useState(false);
   const [typeError, setTypeError] = useState<string | null>(null);
   // A birth date read from the booklet waits for the pharmacist's confirmation.
@@ -215,6 +223,9 @@ export function Counter() {
     setTypingOpen(false);
     setTyping(false);
     setTypeError(null);
+    setConfirming(false);
+    setCheckHistory([]);
+    setCorrecting(null);
     setPendingBirth(null);
     setQuestion("");
     setText("");
@@ -290,7 +301,44 @@ export function Counter() {
     const codes = noticeCodes(read, count);
     const r = readWarnings(codes, count);
     if (r.failed || r.lines.length > 0 || r.date) return setNotice(codes);
+    confirmThen(read);
+  };
+
+  /** Uncertain entries first (one Clarify question each), then on as after any booklet. */
+  const confirmThen = (read: ExtractResult) => {
+    setBooklet(read);
+    if (read.entries.some(needsCheck)) {
+      setCheckHistory([]);
+      return setConfirming(true);
+    }
+    setConfirming(false);
     void afterBooklet(read);
+  };
+
+  /** A checked entry no longer needs a check: confirmed, or without its date (unreadable). */
+  const settle = (r: VaccinationRecord, date: "keep" | "drop"): VaccinationRecord => ({
+    ...r,
+    confidence: 1,
+    flags: (r.flags ?? []).filter((f) => INFORMATIVE.has(f)),
+    ...(date === "drop" ? { date: null, date_precision: "day" as const } : {}),
+  });
+
+  const replaceEntry = (old: VaccinationRecord, by: VaccinationRecord[]) => {
+    if (!booklet) return;
+    const entries = booklet.entries.flatMap((e) => (e === old ? by : [e]));
+    confirmThen({ ...booklet, entries });
+  };
+
+  const onCheck = (id: string) => {
+    const r = currentCheck;
+    if (!r) return;
+    const label = id === "ok" ? t("counter.check.ok") : id === "illegible" ? t("counter.check.illegible") : t("counter.check.correct");
+    if (id === "correct") {
+      setTypeError(null);
+      return setCorrecting(r);
+    }
+    setCheckHistory((h) => [...h, { question: checkQuestion(r), answer: label }]);
+    replaceEntry(r, [settle(r, id === "ok" ? "keep" : "drop")]);
   };
 
   const readPhotos = async (files: File[]) => {
@@ -325,7 +373,8 @@ export function Counter() {
   const continueRead = () => {
     setNotice(null);
     setTypingOpen(false);
-    void afterBooklet(booklet && booklet.entries.length > 0 ? withoutUnclearDate(booklet) : null);
+    if (booklet && booklet.entries.length > 0) confirmThen(withoutUnclearDate(booklet));
+    else void afterBooklet(null);
   };
 
   const skipBooklet = () => {
@@ -344,6 +393,13 @@ export function Counter() {
       const { data } = await bookletText(typed, lang);
       if (s !== session.current) return;
       if (data.entries.length === 0) return setTypeError(t("counter.text.nothing"));
+      if (correcting) {
+        // The pharmacist typed the entry anew: that is its confirmation.
+        const old = correcting;
+        setCorrecting(null);
+        setCheckHistory((h) => [...h, { question: checkQuestion(old), answer: typed }]);
+        return replaceEntry(old, data.entries.map((e) => settle(e, "keep")));
+      }
       const before = booklet ? withoutUnclearDate(booklet) : null;
       const merged: ExtractResult = {
         entries: [...(before?.entries ?? []), ...data.entries],
@@ -352,9 +408,8 @@ export function Counter() {
         warnings: [...(before?.warnings ?? []), ...data.warnings],
         snapshot_id: data.snapshot_id,
       };
-      setBooklet(merged);
       setTypingOpen(false);
-      void afterBooklet(merged);
+      confirmThen(merged);
     } catch (e) {
       if (s !== session.current) return;
       if (!(e instanceof ApiError)) setTypeError(t("counter.problem.offline"));
@@ -422,6 +477,13 @@ export function Counter() {
     }
   };
 
+  const currentCheck = confirming && !correcting ? booklet?.entries.find(needsCheck) : undefined;
+  const checkDate = recordDate;
+  const checkQuestion = (r: VaccinationRecord) =>
+    t("counter.check.question", { entry: recordLabel(r, t), date: checkDate(r) });
+  const asWritten = (r: VaccinationRecord) =>
+    [r.product_raw, r.date_raw].filter(Boolean).join(" · ");
+
   const conditions = current?.conditions ?? [];
   const conditionSource =
     current?.citation && decision?.assessment ? decision.assessment.citations[current.citation] : undefined;
@@ -477,9 +539,40 @@ export function Counter() {
       {step === "1.5" && (
         <main className="ct-stage" key="s15">
           <p className="ct-asked body">{question}</p>
-          {typingOpen ? (
+          {correcting ? (
+            <div className="ct-typed">
+              <BookletText
+                lang={lang}
+                defaultValue={`${recordLabel(correcting, t)} ${checkDate(correcting)}`}
+                onSubmit={(typed) => void submitTyped(typed)}
+                reading={typing}
+                error={typeError}
+                autoFocus
+              />
+            </div>
+          ) : confirming && currentCheck ? (
+            <Clarify
+              lang={lang}
+              history={checkHistory}
+              question={checkQuestion(currentCheck)}
+              options={[
+                { id: "ok", label: t("counter.check.ok") },
+                { id: "illegible", label: t("counter.check.illegible") },
+                { id: "correct", label: t("counter.check.correct") },
+              ]}
+              extra={
+                asWritten(currentCheck) ? (
+                  <p className="caption">
+                    {t("counter.check.asWritten", { raw: asWritten(currentCheck) })}
+                  </p>
+                ) : undefined
+              }
+              onAnswer={(id) => onCheck(id)}
+            />
+          ) : typingOpen ? (
             <div className="ct-typed">
               <BookletText lang={lang} onSubmit={(typed) => void submitTyped(typed)} reading={typing} error={typeError} autoFocus />
+              <p className="caption">{t("counter.text.patientHint")}</p>
               <p className="body-sm">
                 <button type="button" className="im-textbtn control" onClick={continueRead}>
                   {t("counter.text.skip")}
@@ -521,7 +614,7 @@ export function Counter() {
               e.target.value = "";
             }}
           />
-          {!reading && !typingOpen && (
+          {!reading && !typingOpen && !confirming && !correcting && (
             <p className="ct-demo body-sm">
               <button type="button" className="im-textbtn" onClick={() => void loadDemo()}>
                 {t("counter.demo")}
@@ -625,7 +718,7 @@ export function Counter() {
                 const src = source(c);
                 return (
                   <figure key={c.id} className="im-source">
-                    <blockquote className="quote" lang="de">
+                    <blockquote className="quote" lang={src.lang}>
                       „{src.quote}“
                     </blockquote>
                     <figcaption className="caption">
@@ -656,7 +749,7 @@ export function Counter() {
                 <ul className="body-sm">
                   {records.map((r, i) => (
                     <li key={`${i}-${r.id}`}>
-                      <span className="ct-rec-date">{r.date ? swissDate(r.date) : (r.date_raw ?? "—")}</span>
+                      <span className="ct-rec-date">{recordDate(r)}</span>
                       <span>{recordLabel(r, t)}</span>
                       {needsCheck(r) && <span className="ct-check">{t("assistant.check")}</span>}
                     </li>

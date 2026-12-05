@@ -210,6 +210,7 @@ export interface SyringeProps {
 }
 
 export interface Source {
+  // App addition: 'it' for the Italian Impfplan (D01-IT); the design's strings fall back to DE.
   /** Verbatim text. Never a paraphrase. */
   quote: string;
   document: string;
@@ -217,7 +218,7 @@ export interface Source {
   date?: string;
   page?: number | string;
   url?: string;
-  lang?: Lang;
+  lang?: Lang | 'it';
 }
 
 /** One vaccine: syringe + name, status (word + glyph), due, place, payment; click opens why, calculation, sources. */

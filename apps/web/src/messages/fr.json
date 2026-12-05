@@ -101,7 +101,13 @@
     "tbe_risk_area": "La personne séjourne-t-elle parfois dans une zone à risque FSME (toute la Suisse sauf le Tessin) ?",
     "tbe_other_doses": "Existe-t-il des vaccinations FSME hors de ce carnet ?",
     "dtp_basic_complete": "Au moins 3 vaccinations contre diphtérie/tétanos au total ?",
-    "rsv_very_high_risk": "L'un des points suivants s'applique-t-il (risque très élevé de forme grave de VRS) ?"
+    "rsv_very_high_risk": "L'un des points suivants s'applique-t-il (risque très élevé de forme grave de VRS) ?",
+    "zoster_other_doses": "La personne a-t-elle déjà été vaccinée contre le zona ?",
+    "pneumococcal_other_doses": "La personne a-t-elle déjà été vaccinée contre les pneumocoques ?",
+    "men_acwy_other_doses": "La personne a-t-elle déjà été vaccinée contre les méningocoques ACWY ?",
+    "men_b_other_doses": "La personne a-t-elle déjà été vaccinée contre les méningocoques B ?",
+    "influenza_this_season": "La personne a-t-elle déjà été vaccinée contre la grippe cette saison ?",
+    "covid19_this_season": "La personne a-t-elle déjà été vaccinée contre le COVID-19 cette saison ?"
   },
   "answer": {
     "yes": "Oui",
@@ -154,7 +160,10 @@
     "BELOW_CANTON_MIN_AGE": "Sous l'âge minimal cantonal",
     "FIRST_DOSE_BY_DOCTOR": "Première dose chez le médecin",
     "VERY_HIGH_RISK_18_64": "18–64 ans à risque très élevé",
-    "INTERVAL_TOO_SHORT": "Intervalle entre les doses trop court – vérifier les entrées"
+    "INTERVAL_TOO_SHORT": "Intervalle entre les doses trop court – vérifier les entrées",
+    "SEASON_UNKNOWN": "Sans carnet, on ignore si la personne est déjà vaccinée cette saison",
+    "DOSE_THIS_SEASON_REPORTED": "Déjà vaccinée cette saison selon la personne",
+    "DTP_STATUS_UNKNOWN": "Statut vaccinal inconnu : une dose, puis doser les anticorps antitétaniques – ou considérer comme non vaccinée"
   },
   "assistant": {
     "context": "Personne au comptoir",
@@ -252,9 +261,17 @@
       "nothing": "Aucun vaccin reconnu – un par ligne, avec la date.",
       "tooLong": "4000 caractères au maximum.",
       "failed": "Le texte n’a pas pu être lu (erreur {status}).",
-      "skip": "Passer"
+      "skip": "Passer",
+      "patientHint": "Les indications de la personne sont aussi possibles : ajoutez « selon le patient »."
     },
     "birthFromBooklet": "Lu dans le carnet : {date} – veuillez vérifier.",
-    "confirm": "Confirmer"
+    "confirm": "Confirmer",
+    "check": {
+      "question": "{entry}, {date} – est-ce exact ?",
+      "asWritten": "Dans le carnet : {raw}",
+      "ok": "C’est exact",
+      "illegible": "Illisible",
+      "correct": "Corriger"
+    }
   }
 }
