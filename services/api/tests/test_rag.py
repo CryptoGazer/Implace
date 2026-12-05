@@ -210,3 +210,26 @@ def test_no_second_reading_after_an_answer_or_when_the_fallback_already_read(mon
 def test_review_model_down_leaves_an_honest_unknown(monkeypatch) -> None:
     script(monkeypatch, {"rag": NOTHING, "rag_review": client.LLMUnavailable("down")})
     assert rag.answer("?", Lang.DE, [P43], "s").kind == "unknown"
+
+
+def test_claims_name_the_vaccine_type_never_a_brand() -> None:
+    claim = "Für Personen ab 65 Jahren werden 2 Dosen Shingrix® empfohlen."
+    assert (
+        rag.neutral(claim, "de") == "Für Personen ab 65 Jahren werden 2 Dosen Impfstoff empfohlen."
+    )
+    assert "Prevenar" not in rag.neutral("On utilise Prevenar 20 dès 65 ans.", "fr")
+    # The pharmacist named the brand: answering about it is no advertising.
+    assert "Shingrix" in rag.neutral(claim, "de", question="Wie viele Dosen Shingrix?")
+    assert (
+        rag.neutral("Grippe und Zoster am selben Tag.", "de") == "Grippe und Zoster am selben Tag."
+    )
+
+
+def test_answer_strips_brands_from_claims_but_not_from_quotes(monkeypatch) -> None:
+    passage = P43.model_copy(update={"text": P43.text + " Shingrix wird in 2 Dosen verabreicht."})
+    script(monkeypatch, {"rag": {"status": "ANSWERED", "claims": [{
+        "text": "Shingrix wird zweimal gegeben.", "chunk_id": P43.id,
+        "quote": "Shingrix wird in 2 Dosen verabreicht"}]}})  # fmt: skip
+    result = rag.answer("Wie viele Dosen gegen Zoster?", Lang.DE, [passage], "s")
+    assert result.answer == "Impfstoff wird zweimal gegeben."
+    assert result.citations[0].quote == "Shingrix wird in 2 Dosen verabreicht"

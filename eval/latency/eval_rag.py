@@ -82,15 +82,15 @@ questions.chat_json = _traced_chat
 
 
 def route(parsed) -> str:  # noqa: ANN001
-    """Where /api/ask would send the question: `plan` in app/routes/ask.py (timur e921f34),
-    where two or more vaccines get the documents' answer too, whatever the parser's asks."""
+    """Where /api/ask would send the question: `plan` in app/routes/ask.py (timur bd06aee):
+    every decision also gets the documents' answer."""
     if parsed.intent == Intent.OUT_OF_SCOPE:
         return "out_of_scope"
     if parsed.other_vaccines and not parsed.vaccines:
         return "not_in_sources"
     if parsed.intent == Intent.REFERENCE:
         return "rag"
-    return "engine+rag" if len(parsed.vaccines) >= 2 else "engine"
+    return "engine+rag"  # timur bd06aee: every decision also gets the documents' answer
 
 
 def edition(doc: str) -> str:

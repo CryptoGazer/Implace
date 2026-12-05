@@ -64,6 +64,8 @@ SYSTEM = (
     "a quote: 5 to 25 consecutive words copied VERBATIM from that passage, in the passage's own "
     "language, unchanged: only the words that prove the claim.\n"
     "- Only what the passages state. No outside knowledge, no assumptions, no brand advice.\n"
+    "- Never name a brand or product in a claim (e.g. not 'Shingrix', 'Prevenar'): name the "
+    "vaccine type instead ('the adjuvanted subunit vaccine', 'PCV'). Quotes stay verbatim.\n"
     "- Tables are given row by row, cells separated by ' | ' (e.g. 'indication | schedule').\n"
     "- If the passages answer only part of the question, answer that part.\n"
     "- If the passages do not answer the question at all, return status NOT_FOUND and no "
@@ -173,6 +175,34 @@ def verify(data: dict, chunks: list[SourceChunk]) -> list[tuple[str, SourceChunk
     return out
 
 
+# Vaccine brands sold in Switzerland. Product neutrality (PLAN 10): a claim names the vaccine type,
+# never a brand, unless the pharmacist's own question did. Quotes stay verbatim.
+BRANDS = (
+    "Shingrix", "Zostavax", "Prevenar", "Prevnar", "Vaxneuvance", "Capvaxive", "Pneumovax",
+    "Synflorix", "Boostrix", "Repevax", "Revaxis", "Adacel", "Td-pur", "Tetravac", "Infanrix",
+    "Hexyon", "Hexaxim", "Vaxelis", "Priorix", "M-M-RVaxPro", "ProQuad", "Varivax", "Varilrix",
+    "Gardasil", "Cervarix", "Engerix", "HBVaxPro", "Twinrix", "Havrix", "Epaxal", "Encepur",
+    "FSME-Immun", "Menveo", "MenQuadfi", "Nimenrix", "Bexsero", "Trumenba", "Arexvy", "Abrysvo",
+    "mResvia", "Beyfortus", "Enflonsia", "Synagis", "Comirnaty", "Spikevax", "Nuvaxovid",
+    "Fluarix", "Vaxigrip", "Influvac", "Efluelda", "Fluad", "Flucelvax", "Rotarix", "RotaTeq",
+    "Vivotif", "Dukoral", "Stamaril", "Ixiaro", "Qdenga", "Rabipur", "Verorab",
+)  # fmt: skip
+_BRAND = re.compile(
+    r"\b(" + "|".join(re.escape(b) for b in BRANDS) + r")\b(?:\s*\d+)?\s*®?", re.IGNORECASE
+)
+_GENERIC = {"de": "Impfstoff", "fr": "vaccin", "it": "vaccino", "rm": "vaccin", "en": "vaccine"}
+
+
+def neutral(text: str, lang: str, question: str = "") -> str:
+    """Brands in a claim become the generic word, except brands the question itself named."""
+    asked = {m.group(1).lower() for m in _BRAND.finditer(question)}
+
+    def swap(m: re.Match) -> str:
+        return m.group(0) if m.group(1).lower() in asked else _GENERIC.get(lang, "Impfstoff") + " "
+
+    return re.sub(r"\s{2,}", " ", _BRAND.sub(swap, text)).replace(" .", ".").strip()
+
+
 def build_result(verified: list[tuple[str, SourceChunk, str]], snapshot_id: str) -> AskResult:
     if not verified:
         return AskResult(kind="unknown", answer="", snapshot_id=snapshot_id)
@@ -242,7 +272,11 @@ def answer(question: str, lang: Lang, chunks: list[SourceChunk], snapshot_id: st
     """Raises llm.client.LLMUnavailable if the RAG model and its fallback both fail."""
     if not chunks:
         return AskResult(kind="unknown", answer="", snapshot_id=snapshot_id)
-    return build_result(run(question, lang, chunks).verified, snapshot_id)
+    verified = [
+        (neutral(text, str(lang), question), chunk, span)
+        for text, chunk, span in run(question, lang, chunks).verified
+    ]
+    return build_result(verified, snapshot_id)
 
 
 # ----------------------------------------------------------------------------- "I don't know"
