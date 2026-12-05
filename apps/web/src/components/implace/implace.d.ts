@@ -308,7 +308,7 @@ export interface Source {
   lang?: Lang | 'it';
 }
 
-/** One vaccine: syringe + name, status (word + glyph), due, place, payment; click opens why, calculation, sources. */
+/** One vaccine: syringe + name, status in words, the calculation steps, due, place, payment; click opens why and sources. */
 export interface VaccineCardProps {
   /** App addition: due now (e.g. an overdue series dose): never folded away in Answer. */
   urgent?: boolean;

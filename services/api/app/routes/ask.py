@@ -18,6 +18,7 @@ from dateutil.relativedelta import relativedelta
 from fastapi import APIRouter
 
 from app.canton_answer import canton_answer, canton_question, named_male
+from app.question_doses import with_question_doses
 from app.settings import as_of
 from contracts import (
     AskRequest,
@@ -92,7 +93,8 @@ def _decide(req: AskRequest, parsed: ParsedQuestion, today: date) -> AskResult:
             missing=missing,
             snapshot_id=seams.load_snapshot().id,
         )
-    result = seams.assess(profile, req.records, today, canton, facts=req.facts)
+    records = with_question_doses(req.records, req.question, req.lang, today)
+    result = seams.assess(profile, records, today, canton, facts=req.facts)
     if parsed.vaccines:
         asked = set(parsed.vaccines)
         result = result.model_copy(

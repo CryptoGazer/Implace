@@ -28,6 +28,7 @@
     "conditions": "Yes if any of these applies (wording of the source):"
   },
   "details": {
+    "version": "version {version}",
     "title": "Details",
     "why": "Why",
     "sources": "Sources",
@@ -77,6 +78,9 @@
     "from": "from {date}: {coverage}, without an order"
   },
   "step": {
+    "years": "{n, plural, one {# year} other {# years}}",
+    "plusYears": "+{n, plural, one {# year} other {# years}}",
+    "plusMonths": "+{n, plural, one {# month} other {# months}}",
     "last_dose": "Last dose",
     "dose_1": "1st dose",
     "age_at_last_dose": "Age at last dose",
@@ -163,6 +167,7 @@
     "INTERVAL_TOO_SHORT": "Interval between doses too short – check the entries",
     "SEASON_UNKNOWN": "Without a booklet it is unclear whether a dose was given this season",
     "DOSE_THIS_SEASON_REPORTED": "Already vaccinated this season, according to the person",
+    "SELF_REPORTED_DOSE": "Dose according to the person, without proof: counts for the schedule, not as documentation",
     "DTP_STATUS_UNKNOWN": "Unknown status: one dose, then measure tetanus antibodies – or treat as unvaccinated"
   },
   "assistant": {

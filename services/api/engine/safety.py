@@ -11,9 +11,12 @@ PREGNANCY = "safety.pregnancy"
 
 
 def apply(ctx: Ctx, out: Outcome) -> None:
+    reported = ctx.reported(out.vaccine)
+    if reported:
+        out.reason("SELF_REPORTED_DOSE")
     if not out.actionable:
         return
-    if not ctx.documented():
+    if not ctx.documented() or reported:
         out.doctor(DoctorReason.UNKNOWN_STATUS, UNKNOWN)
     if ctx.fact(F.PREGNANT):
         out.doctor(DoctorReason.PREGNANCY, PREGNANCY)

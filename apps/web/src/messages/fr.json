@@ -28,6 +28,7 @@
     "conditions": "Oui si l'un de ces points s'applique (texte original de la source, en allemand) :"
   },
   "details": {
+    "version": "version {version}",
     "title": "Détails",
     "why": "Pourquoi",
     "sources": "Sources",
@@ -77,6 +78,9 @@
     "from": "dès le {date} : {coverage}, sans prescription"
   },
   "step": {
+    "years": "{n, plural, one {# an} other {# ans}}",
+    "plusYears": "+{n, plural, one {# an} other {# ans}}",
+    "plusMonths": "+{n} mois",
     "last_dose": "Dernière dose",
     "dose_1": "1re dose",
     "age_at_last_dose": "Âge à la dernière dose",
@@ -163,6 +167,7 @@
     "INTERVAL_TOO_SHORT": "Intervalle entre les doses trop court – vérifier les entrées",
     "SEASON_UNKNOWN": "Sans carnet, on ignore si la personne est déjà vaccinée cette saison",
     "DOSE_THIS_SEASON_REPORTED": "Déjà vaccinée cette saison selon la personne",
+    "SELF_REPORTED_DOSE": "Dose selon la personne, sans justificatif : compte pour le calendrier, pas comme documentation",
     "DTP_STATUS_UNKNOWN": "Statut vaccinal inconnu : une dose, puis doser les anticorps antitétaniques – ou considérer comme non vaccinée"
   },
   "assistant": {

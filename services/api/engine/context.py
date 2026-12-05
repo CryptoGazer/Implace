@@ -3,7 +3,7 @@
 from dataclasses import dataclass, field
 from datetime import date
 
-from contracts import Profile, VaccinationRecord
+from contracts import Evidence, Profile, VaccinationRecord
 from engine import facts as F
 from engine.dates import age_on, record_range
 from engine.rulebook import RuleBook
@@ -55,8 +55,16 @@ class Ctx:
         return None
 
     def documented(self) -> bool:
-        """At least one dated entry: undated ones need confirmation and document nothing."""
-        return any(r.date is not None for r in self.records)
+        """At least one dated entry from a document: undated ones need confirmation, and what
+        the person reports ("lt. Pat.", a dose named in the question) documents nothing."""
+        return any(
+            r.date is not None and r.evidence != Evidence.SELF_REPORTED for r in self.records
+        )
+
+    def reported(self, vaccine: str) -> bool:
+        """A dose of this vaccine only the person reports: it counts for the schedule, but the
+        status stays undocumented (D03: unknown status -> doctor)."""
+        return any(r.evidence == Evidence.SELF_REPORTED for r in self.doses(vaccine))
 
     def doses(self, vaccine: str) -> list[VaccinationRecord]:
         """Dated records containing the antigen, oldest first (by earliest possible day)."""
