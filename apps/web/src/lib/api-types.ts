@@ -427,6 +427,11 @@ export interface components {
              * @default []
              */
             missing: ("age" | "canton")[];
+            /**
+             * Told
+             * @default []
+             */
+            told: components["schemas"]["VaccinationRecord"][];
             /** Snapshot Id */
             snapshot_id: string;
         };

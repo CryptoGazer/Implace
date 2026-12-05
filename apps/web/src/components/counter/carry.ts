@@ -5,7 +5,7 @@
  * of residence (TBE risk area). The age is carried the same way by the counter (knownAge). What
  * the new question says always wins. Kept in memory only, until "Neue Person" or the timeout.
  */
-import type { ParsedQuestion } from "@/lib/api";
+import type { ParsedQuestion, VaccinationRecord } from "@/lib/api";
 
 export type Known = { sex: ParsedQuestion["sex"] | null; canton: string | null };
 
@@ -29,4 +29,14 @@ export function carry(p: ParsedQuestion, known: Known): ParsedQuestion {
     sex: p.sex ?? known.sex,
     canton: p.canton ?? (aboutACantonRule(p) ? null : known.canton),
   };
+}
+
+/**
+ * Doses a question named ("letzte dT am 18.10.2021"), as the answer read them (AskResult.told),
+ * kept for the next questions about the same person (CTX-2); the server reads only the question
+ * in hand and leaves out a dose the records already hold. Each answer numbers its doses q1, q2,
+ * so kept ones get ids of their own.
+ */
+export function keepTold(stored: VaccinationRecord[], told: VaccinationRecord[]): VaccinationRecord[] {
+  return [...stored, ...told.map((r, i) => ({ ...r, id: `told-${stored.length + i + 1}` }))];
 }

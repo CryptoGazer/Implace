@@ -43,9 +43,17 @@ def _same(a: VaccinationRecord, b: VaccinationRecord) -> bool:
     return a0 <= b1 and b0 <= a1
 
 
+def told_doses(
+    records: list[VaccinationRecord], question: str, lang: Lang, today: date
+) -> list[VaccinationRecord]:
+    """The question's doses the records do not already hold. The answer returns them (AskResult
+    .told) so that the screen sends them with the next question about the same person (CTX-2):
+    "letzte dT am 18.10.2021", then "Und die Grippe?" still knows the dT."""
+    return [d for d in read(question, lang, today) if not any(_same(d, r) for r in records)]
+
+
 def with_question_doses(
     records: list[VaccinationRecord], question: str, lang: Lang, today: date
 ) -> list[VaccinationRecord]:
     """The booklet plus the question's doses it does not already hold."""
-    told = [d for d in read(question, lang, today) if not any(_same(d, r) for r in records)]
-    return [*records, *told]
+    return [*records, *told_doses(records, question, lang, today)]

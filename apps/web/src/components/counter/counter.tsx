@@ -44,7 +44,7 @@ import {
 } from "@/lib/api";
 
 import { CantonSwitch } from "./canton-switch";
-import { type Known, NOBODY, carry, remember } from "./carry";
+import { type Known, NOBODY, carry, keepTold, remember } from "./carry";
 import { useDictation } from "./dictation";
 import { IDLE_MS, useIdleReset } from "./idle";
 import {
@@ -145,6 +145,8 @@ export function Counter() {
   const knownAge = useRef<number | null>(null);
   // The sex and the canton of residence earlier questions stated (CTX-1), for the same gaps.
   const known = useRef<Known>(NOBODY);
+  // Doses earlier questions named ("letzte dT am 18.10.2021"), as the answers read them (CTX-2).
+  const told = useRef<VaccinationRecord[]>([]);
 
   // Late answers of an earlier person or question are dropped: every reset starts a new session,
   // and every request and timer carries the session it was started in.
@@ -196,7 +198,7 @@ export function Counter() {
     lang,
     parsed: carry({ ...p.parsed, age: p.parsed.age ?? knownAge.current }, known.current),
     profile: born ? { birth_date: born, conditions: [] } : null,
-    records: bookletNow.current?.entries ?? [],
+    records: [...(bookletNow.current?.entries ?? []), ...told.current],
     pharmacy_canton: canton,
     as_of: asOf,
     facts: given,
@@ -295,6 +297,7 @@ export function Counter() {
       if (p.plan === "rag") return void finish(s);
       const { data } = await decide(req);
       if (s !== session.current) return;
+      told.current = keepTold(told.current, data.told ?? []);
       if (!data.assessment && data.answer) {
         // The cantonal table answered on its own: no documents' answer to wait for.
         documents.current = null;
@@ -321,6 +324,7 @@ export function Counter() {
     bookletDone.current = false;
     knownAge.current = null;
     known.current = NOBODY;
+    told.current = [];
     window.clearTimeout(birthTimer.current);
     parsing.current = null;
     documents.current = null;
@@ -643,6 +647,7 @@ export function Counter() {
     try {
       const { data } = await decide(request(parsed, question, birth, given));
       if (s !== session.current) return;
+      told.current = keepTold(told.current, data.told ?? []);
       setDecision(data);
       if (open(data, skip).length === 0) void finish(s);
     } catch (e) {

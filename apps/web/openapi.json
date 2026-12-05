@@ -856,6 +856,14 @@
       "title": "Missing",
       "default": []
      },
+     "told": {
+      "items": {
+       "$ref": "#/components/schemas/VaccinationRecord"
+      },
+      "type": "array",
+      "title": "Told",
+      "default": []
+     },
      "snapshot_id": {
       "type": "string",
       "title": "Snapshot Id"

@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { carry, NOBODY, remember } from "./carry.ts";
+import { carry, keepTold, NOBODY, remember } from "./carry.ts";
 
 const q = (fields) => ({
   intent: "decision",
@@ -56,4 +56,17 @@ test("a question about a canton's own rule is not where the person lives", () =>
 test("a new person starts with nothing", () => {
   assert.deepEqual(NOBODY, { sex: null, canton: null });
   assert.equal(carry(q({}), NOBODY).sex, null);
+});
+
+test("doses an answer read from the question are kept for the next question (CTX-2)", () => {
+  const dT = { id: "q1", antigens: ["dtp"], date: "2021-10-18", evidence: "self_reported" };
+  const kept = keepTold([], [dT]);
+  assert.equal(kept.length, 1);
+  assert.equal(kept[0].date, "2021-10-18");
+  // Each question numbers its doses q1, q2...: kept ones get ids of their own.
+  const zoster = { id: "q1", antigens: ["zoster"], date: "2024-11-15", evidence: "self_reported" };
+  const both = keepTold(kept, [zoster]);
+  assert.deepEqual(both.map((r) => r.antigens[0]), ["dtp", "zoster"]);
+  assert.equal(new Set(both.map((r) => r.id)).size, 2);
+  assert.deepEqual(keepTold(both, []), both); // a question without doses changes nothing
 });

@@ -130,3 +130,40 @@ def test_a_booklet_dose_told_less_precisely_is_not_a_second_dose(client, reader,
     out = zoster(client, records=[booklet])
     assert out["status"] == "SERIES_IN_PROGRESS"
     assert "SELF_REPORTED_DOSE" not in out["reasons"]
+
+
+def decide_json(client, question, records=()) -> dict:
+    p = ParsedQuestion(intent="decision", vaccines=["zoster"], age=69, q_de=question)
+    res = client.post("/api/decide", json={
+        "question": question, "lang": "de", "parsed": p.model_dump(mode="json"),
+        "records": [r.model_dump(mode="json") if hasattr(r, "model_dump") else r
+                    for r in records],
+        "facts": FACTS, "pharmacy_canton": "ZH"})  # fmt: skip
+    assert res.status_code == 200, res.text
+    return res.json()
+
+
+def test_the_answer_says_which_doses_it_read_from_the_question(client, reader) -> None:
+    # CTX-2: the screen keeps them for the next question about the same person.
+    told = decide_json(client, ZOSTER_Q)["told"]
+    assert [(d["antigens"], d["date"], d["evidence"]) for d in told] == [
+        (["zoster"], "2024-11-15", "self_reported")
+    ]
+
+
+def test_a_further_question_counts_a_dose_an_earlier_question_named(client, reader) -> None:
+    # CTX-2: "erste Shingrix am 15.11.2024" first, then "Und wann die zweite?" without a date.
+    told = decide_json(client, ZOSTER_Q)["told"]
+    later = decide_json(client, "Und wann ist die zweite Dosis fällig?", records=told)
+    out = next(v for v in later["assessment"]["vaccines"] if v["vaccine"] == "zoster")
+    assert out["status"] == "SERIES_IN_PROGRESS" and out["due_date"] == "2025-01-15"
+    assert "SELF_REPORTED_DOSE" in out["reasons"]
+    assert later["told"] == []  # nothing new in the further question
+
+
+def test_a_dose_told_again_is_not_counted_twice(client, reader) -> None:
+    told = decide_json(client, ZOSTER_Q)["told"]
+    again = decide_json(client, ZOSTER_Q, records=told)
+    assert again["told"] == []
+    out = next(v for v in again["assessment"]["vaccines"] if v["vaccine"] == "zoster")
+    assert out["status"] == "SERIES_IN_PROGRESS"  # one dose, not a finished series
