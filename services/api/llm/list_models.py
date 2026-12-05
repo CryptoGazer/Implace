@@ -53,7 +53,10 @@ def get_json(url: str, api_key: str | None = None, timeout: int = 30):
 
 
 def load_public_catalog() -> dict[str, dict]:
-    """model_id -> {type, tps, price_in, price_out, reasoning, region}. Empty if the catalog is unreachable."""
+    """model_id -> {type, tps, price_in, price_out, reasoning, region}.
+
+    Empty if the catalog is unreachable.
+    """
     try:
         data = get_json(PUBLIC_CATALOG_URL)
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as e:
@@ -93,10 +96,15 @@ def main() -> int:
     root = repo_root()
     env = read_env(root / ".env")
     api_key = env.get("NEBIUS_API_KEY", "")
-    base_url = env.get("NEBIUS_BASE_URL", "https://api.tokenfactory.nebius.com/v1/").rstrip("/") + "/"
+    base_url = (
+        env.get("NEBIUS_BASE_URL", "https://api.tokenfactory.nebius.com/v1/").rstrip("/") + "/"
+    )
 
     if not api_key:
-        print("Нет NEBIUS_API_KEY в .env. Открой .env в корне репо и впиши ключ после 'NEBIUS_API_KEY='.")
+        print(
+            "Нет NEBIUS_API_KEY в .env. "
+            "Открой .env в корне репо и впиши ключ после 'NEBIUS_API_KEY='."
+        )
         return 2
 
     try:
@@ -118,8 +126,11 @@ def main() -> int:
     for mid in api_ids:
         groups.setdefault(guess_type(mid, catalog.get(mid)), []).append(mid)
 
-    titles = {"image2text": "VISION (буклеты)", "text2text": "TEXT (разбор вопроса, RAG, объяснения)",
-              "embedding": "EMBEDDINGS (поиск)"}
+    titles = {
+        "image2text": "VISION (буклеты)",
+        "text2text": "TEXT (разбор вопроса, RAG, объяснения)",
+        "embedding": "EMBEDDINGS (поиск)",
+    }
     print(f"Моделей доступно ключу: {len(api_ids)}   (R = reasoning → thinking выключать, §7.1)\n")
     for gtype, ids in groups.items():
         if not ids:
@@ -130,8 +141,11 @@ def main() -> int:
         for mid in ids:
             info = catalog.get(mid, {})
             mark = "▶" if mid in chosen else " "
-            print(f" {mark} {fmt(mid, 46)} {fmt(info.get('tps'), 7)} {fmt(info.get('price_in'), 7)} "
-                  f"{fmt(info.get('price_out'), 7)}  {'R' if info.get('reasoning') else '-'}  {info.get('region', '—')}")
+            print(
+                f" {mark} {fmt(mid, 46)} {fmt(info.get('tps'), 7)} {fmt(info.get('price_in'), 7)} "
+                f"{fmt(info.get('price_out'), 7)}  {'R' if info.get('reasoning') else '-'}  "
+                f"{info.get('region', '—')}"
+            )
         print()
 
     print("== Проверка id из .env ==")
@@ -145,7 +159,9 @@ def main() -> int:
     cache = root / ".cache"
     cache.mkdir(exist_ok=True)
     (cache / "nebius_models.json").write_text(
-        json.dumps({"api": api, "public_catalog": catalog}, ensure_ascii=False, indent=2), encoding="utf-8")
+        json.dumps({"api": api, "public_catalog": catalog}, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
     print(f"\nСырые ответы: {cache / 'nebius_models.json'}")
     return 1 if missing else 0
 
