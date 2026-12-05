@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { AssessResult, VaccineAssessment } from "@/lib/api";
+import type { AssessResult, Citation, VaccineAssessment } from "@/lib/api";
 
 export function Details({
   assessment,
@@ -77,16 +77,33 @@ export function Details({
               <blockquote key={c!.id} className="border-l-4 pl-3">
                 {/* Quotes are verbatim in the source language; they are never translated. */}
                 <p className="italic">“{c!.quote}”</p>
-                <footer className="mt-1 text-xs text-muted-foreground">
-                  {c!.doc} · {c!.title} · {c!.version}
-                  {c!.page != null && <> · {t("details.page", { page: c!.page })}</>}
-                  {c!.section && <> · {c!.section}</>}
-                </footer>
+                <SourceLine citation={c!} section />
               </blockquote>
             ))}
           </div>
         )}
       </CardContent>
     </Card>
+  );
+}
+
+/** Document, version, date, page and a link: what the brief asks every source to show. */
+export function SourceLine({ citation: c, section = false }: { citation: Citation; section?: boolean }) {
+  const t = useTranslations();
+  return (
+    <footer className="mt-1 text-xs text-muted-foreground">
+      {c.doc} · {c.title} · {c.version}
+      {c.date && <> · {c.date}</>}
+      {c.page != null && <> · {t("details.page", { page: c.page })}</>}
+      {section && c.section && <> · {c.section}</>}
+      {c.url && (
+        <>
+          {" · "}
+          <a href={c.url} target="_blank" rel="noreferrer" className="underline">
+            {t("details.open")}
+          </a>
+        </>
+      )}
+    </footer>
   );
 }

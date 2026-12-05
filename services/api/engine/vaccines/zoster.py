@@ -6,6 +6,7 @@ from engine import facts as F
 from engine.context import Ctx
 from engine.dates import add, record_range
 from engine.outcome import Outcome
+from engine.series import has_valid_pair, too_short
 
 AGE = "zoster.indication.age_65"
 IMMUNO = "zoster.indication.immunodeficiency"
@@ -41,6 +42,8 @@ def evaluate(ctx: Ctx) -> Outcome:
         out.due_date = due
         out.status = VaccinationStatus.SERIES_IN_PROGRESS
         out.reason("SECOND_DOSE_DUE")
+    elif not has_valid_pair(doses, p["interval_months"]):
+        too_short(out, doses, p["interval_months"], SERIES)
     else:
         out.status = VaccinationStatus.UP_TO_DATE
         out.reason("SERIES_COMPLETE")

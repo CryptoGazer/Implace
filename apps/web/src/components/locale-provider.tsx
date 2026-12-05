@@ -1,7 +1,7 @@
 "use client";
 
 import { NextIntlClientProvider } from "next-intl";
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 import de from "@/messages/de.json";
 import fr from "@/messages/fr.json";
@@ -21,6 +21,10 @@ const LocaleContext = createContext<{ locale: Locale; setLocale: (l: Locale) => 
  */
 export function LocaleProvider({ children }: { children: ReactNode }) {
   const [locale, setLocale] = useState<Locale>("de");
+  // Screen readers pick the voice from <html lang>: follow the chosen language.
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
   return (
     <LocaleContext value={{ locale, setLocale }}>
       <NextIntlClientProvider locale={locale} messages={MESSAGES[locale]} timeZone="Europe/Zurich">

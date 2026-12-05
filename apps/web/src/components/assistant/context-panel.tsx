@@ -16,12 +16,14 @@ const CHECK_BELOW = 0.85;
 
 export type Context = {
   canton: string;
-  asOf: string;
   birthDate: string;
   residence: string; // "" = same canton as the pharmacy
 };
 
-/** Left column: who is at the counter, and what the booklet says (read, then checked by a human). */
+/**
+ * Left column: who is at the counter, and what the booklet says (read, then checked by a human).
+ * Fields are frozen while a request runs, so a late answer never overwrites an edit.
+ */
 export function ContextPanel({
   context,
   onChange,
@@ -57,6 +59,7 @@ export function ContextPanel({
               id="canton"
               className="h-8 rounded-lg border border-input bg-transparent px-2 text-sm"
               value={context.canton}
+              disabled={busy}
               onChange={(e) => onChange({ ...context, canton: e.target.value })}
             >
               {CANTONS.map((c) => (
@@ -65,20 +68,12 @@ export function ContextPanel({
             </select>
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="asOf">{t("form.asOf")}</Label>
-            <Input
-              id="asOf"
-              type="date"
-              value={context.asOf}
-              onChange={(e) => onChange({ ...context, asOf: e.target.value })}
-            />
-          </div>
-          <div className="grid gap-1.5">
             <Label htmlFor="residence">{t("assistant.residence")}</Label>
             <select
               id="residence"
               className="h-8 rounded-lg border border-input bg-transparent px-2 text-sm"
               value={context.residence}
+              disabled={busy}
               onChange={(e) => onChange({ ...context, residence: e.target.value })}
             >
               <option value="">{t("assistant.samePharmacy", { canton: context.canton })}</option>
@@ -93,6 +88,7 @@ export function ContextPanel({
               id="birthDate"
               type="date"
               value={context.birthDate}
+              disabled={busy}
               onChange={(e) => onChange({ ...context, birthDate: e.target.value })}
             />
           </div>
@@ -106,6 +102,7 @@ export function ContextPanel({
           accept="image/*"
           capture="environment"
           multiple
+          disabled={busy}
           onChange={(e) => setImages(Array.from(e.target.files ?? []))}
         />
         <div className="flex flex-wrap gap-2">

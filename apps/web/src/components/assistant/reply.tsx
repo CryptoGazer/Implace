@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
-import { Details } from "@/components/navigator/details";
+import { Details, SourceLine } from "@/components/navigator/details";
 import { Overview } from "@/components/navigator/overview";
 import type { AskResult, AssessResult } from "@/lib/api";
 
@@ -81,10 +81,7 @@ export function Reply({
           {(answer.citations ?? []).map((c) => (
             <blockquote key={c.id} className="border-l-4 pl-3 text-sm">
               <p className="italic">“{c.quote}”</p>
-              <footer className="mt-1 text-xs text-muted-foreground">
-                {c.doc} · {c.title} · {c.version}
-                {c.page != null && <> · {t("details.page", { page: c.page })}</>}
-              </footer>
+              <SourceLine citation={c} />
             </blockquote>
           ))}
         </div>
@@ -108,7 +105,7 @@ export function Reply({
       )}
 
       <p className="text-xs text-muted-foreground">
-        {t("app.answeredIn", { seconds: seconds.toFixed(1) })}
+        {t("assistant.asOf", { date: asOf })} · {t("app.answeredIn", { seconds: seconds.toFixed(1) })}
         {(assessment?.snapshot_id ?? answer?.snapshot_id) && (
           <> · {t("app.snapshot", { id: assessment?.snapshot_id ?? answer?.snapshot_id ?? "" })}</>
         )}
@@ -117,18 +114,25 @@ export function Reply({
   );
 }
 
-/** One line a pharmacist can read at a glance before looking at the cards. */
+const INCOMPLETE = new Set(["INFO_MISSING", "UNREADABLE_ENTRY"]);
+
+/**
+ * One line a pharmacist can read at a glance before looking at the cards. "Nothing due" is said
+ * only when nothing is missing and no question is open: an incomplete answer never reassures.
+ */
 function Summary({ assessment, asOf }: { assessment: AssessResult; asOf: string }) {
   const t = useTranslations();
+  const names = (vs: Vaccine[]) => vs.map((v) => t(`vaccine.${v.vaccine}`)).join(", ");
   const due = assessment.vaccines.filter((v) => dueNow(v, asOf));
+  const incomplete = assessment.vaccines.filter((v) => INCOMPLETE.has(v.status));
   const doctor = assessment.vaccines.filter((v) => v.doctor_required);
-  return (
-    <p className="font-medium">
-      {due.length > 0
-        ? t("assistant.summaryDue", { list: due.map((v) => t(`vaccine.${v.vaccine}`)).join(", ") })
-        : t("assistant.summaryNothing")}
-      {doctor.length > 0 && <> {t("assistant.summaryDoctor", { count: doctor.length })}</>}
-      {assessment.questions.length > 0 && <> {t("assistant.summaryQuestions", { count: assessment.questions.length })}</>}
-    </p>
-  );
+  const open = assessment.questions.length;
+  const parts = [
+    due.length > 0 && t("assistant.summaryDue", { list: names(due) }),
+    due.length === 0 && incomplete.length === 0 && open === 0 && t("assistant.summaryNothing"),
+    incomplete.length > 0 && t("assistant.summaryIncomplete", { list: names(incomplete) }),
+    doctor.length > 0 && t("assistant.summaryDoctor", { count: doctor.length }),
+    open > 0 && t("assistant.summaryQuestions", { count: open }),
+  ].filter(Boolean);
+  return <p className="font-medium">{parts.join(" ")}</p>;
 }

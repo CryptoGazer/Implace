@@ -16,6 +16,10 @@ rules:
         page: 6
         section: "Empfehlungen zur Impfung gegen RSV für Erwachsene"
         quote: "2. Als Risikogruppenimpfung für Personen zwischen 65 und 74 Jahren mit einem hohen Risiko für eine schwere RSV-Erkrankung."
+      - doc: D05
+        page: 6
+        section: "Empfehlungen zur Impfung gegen RSV für Erwachsene"
+        quote: "3. Als Risikogruppenimpfung für Patientinnen und Patienten im Alter von 18 bis 64 Jahren mit einem sehr hohen Risiko für eine schwere RSV-Erkrankung."
   - id: rsv.single_dose
     title: A single dose, ideally mid-October to mid-November
     params: {recommended_from: {month: 10, day: 15}, season_start: {month: 9, day: 1}}
