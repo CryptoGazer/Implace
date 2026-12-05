@@ -28,6 +28,17 @@ def _offline_ai(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     get_llm_settings.cache_clear()
 
 
+@pytest.fixture(autouse=True)
+def _no_sign_in(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Sign-in is off in tests, whatever the local .env holds; test_auth.py turns it on."""
+    from app.auth import get_auth_settings
+
+    monkeypatch.setenv("AUTH_USERS", "")
+    get_auth_settings.cache_clear()
+    yield
+    get_auth_settings.cache_clear()
+
+
 @pytest.fixture
 def db_conn() -> Iterator["object"]:
     """Connection whose search_path points at a fresh schema; dropped afterwards.
