@@ -57,6 +57,7 @@
 | CL-9 | Ссылка на источник кантона GL отвечает 404: `https://gesetze.gl.ch/frontend/change_document_file_dictionaries/381/download_pdf_file?locale=de` (`rules/cantons.json`). Остальные 25 ссылок источников открываются | низкая | ⏳ |
 | CL-10 | API не проверяет входные данные: `/api/decide` принимает дату рождения в будущем (2030 → «dtp CATCH_UP_NEEDED»), возраст 136 лет, кантон аптеки «XX» (ответ 200, разрешения UNKNOWN); `/api/parse` принимает пустой вопрос и вопрос в 24 000 знаков (уходит в модель, ≈4 с). `/api/booklet/text` проверяет (1–4000 знаков) | низкая | ⏳ |
 | CL-11 | Спорно, проверить с ментором GSK: без буклета любая прививка → «Arzt nötig» (`safety.unknown_status`, D03 с. 3), даже сезонный грипп 72-летней после ответа «в этом сезоне не прививалась». D03 — правило оплаты (KLV), а экран показывает его как «нужен врач» | ? | ⏳ |
+| CL-12 | Живая Zostavax засчитывается как 1-я доза Shingrix. «Zostavax 01.05.2015», женщина 76 лет → «zoster SERIES_IN_PROGRESS, SECOND_DOSE_DUE, fällig seit 01.07.2015» — то есть одна доза Shingrix вместо двух. D01: 2 дозы субъединичной вакцины «unabhängig davon, ob … ein Lebendimpfstoff gegen HZ verabreicht wurde» (ответ документов на экране это и цитирует). В `llm/glossary.py` `zostavax*` → `zoster`, разницы живая/субъединичная нет | высокая (недовакцинация) | ⏳ |
 
 ## Открытые — общая зона (Тимур + Паша)
 
