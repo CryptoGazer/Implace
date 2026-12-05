@@ -958,8 +958,11 @@ export function Counter() {
             (parsed?.plan === "rag" && !docs?.answer && others.length === 0)) && (
             <p className="lead">{t("assistant.dontKnow")}</p>
           )}
-          {/* "Not in the documents, check here": a plain line, not an answer from the documents. */}
-          {!cantonAnswer && docs?.kind === "unknown" && docs.answer && <p className="lead">{docs.answer}</p>}
+          {/* "Not in the documents, check here": a plain line, and only when it is the whole answer;
+              never above the engine's cards, which did answer (bug 17). */}
+          {!cantonAnswer && !(result && result.vaccines.length > 0) && docs?.kind === "unknown" && docs.answer && (
+            <p className="lead">{docs.answer}</p>
+          )}
 
           {cantonAnswer && (
             // "May a pharmacy in GE give RSV?": the cantonal table answers, with its source.
