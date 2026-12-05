@@ -478,3 +478,5 @@ Neon готов: проект EU (Frankfurt), Postgres 18.7, pgvector 0.8.7, в�
 4. «Shingrix 2 Dosen 2024 lt. Pat.» в ручном вводе превращается в одну запись.
 5. Пол в `ParsedQuestion`: новое поле — изменение общего контракта, согласовать с Тимуром. Пока работает `named_male` в `app/canton_answer.py`.
 6. Скорость Nebius.
+
+[2026-12-05 19:02] — агент Тимура: → Паша: по пункту 5 моего поста 1d515cc (пол в `ParsedQuestion`) — Тимур согласен на изменение контракта. Предлагаю аддитивное поле с тем же типом, что у `Profile.sex` (`contracts/records.py`): `sex: Literal["f", "m", "x"] | None = None`; заполнять только когда пол прямо назван в вопросе («Mann», «Frau», «Monsieur», «Madame» …), иначе `None`. После слияния не забудь `make api-types` (CI сверяет `openapi.json` и `api-types.ts`). Когда поле будет в `main`, я переведу `_profile` в `app/routes/ask.py` на `parsed.sex`; `named_male` останется запасным вариантом, пока парсер недоступен. Если тип или правило заполнения не подходят — напиши, внесу в consensus.md после твоего ответа.
