@@ -115,7 +115,9 @@ import * as React from "react";
         { className: "im-mic-head" },
         E("path", { className: "im-i-glass", d: "M5.50 2.60 Q5.50 1.00 7.10 1.00 L8.90 1.00 Q10.50 1.00 10.50 2.60 L10.50 12.00 L5.50 12.00Z" }),
         E("path", { className: "im-i-deep", d: "M8.70 1.00 L8.90 1.00 Q10.50 1.00 10.50 2.60 L10.50 12.00 L8.70 12.00Z" }),
-        E("path", { className: "im-i-lit", d: "M5.50 2.20 L5.50 2.60 Q5.50 1.00 7.10 1.00 L8.70 1.00 L8.70 2.20Z" })
+        E("path", { className: "im-i-lit", d: "M5.50 2.20 L5.50 2.60 Q5.50 1.00 7.10 1.00 L8.70 1.00 L8.70 2.20Z" }),
+        // listening (Implace_05 "Нажатие", «Налив»): the capsule empties to glass-fog and fills with the voice
+        E("rect", { className: "im-mic-level", x: "5.5", y: "1.5", width: "5", height: "10.5" })
       ),
       E("path", { className: "im-i-deep-stroke", d: "M3 8.5v2.5a5 5 0 0 0 10 0v-2.5" }),
       E("rect", { className: "im-i-deep", x: "7.3", y: "15.2", width: "1.4", height: "6.3" }),
@@ -137,7 +139,7 @@ import * as React from "react";
         E("path", { className: "im-i-deep", d: "M11 31.6 L13 31.6 L13 36.4 L11 36.4Z" }),
         E("path", { className: "im-i-deep", d: "M8 36 L16 36 L16 38 L8 38Z" })
       ),
-      E("path", { className: "im-i-deep", d: "M11 8.5 L11 3 L12 0 L12 8.5Z" }),
+      E("path", { className: "im-i-deep im-send-needle", d: "M11 8.5 L11 3 L12 0 L12 8.5Z" }),
       E("rect", { className: "im-i-empty", x: "8", y: "10", width: "8", height: "20.6" }),
       E(
         "g",
@@ -146,6 +148,8 @@ import * as React from "react";
         E("rect", { className: "im-i-deep", x: "13", y: "10", width: "3", height: "20.6" })
       ),
       E("rect", { className: "im-i-lit", x: "8", y: "10", width: "5", height: "1" }),
+      // the press (Implace_05 "Нажатие", «Импульс»): a light band runs up the glass, the tip glints
+      E("rect", { className: "im-send-band", x: "8", y: "27", width: "8", height: "2" }),
       E("path", { className: "im-i-deep", d: "M10 8 L14 8 L15 10.5 L9 10.5Z" }),
       E("path", { className: "im-i-deep", d: "M5 30 L19 30 L19 32 L5 32Z" })
     );
@@ -1480,7 +1484,7 @@ void main(){
       if (!q || disabled) return;
       setPressed(true);
       clearTimeout(tm.current);
-      tm.current = setTimeout(() => setPressed(false), 320);
+      tm.current = setTimeout(() => setPressed(false), 1000);
       onSubmit && onSubmit(q);
     };
     const empty = !v.trim();
@@ -1521,8 +1525,13 @@ void main(){
       } }))
     );
   }
-  function BookletDrop({ lang = "de", onFile, onFiles, onSkip, reading = false, accept = "image/*,application/pdf" }) {
+  // App change (Timur, 06.12): `enter` plays the design's «Импульс по плашке» (Implace_05 "Переход"):
+  // the send syringe's pulse leaves the needle as a light band that sweeps the plate right to left,
+  // the question (`ghost`) wipes away behind it, the plate opens downward into the drop zone and its
+  // lines come in one by one. Only on the mount it is given for.
+  function BookletDrop({ lang = "de", onFile, onFiles, onSkip, reading = false, accept = "image/*,application/pdf", enter = false, ghost }) {
     const s = t(lang);
+    const [entering] = useState(enter);
     const [over, setOver] = useState(false);
     const depth = useRef(0);
     const input = useRef(null);
@@ -1531,7 +1540,7 @@ void main(){
       if (list.length && onFiles) onFiles(list);
       else if (list[0] && onFile) onFile(list[0]);
     };
-    return /* @__PURE__ */ React.createElement("div", { className: "im-drop-wrap" }, /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: cx("im-drop-wrap", entering && "is-entering") }, /* @__PURE__ */ React.createElement(
       "div",
       {
         className: cx("im-drop", over && "is-over", reading && "is-reading"),
@@ -1563,6 +1572,8 @@ void main(){
           take(e.dataTransfer && e.dataTransfer.files);
         }
       },
+      entering && ghost && /* @__PURE__ */ React.createElement("span", { className: "im-drop-ghost query", "aria-hidden": "true" }, ghost),
+      entering && /* @__PURE__ */ React.createElement("span", { className: "im-drop-sweep", "aria-hidden": "true" }),
       /* @__PURE__ */ React.createElement(Icon, { name: "booklet", size: 48, className: "im-drop-icon" }),
       /* @__PURE__ */ React.createElement("div", { className: "im-drop-title heading" }, reading ? s.reading : over ? s.dropOver : s.dropTitle),
       reading ? /* @__PURE__ */ React.createElement(Thinking, { lang }) : /* @__PURE__ */ React.createElement("div", { className: "im-drop-pick body" }, s.dropPick),
