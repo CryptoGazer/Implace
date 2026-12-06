@@ -387,14 +387,6 @@
 .im-answer-sum { margin: 0; max-width: 44ch; color: var(--ink); }
 .im-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8) var(--space-12); align-items: start; }
 @container (max-width: 640px) { .im-grid { grid-template-columns: minmax(0, 1fr); } }
-.im-rest { appearance: none; -webkit-appearance: none; background: none; border: 0; margin: 0; padding: 0; color: inherit; text-align: inherit; font: inherit; box-sizing: border-box; cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-4); color: var(--ink-soft); border-radius: 0; }
-.im-rest:focus-visible { outline: 2px solid var(--glass-ink); outline-offset: 4px; }
-.im-rest-count { color: var(--ink); }
-.im-rest-list { display: inline-flex; flex-wrap: wrap; gap: var(--space-1) var(--space-6); }
-.im-rest-item { display: inline-flex; align-items: center; gap: 6px; }
-.im-rest-st { color: var(--ink-muted); }
-.im-rest-more { color: var(--glass-ink); }
-.im-rest:hover .im-rest-more { color: var(--ink); }
 @keyframes im-open { from { opacity: 0; transform: translateY(-4px); } }
 
 /* ---------- step 1.5: confirming an unsure booklet entry ---------- */

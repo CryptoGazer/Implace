@@ -775,7 +775,7 @@ void main(){
   // App change (Timur, 06.12): the steps read as the answer condensing — more substance step by step,
   // the first ones as a few clear droplets (no fine dust, nothing smaller than medium-small), the
   // dust coming in as the answer nears.
-  var TEXTURE_STEPS = { 0: 0.04, 1: 0.15, 1.5: 0.21, 2: 0.27, 3: 0.35, 4: 0.45, 5: 0.92, 6: 0.05 };
+  var TEXTURE_STEPS = { 0: 0.04, 1: 0.15, 1.5: 0.21, 2: 0.32, 3: 0.35, 4: 0.45, 5: 0.92, 6: 0.05 };
   var TEXTURE_DUST = { 1: 0, 1.5: 0, 2: 0.2, 3: 0.5, 4: 1 };
   // large droplets per dust droplet, over the same area, on the light steps (fog only); elsewhere they
   // only appear as the dust gathers
@@ -3302,16 +3302,10 @@ void main(){
       )
     );
   }
-  /** Scroll to a vaccine's card (unfolding the rest if it is there) and light it up once. */
-  function goToCard(root, vaccine, reducedMotion, tries = 0) {
+  /** Scroll to a vaccine's card and light it up once. */
+  function goToCard(root, vaccine, reducedMotion) {
     const el = root && root.querySelector('.im-vcard[data-vaccine="' + vaccine + '"]');
-    if (!el) {
-      const more = root && root.querySelector(".im-rest");
-      if (!more || tries > 3) return;
-      more.click();
-      setTimeout(() => goToCard(root, vaccine, reducedMotion, tries + 1), 60);
-      return;
-    }
+    if (!el) return;
     el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
     el.classList.remove("im-flash");
     void el.offsetWidth;
@@ -3319,14 +3313,12 @@ void main(){
   }
   function Answer({ lang = "de", summary, vaccines = [], afterScan = false, play = true, texture = "fog", absorb = false, reducedMotion, stagger = 140 }) {
     const s = t(lang);
-    const [showRest, setShowRest] = useState(false);
     const sorted = [...vaccines].sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status));
-    // App change: a card marked `urgent` (e.g. an overdue series dose) is never folded away.
-    const act = (v) => ACTION_STATUSES.includes(v.status) || v.urgent;
-    const main = afterScan ? sorted.filter(act) : vaccines;
-    const rest = afterScan ? sorted.filter((v) => !act(v)) : [];
+    // App change (Timur, 06.12): every vaccine gets its card, nothing is folded behind "n weitere
+    // Impfungen · alle zeigen"; after a scan the cards to act on still come first.
+    const main = afterScan ? sorted : vaccines;
     const card = (v, i) => /* @__PURE__ */ React.createElement(VaccineCard, { key: v.id || v.name, lang, ...v, texture, absorb, delay: i * stagger, play, reducedMotion });
-    return /* @__PURE__ */ React.createElement("section", { className: "im-answer", lang }, summary && /* @__PURE__ */ React.createElement("p", { className: "im-answer-sum lead" }, summary), /* @__PURE__ */ React.createElement("div", { className: "im-grid" }, main.map(card)), rest.length > 0 && !showRest && /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-rest", onClick: () => setShowRest(true), "aria-expanded": false }, /* @__PURE__ */ React.createElement("span", { className: "im-rest-count status" }, s.more(rest.length)), /* @__PURE__ */ React.createElement("span", { className: "im-rest-list body-sm" }, rest.map((v) => /* @__PURE__ */ React.createElement("span", { key: v.id || v.name, className: "im-rest-item" }, /* @__PURE__ */ React.createElement("span", null, v.name), /* @__PURE__ */ React.createElement("span", { className: "im-rest-st" }, v.statusText || s.status[v.status])))), /* @__PURE__ */ React.createElement("span", { className: "im-rest-more control" }, s.showAll)), rest.length > 0 && showRest && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "im-grid" }, rest.map((v, i) => card(v, i))), /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-textbtn control", onClick: () => setShowRest(false), "aria-expanded": true }, s.collapse)));
+    return /* @__PURE__ */ React.createElement("section", { className: "im-answer", lang }, summary && /* @__PURE__ */ React.createElement("p", { className: "im-answer-sum lead" }, summary), /* @__PURE__ */ React.createElement("div", { className: "im-grid" }, main.map(card)));
   }
 
   // src/samples.js
