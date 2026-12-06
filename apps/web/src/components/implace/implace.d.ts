@@ -13,6 +13,8 @@ export interface TextureProps {
   density?: number;
   /** Fog only: large droplets per dust droplet on the light steps — use TEXTURE_BIG[step] || 0. */
   bigMix?: number;
+  /** App addition: share of the fine dust (0–1), default 1; the first steps show only droplets. */
+  dust?: number;
   /** 0..1 — optional short surge of the band. Not used in the scenario. */
   flood?: number;
   /** Step 6: pass a new truthy value and the fog's points fly into the needles of the syringes
@@ -420,7 +422,9 @@ export declare function MicCompact(props: { on?: boolean }): ReactElement;
 /** Texture density per scenario step. */
 export declare const TEXTURE_STEPS: Record<'0' | '1' | '1.5' | '2' | '3' | '4' | '5' | '6', number>;
 /** Large-droplet share on the light steps (1 and 1.5). */
-export declare const TEXTURE_BIG: Partial<Record<'1' | '1.5', number>>;
+export declare const TEXTURE_BIG: Partial<Record<string, number>>;
+/** App addition: share of the fine dust per step (0 = only droplets, 1 = all); default 1. */
+export declare const TEXTURE_DUST: Partial<Record<string, number>>;
 export declare const STATUS_LOOK: Record<Status, { level: number | null; storm: number; murky?: boolean }>;
 export declare const ACTION_STATUSES: Status[];
 export declare const STATUS_ORDER: Status[];

@@ -264,15 +264,15 @@ function visitOf(v: Vaccine, today: string): "now" | "doctor" | "later" | null {
  * The syringe shows the shot, not the protection (Timur, 06.12), in three looks only, so they tell
  * apart at a glance:
  * - green: almost full, fast, 2.5x the particles = give it here now ("Heute hier");
- * - grey: almost full, calm, 3.5 times fewer particles than green = a shot is needed, but not here
- *   or not now (the doctor, a later dose, or missing information to clear first);
+ * - grey: almost full, slower, about 135 particles (green has about 340) = a shot is needed, but not
+ *   here or not now (the doctor, a later dose, or missing information to clear first);
  * - empty = nothing to give (up to date, not recommended).
  */
 const GREEN = 2.5;
 function syringeLook(v: Vaccine, today: string): VaccineCardProps["syringe"] {
   const visit = INCOMPLETE.has(v.status) ? "doctor" : visitOf(v, today);
   if (visit === "now") return { level: 0.9, storm: 1, murky: false, density: GREEN };
-  if (visit) return { level: 0.9, storm: 0.15, murky: false, grey: true, density: GREEN / 3.5 };
+  if (visit) return { level: 0.9, storm: 0.1, murky: false, grey: true, density: 1 };
   return { level: 0, storm: 0, murky: false };
 }
 

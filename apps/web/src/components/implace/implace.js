@@ -160,7 +160,7 @@ precision highp float;
 precision mediump float;
 #endif
 uniform vec2 uRes;
-uniform float uTime, uDrive, uDensity, uShape, uFlood, uVariant, uSeed, uPx, uBigMix;
+uniform float uTime, uDrive, uDensity, uShape, uFlood, uVariant, uSeed, uPx, uBigMix, uDust;
 uniform vec3 uFog, uMid, uDeep;
 
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -222,14 +222,16 @@ void main(){
     float prob = ink * ink * (0.08 + 0.6 * dustAmt) + body * 0.015 * dustAmt;
     float on = step(hash(cell + tick * 3.3 + 9.2), prob);
     float d = length(fr - jit) * fPx;
-    float aF = on * (1.0 - smoothstep(rad * fPx - 0.6, rad * fPx + 0.6, d)) * (0.55 + 0.4 * ink);
+    // App change: the fine dust comes in as the answer nears (uDust 0 on the first steps, 1 later)
+    float aF = on * uDust * (1.0 - smoothstep(rad * fPx - 0.6, rad * fPx + 0.6, d)) * (0.55 + 0.4 * ink);
     vec3 cF = mix(uFog, mix(uMid, uDeep, step(0.72, hash(cell + 4.4)) * deep), 0.55 + 0.45 * ink);
 
     // large droplets: a lens — slightly lighter middle, denser rim
     float b0 = hash(bcell + uSeed + 31.0);
     float btick = mod(floor(drv * (0.8 + 1.9 * uDensity) + b0 * 13.0), 997.0);
     float bhr = hash(bcell + btick * 0.61 + 2.3);
-    float brad = 0.13 + 0.27 * bhr * bhr;
+    // App change: without dust, no droplet smaller than medium-small
+    float brad = mix(0.2, 0.13, uDust) + 0.27 * bhr * bhr;
     vec2 bjit = (vec2(hash(bcell + btick * 1.91 + 7.0), hash(bcell + btick * 2.73 + 1.7)) - 0.5) * 2.0 * (0.48 - brad);
     float bprob = (ink * ink * 0.75 + body * 0.03) * bigAmt;
     // light steps (TEXTURE_BIG): large droplets at uBigMix of the dust's count over the same area
@@ -276,7 +278,7 @@ void main(){
       gl.enableVertexAttribArray(loc);
       gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
       const u = {};
-      ["uRes", "uTime", "uDrive", "uDensity", "uShape", "uFlood", "uPx", "uVariant", "uSeed", "uBigMix", "uFog", "uMid", "uDeep"].forEach((n) => u[n] = gl.getUniformLocation(prog, n));
+      ["uRes", "uTime", "uDrive", "uDensity", "uShape", "uFlood", "uPx", "uVariant", "uSeed", "uBigMix", "uDust", "uFog", "uMid", "uDeep"].forEach((n) => u[n] = gl.getUniformLocation(prog, n));
       gl.clearColor(0, 0, 0, 0);
       return { gl, u };
     } catch (e) {
@@ -486,6 +488,7 @@ void main(){
           gl.uniform1f(u.uVariant, 0);
           gl.uniform1f(u.uSeed, seed);
           gl.uniform1f(u.uBigMix, cur.bigMix || 0);
+          gl.uniform1f(u.uDust, cur.dust == null ? 1 : cur.dust);
           gl.uniform3fv(u.uFog, colors.fog);
           gl.uniform3fv(u.uMid, colors.mid);
           gl.uniform3fv(u.uDeep, colors.deep);
@@ -505,14 +508,14 @@ void main(){
       }
     };
   }
-  function Texture({ variant = "fog", density = 0.15, flood = 0, bigMix = 0, absorb, reducedMotion, className, style, seed = 3.7 }) {
+  function Texture({ variant = "fog", density = 0.15, flood = 0, bigMix = 0, dust = 1, absorb, reducedMotion, className, style, seed = 3.7 }) {
     const ref = useRef(null);
     const flyRef = useRef(null);
     const absorbRef = useRef(() => {
     });
     const rm = useReducedMotion(reducedMotion);
     const target = useRef({ density, flood, rm });
-    target.current = { density: clamp(density, 0, 1), flood: clamp(flood, 0, 1), bigMix: clamp(bigMix, 0, 1), rm };
+    target.current = { density: clamp(density, 0, 1), flood: clamp(flood, 0, 1), bigMix: clamp(bigMix, 0, 1), dust: clamp(dust, 0, 1), rm };
     const kick = useRef(() => {
     });
     const lines = variant === "lines";
@@ -520,7 +523,7 @@ void main(){
     useEffect(() => {
       hiddenRef.current = false;
       kick.current();
-    }, [density, flood, bigMix, rm]);
+    }, [density, flood, bigMix, dust, rm]);
     const pendingRef = useRef(false);
     useEffect(() => {
       if (!absorb) return void 0;
@@ -532,7 +535,7 @@ void main(){
       const canvas = ref.current;
       if (!canvas) return void 0;
       const eng = lines ? makeLines(canvas, seed) : makeFog(canvas, seed);
-      const cur = { density: target.current.density, shape: target.current.density, flood: target.current.flood, bigMix: target.current.bigMix };
+      const cur = { density: target.current.density, shape: target.current.density, flood: target.current.flood, bigMix: target.current.bigMix, dust: target.current.dust };
       let colors = null;
       let colorsAt = -1e9;
       let raf = 0;
@@ -719,8 +722,9 @@ void main(){
           cur.shape += (tg.density - cur.shape) * kS;
           cur.flood += (tg.flood - cur.flood) * kF;
           cur.bigMix += (tg.bigMix - cur.bigMix) * kD;
+          cur.dust += (tg.dust - cur.dust) * kD;
         }
-        const settled = Math.abs(tg.density - cur.density) < 2e-3 && Math.abs(tg.density - cur.shape) < 2e-3 && Math.abs(tg.flood - cur.flood) < 2e-3;
+        const settled = Math.abs(tg.density - cur.density) < 2e-3 && Math.abs(tg.density - cur.shape) < 2e-3 && Math.abs(tg.flood - cur.flood) < 2e-3 && Math.abs(tg.dust - cur.dust) < 2e-3;
         if (!tg.rm) eng.step(dt, cur);
         if (parts.length || fc && fly.width) {
           readColors(now);
@@ -768,10 +772,14 @@ void main(){
   }
   // steps 1 and 1.5 are 10% and 15% denser than they were (0.10, 0.16); to step back to +5% / +10%:
   // 1: 0.105, 1.5: 0.176; to undo: 1: 0.1, 1.5: 0.16
-  var TEXTURE_STEPS = { 0: 0.04, 1: 0.11, 1.5: 0.184, 2: 0.24, 3: 0.32, 4: 0.4, 5: 0.92, 6: 0.05 };
+  // App change (Timur, 06.12): the steps read as the answer condensing — more substance step by step,
+  // the first ones as a few clear droplets (no fine dust, nothing smaller than medium-small), the
+  // dust coming in as the answer nears.
+  var TEXTURE_STEPS = { 0: 0.04, 1: 0.15, 1.5: 0.21, 2: 0.27, 3: 0.35, 4: 0.45, 5: 0.92, 6: 0.05 };
+  var TEXTURE_DUST = { 1: 0, 1.5: 0, 2: 0.2, 3: 0.5, 4: 1 };
   // large droplets per dust droplet, over the same area, on the light steps (fog only); elsewhere they
   // only appear as the dust gathers
-  var TEXTURE_BIG = { 1: 0.15, 1.5: 0.15 };
+  var TEXTURE_BIG = { 1: 0.3, 1.5: 0.34, 2: 0.3, 3: 0.2, 4: 0.1 };
 
   // src/i18n.js
   var STRINGS = {
@@ -3525,6 +3533,7 @@ void main(){
     MicCompact,
     TEXTURE_STEPS,
     TEXTURE_BIG,
+    TEXTURE_DUST,
     STATUS_LOOK,
     ACTION_STATUSES,
     STATUS_ORDER,
