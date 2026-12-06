@@ -248,7 +248,8 @@ export function Counter() {
     return {
       ...req,
       question: req.question + note,
-      parsed: { ...p.parsed, age, q_de: `${p.parsed.q_de} (Alter laut Impfausweis: ${age} Jahre)` },
+      // From req.parsed: the sex and canton carried from earlier questions stay (CTX-1, bug 18).
+      parsed: { ...p.parsed, ...req.parsed, age, q_de: `${p.parsed.q_de} (Alter laut Impfausweis: ${age} Jahre)` },
     };
   };
 
