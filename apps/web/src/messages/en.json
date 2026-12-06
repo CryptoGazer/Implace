@@ -226,6 +226,7 @@
     "autoimmune": "Autoimmune disease"
   },
   "counter": {
+    "memo": {"title": "Note for the person", "qr": "QR code of the note", "scan": "Scan with the phone to keep it. Nothing is stored: the details are only in the link.", "open": "View · print"},
     "pharmacy": "Pharmacy",
     "newPerson": "New person",
     "nextQuestion": "Another question about the same person …",

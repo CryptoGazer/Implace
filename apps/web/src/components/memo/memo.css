@@ -1,0 +1,27 @@
+/* The patient explainer: one calm column, readable on a phone, printable on A4. Design tokens of Implace. */
+.memo { max-width: 640px; margin: 0 auto; padding: 32px 22px 48px; color: var(--ink); background: var(--paper); font-family: var(--font-text); }
+.memo-head { margin-bottom: 28px; }
+.memo-title { margin: 0 0 6px; font-family: var(--font-display); font-size: 30px; line-height: 1.15; font-weight: 700; }
+.memo-meta { margin: 0; color: var(--ink-soft); font-family: var(--font-display); }
+.memo-lead { font-size: 20px; margin: 0 0 24px; }
+.memo-sec { margin: 0 0 22px; }
+.memo-sec h2 { margin: 0 0 10px; font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--ink-soft); }
+.memo-sec.is-now { background: var(--mist); padding: 16px 18px; }
+.memo-sec.is-now h2 { color: var(--ink); }
+.memo-sec ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.memo-name { margin: 0 0 2px; font-family: var(--font-display); font-size: 18px; font-weight: 600; }
+.memo-extra { font-weight: 500; color: var(--glass-ink); }
+.memo-text { margin: 0; line-height: 1.5; font-size: 17px; }
+.memo-strong { margin-top: 8px; font-weight: 600; }
+.memo-foot { margin-top: 28px; color: var(--ink-soft); font-size: 14px; line-height: 1.5; }
+.memo-foot p { margin: 0 0 6px; }
+.memo-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.memo-btn { appearance: none; border: 0; border-radius: 0; cursor: pointer; padding: 14px 18px; min-height: 52px; font: 600 17px var(--font-display); background: var(--mist); color: var(--ink); }
+.memo-btn.is-primary { background: var(--glass-ink); color: var(--paper); }
+.memo-btn:focus-visible { outline: 2px solid var(--glass-ink); outline-offset: 3px; }
+.memo-invalid { font-size: 18px; }
+@media print {
+  .memo-actions { display: none; }
+  .memo { padding: 0; max-width: none; }
+  .memo-sec.is-now { background: none; border: 1px solid #999; }
+}

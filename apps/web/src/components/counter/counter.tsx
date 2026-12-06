@@ -58,11 +58,14 @@ import {
   recordLabel,
   source,
   summary,
+  memoData,
   visitPlan,
   swissDate,
   vaccineCard,
   warningText,
 } from "./present";
+import { encodeMemo } from "@/components/memo/memo";
+import { QrCode } from "@/components/memo/qr-code";
 
 /**
  * The counter, step by step (design system Implace, docs/design/implace/README.md):
@@ -676,6 +679,12 @@ export function Counter() {
     current?.citation && decision?.assessment ? decision.assessment.citations[current.citation] : undefined;
 
   const result = decision?.assessment ?? null;
+  // The patient explainer's link for the QR (Part A): the data after "#", never sent to a server.
+  const memoAge = birth ? ageOn(birth, asOf) : (parsed?.parsed.age ?? undefined);
+  const memoUrl =
+    result && result.vaccines.length > 0 && typeof window !== "undefined"
+      ? `${window.location.origin}/merkblatt#${encodeMemo(memoData(result, asOf, lang, memoAge))}`
+      : null;
   // The visit plan above the cards (design: VisitPlan); none under two vaccines due.
   const plan = result ? visitPlan(result, asOf, t) : null;
   // An answer from the cantonal table alone (no person, no cards): see services/api/app/canton_answer.py.
@@ -1047,6 +1056,20 @@ export function Counter() {
           "Neue Person". Outside the scroll, so they stay put while the answer moves (design: WeitereFragen). */}
       {step === "6" && (
         <aside className="ct-side" key="s6-side">
+          {/* Part A of the brief: the patient explainer, as a QR the person scans to keep it on the
+              phone. The data ride in the link's "#…" part, which never reaches a server. */}
+          {memoUrl && (
+            <section className="ct-memo" aria-label={t("counter.memo.title")}>
+              <h2 className="vaccine-name ct-memo-h">{t("counter.memo.title")}</h2>
+              <a className="ct-memo-qr" href={memoUrl} target="_blank" rel="noreferrer noopener">
+                <QrCode text={memoUrl} size={168} label={t("counter.memo.qr")} />
+              </a>
+              <p className="caption ct-memo-note">{t("counter.memo.scan")}</p>
+              <a className="im-tile control ct-memo-open" href={memoUrl} target="_blank" rel="noreferrer noopener">
+                {t("counter.memo.open")}
+              </a>
+            </section>
+          )}
           <QueryField
             lang={lang}
             value={text}

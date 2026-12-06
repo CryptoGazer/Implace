@@ -226,6 +226,7 @@
     "autoimmune": "Autoimmunerkrankung"
   },
   "counter": {
+    "memo": {"title": "Merkblatt für die Person", "qr": "QR-Code zum Merkblatt", "scan": "Mit dem Handy scannen und speichern. Nichts wird gespeichert: die Angaben stehen nur im Link.", "open": "Ansehen · drucken"},
     "pharmacy": "Apotheke",
     "newPerson": "Neue Person",
     "nextQuestion": "Weitere Frage zur gleichen Person …",

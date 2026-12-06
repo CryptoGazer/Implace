@@ -5,6 +5,7 @@
 import type { useTranslations } from "next-intl";
 
 import type { Source, Status, VaccineCardProps, Visit } from "@/components/implace/implace";
+import { isMemoVaccine, type MemoData, type MemoVaccine } from "@/components/memo/memo";
 import type { AssessResult, Citation, ExtractResult, VaccinationRecord } from "@/lib/api";
 
 type T = ReturnType<typeof useTranslations>;
@@ -224,6 +225,29 @@ export function visitPlan(result: AssessResult, today: string, t: T): Visit[] | 
     visits.push({ id: date, label: t("plan.from", { date: swissDate(date) }), now: false, items });
   }
   return visits.reduce((n, v) => n + v.items.length, 0) >= 2 ? visits : null;
+}
+
+/** The patient explainer's data (Part A): the same visits as the plan, and what is up to date. */
+export function memoData(result: AssessResult, today: string, lang: string, age?: number): MemoData {
+  const data: MemoData = {
+    lang: lang === "fr" || lang === "en" ? lang : "de",
+    today,
+    age,
+    now: [],
+    doctor: [],
+    later: [],
+    ok: [],
+  };
+  for (const v of result.vaccines) {
+    if (!isMemoVaccine(v.vaccine)) continue;
+    const id: MemoVaccine = v.vaccine;
+    const visit = visitOf(v, today);
+    if (visit === "now") data.now.push(id);
+    else if (visit === "doctor") data.doctor.push(id);
+    else if (visit === "later" && v.due_date) data.later.push({ date: v.due_date, vaccine: id, dose: nextDose(v) ?? undefined });
+    else if (v.status === "UP_TO_DATE") data.ok.push(id);
+  }
+  return data;
 }
 
 /** Which visit a vaccine belongs to: now here, now at the doctor, a later date, or none. */
