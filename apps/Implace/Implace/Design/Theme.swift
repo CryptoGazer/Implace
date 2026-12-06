@@ -122,21 +122,30 @@ enum Fonts {
 /// A borderless tile on mist (design: im-tile): the design's only button shape besides text buttons.
 struct TileStyle: ButtonStyle {
     var primary = false
-    var minHeight: CGFloat = 52
-    var horizontalPadding: CGFloat = Space.s6
+    /// im-tile: min-height 48, padding 12 / 16; pressed 0.98; chosen glass ink; the others dimmed.
+    var minHeight: CGFloat = 48
+    var horizontalPadding: CGFloat = Space.s4
+    var chosen = false
+    var dim = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Typeface.control)
             .foregroundStyle(primary ? Ink.paper : Ink.ink)
+            .foregroundStyle(chosen ? Ink.paper : (primary ? Ink.paper : Ink.ink))
             .padding(.horizontal, horizontalPadding)
+            .padding(.vertical, Space.s3)
             .frame(minHeight: minHeight)
             .background {
                 // Green buttons stay solid; every other tile is glass (Timur, 06.12).
-                if primary { configuration.isPressed ? Ink.ink : Ink.glassInk } else { GlassBackground(pressed: configuration.isPressed) }
+                if primary || chosen { configuration.isPressed && !chosen ? Ink.ink : Ink.glassInk } else { GlassBackground(pressed: configuration.isPressed) }
             }
             .contentShape(Rectangle())
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .opacity(dim ? 0.35 : 1)
+            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+            .animation(.easeOut(duration: 0.25), value: dim)
+            .animation(.easeOut(duration: 0.2), value: chosen)
     }
 }
 

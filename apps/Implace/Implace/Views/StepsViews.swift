@@ -143,74 +143,138 @@ struct ChoiceView: View {
 
 // MARK: - Step 4
 
-/// The question line and borderless tiles; answered questions climb, blur and fade.
+/// Step 4 (design: Clarify): the current question sits at 52 % of a 440-pt area and rises in;
+/// answered ones climb above it, 28 apart, and fade and blur with their depth (0.88 / 0.4 / 0).
+/// A chosen tile turns glass ink, the others dim, and the answer goes 240 ms later.
 struct ClarifyView: View {
     @Bindable var model: CounterModel
     var reduceMotion: Bool
+    @State private var chosen: String?
+    @Namespace private var stack
     private var t: Tr { model.tr }
+    private let height: CGFloat = 440
+    private var anchor: CGFloat { (height * 0.52).rounded() }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.s6) {
-            VStack(alignment: .leading, spacing: Space.s4) {
-                let recent = Array(model.history.suffix(4))
-                ForEach(Array(recent.enumerated()), id: \.element.id) { i, turn in
-                    let age = Double(recent.count - i)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(turn.question).font(Typeface.bodySm).foregroundStyle(Ink.muted)
-                        Text(turn.answer).font(Typeface.status).foregroundStyle(Ink.glassInk)
+        let past = model.history
+        let current = model.currentQuestion
+        ZStack(alignment: .topLeading) {
+            // the answered questions, newest nearest, climbing above the current one
+            VStack(alignment: .leading, spacing: 28) {
+                ForEach(Array(past.enumerated()), id: \.element.id) { i, turn in
+                    let depth = past.count - i + (current == nil ? 1 : 0) - (current == nil ? 1 : 0)
+                    VStack(alignment: .leading, spacing: Space.s1) {
+                        Text(turn.question).font(Typeface.body).foregroundStyle(Ink.soft)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(turn.answer).font(Typeface.control).foregroundStyle(Ink.glassInk)
                     }
-                    .opacity(max(0.15, 1 - age * 0.22))
-                    .blur(radius: reduceMotion ? 0 : max(0, (age - 1) * 0.6))
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .matchedGeometryEffect(id: turn.question, in: stack, properties: .position, isSource: false)
+                    .opacity(depth == 1 ? 0.88 : depth == 2 ? 0.4 : 0)
+                    .blur(radius: reduceMotion ? 0 : (depth == 1 ? 0.3 : depth == 2 ? 1.5 : 3))
+                    .accessibilityHidden(depth >= 3)
                 }
             }
-            .animation(.easeOut(duration: 0.35), value: model.history)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(height: anchor - 28, alignment: .bottom)
 
-            if let q = model.currentQuestion {
-                VStack(alignment: .leading, spacing: Space.s4) {
+            if let q = current {
+                VStack(alignment: .leading, spacing: 0) {
                     Text(model.questionText(q.fact))
                         .font(Typeface.question).foregroundStyle(Ink.ink)
                         .fixedSize(horizontal: false, vertical: true)
+                        .padding(.bottom, Space.s6)
                         .accessibilityIdentifier("clarifyQuestion")
                         .accessibilityValue(q.fact)
-                    HStack(spacing: Space.s3) {
+                    FlowLeft(spacing: Space.s3) {
                         tile("yes", t("answer.yes"))
                         tile("no", t("answer.no"))
                         tile("skip", t("counter.dontKnow"))
                     }
                     if let conditions = q.conditions, !conditions.isEmpty {
-                        VStack(alignment: .leading, spacing: Space.s2) {
-                            Text(t("overview.conditions")).font(Typeface.caption).foregroundStyle(Ink.muted)
-                            ScrollView {
-                                LazyVGrid(columns: [GridItem(.flexible(), alignment: .topLeading), GridItem(.flexible(), alignment: .topLeading)],
-                                          alignment: .leading, spacing: Space.s1) {
-                                    ForEach(conditions, id: \.self) { c in
-                                        Text("• \(c)").font(Typeface.bodySm).foregroundStyle(Ink.soft)
-                                            .frame(maxWidth: .infinity, alignment: .leading)
-                                    }
-                                }
-                            }
-                            .frame(maxHeight: 220)
-                            if let id = q.citation, let c = model.result?.citations[id] {
-                                let src = Present.source(c)
-                                Text("\(src.document) · \(t("details.page", ["page": src.page.map(String.init) ?? ""]))")
-                                    .font(Typeface.caption).foregroundStyle(Ink.muted)
-                            }
-                        }
+                        conditionsList(conditions, q.citation).padding(.top, Space.s6)
                     }
                 }
+                .matchedGeometryEffect(id: model.questionText(q.fact), in: stack, properties: .position)
+                .offset(y: anchor)
                 .id(q.fact)
-                .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
+                .transition(reduceMotion ? .identity : .asymmetric(
+                    insertion: .modifier(active: RiseIn(p: 0), identity: RiseIn(p: 1)),
+                    removal: .identity))
             }
         }
-        .frame(maxWidth: Space.field, alignment: .leading)
-        .animation(.easeOut(duration: reduceMotion ? 0 : 0.3), value: model.currentQuestion?.fact)
+        .frame(maxWidth: Space.field, alignment: .topLeading)
+        .frame(height: height, alignment: .top)
+        .animation(reduceMotion ? nil : CubicBezier(0.2, 0.7, 0.2, 1).animation(0.6), value: past.count)
+        .animation(reduceMotion ? nil : CubicBezier(0.2, 0.7, 0.2, 1).animation(0.5), value: current?.fact)
+        .onChange(of: current?.fact) { _, _ in chosen = nil }
     }
 
     private func tile(_ id: String, _ label: String) -> some View {
-        Button(label) { Task { await model.onAnswer(id) } }
-            .buttonStyle(TileStyle())
-            .accessibilityIdentifier("answer.\(id)")
+        Button(label) {
+            guard chosen == nil else { return }
+            chosen = id
+            DispatchQueue.main.asyncAfter(deadline: .now() + (reduceMotion ? 0.06 : 0.24)) {
+                Task { await model.onAnswer(id) }
+            }
+        }
+        .buttonStyle(TileStyle(chosen: chosen == id, dim: chosen != nil && chosen != id))
+        .accessibilityIdentifier("answer.\(id)")
+    }
+
+    private func conditionsList(_ conditions: [String], _ citation: String?) -> some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
+            Text(t("overview.conditions")).font(Typeface.caption).foregroundStyle(Ink.muted)
+            ScrollView {
+                LazyVGrid(columns: [GridItem(.flexible(), alignment: .topLeading), GridItem(.flexible(), alignment: .topLeading)],
+                          alignment: .leading, spacing: Space.s1) {
+                    ForEach(conditions, id: \.self) { c in
+                        Text("• \(c)").font(Typeface.bodySm).foregroundStyle(Ink.soft)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+            }
+            .frame(maxHeight: 220)
+            if let id = citation, let c = model.result?.citations[id] {
+                let src = Present.source(c)
+                Text("\(src.document) · \(t("details.page", ["page": src.page.map(String.init) ?? ""]))")
+                    .font(Typeface.caption).foregroundStyle(Ink.muted)
+            }
+        }
+    }
+}
+
+/// im-rise .5 s: from 18 pt lower, transparent and blurred 6.
+private struct RiseIn: ViewModifier {
+    var p: Double
+    func body(content: Content) -> some View {
+        content.opacity(p).offset(y: (1 - p) * 18).blur(radius: (1 - p) * 6)
+    }
+}
+
+/// Tiles in a row from the left, wrapping (im-tiles: flex-wrap, gap 12).
+struct FlowLeft: Layout {
+    var spacing: CGFloat = 12
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? 720
+        var x: CGFloat = 0, y: CGFloat = 0, row: CGFloat = 0, widest: CGFloat = 0
+        for s in subviews {
+            let size = s.sizeThatFits(.unspecified)
+            if x > 0 && x + size.width > width { x = 0; y += row + spacing; row = 0 }
+            x += size.width + spacing
+            widest = max(widest, x - spacing)
+            row = max(row, size.height)
+        }
+        return CGSize(width: min(width, widest), height: y + row)
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX, y = bounds.minY, row: CGFloat = 0
+        for s in subviews {
+            let size = s.sizeThatFits(.unspecified)
+            if x > bounds.minX && x + size.width > bounds.maxX { x = bounds.minX; y += row + spacing; row = 0 }
+            s.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+            x += size.width + spacing
+            row = max(row, size.height)
+        }
     }
 }
 

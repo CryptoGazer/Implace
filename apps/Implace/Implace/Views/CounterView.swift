@@ -249,17 +249,22 @@ struct ThinkingView: View {
     var label: String
     var reduceMotion: Bool
 
+    /// im-thinking: three 10-pt glass dots, 10 apart, each jumping 14 pt (1.1 s ease-in-out,
+    /// 0 / .15 / .3 s apart); reduced motion: they pulse instead.
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { timeline in
-            let t = timeline.date.timeIntervalSinceReferenceDate
-            HStack(spacing: 7) {
+        TimelineView(.animation) { tl in
+            let now = tl.date.timeIntervalSinceReferenceDate
+            HStack(alignment: .bottom, spacing: 10) {
                 ForEach(0..<3) { i in
-                    Circle().fill(Ink.glassInk).frame(width: 9, height: 9)
-                        .offset(y: reduceMotion ? 0 : -6 * max(0, sin((t * 2.6 - Double(i) * 0.45) * .pi)))
+                    let u = ((now - Double(i) * 0.15).truncatingRemainder(dividingBy: reduceMotion ? 1.4 : 1.1) + (reduceMotion ? 1.4 : 1.1))
+                        .truncatingRemainder(dividingBy: reduceMotion ? 1.4 : 1.1) / (reduceMotion ? 1.4 : 1.1)
+                    let y = reduceMotion ? 0 : Motion.keyframes(u, [(0, 0), (0.35, -14), (0.7, 0), (1, 0)], .easeInOut)
+                    let o = reduceMotion ? Motion.keyframes(u, [(0, 0.35), (0.5, 1), (1, 0.35)], .easeInOut) : 1
+                    Circle().fill(Ink.glass).frame(width: 10, height: 10).offset(y: y).opacity(o)
                 }
             }
+            .frame(height: 30, alignment: .bottom)
         }
-        .frame(height: 40)
         .accessibilityElement()
         .accessibilityLabel(label)
         .accessibilityIdentifier("thinking")
