@@ -149,15 +149,19 @@
 .lab-glass .im-tile:not(.ct-memo-open):not(.is-primary),
 .lab-glass .im-plan-c.is-now,
 .lab-glass .ct-memo {
-  background-color: color-mix(in srgb, var(--mist) 64%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(1.15);
-  backdrop-filter: blur(14px) saturate(1.15);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 0 0 1px rgb(255 255 255 / 0.22);
+  background-color: color-mix(in srgb, var(--mist) var(--g-fill), transparent);
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat));
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / var(--g-light)), inset 0 0 0 1px rgb(255 255 255 / var(--g-edge));
 }
+/* Glas, 1.5x, 2x: see-through 36 / 54 / 72 %, blur 14 / 21 / 28 px, more light on the edges. */
+.lab-glass { --g-fill: 64%; --g-blur: 14px; --g-sat: 1.15; --g-light: 0.6; --g-edge: 0.22; --g-fill-hover: 74%; }
+.lab-glass-1-5 { --g-fill: 46%; --g-blur: 21px; --g-sat: 1.22; --g-light: 0.75; --g-edge: 0.33; --g-fill-hover: 60%; }
+.lab-glass-2 { --g-fill: 28%; --g-blur: 28px; --g-sat: 1.3; --g-light: 0.9; --g-edge: 0.44; --g-fill-hover: 46%; }
 .lab-glass .im-field:focus-within::before,
 .lab-glass .im-drop:hover,
 .lab-glass .im-tile:not(.ct-memo-open):not(.is-primary):hover {
-  background-color: color-mix(in srgb, var(--mist-strong) 74%, transparent);
+  background-color: color-mix(in srgb, var(--mist-strong) var(--g-fill-hover), transparent);
 }
 
 /* "Aufsaugen": its own screen with its own fog (the needles must sit in the fog's parent). */

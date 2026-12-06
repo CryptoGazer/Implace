@@ -3104,11 +3104,12 @@ void main(){
         // not as patches; the density shows through grain (a dot where the fixed grain is under it);
         // the clouds only flow into each other, they do not scroll
         const t2 = k.rm ? 0 : performance.now() / 1e3 * (0.06 + 0.22 * k.storm);
-        const amt = murk ? 0.5 : clamp(0.3 + 0.28 * (k.density || 1), 0, 1);
         const grey = murk || k.grey;
+        // the grey shot clearly fuller than an empty barrel: denser, a darker grey in its folds
+        const amt = grey ? 0.75 : clamp(0.3 + 0.28 * (k.density || 1), 0, 1);
         const haze = grey ? colors.murky : colors.fog;
         const mid = grey ? colors.murky : colors.glass;
-        const hi = grey ? colors.needle : colors.deep;
+        const hi = grey ? colors.murky.map((v, i) => v * 0.55 + colors.needle[i] * 0.45) : colors.deep;
         const rows = Math.min(VH, Math.round(fillH));
         // performance: the slow clouds are recomputed about 20 times a second, their density once
         // per 2x2 pixels; the grain stays per pixel
@@ -3129,7 +3130,7 @@ void main(){
             const f = vfbm(px + 1.4 * q + 0.05 * t2, py + 1.4 * q - 0.06 * t2);
             const rise = 1 - 0.3 * (fb / VH);
             const base = clamp((f - 0.24) / 0.3, 0, 1) * amt * rise;
-            const e = sstep(0.5, 0.85, f) * (grey ? 0.3 : 1);
+            const e = sstep(0.5, 0.85, f) * (grey ? 0.7 : 1);
             const cr = mid[0] + (hi[0] - mid[0]) * e;
             const cg = mid[1] + (hi[1] - mid[1]) * e;
             const cb = mid[2] + (hi[2] - mid[2]) * e;
@@ -3146,7 +3147,7 @@ void main(){
                 d[o] = (on ? cr : haze[0]) * 255;
                 d[o + 1] = (on ? cg : haze[1]) * 255;
                 d[o + 2] = (on ? cb : haze[2]) * 255;
-                d[o + 3] = (on ? (grey ? 0.5 : 0.92) * (0.65 + 0.35 * dens) : dens * 0.3) * 255;
+                d[o + 3] = (on ? (grey ? 0.8 : 0.92) * (0.65 + 0.35 * dens) : dens * (grey ? 0.4 : 0.3)) * 255;
               }
             }
           }
