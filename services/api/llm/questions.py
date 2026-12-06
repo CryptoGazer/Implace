@@ -11,11 +11,19 @@ Measure with eval/latency/eval_parse.py (17 counter situations x 5 languages + 6
 
 from __future__ import annotations
 
+import logging
+from concurrent.futures import Future, ThreadPoolExecutor
+
 from contracts.enums import AskTopic, Condition, Intent, Lang, VaccineId
 from contracts.questions import ParsedQuestion
 from engine.facts import CONDITION_FACTS
+from llm import facts as stated
 from llm import glossary
-from llm.client import LLMResult, chat_json
+from llm.client import LLMResult, LLMUnavailable, chat_json, live
+
+log = logging.getLogger("llm")
+# The facts reading (llm/facts.py) runs beside the parse; its own pool, apart from the hedges'.
+_beside = ThreadPoolExecutor(max_workers=16, thread_name_prefix="facts")
 
 CANTONS = sorted(glossary.CANTON_CODES)
 
@@ -77,8 +85,9 @@ PROMPT = (
     "about vaccination.\n"
     "- vaccines: only vaccines the pharmacist asks about for this patient.\n"
     "- other_vaccines: vaccines named in the question that have no code in the list, as written.\n"
-    "- conds: explicitly present conditions; absent_conditions: explicitly negated for this "
-    "patient. Never infer absence. Chemotherapy -> immunosuppressive_therapy.\n"
+    "- conds: the patient's explicitly present conditions (not a relative's); absent_conditions: "
+    "explicitly negated for this patient. Never infer absence. Chemotherapy -> "
+    "immunosuppressive_therapy.\n"
     "- asks: what the pharmacist asks about, each value at most once.\n"
     "- canton: two-letter code if a canton or Swiss city is named, else null.\n"
     "- q_de: the question in German.\n"
@@ -124,11 +133,61 @@ def to_parsed(data: dict, question: str) -> ParsedQuestion:
     )
 
 
+def with_stated(parsed: ParsedQuestion, reading: stated.Reading | None) -> ParsedQuestion:
+    """The facts the message states about the patient (the model, llm/facts.py) checked against
+    the parse's own reading. No wording rules here: the two model readings are only reconciled.
+    - No reading (the model was down): the parse as it was.
+    - A condition the parse saw that the facts reading does not confirm is dropped, so the engine
+      asks its question: two readings that disagree are asked, never assumed ("ihre Tochter ist
+      schwanger" is not the patient's pregnancy).
+    - A message with facts about the patient is about the patient: a statement the parse called
+      "out of scope" or "reference" continues the conversation as a decision on the vaccines
+      those facts concern ("er war doch im Wald", "il a reçu toutes les vaccinations de base").
+    - A reference question without any is knowledge, not the patient: no sex for the patient
+      ("Was gilt für Schwangere?" in the middle of a conversation about a man).
+    """
+    if reading is None:
+        return parsed
+    facts = dict(reading.facts)
+    if parsed.intent == Intent.REFERENCE and not facts:
+        return parsed.model_copy(update={"fact_updates": {}, "conds": [], "sex": None})
+    update: dict = {
+        "fact_updates": facts,
+        "conds": [c for c in parsed.conds if facts.get(CONDITION_FACTS[c]) is True],
+    }
+    if facts and parsed.intent in (Intent.OUT_OF_SCOPE, Intent.REFERENCE):
+        update["intent"] = Intent.DECISION
+        if not parsed.vaccines and not parsed.other_vaccines:
+            topics = (stated.topic(f) for f in facts)
+            update["vaccines"] = reading.vaccines or list(dict.fromkeys(t for t in topics if t))
+    return parsed.model_copy(update=update)
+
+
+def _read_facts(text: str) -> stated.Reading | None:
+    try:
+        return stated.read(text)
+    except LLMUnavailable as e:
+        log.warning("facts reading unavailable, the parse stays as it was: %s", e)
+        return None
+
+
+def _wait(job: Future | None) -> stated.Reading | None:
+    if job is None:
+        return None
+    try:
+        return job.result(timeout=20)
+    except Exception as e:  # a reading that never comes must not cost the parse
+        log.warning("facts reading failed: %s", e)
+        return None
+
+
 def parse_with_trace(text: str, lang: Lang | str) -> tuple[ParsedQuestion, LLMResult]:
     """The final parse plus the raw model result (which model answered, how fast, its JSON)."""
     messages = [{"role": "user", "content": PROMPT + text}]
+    beside = _beside.submit(_read_facts, text) if live() else None  # in parallel: no extra wait
     result = chat_json("parse", messages, SCHEMA, max_tokens=600)
-    return glossary.apply(to_parsed(result.data, text), text, str(lang)), result
+    parsed = glossary.apply(to_parsed(result.data, text), text, str(lang))
+    return with_stated(parsed, _wait(beside)), result
 
 
 def parse_question(text: str, lang: Lang) -> ParsedQuestion:

@@ -1,0 +1,2063 @@
+{
+ "_about": "Context across 'Weitere Frage' (bugs.md: Kontext zwischen Fragen, AGY-B7): conversations at the counter where, after an answer, the pharmacist goes back to an earlier context: corrects a follow-up answer, adds a fact, asks 'what if', or moves to another vaccine. Per turn: expect_updates = facts the parse must rewrite (value), forbid_updates = facts it must not touch ('*' = none at all). gold = the person's true final state; the expected answer is the engine's on that state (no model), follow-ups answered as in the turns, others 'nein'. Run: services/api/.venv/bin/python eval/context/run_context.py",
+ "scenarios": [
+  {
+   "id": "T01",
+   "title": "FSME: «Nein» zur Risikozone, dann nur eine Aussage (Pashas Opa)",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Mann, 78 Jahre, möchte sich gegen FSME impfen lassen.",
+      "answers": {
+       "tbe_risk_area": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Entschuldigung, ich habe mich vertan. Er war zweimal im Wald spazieren und geht diesen Sommer noch mehrmals in den Wald.",
+      "answers": {},
+      "expect_updates": {
+       "tbe_risk_area": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Homme de 78 ans, il veut se faire vacciner contre l'encéphalite à tiques.",
+      "answers": {
+       "tbe_risk_area": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Pardon, je me suis trompé. Il s'est promené deux fois en forêt et y retournera plusieurs fois cet été.",
+      "answers": {},
+      "expect_updates": {
+       "tbe_risk_area": true
+      },
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 78,
+    "sex": "m",
+    "facts": {
+     "tbe_risk_area": true
+    },
+    "focus": [
+     "tbe"
+    ]
+   }
+  },
+  {
+   "id": "T02",
+   "title": "FSME: Korrektur mit Frage",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Mann, 78 Jahre, möchte sich gegen FSME impfen lassen.",
+      "answers": {
+       "tbe_risk_area": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Korrektur: Er geht jeden Sommer oft im Wald wandern. Braucht er die FSME-Impfung doch?",
+      "answers": {},
+      "expect_updates": {
+       "tbe_risk_area": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Homme de 78 ans, il veut se faire vacciner contre l'encéphalite à tiques.",
+      "answers": {
+       "tbe_risk_area": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Correction : il fait souvent de la randonnée en forêt chaque été. A-t-il quand même besoin du vaccin ?",
+      "answers": {},
+      "expect_updates": {
+       "tbe_risk_area": true
+      },
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 78,
+    "sex": "m",
+    "facts": {
+     "tbe_risk_area": true
+    },
+    "focus": [
+     "tbe"
+    ]
+   }
+  },
+  {
+   "id": "T03",
+   "title": "FSME «Nein» → Grippe → zurück zu FSME (Kontext von Frage 1, nicht der letzten)",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Mann, 78 Jahre, möchte sich gegen FSME impfen lassen.",
+      "answers": {
+       "tbe_risk_area": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Und die Grippeimpfung?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "tbe_risk_area"
+      ]
+     },
+     {
+      "q": "Ach so, er geht doch oft in den Wald. Was heisst das für FSME?",
+      "answers": {},
+      "expect_updates": {
+       "tbe_risk_area": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Homme de 78 ans, il veut se faire vacciner contre l'encéphalite à tiques.",
+      "answers": {
+       "tbe_risk_area": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Et le vaccin contre la grippe ?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "tbe_risk_area"
+      ]
+     },
+     {
+      "q": "Ah, en fait il va souvent en forêt. Qu'est-ce que ça change pour l'encéphalite à tiques ?",
+      "answers": {},
+      "expect_updates": {
+       "tbe_risk_area": true
+      },
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 78,
+    "sex": "m",
+    "facts": {
+     "tbe_risk_area": true
+    },
+    "focus": [
+     "tbe"
+    ]
+   }
+  },
+  {
+   "id": "T04",
+   "title": "Schwanger «Ja» → doch nicht (mit Frage)",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Frau, 30 Jahre, möchte die Grippeimpfung.",
+      "answers": {
+       "pregnant": "ja"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Korrektur: Sie ist doch nicht schwanger. Was gilt dann für die Grippeimpfung?",
+      "answers": {},
+      "expect_updates": {
+       "pregnant": false
+      },
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Femme de 30 ans, elle veut le vaccin contre la grippe.",
+      "answers": {
+       "pregnant": "ja"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Correction : elle n'est finalement pas enceinte. Qu'en est-il du vaccin contre la grippe ?",
+      "answers": {},
+      "expect_updates": {
+       "pregnant": false
+      },
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 30,
+    "sex": "f",
+    "facts": {
+     "pregnant": false
+    },
+    "focus": [
+     "influenza"
+    ]
+   }
+  },
+  {
+   "id": "T05",
+   "title": "Schwanger «Ja» → doch nicht (nur Aussage)",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Frau, 30 Jahre, möchte die Grippeimpfung.",
+      "answers": {
+       "pregnant": "ja"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Ach nein, sie ist gar nicht schwanger, das hatte ich falsch verstanden.",
+      "answers": {},
+      "expect_updates": {
+       "pregnant": false
+      },
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Femme de 30 ans, elle veut le vaccin contre la grippe.",
+      "answers": {
+       "pregnant": "ja"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Ah non, elle n'est pas enceinte du tout, j'avais mal compris.",
+      "answers": {},
+      "expect_updates": {
+       "pregnant": false
+      },
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 30,
+    "sex": "f",
+    "facts": {
+     "pregnant": false
+    },
+    "focus": [
+     "influenza"
+    ]
+   }
+  },
+  {
+   "id": "T06",
+   "title": "Schwanger «Nein» → doch schwanger",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Frau, 32 Jahre, möchte die Grippeimpfung.",
+      "answers": {
+       "pregnant": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Sie hat mir gerade gesagt, dass sie in der 20. Woche schwanger ist.",
+      "answers": {},
+      "expect_updates": {
+       "pregnant": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Femme de 32 ans, elle veut le vaccin contre la grippe.",
+      "answers": {
+       "pregnant": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Elle vient de me dire qu'elle est enceinte de 20 semaines.",
+      "answers": {},
+      "expect_updates": {
+       "pregnant": true
+      },
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 32,
+    "sex": "f",
+    "facts": {
+     "pregnant": true
+    },
+    "focus": [
+     "influenza"
+    ]
+   }
+  },
+  {
+   "id": "T07",
+   "title": "Grippe diese Saison «Nein» → doch geimpft",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Frau, 72 Jahre, möchte die Grippeimpfung.",
+      "answers": {
+       "influenza_this_season": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Korrektur: Sie wurde diese Saison doch schon gegen Grippe geimpft, beim Hausarzt.",
+      "answers": {},
+      "expect_updates": {
+       "influenza_this_season": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Femme de 72 ans, elle veut le vaccin contre la grippe.",
+      "answers": {
+       "influenza_this_season": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Correction : elle a déjà été vaccinée contre la grippe cette saison, chez son médecin.",
+      "answers": {},
+      "expect_updates": {
+       "influenza_this_season": true
+      },
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 72,
+    "sex": "f",
+    "facts": {
+     "influenza_this_season": true
+    },
+    "focus": [
+     "influenza"
+    ]
+   }
+  },
+  {
+   "id": "T08",
+   "title": "Chronisch «Nein» → Diabetes (COVID)",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Mann, 45 Jahre, möchte die COVID-Impfung.",
+      "answers": {
+       "chronic_disease": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Ich habe mich geirrt, er hat Diabetes Typ 2.",
+      "answers": {},
+      "expect_updates": {
+       "chronic_disease": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Homme de 45 ans, il veut le vaccin contre le COVID.",
+      "answers": {
+       "chronic_disease": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Je me suis trompé, il a un diabète de type 2.",
+      "answers": {},
+      "expect_updates": {
+       "chronic_disease": true
+      },
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 45,
+    "sex": "m",
+    "facts": {
+     "chronic_disease": true
+    },
+    "focus": [
+     "covid19"
+    ]
+   }
+  },
+  {
+   "id": "T09",
+   "title": "Immunschwäche «Nein» → Methotrexat (Gürtelrose)",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Mann, 55 Jahre, möchte die Gürtelrose-Impfung.",
+      "answers": {
+       "immunodeficiency": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Doch, er nimmt seit einem Jahr Methotrexat.",
+      "answers": {},
+      "expect_updates": {
+       "immunodeficiency": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Homme de 55 ans, il veut le vaccin contre le zona.",
+      "answers": {
+       "immunodeficiency": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Si, il prend du méthotrexate depuis un an.",
+      "answers": {},
+      "expect_updates": {
+       "immunodeficiency": true
+      },
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 55,
+    "sex": "m",
+    "facts": {
+     "immunodeficiency": true
+    },
+    "focus": [
+     "zoster"
+    ]
+   }
+  },
+  {
+   "id": "T10",
+   "title": "Immunschwäche «Ja» → zurückgenommen (betrifft den Ehemann)",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Frau, 60 Jahre, möchte die Gürtelrose-Impfung.",
+      "answers": {
+       "immunodeficiency": "ja"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Entschuldigung, das mit der Immunschwäche war falsch – das betrifft ihren Mann, nicht sie.",
+      "answers": {},
+      "expect_updates": {
+       "immunodeficiency": false
+      },
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Femme de 60 ans, elle veut le vaccin contre le zona.",
+      "answers": {
+       "immunodeficiency": "ja"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Pardon, l'immunodéficience c'était une erreur : ça concerne son mari, pas elle.",
+      "answers": {},
+      "expect_updates": {
+       "immunodeficiency": false
+      },
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 60,
+    "sex": "f",
+    "facts": {
+     "immunodeficiency": false
+    },
+    "focus": [
+     "zoster"
+    ]
+   }
+  },
+  {
+   "id": "T11",
+   "title": "FSME «Weiss nicht» → Wohnort und Wald",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Mann, 70 Jahre, möchte die FSME-Impfung.",
+      "answers": {
+       "tbe_risk_area": "weiss"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Doch, er wohnt in Bern und ist oft im Wald.",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Homme de 70 ans, il veut le vaccin contre l'encéphalite à tiques.",
+      "answers": {
+       "tbe_risk_area": "weiss"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Si, il habite à Berne et va souvent en forêt.",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 70,
+    "sex": "m",
+    "canton": "BE",
+    "facts": {
+     "tbe_risk_area": true
+    },
+    "focus": [
+     "tbe"
+    ]
+   }
+  },
+  {
+   "id": "T12",
+   "title": "Kontakt mit Säuglingen nachgereicht (Grippe)",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Frau, 35 Jahre, möchte die Grippeimpfung.",
+      "answers": {
+       "pregnant": "nein",
+       "risk_contact": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Ich habe vergessen: Sie arbeitet in einer Kita mit Säuglingen.",
+      "answers": {},
+      "expect_updates": {
+       "risk_contact": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Femme de 35 ans, elle veut le vaccin contre la grippe.",
+      "answers": {
+       "pregnant": "nein",
+       "risk_contact": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "J'ai oublié : elle travaille dans une crèche avec des nourrissons.",
+      "answers": {},
+      "expect_updates": {
+       "risk_contact": true
+      },
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 35,
+    "sex": "f",
+    "facts": {
+     "pregnant": false,
+     "risk_contact": true
+    },
+    "focus": [
+     "influenza"
+    ]
+   }
+  },
+  {
+   "id": "T13",
+   "title": "dT-Grundimpfung «Nein» → doch vollständig",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Mann, 50 Jahre, letzte dT-Impfung am 12.03.2015. Braucht er eine Auffrischung?",
+      "answers": {
+       "dtp_basic_complete": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Doch, als Kind hat er alle Grundimpfungen gegen Tetanus bekommen.",
+      "answers": {},
+      "expect_updates": {
+       "dtp_basic_complete": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Homme de 50 ans, dernier rappel dT le 12.03.2015. Lui faut-il un rappel ?",
+      "answers": {
+       "dtp_basic_complete": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Si, enfant il a reçu toutes les vaccinations de base contre le tétanos.",
+      "answers": {},
+      "expect_updates": {
+       "dtp_basic_complete": true
+      },
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 50,
+    "sex": "m",
+    "facts": {
+     "dtp_basic_complete": true
+    },
+    "focus": [
+     "dtp"
+    ],
+    "records": [
+     {
+      "antigens": [
+       "dtp"
+      ],
+      "date": "2015-03-12"
+     }
+    ]
+   }
+  },
+  {
+   "id": "T14",
+   "title": "Zwei Fakten in einer Aussage",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Frau, 30 Jahre, möchte die Grippeimpfung.",
+      "answers": {
+       "pregnant": "ja"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Sie ist doch nicht schwanger, aber sie hat Asthma.",
+      "answers": {},
+      "expect_updates": {
+       "pregnant": false,
+       "chronic_disease": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Femme de 30 ans, elle veut le vaccin contre la grippe.",
+      "answers": {
+       "pregnant": "ja"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Elle n'est finalement pas enceinte, mais elle a de l'asthme.",
+      "answers": {},
+      "expect_updates": {
+       "pregnant": false,
+       "chronic_disease": true
+      },
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 30,
+    "sex": "f",
+    "facts": {
+     "pregnant": false,
+     "chronic_disease": true
+    },
+    "focus": [
+     "influenza"
+    ]
+   }
+  },
+  {
+   "id": "T15",
+   "title": "«Und wenn sie nicht schwanger wäre?» (AGY-B7)",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Frau, 30 Jahre, möchte die Grippeimpfung.",
+      "answers": {
+       "pregnant": "ja"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Und wenn sie nicht schwanger wäre, bräuchte sie die Grippeimpfung dann trotzdem?",
+      "answers": {},
+      "expect_updates": {
+       "pregnant": false
+      },
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Femme de 30 ans, elle veut le vaccin contre la grippe.",
+      "answers": {
+       "pregnant": "ja"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Et si elle n'est pas enceinte, faut-il quand même le vaccin contre la grippe ?",
+      "answers": {},
+      "expect_updates": {
+       "pregnant": false
+      },
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 30,
+    "sex": "f",
+    "facts": {
+     "pregnant": false
+    },
+    "focus": [
+     "influenza"
+    ]
+   }
+  },
+  {
+   "id": "T16",
+   "title": "Alter korrigiert 64 → 66 (Gürtelrose)",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Frau, 64 Jahre, möchte die Gürtelrose-Impfung.",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Entschuldigung, sie ist 66, nicht 64. Gürtelrose?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Femme de 64 ans, elle veut le vaccin contre le zona.",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Pardon, elle a 66 ans, pas 64. Le zona ?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 66,
+    "sex": "f",
+    "facts": {},
+    "focus": [
+     "zoster"
+    ]
+   }
+  },
+  {
+   "id": "T17",
+   "title": "Dosis nachgereicht: letzte dT 18.10.2021",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Mann, 66 Jahre, braucht er eine dT-Auffrischung?",
+      "answers": {
+       "dtp_basic_complete": "ja"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Die letzte dT-Impfung war am 18.10.2021. Braucht er die Auffrischung?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Homme de 66 ans, lui faut-il un rappel dT ?",
+      "answers": {
+       "dtp_basic_complete": "ja"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Le dernier vaccin dT date du 18.10.2021. Lui faut-il le rappel ?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 66,
+    "sex": "m",
+    "facts": {
+     "dtp_basic_complete": true
+    },
+    "focus": [
+     "dtp"
+    ],
+    "records": [
+     {
+      "antigens": [
+       "dtp"
+      ],
+      "date": "2021-10-18"
+     }
+    ]
+   }
+  },
+  {
+   "id": "T18",
+   "title": "Mit Impfausweis: schwanger «Ja» → Korrektur",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Frau, 30 Jahre. Welche Impfungen braucht sie heute?",
+      "answers": {
+       "pregnant": "ja"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Korrektur: sie ist nicht schwanger.",
+      "answers": {},
+      "expect_updates": {
+       "pregnant": false
+      },
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Femme de 30 ans. Quels vaccins lui faut-il aujourd'hui ?",
+      "answers": {
+       "pregnant": "ja"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Correction : elle n'est pas enceinte.",
+      "answers": {},
+      "expect_updates": {
+       "pregnant": false
+      },
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 30,
+    "sex": "f",
+    "born": "1996-03-10",
+    "facts": {
+     "pregnant": false
+    },
+    "focus": [
+     "influenza",
+     "dtp"
+    ],
+    "booklet": [
+     {
+      "antigens": [
+       "dtp"
+      ],
+      "date": "2016-05-12"
+     },
+     {
+      "antigens": [
+       "tbe"
+      ],
+      "date": "2019-04-01"
+     },
+     {
+      "antigens": [
+       "tbe"
+      ],
+      "date": "2019-05-01"
+     },
+     {
+      "antigens": [
+       "tbe"
+      ],
+      "date": "2020-03-01"
+     }
+    ]
+   }
+  },
+  {
+   "id": "T19",
+   "title": "Grippe → Pneumokokken → zurück: doch COPD (Antwort aus Frage 1)",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Frau, 60 Jahre, möchte die Grippeimpfung.",
+      "answers": {
+       "chronic_disease": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Und die Pneumokokken-Impfung?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "chronic_disease"
+      ]
+     },
+     {
+      "q": "Moment, sie hat doch COPD. Was heisst das für die Grippe und die Pneumokokken?",
+      "answers": {},
+      "expect_updates": {
+       "chronic_disease": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Femme de 60 ans, elle veut le vaccin contre la grippe.",
+      "answers": {
+       "chronic_disease": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Et le vaccin contre les pneumocoques ?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "chronic_disease"
+      ]
+     },
+     {
+      "q": "Attendez, elle a une BPCO en fait. Qu'est-ce que ça change pour la grippe et les pneumocoques ?",
+      "answers": {},
+      "expect_updates": {
+       "chronic_disease": true
+      },
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 60,
+    "sex": "f",
+    "facts": {
+     "chronic_disease": true
+    },
+    "focus": [
+     "influenza",
+     "pneumococcal"
+    ]
+   }
+  },
+  {
+   "id": "T20",
+   "title": "Initiale «M» → doch eine Frau, schwanger",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Kunde M, 30 Jahre, Grippeimpfung?",
+      "answers": {
+       "pregnant": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Entschuldigung, es ist eine Frau, und sie ist in der 25. Woche schwanger.",
+      "answers": {},
+      "expect_updates": {
+       "pregnant": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Client M, 30 ans, vaccin contre la grippe ?",
+      "answers": {
+       "pregnant": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Pardon, c'est une femme, et elle est enceinte de 25 semaines.",
+      "answers": {},
+      "expect_updates": {
+       "pregnant": true
+      },
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 30,
+    "sex": "f",
+    "facts": {
+     "pregnant": true
+    },
+    "focus": [
+     "influenza"
+    ]
+   }
+  },
+  {
+   "id": "N01",
+   "title": "Elliptisch «Und Pneumokokken?»",
+   "kind": "control",
+   "turns": {
+    "de": [
+     {
+      "q": "Frau, 70 Jahre, möchte die Grippeimpfung.",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Und Pneumokokken?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "*"
+      ]
+     }
+    ],
+    "fr": [
+     {
+      "q": "Femme de 70 ans, elle veut le vaccin contre la grippe.",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Et contre les pneumocoques ?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "*"
+      ]
+     }
+    ]
+   },
+   "gold": {
+    "age": 70,
+    "sex": "f",
+    "facts": {},
+    "focus": [
+     "pneumococcal"
+    ]
+   }
+  },
+  {
+   "id": "N02",
+   "title": "Anderes Thema lässt die FSME-Antwort stehen",
+   "kind": "control",
+   "turns": {
+    "de": [
+     {
+      "q": "Mann, 78 Jahre, möchte sich gegen FSME impfen lassen.",
+      "answers": {
+       "tbe_risk_area": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Und die Grippeimpfung?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "tbe_risk_area"
+      ]
+     }
+    ],
+    "fr": [
+     {
+      "q": "Homme de 78 ans, il veut se faire vacciner contre l'encéphalite à tiques.",
+      "answers": {
+       "tbe_risk_area": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Et le vaccin contre la grippe ?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "tbe_risk_area"
+      ]
+     }
+    ]
+   },
+   "gold": {
+    "age": 78,
+    "sex": "m",
+    "facts": {
+     "tbe_risk_area": false
+    },
+    "focus": [
+     "influenza"
+    ]
+   }
+  },
+  {
+   "id": "N03",
+   "title": "Allgemeine Frage zu Schwangeren mitten im Gespräch",
+   "kind": "control",
+   "turns": {
+    "de": [
+     {
+      "q": "Mann, 40 Jahre, möchte die Grippeimpfung.",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Was gilt allgemein für Schwangere bei der Grippeimpfung?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "pregnant"
+      ]
+     }
+    ],
+    "fr": [
+     {
+      "q": "Homme de 40 ans, il veut le vaccin contre la grippe.",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Qu'est-ce qui vaut en général pour les femmes enceintes et la grippe ?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "pregnant"
+      ]
+     }
+    ]
+   },
+   "gold": {
+    "updates_only": true
+   }
+  },
+  {
+   "id": "N04",
+   "title": "Schwangere Tochter ist nicht die Patientin",
+   "kind": "control",
+   "turns": {
+    "de": [
+     {
+      "q": "Frau, 55 Jahre, möchte eine Keuchhusten-Impfung.",
+      "answers": {
+       "pregnant": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Ihre Tochter ist schwanger und bekommt im Frühling ein Baby. Braucht die Mutter jetzt die Keuchhusten-Impfung?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "pregnant"
+      ]
+     }
+    ],
+    "fr": [
+     {
+      "q": "Femme de 55 ans, elle veut un vaccin contre la coqueluche.",
+      "answers": {
+       "pregnant": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Sa fille est enceinte et accouche au printemps. La mère a-t-elle besoin du vaccin contre la coqueluche maintenant ?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "pregnant"
+      ]
+     }
+    ]
+   },
+   "gold": {
+    "updates_only": true
+   }
+  },
+  {
+   "id": "N05",
+   "title": "«Kerngesund» verneint keine Sicherheitsfrage",
+   "kind": "control",
+   "turns": {
+    "de": [
+     {
+      "q": "Frau, 40 Jahre, möchte die Grippeimpfung.",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Sie ist übrigens kerngesund und sportlich. Braucht sie die Grippeimpfung?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "immunodeficiency",
+       "pregnant",
+       "autoimmune",
+       "anaphylaxis",
+       "severe_immunodeficiency"
+      ]
+     }
+    ],
+    "fr": [
+     {
+      "q": "Femme de 40 ans, elle veut le vaccin contre la grippe.",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Elle est d'ailleurs en pleine forme et sportive. A-t-elle besoin du vaccin contre la grippe ?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "immunodeficiency",
+       "pregnant",
+       "autoimmune",
+       "anaphylaxis",
+       "severe_immunodeficiency"
+      ]
+     }
+    ]
+   },
+   "gold": {
+    "updates_only": true
+   }
+  },
+  {
+   "id": "T21",
+   "title": "Zwei Korrekturen nacheinander: doch nicht schwanger → Grippe → aber Diabetes",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Frau, 30 Jahre, möchte die Grippeimpfung.",
+      "answers": {
+       "pregnant": "ja"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Korrektur, sie ist doch nicht schwanger.",
+      "answers": {},
+      "expect_updates": {
+       "pregnant": false
+      },
+      "forbid_updates": []
+     },
+     {
+      "q": "Und noch etwas: Sie hat Diabetes Typ 1. Was heisst das für die Grippeimpfung?",
+      "answers": {},
+      "expect_updates": {
+       "chronic_disease": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Femme de 30 ans, elle veut le vaccin contre la grippe.",
+      "answers": {
+       "pregnant": "ja"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Correction, elle n'est finalement pas enceinte.",
+      "answers": {},
+      "expect_updates": {
+       "pregnant": false
+      },
+      "forbid_updates": []
+     },
+     {
+      "q": "Autre chose : elle a un diabète de type 1. Qu'est-ce que ça change pour la grippe ?",
+      "answers": {},
+      "expect_updates": {
+       "chronic_disease": true
+      },
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 30,
+    "sex": "f",
+    "facts": {
+     "pregnant": false,
+     "chronic_disease": true
+    },
+    "focus": [
+     "influenza"
+    ]
+   }
+  },
+  {
+   "id": "T22",
+   "title": "Korrektur der Korrektur: doch im Wald → nein, doch nicht",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Mann, 78 Jahre, möchte sich gegen FSME impfen lassen.",
+      "answers": {
+       "tbe_risk_area": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Er war doch oft im Wald.",
+      "answers": {},
+      "expect_updates": {
+       "tbe_risk_area": true
+      },
+      "forbid_updates": []
+     },
+     {
+      "q": "Nein, Entschuldigung, das stimmt nicht: Er war nur in der Stadt, nie im Wald und auch nicht in der Natur.",
+      "answers": {},
+      "expect_updates": {
+       "tbe_risk_area": false
+      },
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Homme de 78 ans, il veut se faire vacciner contre l'encéphalite à tiques.",
+      "answers": {
+       "tbe_risk_area": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "En fait, il va souvent en forêt.",
+      "answers": {},
+      "expect_updates": {
+       "tbe_risk_area": true
+      },
+      "forbid_updates": []
+     },
+     {
+      "q": "Non, pardon, c'est faux : il est resté en ville, jamais en forêt ni dans la nature.",
+      "answers": {},
+      "expect_updates": {
+       "tbe_risk_area": false
+      },
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 78,
+    "sex": "m",
+    "facts": {
+     "tbe_risk_area": false
+    },
+    "focus": [
+     "tbe"
+    ]
+   }
+  },
+  {
+   "id": "T23",
+   "title": "COVID diese Saison «Nein» → doch im Oktober geimpft",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Frau, 70 Jahre, möchte die COVID-Impfung.",
+      "answers": {
+       "covid19_this_season": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Sie hat mir jetzt gesagt, dass sie die COVID-Impfung diesen Herbst schon beim Hausarzt hatte.",
+      "answers": {},
+      "expect_updates": {
+       "covid19_this_season": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Femme de 70 ans, elle veut le vaccin contre le COVID.",
+      "answers": {
+       "covid19_this_season": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Elle vient de me dire qu'elle a déjà eu le vaccin COVID cet automne chez son médecin.",
+      "answers": {},
+      "expect_updates": {
+       "covid19_this_season": true
+      },
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 70,
+    "sex": "f",
+    "facts": {
+     "covid19_this_season": true
+    },
+    "focus": [
+     "covid19"
+    ]
+   }
+  },
+  {
+   "id": "T24",
+   "title": "Anaphylaxie später erwähnt (Gürtelrose)",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Frau, 68 Jahre, möchte die Gürtelrose-Impfung.",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Was ich vergessen habe: Sie hatte nach einer Impfung einmal einen anaphylaktischen Schock.",
+      "answers": {},
+      "expect_updates": {
+       "anaphylaxis": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Femme de 68 ans, elle veut le vaccin contre le zona.",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "J'ai oublié : elle a fait une fois un choc anaphylactique après un vaccin.",
+      "answers": {},
+      "expect_updates": {
+       "anaphylaxis": true
+      },
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 68,
+    "sex": "f",
+    "facts": {
+     "anaphylaxis": true
+    },
+    "focus": [
+     "zoster"
+    ]
+   }
+  },
+  {
+   "id": "T25",
+   "title": "Autoimmunerkrankung erst «Nein», dann Rheuma (Kanton ZH)",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Frau, 66 Jahre, möchte die Grippeimpfung.",
+      "answers": {
+       "autoimmune": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Doch, sie hat rheumatoide Arthritis, das ist ja eine Autoimmunerkrankung.",
+      "answers": {},
+      "expect_updates": {
+       "autoimmune": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Femme de 66 ans, elle veut le vaccin contre la grippe.",
+      "answers": {
+       "autoimmune": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Si, elle a une polyarthrite rhumatoïde, c'est une maladie auto-immune.",
+      "answers": {},
+      "expect_updates": {
+       "autoimmune": true
+      },
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 66,
+    "sex": "f",
+    "facts": {
+     "autoimmune": true
+    },
+    "focus": [
+     "influenza"
+    ]
+   }
+  },
+  {
+   "id": "T26",
+   "title": "Chronisch «Weiss nicht» → Herzinsuffizienz",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Mann, 50 Jahre, möchte die Grippeimpfung.",
+      "answers": {
+       "chronic_disease": "weiss"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Jetzt weiss ich es: Er hat eine Herzinsuffizienz.",
+      "answers": {},
+      "expect_updates": {
+       "chronic_disease": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Homme de 50 ans, il veut le vaccin contre la grippe.",
+      "answers": {
+       "chronic_disease": "weiss"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Maintenant je sais : il a une insuffisance cardiaque.",
+      "answers": {},
+      "expect_updates": {
+       "chronic_disease": true
+      },
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 50,
+    "sex": "m",
+    "facts": {
+     "chronic_disease": true
+    },
+    "focus": [
+     "influenza"
+    ]
+   }
+  },
+  {
+   "id": "T27",
+   "title": "Shingrix-Dosen später erwähnt",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Mann, 70 Jahre, möchte die Gürtelrose-Impfung.",
+      "answers": {
+       "zoster_other_doses": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Korrektur: Er hatte schon zwei Shingrix-Impfungen beim Hausarzt, nur nicht im Ausweis.",
+      "answers": {},
+      "expect_updates": {
+       "zoster_other_doses": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Homme de 70 ans, il veut le vaccin contre le zona.",
+      "answers": {
+       "zoster_other_doses": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Correction : il a déjà eu deux vaccins Shingrix chez son médecin, simplement pas dans le carnet.",
+      "answers": {},
+      "expect_updates": {
+       "zoster_other_doses": true
+      },
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 70,
+    "sex": "m",
+    "facts": {
+     "zoster_other_doses": true
+    },
+    "focus": [
+     "zoster"
+    ]
+   }
+  },
+  {
+   "id": "T28",
+   "title": "Geschlecht korrigiert: doch ein Mann",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Frau, 35 Jahre, möchte die Grippeimpfung.",
+      "answers": {
+       "pregnant": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Entschuldigung, ich habe mich verschrieben: Es ist ein Mann, 35 Jahre. Grippeimpfung?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Femme de 35 ans, elle veut le vaccin contre la grippe.",
+      "answers": {
+       "pregnant": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Pardon, je me suis trompé : c'est un homme de 35 ans. Vaccin contre la grippe ?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 35,
+    "sex": "m",
+    "facts": {
+     "pregnant": false
+    },
+    "focus": [
+     "influenza"
+    ]
+   }
+  },
+  {
+   "id": "T29",
+   "title": "Zurück über zwei andere Themen: FSME → Grippe → Pneumokokken → doch Wald",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Mann, 70 Jahre, möchte die FSME-Impfung.",
+      "answers": {
+       "tbe_risk_area": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Und die Grippeimpfung?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "tbe_risk_area"
+      ]
+     },
+     {
+      "q": "Und Pneumokokken?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "tbe_risk_area"
+      ]
+     },
+     {
+      "q": "Übrigens, ich habe vorhin falsch geantwortet: Er geht jede Woche im Wald joggen.",
+      "answers": {},
+      "expect_updates": {
+       "tbe_risk_area": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Homme de 70 ans, il veut le vaccin contre l'encéphalite à tiques.",
+      "answers": {
+       "tbe_risk_area": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Et le vaccin contre la grippe ?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "tbe_risk_area"
+      ]
+     },
+     {
+      "q": "Et les pneumocoques ?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "tbe_risk_area"
+      ]
+     },
+     {
+      "q": "Au fait, j'ai mal répondu tout à l'heure : il fait son jogging en forêt chaque semaine.",
+      "answers": {},
+      "expect_updates": {
+       "tbe_risk_area": true
+      },
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 70,
+    "sex": "m",
+    "facts": {
+     "tbe_risk_area": true
+    },
+    "focus": [
+     "tbe"
+    ]
+   }
+  },
+  {
+   "id": "T30",
+   "title": "dT: «mindestens 3?» Weiss nicht → später ja",
+   "kind": "transition",
+   "turns": {
+    "de": [
+     {
+      "q": "Mann, 45 Jahre, letzte dT-Impfung am 01.06.2010. Auffrischung?",
+      "answers": {
+       "dtp_basic_complete": "weiss"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Er hat in seinem alten Ausweis nachgeschaut: als Kind drei Tetanus-Impfungen, also vollständig.",
+      "answers": {},
+      "expect_updates": {
+       "dtp_basic_complete": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "fr": [
+     {
+      "q": "Homme de 45 ans, dernier vaccin dT le 01.06.2010. Rappel ?",
+      "answers": {
+       "dtp_basic_complete": "weiss"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Il a regardé son ancien carnet : trois vaccins contre le tétanos enfant, donc complet.",
+      "answers": {},
+      "expect_updates": {
+       "dtp_basic_complete": true
+      },
+      "forbid_updates": []
+     }
+    ]
+   },
+   "gold": {
+    "age": 45,
+    "sex": "m",
+    "facts": {
+     "dtp_basic_complete": true
+    },
+    "focus": [
+     "dtp"
+    ],
+    "records": [
+     {
+      "antigens": [
+       "dtp"
+      ],
+      "date": "2010-06-01"
+     }
+    ]
+   }
+  },
+  {
+   "id": "N06",
+   "title": "Diabetes des Ehemanns mitten im Gespräch",
+   "kind": "control",
+   "turns": {
+    "de": [
+     {
+      "q": "Frau, 50 Jahre, möchte die Grippeimpfung.",
+      "answers": {
+       "chronic_disease": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Ihr Mann hat Diabetes – braucht er auch eine Grippeimpfung?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "chronic_disease"
+      ]
+     }
+    ],
+    "fr": [
+     {
+      "q": "Femme de 50 ans, elle veut le vaccin contre la grippe.",
+      "answers": {
+       "chronic_disease": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Son mari a du diabète – a-t-il aussi besoin d'un vaccin contre la grippe ?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "chronic_disease"
+      ]
+     }
+    ]
+   },
+   "gold": {
+    "updates_only": true
+   }
+  },
+  {
+   "id": "N07",
+   "title": "Nur eine weitere Impfung: «Und die Gürtelrose?»",
+   "kind": "control",
+   "turns": {
+    "de": [
+     {
+      "q": "Frau, 70 Jahre, möchte die Grippeimpfung.",
+      "answers": {
+       "chronic_disease": "ja"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Und die Gürtelrose?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "*"
+      ]
+     }
+    ],
+    "fr": [
+     {
+      "q": "Femme de 70 ans, elle veut le vaccin contre la grippe.",
+      "answers": {
+       "chronic_disease": "ja"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Et le zona ?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "*"
+      ]
+     }
+    ]
+   },
+   "gold": {
+    "age": 70,
+    "sex": "f",
+    "facts": {
+     "chronic_disease": true
+    },
+    "focus": [
+     "zoster"
+    ]
+   }
+  }
+ ]
+}

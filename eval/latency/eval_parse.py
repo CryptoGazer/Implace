@@ -5,7 +5,8 @@ Run from the repo root with the API environment (about 190 calls, ~$0.04, ~1 min
     services/api/.venv/bin/python eval/latency/eval_parse.py --only counter
 Data: eval/fixtures/counter_cases.json (17 situations x 5 languages), eval/fixtures/parse_cantonal.json,
 eval/fixtures/parse_intent.json (AGY-B2: the person at the counter is 'decision', knowledge is
-'reference'; 44 questions in DE and FR).
+'reference'; 44 questions in DE and FR), eval/fixtures/parse_facts.json (the context fix, llm/facts.py:
+which engine follow-up questions a message answers for the patient; 68 messages in DE and FR).
 Every call is scored twice: the model's JSON alone and after llm/glossary.py, so the table shows
 what the glossary adds. Prints accuracy per language, language invariance, out-of-list vaccines
 reported where none were asked, misses, fallbacks and latency.
@@ -47,6 +48,9 @@ def items(only: str | None) -> list[dict]:
     if only in (None, "intent"):
         gen = json.loads((ROOT / "eval/fixtures/parse_intent.json").read_text("utf-8"))["items"]
         out += [dict(i, set="intent") for i in gen]
+    if only in (None, "facts"):
+        gen = json.loads((ROOT / "eval/fixtures/parse_facts.json").read_text("utf-8"))["items"]
+        out += [dict(i, set="facts") for i in gen]
     return out
 
 
@@ -65,6 +69,10 @@ def score(exp: dict, p: dict | None) -> dict:
             ok[key] = req <= canon(p[key]) <= req | allow
     if "asks" in exp:
         ok["asks"] = set(exp["asks"]["req"]) <= set(p["asks"])
+    if "facts" in exp:
+        got = p.get("fact_updates") or {}
+        req, allow = exp["facts"]["req"], set(exp["facts"].get("allow", []))
+        ok["facts"] = all(got.get(k) is v for k, v in req.items()) and set(got) <= set(req) | allow
     if exp.get("other_vaccines") == "nonempty":
         ok["other_vaccines"] = bool(p["other_vaccines"])
     return ok
@@ -88,7 +96,7 @@ def invariant(rs: list[dict], field: str, strict: bool) -> int:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", choices=["counter", "cantonal", "intent"])
+    ap.add_argument("--only", choices=["counter", "cantonal", "intent", "facts"])
     ap.add_argument("--workers", type=int, default=4)
     args = ap.parse_args()
 
@@ -112,7 +120,7 @@ def main() -> None:
 
     rows = ["| Set | Parse | All facts right | " + " | ".join(LANGS) + " | Same facts, 5 langs "
             "| Same facts + topic | Out-of-list where none asked |", "|" + "---|" * 11]
-    for name in ("counter", "cantonal", "intent"):
+    for name in ("counter", "cantonal", "intent", "facts"):
         rs = [r for r in res if r["item"]["set"] == name]
         if not rs:
             continue
@@ -137,6 +145,13 @@ def main() -> None:
             bad = [k for k, v in r["ok"].items() if not v]
             got = {k: (r["p"] or {}).get(k) for k in bad}
             print(f"  {r['item']['id']:12s} {got}  <- {r['item']['q'][:90]}")
+    neg = [r for r in res if r["item"]["set"] == "facts" and r["item"].get("kind") == "neg"]
+    if neg:
+        made_up = [r for r in neg if set((r["p"] or {}).get("fact_updates") or {})
+                   - set(r["item"]["expect"]["facts"].get("allow", []))]
+        print(f"\nFacts made up for the patient (negative messages): {len(made_up)}/{len(neg)}")
+        for r in made_up:
+            print(f"  {r['item']['id']:10s} {r['p']['fact_updates']}  <- {r['item']['q'][:90]}")
     print("\nOut-of-list vaccines reported where none were asked:")
     for r in res:
         if (r["p"] or {}).get("other_vaccines") and r["item"]["expect"].get("other_vaccines") != "nonempty":

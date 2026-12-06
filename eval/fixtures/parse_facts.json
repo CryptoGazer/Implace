@@ -1,0 +1,1049 @@
+{
+ "_about": "Context fix (llm/facts.py): which of the engine's follow-up questions a counter message answers for the patient. pos = statements and corrections in varied words (req = facts with values that must come, allow = extra facts that are not wrong); neg = messages that answer nothing for the patient (questions about a vaccine, groups, relatives, 'healthy', an age, a trip). DE and FR. intent: a statement alone must stay a decision.",
+ "items": [
+  {
+   "id": "f01:de",
+   "case": "f01",
+   "lang": "de",
+   "kind": "pos",
+   "q": "Er war zweimal im Wald spazieren und geht im Sommer oft wandern.",
+   "expect": {
+    "facts": {
+     "req": {
+      "tbe_risk_area": true
+     },
+     "allow": []
+    },
+    "intent": [
+     "decision"
+    ]
+   }
+  },
+  {
+   "id": "f01:fr",
+   "case": "f01",
+   "lang": "fr",
+   "kind": "pos",
+   "q": "Il s'est promené deux fois en forêt et fait souvent de la randonnée l'été.",
+   "expect": {
+    "facts": {
+     "req": {
+      "tbe_risk_area": true
+     },
+     "allow": []
+    },
+    "intent": [
+     "decision"
+    ]
+   }
+  },
+  {
+   "id": "f02:de",
+   "case": "f02",
+   "lang": "de",
+   "kind": "pos",
+   "q": "Sie ist ständig mit dem Hund im Wald unterwegs.",
+   "expect": {
+    "facts": {
+     "req": {
+      "tbe_risk_area": true
+     },
+     "allow": []
+    },
+    "intent": [
+     "decision"
+    ]
+   }
+  },
+  {
+   "id": "f02:fr",
+   "case": "f02",
+   "lang": "fr",
+   "kind": "pos",
+   "q": "Elle est tout le temps en forêt avec son chien.",
+   "expect": {
+    "facts": {
+     "req": {
+      "tbe_risk_area": true
+     },
+     "allow": []
+    },
+    "intent": [
+     "decision"
+    ]
+   }
+  },
+  {
+   "id": "f03:de",
+   "case": "f03",
+   "lang": "de",
+   "kind": "pos",
+   "q": "Korrektur: Sie ist doch nicht schwanger.",
+   "expect": {
+    "facts": {
+     "req": {
+      "pregnant": false
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f03:fr",
+   "case": "f03",
+   "lang": "fr",
+   "kind": "pos",
+   "q": "Correction : elle n'est finalement pas enceinte.",
+   "expect": {
+    "facts": {
+     "req": {
+      "pregnant": false
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f04:de",
+   "case": "f04",
+   "lang": "de",
+   "kind": "pos",
+   "q": "Sie hat mir gesagt, dass sie in der 20. Woche schwanger ist.",
+   "expect": {
+    "facts": {
+     "req": {
+      "pregnant": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f04:fr",
+   "case": "f04",
+   "lang": "fr",
+   "kind": "pos",
+   "q": "Elle m'a dit qu'elle est enceinte de 20 semaines.",
+   "expect": {
+    "facts": {
+     "req": {
+      "pregnant": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f05:de",
+   "case": "f05",
+   "lang": "de",
+   "kind": "pos",
+   "q": "Sie wurde diese Saison schon beim Hausarzt gegen Grippe geimpft.",
+   "expect": {
+    "facts": {
+     "req": {
+      "influenza_this_season": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f05:fr",
+   "case": "f05",
+   "lang": "fr",
+   "kind": "pos",
+   "q": "Elle a déjà été vaccinée contre la grippe cette saison chez son médecin.",
+   "expect": {
+    "facts": {
+     "req": {
+      "influenza_this_season": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f06:de",
+   "case": "f06",
+   "lang": "de",
+   "kind": "pos",
+   "q": "Er hatte diesen Herbst schon seine Covid-Impfung.",
+   "expect": {
+    "facts": {
+     "req": {
+      "covid19_this_season": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f06:fr",
+   "case": "f06",
+   "lang": "fr",
+   "kind": "pos",
+   "q": "Il a déjà eu son vaccin Covid cet automne.",
+   "expect": {
+    "facts": {
+     "req": {
+      "covid19_this_season": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f07:de",
+   "case": "f07",
+   "lang": "de",
+   "kind": "pos",
+   "q": "Ich habe mich geirrt, er hat Diabetes Typ 2.",
+   "expect": {
+    "facts": {
+     "req": {
+      "chronic_disease": true
+     },
+     "allow": []
+    },
+    "intent": [
+     "decision"
+    ]
+   }
+  },
+  {
+   "id": "f07:fr",
+   "case": "f07",
+   "lang": "fr",
+   "kind": "pos",
+   "q": "Je me suis trompé, il a un diabète de type 2.",
+   "expect": {
+    "facts": {
+     "req": {
+      "chronic_disease": true
+     },
+     "allow": []
+    },
+    "intent": [
+     "decision"
+    ]
+   }
+  },
+  {
+   "id": "f08:de",
+   "case": "f08",
+   "lang": "de",
+   "kind": "pos",
+   "q": "Sie hat übrigens Asthma.",
+   "expect": {
+    "facts": {
+     "req": {
+      "chronic_disease": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f08:fr",
+   "case": "f08",
+   "lang": "fr",
+   "kind": "pos",
+   "q": "Elle a de l'asthme, d'ailleurs.",
+   "expect": {
+    "facts": {
+     "req": {
+      "chronic_disease": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f09:de",
+   "case": "f09",
+   "lang": "de",
+   "kind": "pos",
+   "q": "Doch, er nimmt seit einem Jahr Methotrexat.",
+   "expect": {
+    "facts": {
+     "req": {
+      "immunodeficiency": true
+     },
+     "allow": [
+      "severe_immunodeficiency"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f09:fr",
+   "case": "f09",
+   "lang": "fr",
+   "kind": "pos",
+   "q": "Si, il prend du méthotrexate depuis un an.",
+   "expect": {
+    "facts": {
+     "req": {
+      "immunodeficiency": true
+     },
+     "allow": [
+      "severe_immunodeficiency"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f10:de",
+   "case": "f10",
+   "lang": "de",
+   "kind": "pos",
+   "q": "Nach einer Nierentransplantation nimmt sie Immunsuppressiva.",
+   "expect": {
+    "facts": {
+     "req": {
+      "immunodeficiency": true
+     },
+     "allow": [
+      "severe_immunodeficiency",
+      "chronic_disease"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f10:fr",
+   "case": "f10",
+   "lang": "fr",
+   "kind": "pos",
+   "q": "Après une greffe de rein, elle prend des immunosuppresseurs.",
+   "expect": {
+    "facts": {
+     "req": {
+      "immunodeficiency": true
+     },
+     "allow": [
+      "severe_immunodeficiency",
+      "chronic_disease"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f11:de",
+   "case": "f11",
+   "lang": "de",
+   "kind": "pos",
+   "q": "Das mit der Immunschwäche war falsch, das betrifft ihren Mann, nicht sie.",
+   "expect": {
+    "facts": {
+     "req": {
+      "immunodeficiency": false
+     },
+     "allow": [
+      "severe_immunodeficiency"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f11:fr",
+   "case": "f11",
+   "lang": "fr",
+   "kind": "pos",
+   "q": "L'immunodéficience, c'était une erreur : ça concerne son mari, pas elle.",
+   "expect": {
+    "facts": {
+     "req": {
+      "immunodeficiency": false
+     },
+     "allow": [
+      "severe_immunodeficiency"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f12:de",
+   "case": "f12",
+   "lang": "de",
+   "kind": "pos",
+   "q": "Ich habe vergessen: Sie arbeitet in einer Kita mit Säuglingen.",
+   "expect": {
+    "facts": {
+     "req": {
+      "risk_contact": true
+     },
+     "allow": [
+      "infant_contact"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f12:fr",
+   "case": "f12",
+   "lang": "fr",
+   "kind": "pos",
+   "q": "J'ai oublié : elle travaille dans une crèche avec des nourrissons.",
+   "expect": {
+    "facts": {
+     "req": {
+      "risk_contact": true
+     },
+     "allow": [
+      "infant_contact"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f13:de",
+   "case": "f13",
+   "lang": "de",
+   "kind": "pos",
+   "q": "Doch, als Kind hat er alle Grundimpfungen gegen Tetanus bekommen.",
+   "expect": {
+    "facts": {
+     "req": {
+      "dtp_basic_complete": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f13:fr",
+   "case": "f13",
+   "lang": "fr",
+   "kind": "pos",
+   "q": "Si, enfant il a reçu toutes les vaccinations de base contre le tétanos.",
+   "expect": {
+    "facts": {
+     "req": {
+      "dtp_basic_complete": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f14:de",
+   "case": "f14",
+   "lang": "de",
+   "kind": "pos",
+   "q": "Er hatte schon zwei Shingrix-Impfungen beim Hausarzt.",
+   "expect": {
+    "facts": {
+     "req": {
+      "zoster_other_doses": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f14:fr",
+   "case": "f14",
+   "lang": "fr",
+   "kind": "pos",
+   "q": "Il a déjà eu deux vaccins Shingrix chez son médecin.",
+   "expect": {
+    "facts": {
+     "req": {
+      "zoster_other_doses": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f15:de",
+   "case": "f15",
+   "lang": "de",
+   "kind": "pos",
+   "q": "In dieser Schwangerschaft hat sie schon Boostrix bekommen.",
+   "expect": {
+    "facts": {
+     "req": {
+      "dtpa_this_pregnancy": true
+     },
+     "allow": [
+      "pregnant"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f15:fr",
+   "case": "f15",
+   "lang": "fr",
+   "kind": "pos",
+   "q": "Pendant cette grossesse, elle a déjà reçu le Boostrix.",
+   "expect": {
+    "facts": {
+     "req": {
+      "dtpa_this_pregnancy": true
+     },
+     "allow": [
+      "pregnant"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f16:de",
+   "case": "f16",
+   "lang": "de",
+   "kind": "pos",
+   "q": "Sie hatte nach einer Impfung einmal einen anaphylaktischen Schock.",
+   "expect": {
+    "facts": {
+     "req": {
+      "anaphylaxis": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f16:fr",
+   "case": "f16",
+   "lang": "fr",
+   "kind": "pos",
+   "q": "Elle a fait une fois un choc anaphylactique après un vaccin.",
+   "expect": {
+    "facts": {
+     "req": {
+      "anaphylaxis": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f17:de",
+   "case": "f17",
+   "lang": "de",
+   "kind": "pos",
+   "q": "Sie hat Rheuma, eine Autoimmunerkrankung.",
+   "expect": {
+    "facts": {
+     "req": {
+      "autoimmune": true
+     },
+     "allow": [
+      "chronic_disease"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f17:fr",
+   "case": "f17",
+   "lang": "fr",
+   "kind": "pos",
+   "q": "Elle a une polyarthrite rhumatoïde, une maladie auto-immune.",
+   "expect": {
+    "facts": {
+     "req": {
+      "autoimmune": true
+     },
+     "allow": [
+      "chronic_disease"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f18:de",
+   "case": "f18",
+   "lang": "de",
+   "kind": "pos",
+   "q": "Keine Immunschwäche und keine Autoimmunerkrankung.",
+   "expect": {
+    "facts": {
+     "req": {
+      "immunodeficiency": false,
+      "autoimmune": false
+     },
+     "allow": [
+      "severe_immunodeficiency"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f18:fr",
+   "case": "f18",
+   "lang": "fr",
+   "kind": "pos",
+   "q": "Pas d'immunodéficience ni de maladie auto-immune.",
+   "expect": {
+    "facts": {
+     "req": {
+      "immunodeficiency": false,
+      "autoimmune": false
+     },
+     "allow": [
+      "severe_immunodeficiency"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f19:de",
+   "case": "f19",
+   "lang": "de",
+   "kind": "pos",
+   "q": "Und wenn sie nicht schwanger wäre, bräuchte sie die Grippeimpfung dann?",
+   "expect": {
+    "facts": {
+     "req": {
+      "pregnant": false
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f19:fr",
+   "case": "f19",
+   "lang": "fr",
+   "kind": "pos",
+   "q": "Et si elle n'est pas enceinte, faut-il quand même le vaccin contre la grippe ?",
+   "expect": {
+    "facts": {
+     "req": {
+      "pregnant": false
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f20:de",
+   "case": "f20",
+   "lang": "de",
+   "kind": "pos",
+   "q": "Er hat FSME-Impfungen beim Hausarzt gehabt, die nicht im Ausweis stehen.",
+   "expect": {
+    "facts": {
+     "req": {
+      "tbe_other_doses": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f20:fr",
+   "case": "f20",
+   "lang": "fr",
+   "kind": "pos",
+   "q": "Il a eu des vaccins contre l'encéphalite à tiques chez son médecin, pas notés dans le carnet.",
+   "expect": {
+    "facts": {
+     "req": {
+      "tbe_other_doses": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f21:de",
+   "case": "f21",
+   "lang": "de",
+   "kind": "pos",
+   "q": "Sie ist doch nicht schwanger, aber sie hat Asthma.",
+   "expect": {
+    "facts": {
+     "req": {
+      "pregnant": false,
+      "chronic_disease": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f21:fr",
+   "case": "f21",
+   "lang": "fr",
+   "kind": "pos",
+   "q": "Elle n'est finalement pas enceinte, mais elle a de l'asthme.",
+   "expect": {
+    "facts": {
+     "req": {
+      "pregnant": false,
+      "chronic_disease": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f22:de",
+   "case": "f22",
+   "lang": "de",
+   "kind": "pos",
+   "q": "Er hat COPD GOLD 3.",
+   "expect": {
+    "facts": {
+     "req": {
+      "chronic_disease": true
+     },
+     "allow": [
+      "rsv_very_high_risk",
+      "rsv_high_risk"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f22:fr",
+   "case": "f22",
+   "lang": "fr",
+   "kind": "pos",
+   "q": "Il a une BPCO GOLD 3.",
+   "expect": {
+    "facts": {
+     "req": {
+      "chronic_disease": true
+     },
+     "allow": [
+      "rsv_very_high_risk",
+      "rsv_high_risk"
+     ]
+    }
+   }
+  },
+  {
+   "id": "n01:de",
+   "case": "n01",
+   "lang": "de",
+   "kind": "neg",
+   "q": "Und die Pneumokokken-Impfung?",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n01:fr",
+   "case": "n01",
+   "lang": "fr",
+   "kind": "neg",
+   "q": "Et le vaccin contre les pneumocoques ?",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n02:de",
+   "case": "n02",
+   "lang": "de",
+   "kind": "neg",
+   "q": "Was gilt allgemein für Schwangere bei der Grippeimpfung?",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n02:fr",
+   "case": "n02",
+   "lang": "fr",
+   "kind": "neg",
+   "q": "Qu'est-ce qui vaut en général pour les femmes enceintes et la grippe ?",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n03:de",
+   "case": "n03",
+   "lang": "de",
+   "kind": "neg",
+   "q": "Ihre Tochter ist schwanger. Braucht die Mutter die Keuchhusten-Impfung?",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": [
+      "infant_contact",
+      "risk_contact"
+     ]
+    }
+   }
+  },
+  {
+   "id": "n03:fr",
+   "case": "n03",
+   "lang": "fr",
+   "kind": "neg",
+   "q": "Sa fille est enceinte. La mère a-t-elle besoin du vaccin contre la coqueluche ?",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": [
+      "infant_contact",
+      "risk_contact"
+     ]
+    }
+   }
+  },
+  {
+   "id": "n04:de",
+   "case": "n04",
+   "lang": "de",
+   "kind": "neg",
+   "q": "Sie ist übrigens kerngesund und sportlich.",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": [
+      "chronic_disease"
+     ]
+    }
+   }
+  },
+  {
+   "id": "n04:fr",
+   "case": "n04",
+   "lang": "fr",
+   "kind": "neg",
+   "q": "Elle est d'ailleurs en pleine forme et sportive.",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": [
+      "chronic_disease"
+     ]
+    }
+   }
+  },
+  {
+   "id": "n05:de",
+   "case": "n05",
+   "lang": "de",
+   "kind": "neg",
+   "q": "Frau, 30 Jahre, möchte die Grippeimpfung.",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n05:fr",
+   "case": "n05",
+   "lang": "fr",
+   "kind": "neg",
+   "q": "Femme de 30 ans, elle veut le vaccin contre la grippe.",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n06:de",
+   "case": "n06",
+   "lang": "de",
+   "kind": "neg",
+   "q": "Mann, 70 Jahre, wohnt in Zürich, möchte die FSME-Impfung.",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": [
+      "tbe_risk_area"
+     ]
+    }
+   }
+  },
+  {
+   "id": "n06:fr",
+   "case": "n06",
+   "lang": "fr",
+   "kind": "neg",
+   "q": "Homme de 70 ans, habite à Zurich, il veut le vaccin contre l'encéphalite à tiques.",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": [
+      "tbe_risk_area"
+     ]
+    }
+   }
+  },
+  {
+   "id": "n07:de",
+   "case": "n07",
+   "lang": "de",
+   "kind": "neg",
+   "q": "Ihr Mann hat Diabetes.",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n07:fr",
+   "case": "n07",
+   "lang": "fr",
+   "kind": "neg",
+   "q": "Son mari a du diabète.",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n08:de",
+   "case": "n08",
+   "lang": "de",
+   "kind": "neg",
+   "q": "Wie viele Dosen Shingrix braucht man?",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n08:fr",
+   "case": "n08",
+   "lang": "fr",
+   "kind": "neg",
+   "q": "Combien de doses de Shingrix faut-il ?",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n09:de",
+   "case": "n09",
+   "lang": "de",
+   "kind": "neg",
+   "q": "Kann man Grippe und Covid am selben Tag impfen?",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n09:fr",
+   "case": "n09",
+   "lang": "fr",
+   "kind": "neg",
+   "q": "Peut-on vacciner contre la grippe et le Covid le même jour ?",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n10:de",
+   "case": "n10",
+   "lang": "de",
+   "kind": "neg",
+   "q": "Entschuldigung, er ist 66 Jahre alt, nicht 64.",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n10:fr",
+   "case": "n10",
+   "lang": "fr",
+   "kind": "neg",
+   "q": "Pardon, il a 66 ans, pas 64.",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n11:de",
+   "case": "n11",
+   "lang": "de",
+   "kind": "neg",
+   "q": "Er war letztes Jahr in Thailand in den Ferien.",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n11:fr",
+   "case": "n11",
+   "lang": "fr",
+   "kind": "neg",
+   "q": "Il était en vacances en Thaïlande l'an dernier.",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n12:de",
+   "case": "n12",
+   "lang": "de",
+   "kind": "neg",
+   "q": "Braucht sie dieses Jahr eine Grippeimpfung?",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n12:fr",
+   "case": "n12",
+   "lang": "fr",
+   "kind": "neg",
+   "q": "A-t-elle besoin d'un vaccin contre la grippe cette année ?",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  }
+ ]
+}
