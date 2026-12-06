@@ -107,6 +107,8 @@ type Choice = { text: string; options: { label: string; pick: () => void }[] };
 const DEFAULT_CANTON = process.env.NEXT_PUBLIC_PHARMACY_CANTON ?? "ZH";
 // The design offers two textures; the product uses one (README: "Texture").
 const TEXTURE = "fog" as const;
+/** The send syringe's press pulse (design Implace_05 "Нажатие"), before the booklet zone enters. */
+const PULSE_MS = 950;
 // The name is typed once per page load; kept in memory only (design: no storage).
 let splashShown = false;
 
@@ -121,6 +123,10 @@ export function Counter() {
   const [askOpen, setAskOpen] = useState(false);
   const [canton, setCanton] = useState(DEFAULT_CANTON);
   const [text, setText] = useState("");
+  // The send syringe's press pulse plays out before the field turns into the booklet zone, which
+  // then enters from it (design Implace_05 "Нажатие" / "Переход").
+  const [dropEnter, setDropEnter] = useState(false);
+  const leaving = useRef(false);
   const [question, setQuestion] = useState("");
   const [parsed, setParsed] = useState<ParseResult | null>(null);
   const [booklet, setBooklet] = useState<ExtractResult | null>(null);
@@ -541,6 +547,7 @@ export function Counter() {
 
   /** Step 1: the parse starts now and runs while the pharmacist drops the booklet. */
   const submit = (q: string) => {
+    if (leaving.current) return;
     dictation.stop();
     setIdleCleared(false);
     setIntroHint(false);
@@ -550,7 +557,6 @@ export function Counter() {
     const s = session.current;
     setCaret(null);
     setQuestion(q);
-    setText("");
     setParsed(null);
     setDecision(null);
     setDocs(null);
@@ -565,9 +571,18 @@ export function Counter() {
     if (birth || bookletDone.current) {
       setNotice(null);
       setTypingOpen(false);
+      setText("");
       return void run(q, birth, facts, []);
     }
-    if (s === session.current) setStep("1.5");
+    leaving.current = true;
+    setDropEnter(true);
+    window.setTimeout(() => {
+      leaving.current = false;
+      if (s !== session.current) return;
+      setText("");
+      setStep("1.5");
+      window.setTimeout(() => setDropEnter(false), 2000);
+    }, PULSE_MS);
   };
 
   /** After the booklet (or its skip): the birth date from the booklet, the question or the wheel. */
@@ -1051,7 +1066,14 @@ export function Counter() {
               onContinue={continueRead}
             />
           ) : (
-            <BookletDrop lang={lang} onFiles={(files) => void readPhotos(files)} onSkip={skipBooklet} reading={reading} />
+            <BookletDrop
+              lang={lang}
+              onFiles={(files) => void readPhotos(files)}
+              onSkip={skipBooklet}
+              reading={reading}
+              enter={dropEnter}
+              ghost={question}
+            />
           )}
           <input
             ref={retakeInput}

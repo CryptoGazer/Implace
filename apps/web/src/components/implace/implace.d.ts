@@ -115,6 +115,10 @@ export interface BookletDropProps {
   /** Server is reading the booklet. */
   reading?: boolean;
   accept?: string;
+  /** App addition: play the entrance from the question field (read on mount only). */
+  enter?: boolean;
+  /** App addition: the question, wiped away by the entrance. */
+  ghost?: string;
 }
 
 /** Server codes from reading the booklet. "code:N" is about photo N (1-based, in upload order). */
@@ -354,6 +358,8 @@ export interface VaccineCardProps {
   /** Fill from the absorbed fog (step 6). */
   absorb?: boolean;
   reducedMotion?: boolean;
+  /** App addition: plays the sources hint once on arrival (the first card). */
+  intro?: boolean;
 }
 
 /** Step 6: summary line, vaccines two per row; after a scan, action first, the rest folded. */
