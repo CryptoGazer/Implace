@@ -232,11 +232,12 @@
     "autoimmune": "Maladie auto-immune"
   },
   "counter": {
-    "memo": {"title": "Aide-mémoire pour la personne", "qr": "Code QR de l’aide-mémoire", "scan": "Scanner avec le téléphone et l’enregistrer. Rien n’est enregistré chez nous : les données sont seulement dans le lien.", "open": "Voir · imprimer"},
+    "memo": {"title": "Aide-mémoire pour la personne", "qr": "Code QR de l’aide-mémoire", "scan": "Rien n’est enregistré.", "open": "Voir · imprimer"},
     "invalidDoseDate": "Corrigez la date ou marquez-la comme illisible.",
     "pharmacy": "Pharmacie",
     "newPerson": "Nouvelle personne",
     "idleCleared": "Après {minutes} minutes sans saisie, les données de la personne ont été effacées.",
+    "ask": "Autre question",
     "nextQuestion": "Autre question sur la même personne …",
     "dontKnow": "Je ne sais pas",
     "demo": "Charger le carnet de démo B2",

@@ -232,11 +232,12 @@
     "autoimmune": "Autoimmunerkrankung"
   },
   "counter": {
-    "memo": {"title": "Merkblatt für die Person", "qr": "QR-Code zum Merkblatt", "scan": "Mit dem Handy scannen und speichern. Nichts wird gespeichert: die Angaben stehen nur im Link.", "open": "Ansehen · drucken"},
+    "memo": {"title": "Merkblatt für die Person", "qr": "QR-Code zum Merkblatt", "scan": "Nichts wird gespeichert.", "open": "Ansehen · drucken"},
     "invalidDoseDate": "Datum korrigieren oder als unleserlich markieren.",
     "pharmacy": "Apotheke",
     "newPerson": "Neue Person",
     "idleCleared": "Nach {minutes} Minuten ohne Eingabe wurden die Angaben zur Person gelöscht.",
+    "ask": "Weitere Frage",
     "nextQuestion": "Weitere Frage zur gleichen Person …",
     "dontKnow": "Weiss nicht",
     "demo": "Demo-Ausweis B2 laden",
