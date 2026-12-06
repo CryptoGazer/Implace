@@ -18,6 +18,8 @@ import {
   DateWheel,
   LangSwitch,
   QueryField,
+  SignIn,
+  Splash,
   Syringe,
   Texture,
   TEXTURE_BIG,
@@ -27,6 +29,7 @@ import {
   Thinking,
   VisitPlan,
   goToCard,
+  type CaretRect,
   type Lang,
 } from "@/components/implace/implace";
 import { memoData, summary, vaccineCard, visitPlan } from "@/components/counter/present";
@@ -42,8 +45,9 @@ const TODAY = "2026-12-06";
 const QUESTION = "Welche Impfungen braucht Frau Elisabeth Rochat, 70 Jahre alt, heute?";
 const result = fixture as unknown as AssessResult;
 
-type Key = "1" | "1.5" | "2" | "3" | "4" | "5" | "6" | "looks";
+type Key = "0" | "1" | "1.5" | "2" | "3" | "4" | "5" | "6" | "looks";
 const STEPS: { key: Key; label: string }[] = [
+  { key: "0", label: "0 · Intro" },
   { key: "1", label: "1 · Frage" },
   { key: "1.5", label: "1.5 · Ausweis" },
   { key: "2", label: "2 · Datum" },
@@ -58,7 +62,9 @@ export function Lab() {
   const t = useTranslations();
   const { locale, setLocale } = useLocaleSwitch();
   const lang = locale as Lang;
-  const [step, setStep] = useState<Key>("1");
+  const [step, setStep] = useState<Key>("0");
+  // Step 1's hover hints, played on their own like after sign-in; the key replays them.
+  const [hints, setHints] = useState(0);
   // Palette trial: greyish tones a little greyer, the clear greens towards conifer (lab.css).
   // "deep": the conifer shift twice as strong (greens only; the greys stay as in "pine").
   // "bottle": from the original towards bottle green, the grey-greens to grey (lab.css).
@@ -74,7 +80,7 @@ export function Lab() {
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => seen.set((e.target as HTMLElement).dataset.step as Key, e.intersectionRatio));
-        let best: Key = "1";
+        let best: Key = "0";
         let most = -1;
         seen.forEach((r, k) => {
           if (r > most) [best, most] = [k, r];
@@ -153,8 +159,15 @@ export function Lab() {
         ))}
       </nav>
 
+      <section ref={keep("0")} data-step="0" className="lab-sec lab-intro">
+        <Intro lang={lang} />
+      </section>
+
       <section ref={keep("1")} data-step="1" className="ct-stage lab-sec">
-        <QueryField lang={lang} />
+        <QueryField key={hints} lang={lang} hintFor={hints ? 2500 : 0} />
+        <button type="button" className="im-textbtn control lab-replay" onClick={() => setHints((n) => n + 1)}>
+          Hinweise abspielen
+        </button>
       </section>
 
       <section ref={keep("1.5")} data-step="1.5" className="ct-stage lab-sec">
@@ -241,5 +254,66 @@ export function Lab() {
         ))}
       </section>
     </div>
+  );
+}
+
+/**
+ * The intro as in the app: the splash, the padlock growing out of its caret, the padlock opening
+ * into the syringe (any login: nothing is sent, the lab answers yes), then the field with both
+ * hints played on their own for 2.5 s. "Intro noch einmal" starts over.
+ */
+function Intro({ lang }: { lang: Lang }) {
+  const [run, setRun] = useState(0);
+  const [phase, setPhase] = useState<"splash" | "in" | "field">("splash");
+  const [caret, setCaret] = useState<CaretRect | null>(null);
+  const [busy, setBusy] = useState(false);
+  const replay = () => {
+    setPhase("splash");
+    setCaret(null);
+    setBusy(false);
+    setRun((n) => n + 1);
+  };
+  return (
+    <>
+      <div key={run} className="lab-intro-in">
+        {phase === "splash" && (
+          <Splash
+            lang={lang}
+            contained
+            onDone={(c) => {
+              setCaret(c);
+              setPhase("in");
+            }}
+          />
+        )}
+        {phase === "in" && (
+          <div className="ct-stage lab-intro-stage">
+            <SignIn
+              lang={lang}
+              from={caret}
+              busy={busy}
+              autoFocus={false}
+              onSubmit={() => {
+                setBusy(true);
+                window.setTimeout(() => setBusy(false), 700);
+              }}
+              onUnlocked={() => {
+                setCaret(null);
+                setPhase("field");
+              }}
+            />
+            <p className="caption lab-note">Lab: beliebige Angaben, es wird nichts gesendet.</p>
+          </div>
+        )}
+        {phase === "field" && (
+          <div className="ct-stage lab-intro-stage">
+            <QueryField lang={lang} from={caret} hintFor={2500} />
+          </div>
+        )}
+      </div>
+      <button type="button" className="im-textbtn control lab-replay lab-intro-replay" onClick={replay}>
+        Intro noch einmal
+      </button>
+    </>
   );
 }
