@@ -42,6 +42,15 @@
   --glass-ink: #1c574a; /* #1e6b4e */
   --glass-deep: #0f3c36; /* #0f4a39 */
 }
+/* "Nadelwald ×2": the greens' shift twice as strong (hue +18°, lightness x0.68, saturation x0.84). */
+.lab-pine-deep {
+  --glass-1: #245950;
+  --glass-2: #255955;
+  --glass-3: #2c5f62;
+  --glass: #255955;
+  --glass-ink: #194541;
+  --glass-deep: #0d2f2f;
+}
 .lab-switch { display: flex; gap: var(--space-3); }
 .lab-switch button { appearance: none; background: none; border: 0; padding: 0; font: inherit; color: var(--ink-muted); cursor: pointer; }
 .lab-switch button.is-on { color: var(--ink); }

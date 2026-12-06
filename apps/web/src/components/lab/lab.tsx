@@ -60,7 +60,8 @@ export function Lab() {
   const lang = locale as Lang;
   const [step, setStep] = useState<Key>("1");
   // Palette trial: greyish tones a little greyer, the clear greens towards conifer (lab.css).
-  const [pine, setPine] = useState(false);
+  // "deep": the conifer shift twice as strong (greens only; the greys stay as in "pine").
+  const [pine, setPine] = useState<"" | "pine" | "deep">("");
   const sections = useRef<Partial<Record<Key, HTMLElement | null>>>({});
 
   // The fog follows the section that fills most of the screen.
@@ -93,7 +94,7 @@ export function Lab() {
   const go = (k: Key) => sections.current[k]?.scrollIntoView({ behavior: "smooth" });
 
   return (
-    <div className={`ct-root lab-root${pine ? " lab-pine" : ""}`} lang={lang}>
+    <div className={`ct-root lab-root${pine ? " lab-pine" : ""}${pine === "deep" ? " lab-pine-deep" : ""}`} lang={lang}>
       <div className="lab-bg">
         <Texture
           variant="fog"
@@ -108,12 +109,17 @@ export function Lab() {
         <span className="caption lab-now">Lab · {STEPS.find((s) => s.key === step)?.label}</span>
         <span className="ct-top-right">
           <span className="lab-switch caption" role="group" aria-label="Grün">
-            <button type="button" className={pine ? undefined : "is-on"} onClick={() => setPine(false)}>
-              Grün wie jetzt
-            </button>
-            <button type="button" className={pine ? "is-on" : undefined} onClick={() => setPine(true)}>
-              Nadelwald
-            </button>
+            {(
+              [
+                ["", "Grün wie jetzt"],
+                ["pine", "Nadelwald"],
+                ["deep", "Nadelwald ×2"],
+              ] as const
+            ).map(([v, label]) => (
+              <button key={v} type="button" className={pine === v ? "is-on" : undefined} onClick={() => setPine(v)}>
+                {label}
+              </button>
+            ))}
           </span>
           <LangSwitch value={lang} onChange={(l) => setLocale(l)} />
         </span>
@@ -167,7 +173,7 @@ export function Lab() {
       <section ref={keep("6")} data-step="6" className="lab-sec lab-answer">
         <div className="ct-col lab-col">
           {plan && <VisitPlan visits={plan} onGo={(v) => goToCard(document.querySelector(".lab-col"), v)} />}
-          <Answer key={String(pine)} lang={lang} summary={summary(result, TODAY, 0, t, !!plan)} vaccines={cards} texture="fog" />
+          <Answer key={pine} lang={lang} summary={summary(result, TODAY, 0, t, !!plan)} vaccines={cards} texture="fog" />
           <section className="ct-docs">
             <h2 className="ui-label">{t("counter.fromDocuments")}</h2>
             <p className="body ct-docs-text">
@@ -209,7 +215,7 @@ export function Lab() {
           { label: "Nichts zu geben", id: "rsv" },
         ].map((s) => ({ ...s, look: cards.find((c) => c.id === s.id)?.syringe ?? {} })).map((s) => (
           <figure key={s.label} className="lab-look">
-            <Syringe key={String(pine)} {...s.look} height={260} width={68} seed={s.label.length} />
+            <Syringe key={pine} {...s.look} height={260} width={68} seed={s.label.length} />
             <figcaption className="caption">{s.label}</figcaption>
           </figure>
         ))}
