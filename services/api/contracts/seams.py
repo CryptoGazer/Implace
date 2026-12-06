@@ -41,7 +41,7 @@ def assess(
     as_of: date,
     pharmacy_canton: str,
     snapshot: Snapshot | None = None,
-    facts: dict[str, bool] | None = None,
+    facts: dict[str, bool | None] | None = None,
 ) -> AssessResult:
     """Rules engine. `facts` holds the answers to earlier follow-up questions."""
     from engine.assess import assess as run_engine  # the engine imports contracts

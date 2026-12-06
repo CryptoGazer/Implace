@@ -325,6 +325,14 @@ _SEX = {
 def sex_named(text: str, lang: str | None) -> str | None:
     """'f' or 'm' when the question's words state it (its language and German), else None;
     words for both ("Mutter und Sohn") say nothing about the one person."""
+    # A relative mentioned as the object of care does not identify the patient.
+    text = re.sub(
+        r"\b(?:her|his|their|son|sa|ihre[nmrs]?|seine[nmrs]?|suo|sua)\s+"
+        r"(?:father|mother|son|daughter|père|mère|fils|fille|Vater|Mutter|Sohn|Tochter|padre|madre)\b",
+        "",
+        text,
+        flags=re.IGNORECASE,
+    )
     langs = list(dict.fromkeys([lang or "de", "de"]))
     named = {
         sex

@@ -1,5 +1,9 @@
 vaccine: dtp
 rules:
+  - id: dtp.pregnancy
+    title: Pertussis vaccination in each pregnancy
+    sources:
+      - {doc: D01, page: 36, quote: "Frauen in jeder Schwangerschaft empfohlen (idealerweise in der 13.– 26. SSW)"}
   - id: dtp.booster.interval_by_age_at_last_dose
     title: dT booster interval depends on the age at the last dose
     params:

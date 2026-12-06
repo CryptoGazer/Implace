@@ -26,6 +26,7 @@ class ParsedQuestion(BaseModel):
     age: int | None = Field(default=None, ge=0, le=120)
     canton: str | None = Field(default=None, min_length=2, max_length=2)
     conds: list[Condition] = []
+    fact_updates: dict[str, bool] = {}  # explicit statements in this question
     asks: list[AskTopic] = []
     q_de: str  # the question in German, for full-text search over the German documents
     # Sex only when a word states it ("Frau", "Patientin", "Monsieur", "pregnant"): never from a
@@ -42,7 +43,7 @@ class AskRequest(BaseModel):
     records: list[VaccinationRecord] = []  # confirmed booklet entries
     pharmacy_canton: str | None = Field(default=None, min_length=2, max_length=2)
     as_of: date | None = None  # defaults to the server's AS_OF_DATE / today
-    facts: dict[str, bool] = {}  # answers to earlier follow-up questions
+    facts: dict[str, bool | None] = {}  # None: explicitly unknown
     # From an earlier /api/parse: given, the question is not parsed again (and no model is called).
     parsed: ParsedQuestion | None = None
 
