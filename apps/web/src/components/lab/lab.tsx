@@ -61,7 +61,8 @@ export function Lab() {
   const [step, setStep] = useState<Key>("1");
   // Palette trial: greyish tones a little greyer, the clear greens towards conifer (lab.css).
   // "deep": the conifer shift twice as strong (greens only; the greys stay as in "pine").
-  const [pine, setPine] = useState<"" | "pine" | "deep">("");
+  // "bottle": from the original towards bottle green, the grey-greens to grey (lab.css).
+  const [pine, setPine] = useState<"" | "pine" | "deep" | "bottle">("");
   const sections = useRef<Partial<Record<Key, HTMLElement | null>>>({});
 
   // The fog follows the section that fills most of the screen.
@@ -94,7 +95,7 @@ export function Lab() {
   const go = (k: Key) => sections.current[k]?.scrollIntoView({ behavior: "smooth" });
 
   return (
-    <div className={`ct-root lab-root${pine ? " lab-pine" : ""}${pine === "deep" ? " lab-pine-deep" : ""}`} lang={lang}>
+    <div className={`ct-root lab-root${pine ? ` lab-${pine}` : ""}`} lang={lang}>
       <div className="lab-bg">
         <Texture
           variant="fog"
@@ -114,6 +115,7 @@ export function Lab() {
                 ["", "Grün wie jetzt"],
                 ["pine", "Nadelwald"],
                 ["deep", "Nadelwald ×2"],
+                ["bottle", "Flaschengrün"],
               ] as const
             ).map(([v, label]) => (
               <button key={v} type="button" className={pine === v ? "is-on" : undefined} onClick={() => setPine(v)}>

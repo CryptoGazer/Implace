@@ -26,7 +26,7 @@
 
 /* Palette trial ("Nadelwald"): what reads grey a little greyer (saturation x0.45), the clear greens
    towards conifer (hue +9°, lightness x0.84, saturation x0.92). Original values in the comments. */
-.lab-pine {
+.lab-pine, .lab-deep {
   --mist: #eaedec; /* #e9eeec */
   --mist-strong: #dfe3e1; /* #dde5e2 */
   --barrel: #e0e5e3; /* #dde8e4 */
@@ -43,13 +43,31 @@
   --glass-deep: #0f3c36; /* #0f4a39 */
 }
 /* "Nadelwald ×2": the greens' shift twice as strong (hue +18°, lightness x0.68, saturation x0.84). */
-.lab-pine-deep {
+.lab-deep {
   --glass-1: #245950;
   --glass-2: #255955;
   --glass-3: #2c5f62;
   --glass: #255955;
   --glass-ink: #194541;
   --glass-deep: #0d2f2f;
+}
+/* "Flaschengrün": from the original towards bottle green (hue +7°, lightness x0.72, saturation x1.75),
+   the grey-greens to grey (saturation x0.25). */
+.lab-bottle {
+  --mist: #ebecec;
+  --mist-strong: #e0e2e1;
+  --barrel: #e1e4e3;
+  --ink-soft: #3c3f3e;
+  --ink-muted: #5b5e5d;
+  --ink-disabled: #a8abaa;
+  --glass-fog: #d7dddb;
+  --murky: #a2a6a5;
+  --glass-1: #087c54;
+  --glass-2: #097c5e;
+  --glass-3: #118675;
+  --glass: #097c5e;
+  --glass-ink: #016249;
+  --glass-deep: #004035;
 }
 .lab-switch { display: flex; gap: var(--space-3); }
 .lab-switch button { appearance: none; background: none; border: 0; padding: 0; font: inherit; color: var(--ink-muted); cursor: pointer; }
