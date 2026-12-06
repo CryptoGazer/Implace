@@ -149,3 +149,22 @@
 /* Under the date wheel: step back to the month or the year (the wheel's own targets are hidden). */
 .ct-wheel-back { display: flex; gap: var(--space-6); justify-content: center; margin: 0; }
 .ct-wheel-back .im-textbtn { color: var(--ink-muted); }
+
+/* Glass (Timur, 06.12, the lab's "1.5x"): the mist blocks a little see-through, the vapour blurred
+   behind them, a hairline of light on top. The tint is darker than mist so the block keeps the
+   matte block's lightness over the paper. Sharp corners, no frame; green buttons stay solid. */
+.ct-root .im-field::before,
+.ct-root .im-drop,
+.ct-root .im-tile:not(.ct-memo-open):not(.is-primary),
+.ct-root .im-plan-c.is-now,
+.ct-root .ct-memo {
+  background-color: color-mix(in srgb, color-mix(in srgb, var(--mist) 94%, var(--ink-muted)) 46%, transparent);
+  -webkit-backdrop-filter: blur(21px) saturate(1.15);
+  backdrop-filter: blur(21px) saturate(1.15);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 0 0 1px rgb(255 255 255 / 0.22);
+}
+.ct-root .im-field:focus-within::before,
+.ct-root .im-drop:hover,
+.ct-root .im-tile:not(.ct-memo-open):not(.is-primary):hover {
+  background-color: color-mix(in srgb, var(--mist-strong) 60%, transparent);
+}
