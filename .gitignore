@@ -35,3 +35,6 @@ node_modules/
 # Pasha's experiment logs (local only): what worked, and what failed to come back to
 /EXPERIMENTS_OK.md
 /EXPERIMENTS_FAILED.md
+
+# The case data pack (GSK): local only, never published
+/data/
