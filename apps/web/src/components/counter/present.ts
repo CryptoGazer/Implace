@@ -237,14 +237,14 @@ function visitOf(v: Vaccine, today: string): "now" | "doctor" | "later" | null {
 }
 
 /**
- * The syringe shows the shot, not the protection (Timur, 06.12): almost full, green, fast
- * particles = give it here now; full grey = needed, at the doctor; half grey = a later dose;
+ * The syringe shows the shot, not the protection (Timur, 06.12): almost full, green, fast and
+ * 2.5x the particles = give it here now; full grey = needed, at the doctor; half grey = a later dose;
  * empty = nothing to give (up to date, not recommended). Missing or unreadable keeps its murk.
  */
 function syringeLook(v: Vaccine, today: string): VaccineCardProps["syringe"] {
   if (INCOMPLETE.has(v.status)) return undefined;
   const visit = visitOf(v, today);
-  if (visit === "now") return { level: 0.9, storm: 1, murky: false };
+  if (visit === "now") return { level: 0.9, storm: 1, murky: false, density: 2.5 };
   if (visit === "doctor") return { level: 0.9, storm: 0.15, murky: false, grey: true };
   if (visit === "later") return { level: 0.5, storm: 0.15, murky: false, grey: true };
   return { level: 0, storm: 0, murky: false };

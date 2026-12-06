@@ -12,7 +12,7 @@
 // only: the status pictograms repeated the text next to them (Timur, 05.12).
 // The vaccine card's caret stays with the last word of its name (nameWithCaret), also when the name wraps.
 // VaccineCard `syringe` and Syringe `grey`: the syringe shows the shot, not the protection (Timur, 06.12):
-// full green and fast for "Heute hier", full grey for the doctor, half grey for a later dose, empty when nothing to give.
+// full green, fast and 2.5x the particles (density) for "Heute hier", full grey for the doctor, half grey for a later dose, empty when nothing to give.
 // VisitPlan + goToCard: the visit plan above the cards (design: VisitPlan); cards carry data-vaccine.
 // QueryField `hintFor` and the buttons' `show` play the hover hints without a pointer (Timur, 05.12).
 // The calculation stands on the card under the status, not behind "Berechnung anzeigen" inside
@@ -2898,7 +2898,7 @@ void main(){
     c.arcTo(x, y, x + w, y, rr);
     c.closePath();
   }
-  function Syringe({ status = "current", texture = "fog", level, storm, murky, grey = false, height = 176, width = 44, delay = 0, play = true, absorb = false, reducedMotion, seed = 7, className }) {
+  function Syringe({ status = "current", texture = "fog", level, storm, murky, grey = false, density = 1, height = 176, width = 44, delay = 0, play = true, absorb = false, reducedMotion, seed = 7, className }) {
     const ref = useRef(null);
     const rm = useReducedMotion(reducedMotion);
     const look = STATUS_LOOK[status] || STATUS_LOOK.current;
@@ -2908,6 +2908,7 @@ void main(){
       storm: storm != null ? clamp(storm, 0, 1) : look.storm,
       murky: murky != null ? murky : !!look.murky,
       grey,
+      density: clamp(density, 0.5, 2.5),
       texture,
       rm,
       play,
@@ -2919,7 +2920,7 @@ void main(){
     cfg.current.need = need;
     const kick = useRef(() => {
     });
-    useEffect(() => kick.current(), [status, level, storm, murky, grey, rm, play, texture, absorb]);
+    useEffect(() => kick.current(), [status, level, storm, murky, grey, density, rm, play, texture, absorb]);
     useEffect(() => {
       const canvas = ref.current;
       if (!canvas) return void 0;
@@ -2947,7 +2948,7 @@ void main(){
       const xL = bx + 1.5;
       const xR = bx + bw - 1.5;
       const yB = bb - 2;
-      const DROPS = Array.from({ length: 150 }, () => {
+      const DROPS = Array.from({ length: 375 }, () => {
         const r0 = rand();
         return { x: xL + rand() * (xR - xL), f: Math.pow(rand(), 1.2), r: 0.55 + 0.9 * r0 * r0 + (rand() < 0.05 ? 0.8 : 0), tone: rand() };
       });
@@ -3112,7 +3113,7 @@ void main(){
             }
             c.restore();
           } else {
-            const nAll = Math.max(1, Math.round(DROPS.length * (murk ? 0.8 : Math.max(goal, 0.1))));
+            const nAll = Math.min(DROPS.length, Math.max(1, Math.round(150 * (murk ? 0.8 : Math.max(goal, 0.1) * (k.density || 1)))));
             const viaNeedle = k.absorb && !fallback;
             const now2 = performance.now();
             const n = viaNeedle ? Math.round(nAll * clamp(arrived / Math.max(1, k.need), 0, 1)) : nAll;
