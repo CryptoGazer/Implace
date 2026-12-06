@@ -159,3 +159,8 @@
 .lab-glass .im-tile:not(.ct-memo-open):not(.is-primary):hover {
   background-color: color-mix(in srgb, var(--mist-strong) 74%, transparent);
 }
+
+/* "Aufsaugen": its own screen with its own fog (the needles must sit in the fog's parent). */
+.lab-absorb { position: relative; z-index: 3; height: 100vh; background: var(--paper); overflow: hidden; }
+.lab-absorb-in { position: absolute; inset: 0; }
+.lab-absorb-row { position: absolute; left: 0; right: 0; bottom: 18vh; z-index: 2; display: flex; justify-content: center; gap: 72px; }

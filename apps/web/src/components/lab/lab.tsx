@@ -38,6 +38,8 @@ import { encodeMemo } from "@/components/memo/memo";
 import { QrCode } from "@/components/memo/qr-code";
 import type { AssessResult } from "@/lib/api";
 
+type SyringeLook = NonNullable<ReturnType<typeof vaccineCard>["syringe"]>;
+
 import fixture from "./fixture.json";
 import "./lab.css";
 
@@ -45,7 +47,7 @@ const TODAY = "2026-12-06";
 const QUESTION = "Welche Impfungen braucht Frau Elisabeth Rochat, 70 Jahre alt, heute?";
 const result = fixture as unknown as AssessResult;
 
-type Key = "0" | "1" | "1.5" | "2" | "3" | "4" | "5" | "6" | "looks";
+type Key = "0" | "1" | "1.5" | "2" | "3" | "4" | "5" | "absorb" | "6" | "looks";
 const STEPS: { key: Key; label: string }[] = [
   { key: "0", label: "0 · Intro" },
   { key: "1", label: "1 · Frage" },
@@ -54,6 +56,7 @@ const STEPS: { key: Key; label: string }[] = [
   { key: "3", label: "3 · Denkt" },
   { key: "4", label: "4 · Rückfragen" },
   { key: "5", label: "5 · Denkt" },
+  { key: "absorb", label: "Aufsaugen" },
   { key: "6", label: "6 · Antwort" },
   { key: "looks", label: "Spritzen" },
 ];
@@ -97,7 +100,7 @@ export function Lab() {
     return () => io.disconnect();
   }, []);
 
-  const tex = step === "looks" ? "6" : step;
+  const tex = step === "looks" || step === "absorb" ? "6" : step;
   const plan = visitPlan(result, TODAY, t);
   const cards = result.vaccines.map((v) => vaccineCard(v, result.citations, TODAY, t));
   const memoUrl =
@@ -231,6 +234,10 @@ export function Lab() {
         <Thinking lang={lang} />
       </section>
 
+      <section ref={keep("absorb")} data-step="absorb" className="lab-sec lab-absorb">
+        <Absorb looks={["dtp", "influenza", "covid19", "pneumococcal", "zoster"].map((id) => cards.find((c) => c.id === id)?.syringe ?? {})} />
+      </section>
+
       <section ref={keep("6")} data-step="6" className="lab-sec lab-answer">
         <div className="ct-col lab-col">
           {plan && <VisitPlan visits={plan} onGo={(v) => goToCard(document.querySelector(".lab-col"), v)} />}
@@ -343,5 +350,54 @@ function Intro({ lang }: { lang: Lang }) {
         Intro noch einmal
       </button>
     </>
+  );
+}
+
+/**
+ * The vapour drawn into the syringes: 5 s of the densest vapour, then every grain point leaves on its
+ * own, swirls and comes down into a needle, fading before the tip (Texture absorb with vapor). Starts
+ * when the slide is in view; "Noch einmal" replays it.
+ */
+function Absorb({ looks }: { looks: SyringeLook[] }) {
+  const box = useRef<HTMLDivElement | null>(null);
+  const [run, setRun] = useState(0);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return undefined;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.intersectionRatio > 0.6) setRun((n) => (n === 0 ? 1 : n));
+      },
+      { threshold: [0.6] },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div ref={box} className="lab-absorb-in">
+      {run > 0 && <AbsorbRun key={run} looks={looks} />}
+      <button type="button" className="im-textbtn control lab-replay lab-intro-replay" onClick={() => setRun((n) => n + 1)}>
+        Noch einmal
+      </button>
+    </div>
+  );
+}
+
+/** One run: the densest vapour for 5 s, then the drawing in. A new key starts a new run. */
+function AbsorbRun({ looks }: { looks: SyringeLook[] }) {
+  const [drawing, setDrawing] = useState(false);
+  useEffect(() => {
+    const tm = window.setTimeout(() => setDrawing(true), 5000);
+    return () => window.clearTimeout(tm);
+  }, []);
+  return (
+    <div className="lab-absorb-in">
+      <Texture variant="fog" density={0.92} reach={0.45} dust={1} vapor absorb={drawing} />
+      <div className="lab-absorb-row">
+        {looks.map((look, i) => (
+          <Syringe key={String(drawing)} {...look} texture="vapor" absorb={drawing} play={drawing} height={220} width={56} seed={i + 3} />
+        ))}
+      </div>
+    </div>
   );
 }

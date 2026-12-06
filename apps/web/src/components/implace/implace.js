@@ -607,7 +607,9 @@ void main(){
         if (!snap) return;
         const { w, h, px, flip, scale } = snap;
         const W = box.width;
-        const cell = Math.max(2, Math.round(3 * scale));
+        // App change (lab trial): with the vapour, every grain point is drawn in on its own (stream)
+        const stream = !!target.current.vapor;
+        const cell = Math.max(2, Math.round((stream ? 2 : 3) * scale));
         const pts = [];
         for (let by = 0; by < h; by += cell) {
           for (let bx = 0; bx < w; bx += cell) {
@@ -622,7 +624,7 @@ void main(){
                 }
               }
             }
-            if (best < 50) continue;
+            if (best < (stream ? 40 : 50)) continue;
             const pi = bi / 4;
             const sxp = pi % w;
             const syp = (pi - sxp) / w;
@@ -632,7 +634,7 @@ void main(){
           }
         }
         if (!pts.length) return;
-        const cap = 9e3;
+        const cap = stream ? 26e3 : 9e3;
         const keepP = Math.min(1, cap / pts.length);
         hiddenRef.current = true;
         eng.clear();
@@ -660,6 +662,28 @@ void main(){
           counts[si] += 1;
           const dist = Math.hypot(q.x - k.x, q.y - k.y);
           const tone = q.lum < lumDeep ? 0 : q.lum > lumFog ? 2 : 1;
+          if (stream) {
+            // leaves at its own moment over ~2.5 s, swirls, and comes down into the needle from above;
+            // fades before the tip, so nothing piles up there
+            list.push({
+              si,
+              x0: q.x,
+              y0: q.y,
+              s: 0.8 + 1.6 * q.a,
+              b: tone * 2 + (q.a > 0.6 ? 1 : 0),
+              t0: t0 + frand() * 2500 + Math.min(1, dist / box.height) * 500,
+              dur: Math.min(3600, 1500 + dist * 1.1),
+              stream: true,
+              swirl: fgauss() * 0.3 * dist,
+              lift: 24 + 0.24 * dist,
+              jx: fgauss() * 3,
+              ph: frand() * 6.2832,
+              fq: 1.5 + 2 * frand(),
+              amp: 5 + 14 * frand(),
+              dead: false
+            });
+            continue;
+          }
           list.push({
             si,
             x0: q.x,
@@ -706,9 +730,54 @@ void main(){
         };
         let cur2 = -1;
         let alive2 = 0;
+        const streaks = parts[0] && parts[0].stream ? styles.map(() => [[], [], []]) : null;
+        const posOf = (p, tip, e) => {
+          const k = 0.15 * e + 0.85 * Math.pow(e, 1.6);
+          const dx = tip[0] - p.x0;
+          const dy = tip[1] - p.y0;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len;
+          const ny = dx / len;
+          const p2x = tip[0] + p.jx;
+          const p2y = tip[1] - p.lift;
+          const p1x = p.x0 + (p2x - p.x0) * 0.25 + nx * p.swirl;
+          const p1y = p.y0 + (p2y - p.y0) * 0.25 + ny * p.swirl;
+          const a = 1 - k;
+          const w = p.amp * a * Math.sin(p.ph + p.fq * 6.2832 * k);
+          return [
+            a * a * a * p.x0 + 3 * a * a * k * p1x + 3 * a * k * k * p2x + k * k * k * tip[0] + nx * w,
+            a * a * a * p.y0 + 3 * a * a * k * p1y + 3 * a * k * k * p2y + k * k * k * tip[1] + ny * w,
+            k
+          ];
+        };
         for (let i = 0; i < parts.length; i++) {
           const p = parts[i];
           if (p.dead) continue;
+          if (p.stream) {
+            alive2++;
+            if (now < p.t0) {
+              // still vapour, breathing a little until its turn
+              if (p.b !== cur2) {
+                cur2 = p.b;
+                fc.fillStyle = styles[cur2];
+              }
+              fc.fillRect(p.x0 + Math.sin(now * 7e-4 + p.ph) * 1.5 - p.s / 2, p.y0 + Math.cos(now * 6e-4 + p.ph) * 1.5 - p.s / 2, p.s, p.s);
+              continue;
+            }
+            const e = (now - p.t0) / p.dur;
+            if (e >= 1) {
+              p.dead = true;
+              alive2--;
+              p.sink.dispatchEvent(new CustomEvent("im-absorb", { detail: { w: p.w } }));
+              continue;
+            }
+            const tip = tipOf(p.sink);
+            const [x1, y1, k] = posOf(p, tip, e);
+            const [x0, y0] = posOf(p, tip, Math.max(0, e - 0.035));
+            const sz = p.s * (1 - 0.85 * k * k);
+            streaks[p.b][sz > 1.6 ? 2 : sz > 0.9 ? 1 : 0].push(x0, y0, x1, y1);
+            continue;
+          }
           let x = p.x0;
           let y = p.y0;
           let s = p.s;
@@ -734,6 +803,20 @@ void main(){
             fc.fillStyle = styles[cur2];
           }
           fc.fillRect(x - s / 2, y - s / 2, s, s);
+        }
+        if (streaks) {
+          fc.lineCap = "round";
+          streaks.forEach((bins, b) => bins.forEach((segs, wi) => {
+            if (!segs.length) return;
+            fc.strokeStyle = styles[b];
+            fc.lineWidth = [0.6, 1.2, 2][wi];
+            fc.beginPath();
+            for (let j = 0; j < segs.length; j += 4) {
+              fc.moveTo(segs[j], segs[j + 1]);
+              fc.lineTo(segs[j + 2], segs[j + 3]);
+            }
+            fc.stroke();
+          }));
         }
         if (!alive2) parts = [];
       };
