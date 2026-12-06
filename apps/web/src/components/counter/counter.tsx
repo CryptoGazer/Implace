@@ -931,6 +931,7 @@ export function Counter() {
         bigMix={(TEXTURE_BIG as Partial<Record<string, number>>)[step] ?? 0}
         dust={TEXTURE_DUST[step === "in" ? "1" : step] ?? 1}
         reach={TEXTURE_REACH[step === "in" ? "1" : step] ?? 0}
+        vapor
         absorb={step === "6" ? absorb : undefined}
       />
 
@@ -1257,7 +1258,7 @@ export function Counter() {
               summary={summary(result, asOf, skipped.length, t, !!plan)}
               vaccines={result.vaccines.map((v) => vaccineCard(v, result.citations, asOf, t))}
               afterScan={records.length > 0 && (p?.vaccines ?? []).length === 0}
-              texture={TEXTURE}
+              texture="vapor"
               absorb
             />
           )}
