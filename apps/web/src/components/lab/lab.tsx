@@ -395,7 +395,7 @@ function AbsorbRun({ looks }: { looks: SyringeLook[] }) {
       <Texture variant="fog" density={0.92} reach={0.45} dust={1} vapor absorb={drawing} />
       <div className="lab-absorb-row">
         {looks.map((look, i) => (
-          <Syringe key={String(drawing)} {...look} texture="vapor" absorb={drawing} play={drawing} height={220} width={56} seed={i + 3} />
+          <Syringe key={`${i}-${drawing}`} {...look} texture="vapor" absorb={drawing} play={drawing} height={220} width={56} seed={i + 3} />
         ))}
       </div>
     </div>

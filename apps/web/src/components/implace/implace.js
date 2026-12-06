@@ -160,7 +160,8 @@ precision highp float;
 precision mediump float;
 #endif
 uniform vec2 uRes;
-uniform float uTime, uDrive, uDensity, uShape, uFlood, uVariant, uSeed, uPx, uBigMix, uDust, uReach, uSparkle, uVapor;
+uniform float uTime, uDrive, uDensity, uShape, uFlood, uVariant, uSeed, uPx, uBigMix, uDust, uReach, uSparkle, uVapor, uSuck, uSinkN;
+uniform vec2 uSink[5];
 uniform vec3 uFog, uMid, uDeep;
 
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -193,15 +194,38 @@ void main(){
     // thicker and higher as the answer nears (uDensity), saturated in the middle, folds of light
     float top = level + 0.22 + 0.5 * uReach;
     if (uv.y > top + 0.25) { gl_FragColor = vec4(0.0); return; }
-    vec2 p = vec2(uv.x * asp, uv.y) * 1.5 + uSeed;
+    // App change (lab trial, uSuck 0..1): the vapour is drawn into the syringes and stays vapour —
+    // each point shows the vapour from further out along a soft, swirling flow towards the sinks,
+    // the cloud thins as it goes and the space round each syringe clears first (no pile, no point)
+    vec2 pp = vec2(uv.x * asp, uv.y);
+    vec2 qq = pp;
+    float near = 9.0;
+    if (uSuck > 0.0) {
+      vec2 acc = vec2(0.0);
+      float wsum = 0.0;
+      for (int i = 0; i < 5; i++) {
+        if (float(i) >= uSinkN) break;
+        vec2 d = vec2(uSink[i].x * asp, uSink[i].y) - pp;
+        float dl = length(d) + 1e-3;
+        near = min(near, dl);
+        float w = 1.0 / (dl * dl + 0.02);
+        acc += w * d / dl;
+        wsum += w;
+      }
+      vec2 dir = acc / max(wsum, 1e-4);
+      vec2 perp = vec2(-dir.y, dir.x);
+      qq = pp - (dir + perp * 0.45 * sin(uSuck * 3.0 + pp.x * 2.3 + pp.y * 1.7)) * uSuck * 0.9;
+    }
+    vec2 p = qq * 1.5 + uSeed;
     float tv = uTime * 0.05 + drv * 0.035;
     vec2 q = vec2(fbm(p + vec2(0.0, tv)), fbm(p + vec2(5.2, 1.3) - vec2(tv * 0.7, 0.0)));
     vec2 r = vec2(fbm(p + 3.0 * q + vec2(1.7, 9.2) + tv * 0.5), fbm(p + 3.0 * q + vec2(8.3, 2.8) - tv * 0.4));
     float f = fbm(p + 3.5 * r);
-    float env = 1.0 - smoothstep(top - 0.5, top + 0.08, uv.y + (f - 0.5) * 0.35);
+    float env = 1.0 - smoothstep(top - 0.5, top + 0.08, qq.y + (f - 0.5) * 0.35);
     float body = smoothstep(0.32 + 0.12 * (1.0 - amount), 0.78, f) * env;
     body *= 0.6 + 0.4 * smoothstep(0.0, 0.07, abs(r.x - 0.52));   // folds of light inside
     float dens = body * (0.45 + 0.75 * amount);
+    dens *= (1.0 - smoothstep(0.5, 1.0, uSuck)) * smoothstep(0.0, 0.03 + 0.4 * uSuck, near);
     float g = hash(floor(frag / max(uPx, 1.0)) + uSeed);           // fixed grain, the clouds move under it
     a = clamp(dens * 1.25 + (g - 0.5) * 0.7 * smoothstep(0.02, 0.5, dens), 0.0, 1.0) * smoothstep(0.03, 0.12, dens);
     col = mix(uFog, mix(uMid, uDeep, smoothstep(0.55, 0.95, f)), smoothstep(0.1, 0.6, dens));
@@ -313,7 +337,7 @@ void main(){
       gl.enableVertexAttribArray(loc);
       gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
       const u = {};
-      ["uRes", "uTime", "uDrive", "uDensity", "uShape", "uFlood", "uPx", "uVariant", "uSeed", "uBigMix", "uDust", "uReach", "uSparkle", "uVapor", "uFog", "uMid", "uDeep"].forEach((n) => u[n] = gl.getUniformLocation(prog, n));
+      ["uRes", "uTime", "uDrive", "uDensity", "uShape", "uFlood", "uPx", "uVariant", "uSeed", "uBigMix", "uDust", "uReach", "uSparkle", "uVapor", "uSuck", "uSinkN", "uSink[0]", "uFog", "uMid", "uDeep"].forEach((n) => u[n] = gl.getUniformLocation(prog, n));
       gl.clearColor(0, 0, 0, 0);
       return { gl, u };
     } catch (e) {
@@ -527,6 +551,9 @@ void main(){
           gl.uniform1f(u.uReach, cur.reach || 0);
           gl.uniform1f(u.uSparkle, cur.sparkle ? 1 : 0);
           gl.uniform1f(u.uVapor, cur.vapor ? 1 : 0);
+          gl.uniform1f(u.uSuck, cur.suck || 0);
+          gl.uniform1f(u.uSinkN, cur.sinks ? cur.sinks.length / 2 : 0);
+          if (cur.sinks) gl.uniform2fv(u["uSink[0]"], new Float32Array([...cur.sinks, ...new Array(10 - cur.sinks.length).fill(0)]));
           gl.uniform3fv(u.uFog, colors.fog);
           gl.uniform3fv(u.uMid, colors.mid);
           gl.uniform3fv(u.uDeep, colors.deep);
@@ -591,6 +618,8 @@ void main(){
       };
       let parts = [];
       let styles = [];
+      let suck = null;
+      const SUCK_MS = 4200;
       absorbRef.current = () => {
         pendingRef.current = false;
         if (!fc || target.current.rm) return;
@@ -602,14 +631,21 @@ void main(){
           return { el, need: parseInt(el.getAttribute("data-im-need"), 10) || 0, x: r.left - box.left + r.width / 2, y: r.top - box.top };
         }).filter((k) => k.need > 0);
         if (!sinks.length) return;
+        if (target.current.vapor) {
+          const H2 = box.height || 1;
+          const W2 = box.width || 1;
+          const list = sinks.slice(0, 5);
+          cur.sinks = list.flatMap((k2) => [k2.x / W2, 1 - k2.y / H2]);
+          suck = { t0: performance.now(), sinks: list, sent: list.map(() => 0) };
+          kick.current();
+          return;
+        }
         readColors(performance.now());
         const snap = eng.snapshot(cur, colors);
         if (!snap) return;
         const { w, h, px, flip, scale } = snap;
         const W = box.width;
-        // App change (lab trial): with the vapour, every grain point is drawn in on its own (stream)
-        const stream = !!target.current.vapor;
-        const cell = Math.max(2, Math.round((stream ? 2 : 3) * scale));
+        const cell = Math.max(2, Math.round(3 * scale));
         const pts = [];
         for (let by = 0; by < h; by += cell) {
           for (let bx = 0; bx < w; bx += cell) {
@@ -624,7 +660,7 @@ void main(){
                 }
               }
             }
-            if (best < (stream ? 40 : 50)) continue;
+            if (best < 50) continue;
             const pi = bi / 4;
             const sxp = pi % w;
             const syp = (pi - sxp) / w;
@@ -634,7 +670,7 @@ void main(){
           }
         }
         if (!pts.length) return;
-        const cap = stream ? 26e3 : 9e3;
+        const cap = 9e3;
         const keepP = Math.min(1, cap / pts.length);
         hiddenRef.current = true;
         eng.clear();
@@ -662,28 +698,6 @@ void main(){
           counts[si] += 1;
           const dist = Math.hypot(q.x - k.x, q.y - k.y);
           const tone = q.lum < lumDeep ? 0 : q.lum > lumFog ? 2 : 1;
-          if (stream) {
-            // leaves at its own moment over ~2.5 s, swirls, and comes down into the needle from above;
-            // fades before the tip, so nothing piles up there
-            list.push({
-              si,
-              x0: q.x,
-              y0: q.y,
-              s: 0.8 + 1.6 * q.a,
-              b: tone * 2 + (q.a > 0.6 ? 1 : 0),
-              t0: t0 + frand() * 2500 + Math.min(1, dist / box.height) * 500,
-              dur: Math.min(3600, 1500 + dist * 1.1),
-              stream: true,
-              swirl: fgauss() * 0.3 * dist,
-              lift: 24 + 0.24 * dist,
-              jx: fgauss() * 3,
-              ph: frand() * 6.2832,
-              fq: 1.5 + 2 * frand(),
-              amp: 5 + 14 * frand(),
-              dead: false
-            });
-            continue;
-          }
           list.push({
             si,
             x0: q.x,
@@ -730,54 +744,9 @@ void main(){
         };
         let cur2 = -1;
         let alive2 = 0;
-        const streaks = parts[0] && parts[0].stream ? styles.map(() => [[], [], []]) : null;
-        const posOf = (p, tip, e) => {
-          const k = 0.15 * e + 0.85 * Math.pow(e, 1.6);
-          const dx = tip[0] - p.x0;
-          const dy = tip[1] - p.y0;
-          const len = Math.hypot(dx, dy) || 1;
-          const nx = -dy / len;
-          const ny = dx / len;
-          const p2x = tip[0] + p.jx;
-          const p2y = tip[1] - p.lift;
-          const p1x = p.x0 + (p2x - p.x0) * 0.25 + nx * p.swirl;
-          const p1y = p.y0 + (p2y - p.y0) * 0.25 + ny * p.swirl;
-          const a = 1 - k;
-          const w = p.amp * a * Math.sin(p.ph + p.fq * 6.2832 * k);
-          return [
-            a * a * a * p.x0 + 3 * a * a * k * p1x + 3 * a * k * k * p2x + k * k * k * tip[0] + nx * w,
-            a * a * a * p.y0 + 3 * a * a * k * p1y + 3 * a * k * k * p2y + k * k * k * tip[1] + ny * w,
-            k
-          ];
-        };
         for (let i = 0; i < parts.length; i++) {
           const p = parts[i];
           if (p.dead) continue;
-          if (p.stream) {
-            alive2++;
-            if (now < p.t0) {
-              // still vapour, breathing a little until its turn
-              if (p.b !== cur2) {
-                cur2 = p.b;
-                fc.fillStyle = styles[cur2];
-              }
-              fc.fillRect(p.x0 + Math.sin(now * 7e-4 + p.ph) * 1.5 - p.s / 2, p.y0 + Math.cos(now * 6e-4 + p.ph) * 1.5 - p.s / 2, p.s, p.s);
-              continue;
-            }
-            const e = (now - p.t0) / p.dur;
-            if (e >= 1) {
-              p.dead = true;
-              alive2--;
-              p.sink.dispatchEvent(new CustomEvent("im-absorb", { detail: { w: p.w } }));
-              continue;
-            }
-            const tip = tipOf(p.sink);
-            const [x1, y1, k] = posOf(p, tip, e);
-            const [x0, y0] = posOf(p, tip, Math.max(0, e - 0.035));
-            const sz = p.s * (1 - 0.85 * k * k);
-            streaks[p.b][sz > 1.6 ? 2 : sz > 0.9 ? 1 : 0].push(x0, y0, x1, y1);
-            continue;
-          }
           let x = p.x0;
           let y = p.y0;
           let s = p.s;
@@ -803,20 +772,6 @@ void main(){
             fc.fillStyle = styles[cur2];
           }
           fc.fillRect(x - s / 2, y - s / 2, s, s);
-        }
-        if (streaks) {
-          fc.lineCap = "round";
-          streaks.forEach((bins, b) => bins.forEach((segs, wi) => {
-            if (!segs.length) return;
-            fc.strokeStyle = styles[b];
-            fc.lineWidth = [0.6, 1.2, 2][wi];
-            fc.beginPath();
-            for (let j = 0; j < segs.length; j += 4) {
-              fc.moveTo(segs[j], segs[j + 1]);
-              fc.lineTo(segs[j + 2], segs[j + 3]);
-            }
-            fc.stroke();
-          }));
         }
         if (!alive2) parts = [];
       };
@@ -849,6 +804,18 @@ void main(){
           cur.vapor = tg.vapor;
         }
         const settled = Math.abs(tg.density - cur.density) < 2e-3 && Math.abs(tg.density - cur.shape) < 2e-3 && Math.abs(tg.flood - cur.flood) < 2e-3 && Math.abs(tg.dust - cur.dust) < 2e-3 && Math.abs(tg.reach - cur.reach) < 2e-3;
+        if (suck) {
+          const u = clamp((now - suck.t0) / SUCK_MS, 0, 1);
+          cur.suck = u * u * (3 - 2 * u);
+          suck.sinks.forEach((k2, i) => {
+            const want = k2.need * u;
+            if (want - suck.sent[i] >= 0.5 || u >= 1 && want > suck.sent[i]) {
+              k2.el.dispatchEvent(new CustomEvent("im-absorb", { detail: { w: want - suck.sent[i] } }));
+              suck.sent[i] = want;
+            }
+          });
+          if (u >= 1) suck = null;
+        }
         if (!tg.rm) eng.step(dt, cur);
         if (parts.length || fc && fly.width) {
           readColors(now);
