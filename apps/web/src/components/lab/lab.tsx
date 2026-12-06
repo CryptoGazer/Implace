@@ -202,7 +202,7 @@ export function Lab() {
       </section>
 
       <section ref={keep("1")} data-step="1" className="ct-stage lab-sec">
-        <QueryField key={hints} lang={lang} hintFor={hints ? 2500 : 0} />
+        <QueryField key={hints} lang={lang} hintFor={hints ? 2300 : 0} />
         <button type="button" className="im-textbtn control lab-replay" onClick={() => setHints((n) => n + 1)}>
           Hinweise abspielen
         </button>
@@ -349,7 +349,7 @@ function Intro({ lang }: { lang: Lang }) {
         )}
         {phase === "field" && (
           <div className="ct-stage lab-intro-stage">
-            <QueryField lang={lang} from={caret} hintFor={2500} />
+            <QueryField lang={lang} from={caret} hintFor={2300} />
           </div>
         )}
       </div>

@@ -990,7 +990,7 @@ export function Counter() {
             listening={dictation.listening}
             onMic={dictation.supported ? (on) => (on ? dictation.start() : dictation.stop()) : undefined}
             from={caret}
-            hintFor={introHint ? 2500 : 0}
+            hintFor={introHint ? 2300 : 0}
             autoFocus
           />
           {idleCleared && <p className="caption ct-idle">{t("counter.idleCleared", { minutes: IDLE_MS / 60_000 })}</p>}
