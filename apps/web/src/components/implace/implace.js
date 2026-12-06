@@ -12,7 +12,7 @@
 // only: the status pictograms repeated the text next to them (Timur, 05.12).
 // The vaccine card's caret stays with the last word of its name (nameWithCaret), also when the name wraps.
 // VaccineCard `syringe` and Syringe `grey`: the syringe shows the shot, not the protection (Timur, 06.12):
-// full green, fast and 2.5x the particles (density) for "Heute hier", full grey for the doctor, half grey for a later dose, empty when nothing to give.
+// three looks: green, fast, 2.5x the particles (density) = give it here now; grey, calm, 3.5x fewer = a shot later or elsewhere; empty = nothing to give.
 // VisitPlan + goToCard: the visit plan above the cards (design: VisitPlan); cards carry data-vaccine.
 // QueryField `hintFor` and the buttons' `show` play the hover hints without a pointer (Timur, 05.12).
 // The calculation stands on the card under the status, not behind "Berechnung anzeigen" inside
