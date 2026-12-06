@@ -193,7 +193,7 @@ export function Lab() {
       <section ref={keep("6")} data-step="6" className="lab-sec lab-answer">
         <div className="ct-col lab-col">
           {plan && <VisitPlan visits={plan} onGo={(v) => goToCard(document.querySelector(".lab-col"), v)} />}
-          <Answer key={pine} lang={lang} summary={summary(result, TODAY, 0, t, !!plan)} vaccines={cards} texture="fog" />
+          <Answer key={pine + mode} lang={lang} summary={summary(result, TODAY, 0, t, !!plan)} vaccines={cards} texture={mode === "vapor" ? "vapor" : "fog"} />
           <section className="ct-docs">
             <h2 className="ui-label">{t("counter.fromDocuments")}</h2>
             <p className="body ct-docs-text">
@@ -235,7 +235,7 @@ export function Lab() {
           { label: "Nichts zu geben", id: "rsv" },
         ].map((s) => ({ ...s, look: cards.find((c) => c.id === s.id)?.syringe ?? {} })).map((s) => (
           <figure key={s.label} className="lab-look">
-            <Syringe key={pine} {...s.look} height={260} width={68} seed={s.label.length} />
+            <Syringe key={pine + mode} texture={mode === "vapor" ? "vapor" : "fog"} {...s.look} height={260} width={68} seed={s.label.length} />
             <figcaption className="caption">{s.label}</figcaption>
           </figure>
         ))}

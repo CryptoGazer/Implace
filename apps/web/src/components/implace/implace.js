@@ -3006,6 +3006,82 @@ void main(){
       });
       const HATCH = [0, 1, 2].map((i) => ({ tilt: (rand() - 0.5) * 1.3, adv: 3.4 + 2.6 * rand(), tone: rand(), w: i === 0 ? 1.1 : 0.85, base: [], jit: [] }));
       let hatchFor = -1;
+      // App change (lab trial, texture "vapor"): the shot as grainy vapour, like the background's
+      // Dampf — drawn per CSS pixel into a small canvas, with a fixed grain, flowing with time
+      const VW = Math.max(1, Math.ceil(xR - xL));
+      const VH = Math.max(1, Math.ceil(innerH));
+      let vap = null;
+      const vapor = () => {
+        if (vap) return vap;
+        const cv = document.createElement("canvas");
+        cv.width = VW;
+        cv.height = VH;
+        const vc = cv.getContext("2d");
+        const grain = new Float32Array(VW * VH).map(() => rand());
+        vap = { cv, vc, img: vc.createImageData(VW, VH), grain };
+        return vap;
+      };
+      const vh = (x, y) => {
+        let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(seed | 0, 2246822519);
+        h = Math.imul(h ^ h >>> 13, 1274126177);
+        return ((h ^ h >>> 16) >>> 0) / 4294967296;
+      };
+      const vnoise = (x, y) => {
+        const ix = Math.floor(x);
+        const iy = Math.floor(y);
+        const fx = x - ix;
+        const fy = y - iy;
+        const ux = fx * fx * (3 - 2 * fx);
+        const uy = fy * fy * (3 - 2 * fy);
+        const a = vh(ix, iy), b = vh(ix + 1, iy), c0 = vh(ix, iy + 1), d = vh(ix + 1, iy + 1);
+        return a + (b - a) * ux + (c0 - a) * uy + (a - b - c0 + d) * ux * uy;
+      };
+      const vfbm = (x, y) => 0.5 * vnoise(x, y) + 0.25 * vnoise(x * 2.1 + 3.1, y * 2.1 + 1.7) + 0.125 * vnoise(x * 4.3 + 7.2, y * 4.3 + 5.3);
+      const sstep = (a, b, x) => {
+        const t2 = clamp((x - a) / (b - a), 0, 1);
+        return t2 * t2 * (3 - 2 * t2);
+      };
+      const drawVapor = (k, fillH, murk) => {
+        const v = vapor();
+        const d = v.img.data;
+        const t2 = k.rm ? 0 : performance.now() / 1e3 * (0.12 + 0.55 * k.storm);
+        const amt = murk ? 0.45 : clamp(0.25 + 0.3 * (k.density || 1), 0, 1);
+        const grey = murk || k.grey;
+        const lo = grey ? colors.murky : colors.fog;
+        const mid = grey ? colors.murky : colors.glass;
+        const hi = grey ? colors.needle : colors.deep;
+        const rows = Math.min(VH, Math.round(fillH));
+        for (let y = 0; y < VH; y++) {
+          const fromBottom = VH - 1 - y;
+          for (let x = 0; x < VW; x++) {
+            const o = (y * VW + x) * 4;
+            if (fromBottom >= rows) {
+              d[o + 3] = 0;
+              continue;
+            }
+            const px = x / 11;
+            const py = fromBottom / 11;
+            const q = vfbm(px + 0.3 * t2, py - t2);
+            const f = vfbm(px + 2.4 * q - 0.2 * t2, py + 2.4 * q - 0.6 * t2);
+            const surf = sstep(0, 5, rows - fromBottom);
+            const dens = sstep(0.3, 0.72, f) * amt * surf;
+            const g = v.grain[y * VW + x];
+            const a = clamp(dens * 1.3 + (g - 0.5) * 0.8 * sstep(0.02, 0.5, dens), 0, 1) * sstep(0.03, 0.12, dens);
+            const m = sstep(0.1, 0.6, dens);
+            const e = sstep(0.55, 0.9, f) * (grey ? 0.35 : 1);
+            const r = lo[0] + (mid[0] + (hi[0] - mid[0]) * e - lo[0]) * m;
+            const gg = lo[1] + (mid[1] + (hi[1] - mid[1]) * e - lo[1]) * m;
+            const b = lo[2] + (mid[2] + (hi[2] - mid[2]) * e - lo[2]) * m;
+            d[o] = r * 255;
+            d[o + 1] = gg * 255;
+            d[o + 2] = b * 255;
+            d[o + 3] = a * 255;
+          }
+        }
+        v.vc.putImageData(v.img, 0, 0);
+        c.imageSmoothingEnabled = false;
+        c.drawImage(v.cv, xL, yB - VH, VW, VH);
+      };
       const scribble = (hc, colH, from) => {
         const pts = hc.base;
         pts.length = Math.max(0, from);
@@ -3164,6 +3240,8 @@ void main(){
               c.stroke();
             }
             c.restore();
+          } else if (k.texture === "vapor") {
+            drawVapor(k, fillH, murk);
           } else {
             const nAll = Math.min(DROPS.length, Math.max(1, Math.round(150 * (murk ? 0.8 : Math.max(goal, 0.1) * (k.density || 1)))));
             const viaNeedle = k.absorb && !fallback;

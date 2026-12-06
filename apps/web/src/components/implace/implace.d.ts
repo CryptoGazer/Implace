@@ -292,7 +292,7 @@ export interface ClarifyProps {
 export interface SyringeProps {
   status?: Status;
   /** Same variant as the background texture: droplets ('fog') or boiling straight-stroke hatching ('lines'). Default 'fog'. */
-  texture?: 'fog' | 'lines';
+  texture?: 'fog' | 'lines' | 'vapor';
   level?: number;
   storm?: number;
   murky?: boolean;
@@ -350,7 +350,7 @@ export interface VaccineCardProps {
   play?: boolean;
   syringeHeight?: number;
   /** Substance in the syringe: same variant as the background texture. */
-  texture?: 'fog' | 'lines';
+  texture?: 'fog' | 'lines' | 'vapor';
   /** Fill from the absorbed fog (step 6). */
   absorb?: boolean;
   reducedMotion?: boolean;
@@ -363,7 +363,7 @@ export interface AnswerProps {
   vaccines: (VaccineCardProps & { id?: string })[];
   afterScan?: boolean;
   /** Substance in the syringes: same variant as the background texture. */
-  texture?: 'fog' | 'lines';
+  texture?: 'fog' | 'lines' | 'vapor';
   /** Syringes fill from the fog: pair with Texture's `absorb`. */
   absorb?: boolean;
   play?: boolean;
