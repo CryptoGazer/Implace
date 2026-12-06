@@ -172,7 +172,9 @@ def test_schema_reads_the_name_only_for_the_one_booklet_check() -> None:
     )
     photo = reader.PHOTO_SCHEMA
     assert (
-        set(photo["properties"]) == set(photo["required"]) == {"holder", "sex", "birth", "entries"}
+        set(photo["properties"])
+        == set(photo["required"])
+        == {"holder", "sex", "town", "birth", "entries"}
     )
     row = reader.SCHEMA["properties"]["entries"]["items"]
     fields = {"sec", "d_raw", "d", "prod", "lot", "src", "note", "conf"}
@@ -251,3 +253,22 @@ def test_no_sex_on_the_page_or_two_answers_give_none(vision: dict) -> None:
 
 def test_typed_text_has_no_sex_field() -> None:
     assert "sex" not in reader.SCHEMA["properties"]
+
+
+def test_the_canton_of_the_booklet_address_reaches_the_screen(vision: dict) -> None:
+    # Bug 18: the address said Zürich, the engine still asked about stays in a TBE risk area.
+    vision["holders"] = {1: {"holder": "Jean Rochat", "town": "2000 Neuchâtel"}}
+    res, traces = reader.extract_with_trace(photos(), TODAY, "snap-1")
+    assert res.residence_canton == "NE"
+    # Only the canton leaves the reader: not the town, not the name, not in the trace either.
+    assert "Neuch" not in res.model_dump_json() and "Neuch" not in repr(traces)
+
+
+def test_no_address_or_an_unknown_town_gives_no_canton(vision: dict) -> None:
+    assert reader.extract(photos(), TODAY, "snap-1").residence_canton is None
+    vision["holders"] = {1: {"town": "8805 Richterswil"}}
+    assert reader.extract(photos(), TODAY, "snap-1").residence_canton is None
+
+
+def test_typed_text_has_no_town_field() -> None:
+    assert "town" not in reader.SCHEMA["properties"]

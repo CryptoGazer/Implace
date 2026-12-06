@@ -50,6 +50,10 @@ class ExtractResult(BaseModel):
     # The holder's sex if the personal-data page states it ("Geschlecht: m"), else None; like the
     # birth date a proposal: a question that states another sex makes the screen ask (bug 18).
     sex: Literal["f", "m"] | None = None
+    # The canton of the address's town on the personal-data page, if the glossary knows the town
+    # (bug 18: TBE risk area). Only the canton: the address itself never leaves the reader. A
+    # canton the question names wins over it (the booklet's address may be old).
+    residence_canton: str | None = Field(default=None, min_length=2, max_length=2)
     # Codes, e.g. page_unreadable:2, birth_date_unclear, timeout_page:3.
     warnings: list[str] = []
     snapshot_id: str

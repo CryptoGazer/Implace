@@ -56,6 +56,7 @@ import {
   remember,
   sexNow,
   type DoseConflict,
+  withBooklet,
 } from "./carry";
 import { notFoundLine } from "./docs-line";
 import { useDictation } from "./dictation";
@@ -218,7 +219,9 @@ export function Counter() {
     born: string | null,
     given: Record<string, boolean | null>,
   ): AskRequest => {
-    const carried = carry({ ...p.parsed, age: p.parsed.age ?? knownAge.current }, known.current);
+    // The canton of residence: the question's, an earlier question's, else the booklet address's.
+    const context = withBooklet(known.current, bookletNow.current?.residence_canton);
+    const carried = carry({ ...p.parsed, age: p.parsed.age ?? knownAge.current }, context);
     // The booklet's sex and the questions': agreed, or as the pharmacist chose (bug 18).
     const sex = sexNow(asSex(bookletNow.current?.sex), asSex(carried.sex), sexChosen.current).sex;
     const entries = (bookletNow.current?.entries ?? []).filter((r) => !setAside.current.has(r.id));

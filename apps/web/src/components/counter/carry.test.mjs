@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { agesDiffer, carry, doseConflicts, keepTold, NOBODY, remember, sexNow } from "./carry.ts";
+import { agesDiffer, carry, doseConflicts, keepTold, NOBODY, remember, sexNow, withBooklet } from "./carry.ts";
 import { notFoundLine } from "./docs-line.ts";
 
 const q = (fields) => ({
@@ -112,4 +112,20 @@ test("'nothing in the documents' never stands large above the engine's cards (bu
   assert.equal(notFoundLine({ kind: "rag", answer: "D01 says…" }, 3), null);
   assert.equal(notFoundLine({ kind: "unknown", answer: "" }, 0), null);
   assert.equal(notFoundLine(null, 2), null);
+});
+
+test("the canton of the booklet's address counts below what the questions say (bug 18)", () => {
+  // Address in Zürich: no question about stays in a TBE risk area.
+  assert.equal(carry(q({ vaccines: ["tbe"] }), withBooklet(NOBODY, "ZH")).canton, "ZH");
+  // The question names where the person lives now: it wins over an old address.
+  assert.equal(carry(q({ canton: "TI" }), withBooklet(NOBODY, "ZH")).canton, "TI");
+  // An earlier question about the same person wins too.
+  const known = remember(NOBODY, q({ canton: "GR", age: 50 }));
+  assert.equal(carry(q({}), withBooklet(known, "ZH")).canton, "GR");
+  // "Darf eine Apotheke in Genf RSV impfen?": a canton's rule, not where the person lives.
+  const rule = q({ vaccines: ["rsv"], asks: ["pharmacy_permission"] });
+  assert.equal(carry(rule, withBooklet(NOBODY, "ZH")).canton, null);
+  // No booklet, or no canton read from it: nothing changes.
+  assert.equal(carry(q({}), withBooklet(NOBODY, null)).canton, null);
+  assert.equal(carry(q({}), withBooklet(NOBODY, undefined)).canton, null);
 });

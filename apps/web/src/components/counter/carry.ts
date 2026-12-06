@@ -32,6 +32,16 @@ export function carry(p: ParsedQuestion, known: Known): ParsedQuestion {
 }
 
 /**
+ * The canton of the booklet's address (ExtractResult.residence_canton, bug 18) counts like one an
+ * earlier question named: below what the questions say, since the address may be old, and never
+ * for a question about a canton's rule (carry leaves that out). It saves the TBE risk-area question.
+ */
+export const withBooklet = (known: Known, canton: string | null | undefined): Known => ({
+  ...known,
+  canton: known.canton ?? canton ?? null,
+});
+
+/**
  * Doses a question named ("letzte dT am 18.10.2021"), as the answer read them (AskResult.told),
  * kept for the next questions about the same person (CTX-2); the server reads only the question
  * in hand and leaves out a dose the records already hold. Each answer numbers its doses q1, q2,

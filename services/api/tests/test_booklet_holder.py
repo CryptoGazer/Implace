@@ -63,3 +63,24 @@ def test_warnings_name_each_photo_that_differs_from_the_first_name() -> None:
 )  # fmt: skip
 def test_sex_only_when_the_page_states_it(raws: list, sex: str | None) -> None:
     assert holder.sex_of(raws) == sex
+
+
+@pytest.mark.parametrize(
+    ("raws", "canton"),
+    [
+        (["8003 Zürich"], "ZH"), (["8003 Zurich"], "ZH"), (["3900 Brig"], "VS"),
+        (["3011 Bern"], "BE"), (["1003 Lausanne"], "VD"), (["CH-7000 Chur"], "GR"),
+        (["6900 Lugano"], "TI"),  # Ticino: the engine still asks about stays elsewhere
+        (["6300 Zug"], "ZG"),  # "im Zug" is the train in a question; after a postcode, the town
+        (["Zürich"], "ZH"),  # no postcode written
+        ([None, "8003 Zürich"], "ZH"),  # the dose pages show no address
+        (["8003 Zürich", "8003 Zurich"], "ZH"),  # the personal-data page photographed twice
+        # A village the glossary does not know, two towns, illegible: nothing is guessed, and
+        # the engine asks about a TBE risk area as before.
+        (["8805 Richterswil"], None), (["8003 Zürich", "3011 Bern"], None), (["80?? Zür?ch"], None),
+        ([None], None), ([], None), ([""], None),
+    ],
+)  # fmt: skip
+def test_canton_only_from_a_town_the_glossary_knows(raws: list, canton: str | None) -> None:
+    # Bug 18: the address says Zürich, the engine asked about stays in a TBE risk area.
+    assert holder.canton_of(raws) == canton

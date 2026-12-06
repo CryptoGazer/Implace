@@ -639,6 +639,8 @@ export interface components {
             birth_date_raw?: string | null;
             /** Sex */
             sex?: ("f" | "m") | null;
+            /** Residence Canton */
+            residence_canton?: string | null;
             /**
              * Warnings
              * @default []

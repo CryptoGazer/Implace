@@ -1389,6 +1389,19 @@
       ],
       "title": "Sex"
      },
+     "residence_canton": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2,
+        "minLength": 2
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Residence Canton"
+     },
      "warnings": {
       "items": {
        "type": "string"
