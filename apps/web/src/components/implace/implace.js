@@ -11,6 +11,8 @@
 // no photo lines under "none readable". Vaccine cards and the folded list show the status as words
 // only: the status pictograms repeated the text next to them (Timur, 05.12).
 // The vaccine card's caret stays with the last word of its name (nameWithCaret), also when the name wraps.
+// VaccineCard `syringe` and Syringe `grey`: the syringe shows the shot, not the protection (Timur, 06.12):
+// full green and fast for "Heute hier", full grey for the doctor, half grey for a later dose, empty when nothing to give.
 // VisitPlan + goToCard: the visit plan above the cards (design: VisitPlan); cards carry data-vaccine.
 // QueryField `hintFor` and the buttons' `show` play the hover hints without a pointer (Timur, 05.12).
 // The calculation stands on the card under the status, not behind "Berechnung anzeigen" inside
@@ -2896,7 +2898,7 @@ void main(){
     c.arcTo(x, y, x + w, y, rr);
     c.closePath();
   }
-  function Syringe({ status = "current", texture = "fog", level, storm, murky, height = 176, width = 44, delay = 0, play = true, absorb = false, reducedMotion, seed = 7, className }) {
+  function Syringe({ status = "current", texture = "fog", level, storm, murky, grey = false, height = 176, width = 44, delay = 0, play = true, absorb = false, reducedMotion, seed = 7, className }) {
     const ref = useRef(null);
     const rm = useReducedMotion(reducedMotion);
     const look = STATUS_LOOK[status] || STATUS_LOOK.current;
@@ -2905,6 +2907,7 @@ void main(){
       level: level != null ? clamp(level, 0, 1) : look.level,
       storm: storm != null ? clamp(storm, 0, 1) : look.storm,
       murky: murky != null ? murky : !!look.murky,
+      grey,
       texture,
       rm,
       play,
@@ -2916,7 +2919,7 @@ void main(){
     cfg.current.need = need;
     const kick = useRef(() => {
     });
-    useEffect(() => kick.current(), [status, level, storm, murky, rm, play, texture, absorb]);
+    useEffect(() => kick.current(), [status, level, storm, murky, grey, rm, play, texture, absorb]);
     useEffect(() => {
       const canvas = ref.current;
       if (!canvas) return void 0;
@@ -3063,7 +3066,7 @@ void main(){
         const sJ = k.rm ? 0 : k.storm;
         if (fillH > 0.5) {
           if (!murk) {
-            c.fillStyle = rgbString(colors.glass, 0.1);
+            c.fillStyle = rgbString(k.grey ? colors.murky : colors.glass, 0.1);
             c.fillRect(bx, top, bw, bb - top);
           } else {
             const g = c.createLinearGradient(0, bb, 0, bt);
@@ -3072,7 +3075,7 @@ void main(){
             c.fillStyle = g;
             c.fillRect(bx, bt, bw, bb - bt);
           }
-          const tone = (t2) => murk ? rgbString(colors.murky, 0.55 + 0.4 * t2) : t2 < 0.3 ? rgbString(colors.deep, 0.85) : t2 < 0.88 ? rgbString(colors.glass, 0.95) : rgbString(colors.fog, 0.95);
+          const tone = (t2) => murk || k.grey ? rgbString(colors.murky, 0.55 + 0.4 * t2) : t2 < 0.3 ? rgbString(colors.deep, 0.85) : t2 < 0.88 ? rgbString(colors.glass, 0.95) : rgbString(colors.fog, 0.95);
           const goal = murk ? 1 : k.level || 0;
           const colH = innerH * goal;
           const yOf = (p) => yB - 1 - p.f * (colH - 2);
@@ -3223,6 +3226,7 @@ void main(){
   }
   function VaccineCard({
     id: cardId,
+    syringe,
     lang = "de",
     name,
     status = "current",
@@ -3255,7 +3259,7 @@ void main(){
     const payText = payment === "insurance" || payment === "self" ? s.pay[payment] : payment;
     const q = s.quote;
     const action = ACTION_STATUSES.includes(status);
-    return /* @__PURE__ */ React.createElement("article", { className: cx("im-vcard", isOpen && "is-open", action && "is-action"), lang, "data-vaccine": cardId }, /* @__PURE__ */ React.createElement(Syringe, { status, texture, absorb, height: syringeHeight, width: 44, delay, play, reducedMotion, seed: (name || "").length + 3 }), /* @__PURE__ */ React.createElement("div", { className: "im-vcard-text" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-vcard-head", "aria-expanded": isOpen, "aria-controls": id + "-d", onClick: toggle }, /* @__PURE__ */ React.createElement("span", { className: "im-vcard-name vaccine-name" }, ...nameWithCaret(name)), /* @__PURE__ */ React.createElement("span", { className: "im-vcard-status status" }, statusText || s.status[status]), calculation.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "im-calc im-vcard-calc" }, calculation.map((st, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: "im-calc-step" }, /* @__PURE__ */ React.createElement("span", { className: "im-calc-n ui-label" }, i + 1), /* @__PURE__ */ React.createElement("span", { className: "im-calc-l body-sm" }, st.label), st.value && /* @__PURE__ */ React.createElement("span", { className: "im-calc-v status" }, st.value)))), due && /* @__PURE__ */ React.createElement("span", { className: "im-vcard-line body-sm" }, due), placeText && /* @__PURE__ */ React.createElement("span", { className: cx("im-vcard-line body-sm", place === "doctor" && "is-strong") }, placeText), payText && /* @__PURE__ */ React.createElement("span", { className: "im-vcard-line body-sm" }, payText)), /* @__PURE__ */ React.createElement("div", { className: "im-vcard-details", id: id + "-d", hidden: !isOpen }, why && /* @__PURE__ */ React.createElement("section", { className: "im-vsec" }, /* @__PURE__ */ React.createElement("h4", { className: "im-vsec-h ui-label" }, s.why), /* @__PURE__ */ React.createElement("p", { className: "body" }, why)), sources.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "im-vsec" }, /* @__PURE__ */ React.createElement("h4", { className: "im-vsec-h ui-label" }, s.sources), sources.map((src, i) => {
+    return /* @__PURE__ */ React.createElement("article", { className: cx("im-vcard", isOpen && "is-open", action && "is-action"), lang, "data-vaccine": cardId }, /* @__PURE__ */ React.createElement(Syringe, { status, texture, absorb, height: syringeHeight, width: 44, delay, play, reducedMotion, ...syringe || {}, seed: (name || "").length + 3 }), /* @__PURE__ */ React.createElement("div", { className: "im-vcard-text" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-vcard-head", "aria-expanded": isOpen, "aria-controls": id + "-d", onClick: toggle }, /* @__PURE__ */ React.createElement("span", { className: "im-vcard-name vaccine-name" }, ...nameWithCaret(name)), /* @__PURE__ */ React.createElement("span", { className: "im-vcard-status status" }, statusText || s.status[status]), calculation.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "im-calc im-vcard-calc" }, calculation.map((st, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: "im-calc-step" }, /* @__PURE__ */ React.createElement("span", { className: "im-calc-n ui-label" }, i + 1), /* @__PURE__ */ React.createElement("span", { className: "im-calc-l body-sm" }, st.label), st.value && /* @__PURE__ */ React.createElement("span", { className: "im-calc-v status" }, st.value)))), due && /* @__PURE__ */ React.createElement("span", { className: "im-vcard-line body-sm" }, due), placeText && /* @__PURE__ */ React.createElement("span", { className: cx("im-vcard-line body-sm", place === "doctor" && "is-strong") }, placeText), payText && /* @__PURE__ */ React.createElement("span", { className: "im-vcard-line body-sm" }, payText)), /* @__PURE__ */ React.createElement("div", { className: "im-vcard-details", id: id + "-d", hidden: !isOpen }, why && /* @__PURE__ */ React.createElement("section", { className: "im-vsec" }, /* @__PURE__ */ React.createElement("h4", { className: "im-vsec-h ui-label" }, s.why), /* @__PURE__ */ React.createElement("p", { className: "body" }, why)), sources.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "im-vsec" }, /* @__PURE__ */ React.createElement("h4", { className: "im-vsec-h ui-label" }, s.sources), sources.map((src, i) => {
       const ql = t(src.lang || lang).quote;
       const meta = [
         src.document,

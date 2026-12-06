@@ -153,6 +153,7 @@ export function vaccineCard(
   return {
     id: v.vaccine,
     urgent: dueNow(v, today),
+    syringe: syringeLook(v, today),
     name: t(`vaccine.${v.vaccine}`),
     status: STATUS[v.status],
     due: dueLine(v, today, t),
@@ -207,11 +208,10 @@ export function visitPlan(result: AssessResult, today: string, t: T): Visit[] | 
   const doctor: Visit["items"] = [];
   const later = new Map<string, Visit["items"]>();
   for (const v of result.vaccines) {
-    if (!PLANNED.has(v.status)) continue;
-    if (dueNow(v, today)) {
-      const allowed = !v.doctor_required && (v.permission === "ALLOWED" || v.permission === "FOLLOW_UP_ONLY");
-      (allowed ? here : doctor).push({ vaccine: v.vaccine, label: name(v) });
-    } else if (v.due_date && v.due_date > today) {
+    const visit = visitOf(v, today);
+    if (visit === "now" || visit === "doctor") {
+      (visit === "now" ? here : doctor).push({ vaccine: v.vaccine, label: name(v) });
+    } else if (visit === "later" && v.due_date) {
       const n = nextDose(v);
       const label = n ? `${name(v)}, ${t("plan.dose", { n })}` : name(v);
       later.set(v.due_date, [...(later.get(v.due_date) ?? []), { vaccine: v.vaccine, label }]);
@@ -224,6 +224,30 @@ export function visitPlan(result: AssessResult, today: string, t: T): Visit[] | 
     visits.push({ id: date, label: t("plan.from", { date: swissDate(date) }), now: false, items });
   }
   return visits.reduce((n, v) => n + v.items.length, 0) >= 2 ? visits : null;
+}
+
+/** Which visit a vaccine belongs to: now here, now at the doctor, a later date, or none. */
+function visitOf(v: Vaccine, today: string): "now" | "doctor" | "later" | null {
+  if (!PLANNED.has(v.status)) return null;
+  if (dueNow(v, today)) {
+    const allowed = !v.doctor_required && (v.permission === "ALLOWED" || v.permission === "FOLLOW_UP_ONLY");
+    return allowed ? "now" : "doctor";
+  }
+  return v.due_date && v.due_date > today ? "later" : null;
+}
+
+/**
+ * The syringe shows the shot, not the protection (Timur, 06.12): almost full, green, fast
+ * particles = give it here now; full grey = needed, at the doctor; half grey = a later dose;
+ * empty = nothing to give (up to date, not recommended). Missing or unreadable keeps its murk.
+ */
+function syringeLook(v: Vaccine, today: string): VaccineCardProps["syringe"] {
+  if (INCOMPLETE.has(v.status)) return undefined;
+  const visit = visitOf(v, today);
+  if (visit === "now") return { level: 0.9, storm: 1, murky: false };
+  if (visit === "doctor") return { level: 0.9, storm: 0.15, murky: false, grey: true };
+  if (visit === "later") return { level: 0.5, storm: 0.15, murky: false, grey: true };
+  return { level: 0, storm: 0, murky: false };
 }
 
 /** The number of a series' next dose: one after the last dose its calculation names ("dose_1" -> 2). */

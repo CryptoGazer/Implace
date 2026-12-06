@@ -288,6 +288,8 @@ export interface SyringeProps {
   level?: number;
   storm?: number;
   murky?: boolean;
+  /** App addition: the substance in grey at the given level (a shot needed, but not here / not yet). */
+  grey?: boolean;
   height?: number;
   width?: number;
   /** ms before the fill starts (without absorb). */
@@ -316,6 +318,8 @@ export interface Source {
 export interface VaccineCardProps {
   /** App addition: due now (e.g. an overdue series dose): never folded away in Answer. */
   urgent?: boolean;
+  /** App addition: the syringe's own look (the shot to give), over the status default. */
+  syringe?: { level?: number; storm?: number; murky?: boolean; grey?: boolean };
   lang?: Lang;
   /** By disease or antigen — never a product or brand. */
   name: string;
