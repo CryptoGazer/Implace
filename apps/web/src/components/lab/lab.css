@@ -86,8 +86,28 @@
   --glass-ink: #1c3c9a;
   --glass-deep: #0f2a78;
 }
-/* "Papier warm": a warm off-white against the cool texture (now #f8f9fb). */
-.lab-warm { --paper: #f6f2e9; }
+/* "Papier warm": a warm off-white against the cool texture (now #f8f9fb); "½ warm" halfway. */
+.lab-paper-warm { --paper: #f6f2e9; }
+.lab-paper-half { --paper: #f7f6f2; }
+/* "Nadelwald geheilt": built like the cobalt — its perceived lightness and chroma ladder (OKLCH),
+   chroma x0.75, laid on one green hue (165°), so it reads as a deep pigment, not as mint; the
+   greys neutral as the cobalt's. */
+.lab-healed {
+  --mist: #eceef2;
+  --mist-strong: #e1e4eb;
+  --barrel: #e0e8e4;
+  --ink-soft: #3c3f46;
+  --ink-muted: #5b5f68;
+  --ink-disabled: #a8abb3;
+  --glass-fog: #cee0d8;
+  --murky: #a1a9a5;
+  --glass-1: #006e47;
+  --glass-2: #006e47;
+  --glass-3: #007e58;
+  --glass: #006e47;
+  --glass-ink: #005936;
+  --glass-deep: #004326;
+}
 .lab-switch { display: flex; gap: var(--space-3); }
 .lab-switch button { appearance: none; background: none; border: 0; padding: 0; font: inherit; color: var(--ink-muted); cursor: pointer; }
 .lab-switch button.is-on { color: var(--ink); }
