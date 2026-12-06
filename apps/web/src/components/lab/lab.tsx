@@ -74,6 +74,8 @@ export function Lab() {
   const [pine, setPine] = useState<"" | "pine" | "deep" | "bottle" | "cobalt" | "healed" | "spruce">("");
   // Paper trial, independent: the cool paper as now, or a warm off-white against the cool texture.
   const [paper, setPaper] = useState<"" | "half" | "warm">("");
+  // Blocks trial, independent: the mist blocks matte as now, or a touch of frosted glass.
+  const [glass, setGlass] = useState(false);
   const sections = useRef<Partial<Record<Key, HTMLElement | null>>>({});
 
   // The fog follows the section that fills most of the screen.
@@ -106,7 +108,7 @@ export function Lab() {
   const go = (k: Key) => sections.current[k]?.scrollIntoView({ behavior: "smooth" });
 
   return (
-    <div className={`ct-root lab-root${pine ? ` lab-${pine}` : ""}${paper ? ` lab-paper-${paper}` : ""}`} lang={lang}>
+    <div className={`ct-root lab-root${pine ? ` lab-${pine}` : ""}${paper ? ` lab-paper-${paper}` : ""}${glass ? " lab-glass" : ""}`} lang={lang}>
       <div className="lab-bg">
         <Texture
           variant="fog"
@@ -134,6 +136,14 @@ export function Lab() {
                 {label}
               </button>
             ))}
+          </span>
+          <span className="lab-switch caption" role="group" aria-label="Blöcke">
+            <button type="button" className={glass ? undefined : "is-on"} onClick={() => setGlass(false)}>
+              matt
+            </button>
+            <button type="button" className={glass ? "is-on" : undefined} onClick={() => setGlass(true)}>
+              Glas
+            </button>
           </span>
           <span className="lab-switch caption" role="group" aria-label="Papier">
             {(
