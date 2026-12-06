@@ -3,6 +3,7 @@
 Roles, models and timeouts come from the repo-root .env (chosen by eval, see docs/models.md):
     booklet  NEBIUS_VLM_MODEL       -> NEBIUS_VLM_FALLBACK_MODEL       VLM_TIMEOUT_S
     parse    NEBIUS_LLM_FAST_MODEL  -> NEBIUS_LLM_FAST_FALLBACK_MODEL  PARSE_TIMEOUT_S
+    facts    as parse, in parallel with it (llm/facts.py)
     rag      NEBIUS_LLM_MODEL       -> NEBIUS_LLM_FALLBACK_MODEL       RAG_TIMEOUT_S
     rag_review  NEBIUS_LLM_FALLBACK_MODEL alone                        RAG_TIMEOUT_S
     booklet_text NEBIUS_LLM_MODEL   -> NEBIUS_LLM_FALLBACK_MODEL       BOOKLET_TEXT_TIMEOUT_S
@@ -34,7 +35,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 ROOT_ENV = Path(__file__).resolve().parents[3] / ".env"
 NO_THINKING = {"chat_template_kwargs": {"thinking": False, "enable_thinking": False}}
 
-Role = Literal["booklet", "booklet_text", "parse", "rag", "rag_review", "table"]
+Role = Literal["booklet", "booklet_text", "parse", "facts", "rag", "rag_review", "table"]
 log = logging.getLogger("llm")
 
 
@@ -96,6 +97,8 @@ def route(role: Role, s: LLMSettings) -> tuple[str, str, float]:
     return {
         "booklet": (s.nebius_vlm_model, s.nebius_vlm_fallback_model, s.vlm_timeout_s),
         "parse": (s.nebius_llm_fast_model, s.nebius_llm_fast_fallback_model, s.parse_timeout_s),
+        # What a message states about the patient (llm/facts.py): beside the parse, same models.
+        "facts": (s.nebius_llm_fast_model, s.nebius_llm_fast_fallback_model, s.parse_timeout_s),
         "rag": (s.nebius_llm_model, s.nebius_llm_fallback_model, s.rag_timeout_s),
         "rag_review": (s.nebius_llm_fallback_model, "", s.rag_timeout_s),
         "booklet_text": (
@@ -113,6 +116,7 @@ def hedge_after(role: Role, s: LLMSettings) -> float:
         "booklet": s.vlm_hedge_s,
         "booklet_text": s.booklet_text_hedge_s,
         "parse": s.parse_hedge_s,
+        "facts": s.parse_hedge_s,
         "rag": s.rag_hedge_s,
     }.get(role, 0.0)
 
