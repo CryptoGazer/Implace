@@ -160,7 +160,7 @@ precision highp float;
 precision mediump float;
 #endif
 uniform vec2 uRes;
-uniform float uTime, uDrive, uDensity, uShape, uFlood, uVariant, uSeed, uPx, uBigMix, uDust;
+uniform float uTime, uDrive, uDensity, uShape, uFlood, uVariant, uSeed, uPx, uBigMix, uDust, uReach;
 uniform vec3 uFog, uMid, uDeep;
 
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -193,7 +193,7 @@ void main(){
     // Two grids: fine dust (4.5 px) and large droplets (13.5 px, three dust cells). The denser it
     // gets, the more the dust gathers into large droplets, so step 5 reads as heavy condensate
     // and never as a field of pixels. Droplets stay inside their cell, so none is cut square.
-    if (uv.y > level + 0.3) { gl_FragColor = vec4(0.0); return; }
+    if (uv.y > level + 0.3 + uReach) { gl_FragColor = vec4(0.0); return; }
     float bigPx = 13.5 * uPx;
     vec2 bcell = floor(frag / bigPx);
     vec2 buv = (bcell + 0.5) * bigPx / uRes;
@@ -220,7 +220,8 @@ void main(){
     float rad = 0.22 + 0.14 * hr * hr;
     vec2 jit = (vec2(hash(cell + tick * 1.37), hash(cell + tick * 2.11 + 3.1)) - 0.5) * 2.0 * (0.48 - rad);
     float prob = ink * ink * (0.08 + 0.6 * dustAmt) + body * 0.015 * dustAmt;
-    float on = step(hash(cell + tick * 3.3 + 9.2), prob);
+    // a hash of exactly 0 would light a cell with no chance at all: none where prob is 0
+    float on = step(hash(cell + tick * 3.3 + 9.2), prob) * step(1e-6, prob);
     float d = length(fr - jit) * fPx;
     // App change: the fine dust comes in as the answer nears (uDust 0 on the first steps, 1 later)
     float aF = on * uDust * (1.0 - smoothstep(rad * fPx - 0.6, rad * fPx + 0.6, d)) * (0.55 + 0.4 * ink);
@@ -237,7 +238,13 @@ void main(){
     // light steps (TEXTURE_BIG): large droplets at uBigMix of the dust's count over the same area
     // (a large cell holds nine dust cells), so a few already show before the dust gathers
     bprob = max(bprob, uBigMix * 9.0 * (ink * ink * (0.08 + 0.6 * dustAmt) + body * 0.015 * dustAmt));
-    float bon = step(hash(bcell + btick * 3.7 + 4.1), bprob);
+    // App change: a few stray droplets above the fog, up to uReach of the screen height over where it
+    // thins out (TEXTURE_REACH grows step by step), rarer the higher they are. Measured from the mean
+    // level, not the noisy edge, which runs well above the droplets you see.
+    float base = level - 0.05;
+    float up = clamp((buv.y - base) / max(uReach, 1e-3), 0.0, 1.0);
+    bprob = max(bprob, step(1e-3, uReach) * step(base, buv.y) * 0.006 * (1.0 - up) * (1.0 - up));
+    float bon = step(hash(bcell + btick * 3.7 + 4.1), bprob) * step(1e-6, bprob);
     float bd = length(frag / bigPx - bcell - 0.5 - bjit) * bigPx;
     float br = brad * bigPx;
     float lens = 0.82 + 0.18 * smoothstep(0.25 * br, br, bd);
@@ -278,7 +285,7 @@ void main(){
       gl.enableVertexAttribArray(loc);
       gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
       const u = {};
-      ["uRes", "uTime", "uDrive", "uDensity", "uShape", "uFlood", "uPx", "uVariant", "uSeed", "uBigMix", "uDust", "uFog", "uMid", "uDeep"].forEach((n) => u[n] = gl.getUniformLocation(prog, n));
+      ["uRes", "uTime", "uDrive", "uDensity", "uShape", "uFlood", "uPx", "uVariant", "uSeed", "uBigMix", "uDust", "uReach", "uFog", "uMid", "uDeep"].forEach((n) => u[n] = gl.getUniformLocation(prog, n));
       gl.clearColor(0, 0, 0, 0);
       return { gl, u };
     } catch (e) {
@@ -489,6 +496,7 @@ void main(){
           gl.uniform1f(u.uSeed, seed);
           gl.uniform1f(u.uBigMix, cur.bigMix || 0);
           gl.uniform1f(u.uDust, cur.dust == null ? 1 : cur.dust);
+          gl.uniform1f(u.uReach, cur.reach || 0);
           gl.uniform3fv(u.uFog, colors.fog);
           gl.uniform3fv(u.uMid, colors.mid);
           gl.uniform3fv(u.uDeep, colors.deep);
@@ -508,14 +516,14 @@ void main(){
       }
     };
   }
-  function Texture({ variant = "fog", density = 0.15, flood = 0, bigMix = 0, dust = 1, absorb, reducedMotion, className, style, seed = 3.7 }) {
+  function Texture({ variant = "fog", density = 0.15, flood = 0, bigMix = 0, dust = 1, reach = 0, absorb, reducedMotion, className, style, seed = 3.7 }) {
     const ref = useRef(null);
     const flyRef = useRef(null);
     const absorbRef = useRef(() => {
     });
     const rm = useReducedMotion(reducedMotion);
     const target = useRef({ density, flood, rm });
-    target.current = { density: clamp(density, 0, 1), flood: clamp(flood, 0, 1), bigMix: clamp(bigMix, 0, 1), dust: clamp(dust, 0, 1), rm };
+    target.current = { density: clamp(density, 0, 1), flood: clamp(flood, 0, 1), bigMix: clamp(bigMix, 0, 1), dust: clamp(dust, 0, 1), reach: clamp(reach, 0, 0.8), rm };
     const kick = useRef(() => {
     });
     const lines = variant === "lines";
@@ -523,7 +531,7 @@ void main(){
     useEffect(() => {
       hiddenRef.current = false;
       kick.current();
-    }, [density, flood, bigMix, dust, rm]);
+    }, [density, flood, bigMix, dust, reach, rm]);
     const pendingRef = useRef(false);
     useEffect(() => {
       if (!absorb) return void 0;
@@ -535,7 +543,7 @@ void main(){
       const canvas = ref.current;
       if (!canvas) return void 0;
       const eng = lines ? makeLines(canvas, seed) : makeFog(canvas, seed);
-      const cur = { density: target.current.density, shape: target.current.density, flood: target.current.flood, bigMix: target.current.bigMix, dust: target.current.dust };
+      const cur = { density: target.current.density, shape: target.current.density, flood: target.current.flood, bigMix: target.current.bigMix, dust: target.current.dust, reach: target.current.reach };
       let colors = null;
       let colorsAt = -1e9;
       let raf = 0;
@@ -723,8 +731,9 @@ void main(){
           cur.flood += (tg.flood - cur.flood) * kF;
           cur.bigMix += (tg.bigMix - cur.bigMix) * kD;
           cur.dust += (tg.dust - cur.dust) * kD;
+          cur.reach += (tg.reach - cur.reach) * kD;
         }
-        const settled = Math.abs(tg.density - cur.density) < 2e-3 && Math.abs(tg.density - cur.shape) < 2e-3 && Math.abs(tg.flood - cur.flood) < 2e-3 && Math.abs(tg.dust - cur.dust) < 2e-3;
+        const settled = Math.abs(tg.density - cur.density) < 2e-3 && Math.abs(tg.density - cur.shape) < 2e-3 && Math.abs(tg.flood - cur.flood) < 2e-3 && Math.abs(tg.dust - cur.dust) < 2e-3 && Math.abs(tg.reach - cur.reach) < 2e-3;
         if (!tg.rm) eng.step(dt, cur);
         if (parts.length || fc && fly.width) {
           readColors(now);
@@ -775,8 +784,11 @@ void main(){
   // App change (Timur, 06.12): the steps read as the answer condensing — more substance step by step,
   // the first ones as a few clear droplets (no fine dust, nothing smaller than medium-small), the
   // dust coming in as the answer nears.
-  var TEXTURE_STEPS = { 0: 0.04, 1: 0.15, 1.5: 0.21, 2: 0.32, 3: 0.35, 4: 0.45, 5: 0.92, 6: 0.05 };
+  var TEXTURE_STEPS = { 0: 0.04, 1: 0.15, 1.5: 0.21, 2: 0.3, 3: 0.35, 4: 0.45, 5: 0.92, 6: 0.05 };
   var TEXTURE_DUST = { 1: 0, 1.5: 0, 2: 0.2, 3: 0.5, 4: 1 };
+  // how far over the fog's edge a few stray droplets climb, as a share of the screen height: higher
+  // with each step, so the approach shows in height and not only in density
+  var TEXTURE_REACH = { 1: 0.1, 1.5: 0.17, 2: 0.24, 3: 0.31, 4: 0.38, 5: 0.45 };
   // large droplets per dust droplet, over the same area, on the light steps (fog only); elsewhere they
   // only appear as the dust gathers
   var TEXTURE_BIG = { 1: 0.3, 1.5: 0.34, 2: 0.3, 3: 0.2, 4: 0.1 };
@@ -3526,6 +3538,7 @@ void main(){
     TEXTURE_STEPS,
     TEXTURE_BIG,
     TEXTURE_DUST,
+    TEXTURE_REACH,
     STATUS_LOOK,
     ACTION_STATUSES,
     STATUS_ORDER,

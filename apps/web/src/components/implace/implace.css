@@ -287,9 +287,8 @@
 .im-wheel-years, .im-wheel-ring, .im-wheel-days { position: absolute; inset: 0; }
 .im-wheel-years { touch-action: none; cursor: grab; border-radius: 0; }
 .im-wheel-years:active { cursor: grabbing; }
-/* the wheel has no contour, so keyboard focus tints its digits instead of drawing a ring */
+/* the wheel has no contour and takes focus by itself when it opens: its digits stay black (Timur, 06.12) */
 .im-wheel-years:focus-visible { outline: none; }
-.im-wheel-years:focus-visible .im-glyph { color: var(--glass-ink); }
 .im-wheel-ring:focus-visible { outline: none; }
 .im-glyph {
   position: absolute; left: 0; top: 0; transform-origin: 0 0; visibility: hidden; pointer-events: none;

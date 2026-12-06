@@ -15,6 +15,8 @@ export interface TextureProps {
   bigMix?: number;
   /** App addition: share of the fine dust (0–1), default 1; the first steps show only droplets. */
   dust?: number;
+  /** Share of the screen height over the fog's edge that a few stray droplets climb to (0 = none). */
+  reach?: number;
   /** 0..1 — optional short surge of the band. Not used in the scenario. */
   flood?: number;
   /** Step 6: pass a new truthy value and the fog's points fly into the needles of the syringes
@@ -425,6 +427,7 @@ export declare const TEXTURE_STEPS: Record<'0' | '1' | '1.5' | '2' | '3' | '4' |
 export declare const TEXTURE_BIG: Partial<Record<string, number>>;
 /** App addition: share of the fine dust per step (0 = only droplets, 1 = all); default 1. */
 export declare const TEXTURE_DUST: Partial<Record<string, number>>;
+export declare const TEXTURE_REACH: Partial<Record<string, number>>;
 export declare const STATUS_LOOK: Record<Status, { level: number | null; storm: number; murky?: boolean }>;
 export declare const ACTION_STATUSES: Status[];
 export declare const STATUS_ORDER: Status[];
