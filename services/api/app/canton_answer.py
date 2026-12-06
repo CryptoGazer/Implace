@@ -1,10 +1,7 @@
 # ruff: noqa: E501  (tables of names and sentences in three languages read best one per line)
 """Answers that need no person: "May a pharmacy in GE give RSV?" comes from the cantonal table
-(T01), with its source, without asking for a birth date. And a man named as such in the question
-is not asked about a pregnancy.
+(T01), with its source, without asking for a birth date.
 """
-
-import re
 
 from contracts import AskResult, Citation, Lang, ParsedQuestion
 from contracts.cantons import CantonPermission
@@ -87,16 +84,3 @@ def canton_answer(
         kind="rules", answer="\n".join(lines), parsed=parsed, citations=cites,
         snapshot_id=snapshot_id,
     )  # fmt: skip
-
-
-# Words that name a man, per language; capitalised German nouns only ("man" is a German pronoun).
-MALE = {
-    Lang.DE: re.compile(r"\b(Mann|Herr|Herrn|Vater|Sohn|Patienten?\s+Herr)\b"),
-    Lang.FR: re.compile(r"\b(homme|Monsieur|M\.|père|fils)\b", re.IGNORECASE),
-    Lang.IT: re.compile(r"\b(uomo|signor|signore|padre|figlio)\b", re.IGNORECASE),
-    Lang.EN: re.compile(r"\b(man|male|Mr\.?|father|son|gentleman)\b", re.IGNORECASE),
-}
-
-
-def named_male(question: str, lang: Lang) -> bool:
-    return any(p.search(question) for p in (MALE.get(lang), MALE[Lang.DE]) if p)
