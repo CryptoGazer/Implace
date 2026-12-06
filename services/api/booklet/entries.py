@@ -35,18 +35,24 @@ LOW = 0.6  # date unsure (illegible part, model and raw text disagree)
 SUSPECT = 0.3  # date implausible (future, before birth, the sticker's EXP)
 
 _MONTHS = {
-    **dict.fromkeys(["jan", "januar", "janner", "janvier", "gennaio", "january", "schaner"], 1),
-    **dict.fromkeys(["feb", "februar", "fevrier", "febbraio", "february", "favrer"], 2),
+    **dict.fromkeys(
+        ["jan", "januar", "janner", "janvier", "janv", "gennaio", "gen", "january", "schaner"], 1
+    ),
+    **dict.fromkeys(
+        ["feb", "februar", "fevrier", "fevr", "fev", "febbraio", "february", "favrer"], 2
+    ),
     **dict.fromkeys(["mar", "marz", "maerz", "mars", "marzo", "march"], 3),
-    **dict.fromkeys(["apr", "april", "avril", "aprile", "avrigl"], 4),
-    **dict.fromkeys(["mai", "may", "maggio", "matg"], 5),
-    **dict.fromkeys(["jun", "juni", "juin", "giugno", "june", "zercladur"], 6),
-    **dict.fromkeys(["jul", "juli", "juillet", "luglio", "july", "fanadur"], 7),
-    **dict.fromkeys(["aug", "august", "aout", "agosto", "avust"], 8),
-    **dict.fromkeys(["sep", "sept", "september", "septembre", "settembre", "settember"], 9),
-    **dict.fromkeys(["okt", "oct", "oktober", "octobre", "ottobre", "october"], 10),
+    **dict.fromkeys(["apr", "april", "avril", "avr", "aprile", "avrigl"], 4),
+    **dict.fromkeys(["mai", "may", "maggio", "mag", "matg"], 5),
+    **dict.fromkeys(["jun", "juni", "juin", "giugno", "giu", "june", "zercladur"], 6),
+    **dict.fromkeys(["jul", "juli", "juillet", "juil", "luglio", "lug", "july", "fanadur"], 7),
+    **dict.fromkeys(["aug", "august", "aout", "agosto", "ago", "avust"], 8),
+    **dict.fromkeys(
+        ["sep", "sept", "september", "septembre", "settembre", "set", "sett", "settember"], 9
+    ),
+    **dict.fromkeys(["okt", "oct", "oktober", "octobre", "ottobre", "ott", "october"], 10),
     **dict.fromkeys(["nov", "november", "novembre"], 11),
-    **dict.fromkeys(["dez", "dec", "dezember", "decembre", "dicembre", "december"], 12),
+    **dict.fromkeys(["dez", "dec", "dezember", "decembre", "dicembre", "dic", "december"], 12),
 }
 _YMD = re.compile(r"(?<!\d)((?:19|20)\d\d)-(\d{1,2})-(\d{1,2})(?!\d)")
 _DMY = re.compile(
@@ -61,7 +67,9 @@ _EXP = re.compile(
 )
 _SELF = re.compile(
     r"\b(?:lt|laut|gem(?:a|ae)ss)\.?\s*pat|\bselon\s+(?:le\s+|la\s+)?pat|\bd\s*apres\s+(?:le\s+|la\s+)?pat"
-    r"|\bsecondo\s+(?:il\s+|la\s+)?paz|\banamnes|\bpatient\s+report|\bself\W?report|\bm(?:u|ue)ndlich"
+    r"|\bsecondo\s+(?:il\s+|la\s+)?paz|\b(?:riferit|dichiarat)\w*\s+(?:dal|dalla)\s+paz|\ba\s+detta\s+del"
+    r"|\bacc(?:ording|\.)?\s*to\s+(?:the\s+)?pat|\bper\s+(?:the\s+)?patient|\bpatient\s+(?:says|said|states|reports?)"
+    r"|\banamnes|\bpatient\s+report|\bself\W?report|\bm(?:u|ue)ndlich"
 )
 _COPY = re.compile(
     r"\b(?:recopi|retranscri|(?:u|ue)bertrag|abgeschrieben|nachgetragen|trascritt|ricopiat"

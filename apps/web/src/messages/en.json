@@ -282,7 +282,7 @@
       "tooLong": "At most 4000 characters.",
       "failed": "The text could not be read (error {status}).",
       "skip": "Skip",
-      "patientHint": "What the person remembers counts too: add “lt. Pat.” after it."
+      "patientHint": "What the person remembers counts too: add “according to patient” after it."
     },
     "birthFromBooklet": "Read from the booklet: {date} – please check.",
     "confirm": "Confirm",

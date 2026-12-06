@@ -1,5 +1,5 @@
 {
- "_about": "Context fix (llm/facts.py): which of the engine's follow-up questions a counter message answers for the patient. pos = statements and corrections in varied words (req = facts with values that must come, allow = extra facts that are not wrong); neg = messages that answer nothing for the patient (questions about a vaccine, groups, relatives, 'healthy', an age, a trip). DE and FR. intent: a statement alone must stay a decision.",
+ "_about": "Context fix (llm/facts.py): which of the engine's follow-up questions a counter message answers for the patient. pos = statements and corrections in varied words (req = facts with values that must come, allow = extra facts that are not wrong); neg = messages that answer nothing for the patient (questions about a vaccine, groups, relatives, 'healthy', an age, a trip). DE, FR, IT and EN. intent: a statement alone must stay a decision.",
  "items": [
   {
    "id": "f01:de",
@@ -1038,6 +1038,1050 @@
    "lang": "fr",
    "kind": "neg",
    "q": "A-t-elle besoin d'un vaccin contre la grippe cette année ?",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f01:it",
+   "case": "f01",
+   "lang": "it",
+   "kind": "pos",
+   "q": "Ha fatto due passeggiate nel bosco e d'estate fa spesso escursioni.",
+   "expect": {
+    "facts": {
+     "req": {
+      "tbe_risk_area": true
+     },
+     "allow": []
+    },
+    "intent": [
+     "decision"
+    ]
+   }
+  },
+  {
+   "id": "f01:en",
+   "case": "f01",
+   "lang": "en",
+   "kind": "pos",
+   "q": "He went for two walks in the woods and often goes hiking in summer.",
+   "expect": {
+    "facts": {
+     "req": {
+      "tbe_risk_area": true
+     },
+     "allow": []
+    },
+    "intent": [
+     "decision"
+    ]
+   }
+  },
+  {
+   "id": "f02:it",
+   "case": "f02",
+   "lang": "it",
+   "kind": "pos",
+   "q": "È sempre nel bosco con il cane.",
+   "expect": {
+    "facts": {
+     "req": {
+      "tbe_risk_area": true
+     },
+     "allow": []
+    },
+    "intent": [
+     "decision"
+    ]
+   }
+  },
+  {
+   "id": "f02:en",
+   "case": "f02",
+   "lang": "en",
+   "kind": "pos",
+   "q": "She is always out in the woods with her dog.",
+   "expect": {
+    "facts": {
+     "req": {
+      "tbe_risk_area": true
+     },
+     "allow": []
+    },
+    "intent": [
+     "decision"
+    ]
+   }
+  },
+  {
+   "id": "f03:it",
+   "case": "f03",
+   "lang": "it",
+   "kind": "pos",
+   "q": "Correzione: alla fine non è incinta.",
+   "expect": {
+    "facts": {
+     "req": {
+      "pregnant": false
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f03:en",
+   "case": "f03",
+   "lang": "en",
+   "kind": "pos",
+   "q": "Correction: she is not pregnant after all.",
+   "expect": {
+    "facts": {
+     "req": {
+      "pregnant": false
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f04:it",
+   "case": "f04",
+   "lang": "it",
+   "kind": "pos",
+   "q": "Mi ha detto che è incinta di 20 settimane.",
+   "expect": {
+    "facts": {
+     "req": {
+      "pregnant": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f04:en",
+   "case": "f04",
+   "lang": "en",
+   "kind": "pos",
+   "q": "She told me she is 20 weeks pregnant.",
+   "expect": {
+    "facts": {
+     "req": {
+      "pregnant": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f05:it",
+   "case": "f05",
+   "lang": "it",
+   "kind": "pos",
+   "q": "È già stata vaccinata contro l'influenza questa stagione dal suo medico.",
+   "expect": {
+    "facts": {
+     "req": {
+      "influenza_this_season": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f05:en",
+   "case": "f05",
+   "lang": "en",
+   "kind": "pos",
+   "q": "She already had her flu shot this season at her GP.",
+   "expect": {
+    "facts": {
+     "req": {
+      "influenza_this_season": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f06:it",
+   "case": "f06",
+   "lang": "it",
+   "kind": "pos",
+   "q": "Ha già fatto il vaccino Covid quest'autunno.",
+   "expect": {
+    "facts": {
+     "req": {
+      "covid19_this_season": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f06:en",
+   "case": "f06",
+   "lang": "en",
+   "kind": "pos",
+   "q": "He already had his Covid shot this autumn.",
+   "expect": {
+    "facts": {
+     "req": {
+      "covid19_this_season": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f07:it",
+   "case": "f07",
+   "lang": "it",
+   "kind": "pos",
+   "q": "Mi sono sbagliato, ha il diabete di tipo 2.",
+   "expect": {
+    "facts": {
+     "req": {
+      "chronic_disease": true
+     },
+     "allow": []
+    },
+    "intent": [
+     "decision"
+    ]
+   }
+  },
+  {
+   "id": "f07:en",
+   "case": "f07",
+   "lang": "en",
+   "kind": "pos",
+   "q": "I was wrong, he has type 2 diabetes.",
+   "expect": {
+    "facts": {
+     "req": {
+      "chronic_disease": true
+     },
+     "allow": []
+    },
+    "intent": [
+     "decision"
+    ]
+   }
+  },
+  {
+   "id": "f08:it",
+   "case": "f08",
+   "lang": "it",
+   "kind": "pos",
+   "q": "Ha l'asma, tra l'altro.",
+   "expect": {
+    "facts": {
+     "req": {
+      "chronic_disease": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f08:en",
+   "case": "f08",
+   "lang": "en",
+   "kind": "pos",
+   "q": "She has asthma, by the way.",
+   "expect": {
+    "facts": {
+     "req": {
+      "chronic_disease": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f09:it",
+   "case": "f09",
+   "lang": "it",
+   "kind": "pos",
+   "q": "Sì, prende metotrexato da un anno.",
+   "expect": {
+    "facts": {
+     "req": {
+      "immunodeficiency": true
+     },
+     "allow": [
+      "severe_immunodeficiency"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f09:en",
+   "case": "f09",
+   "lang": "en",
+   "kind": "pos",
+   "q": "Yes, he has been taking methotrexate for a year.",
+   "expect": {
+    "facts": {
+     "req": {
+      "immunodeficiency": true
+     },
+     "allow": [
+      "severe_immunodeficiency"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f10:it",
+   "case": "f10",
+   "lang": "it",
+   "kind": "pos",
+   "q": "Dopo un trapianto di rene prende immunosoppressori.",
+   "expect": {
+    "facts": {
+     "req": {
+      "immunodeficiency": true
+     },
+     "allow": [
+      "severe_immunodeficiency",
+      "chronic_disease"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f10:en",
+   "case": "f10",
+   "lang": "en",
+   "kind": "pos",
+   "q": "After a kidney transplant she takes immunosuppressants.",
+   "expect": {
+    "facts": {
+     "req": {
+      "immunodeficiency": true
+     },
+     "allow": [
+      "severe_immunodeficiency",
+      "chronic_disease"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f11:it",
+   "case": "f11",
+   "lang": "it",
+   "kind": "pos",
+   "q": "L'immunodeficienza era un errore: riguarda suo marito, non lei.",
+   "expect": {
+    "facts": {
+     "req": {
+      "immunodeficiency": false
+     },
+     "allow": [
+      "severe_immunodeficiency"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f11:en",
+   "case": "f11",
+   "lang": "en",
+   "kind": "pos",
+   "q": "The immunodeficiency was a mistake: that is her husband, not her.",
+   "expect": {
+    "facts": {
+     "req": {
+      "immunodeficiency": false
+     },
+     "allow": [
+      "severe_immunodeficiency"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f12:it",
+   "case": "f12",
+   "lang": "it",
+   "kind": "pos",
+   "q": "Ho dimenticato: lavora in un asilo nido con neonati.",
+   "expect": {
+    "facts": {
+     "req": {
+      "risk_contact": true
+     },
+     "allow": [
+      "infant_contact"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f12:en",
+   "case": "f12",
+   "lang": "en",
+   "kind": "pos",
+   "q": "I forgot: she works in a daycare with newborns.",
+   "expect": {
+    "facts": {
+     "req": {
+      "risk_contact": true
+     },
+     "allow": [
+      "infant_contact"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f13:it",
+   "case": "f13",
+   "lang": "it",
+   "kind": "pos",
+   "q": "Sì, da bambino ha ricevuto tutte le vaccinazioni di base contro il tetano.",
+   "expect": {
+    "facts": {
+     "req": {
+      "dtp_basic_complete": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f13:en",
+   "case": "f13",
+   "lang": "en",
+   "kind": "pos",
+   "q": "Yes, as a child he had all the basic tetanus vaccinations.",
+   "expect": {
+    "facts": {
+     "req": {
+      "dtp_basic_complete": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f14:it",
+   "case": "f14",
+   "lang": "it",
+   "kind": "pos",
+   "q": "Ha già fatto due vaccini Shingrix dal suo medico.",
+   "expect": {
+    "facts": {
+     "req": {
+      "zoster_other_doses": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f14:en",
+   "case": "f14",
+   "lang": "en",
+   "kind": "pos",
+   "q": "He already had two Shingrix shots at his GP.",
+   "expect": {
+    "facts": {
+     "req": {
+      "zoster_other_doses": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f15:it",
+   "case": "f15",
+   "lang": "it",
+   "kind": "pos",
+   "q": "In questa gravidanza ha già ricevuto il Boostrix.",
+   "expect": {
+    "facts": {
+     "req": {
+      "dtpa_this_pregnancy": true
+     },
+     "allow": [
+      "pregnant"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f15:en",
+   "case": "f15",
+   "lang": "en",
+   "kind": "pos",
+   "q": "In this pregnancy she has already had Boostrix.",
+   "expect": {
+    "facts": {
+     "req": {
+      "dtpa_this_pregnancy": true
+     },
+     "allow": [
+      "pregnant"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f16:it",
+   "case": "f16",
+   "lang": "it",
+   "kind": "pos",
+   "q": "Una volta ha avuto uno shock anafilattico dopo un vaccino.",
+   "expect": {
+    "facts": {
+     "req": {
+      "anaphylaxis": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f16:en",
+   "case": "f16",
+   "lang": "en",
+   "kind": "pos",
+   "q": "She once had an anaphylactic shock after a vaccine.",
+   "expect": {
+    "facts": {
+     "req": {
+      "anaphylaxis": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f17:it",
+   "case": "f17",
+   "lang": "it",
+   "kind": "pos",
+   "q": "Ha l'artrite reumatoide, una malattia autoimmune.",
+   "expect": {
+    "facts": {
+     "req": {
+      "autoimmune": true
+     },
+     "allow": [
+      "chronic_disease"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f17:en",
+   "case": "f17",
+   "lang": "en",
+   "kind": "pos",
+   "q": "She has rheumatoid arthritis, an autoimmune disease.",
+   "expect": {
+    "facts": {
+     "req": {
+      "autoimmune": true
+     },
+     "allow": [
+      "chronic_disease"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f18:it",
+   "case": "f18",
+   "lang": "it",
+   "kind": "pos",
+   "q": "Nessuna immunodeficienza e nessuna malattia autoimmune.",
+   "expect": {
+    "facts": {
+     "req": {
+      "immunodeficiency": false,
+      "autoimmune": false
+     },
+     "allow": [
+      "severe_immunodeficiency"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f18:en",
+   "case": "f18",
+   "lang": "en",
+   "kind": "pos",
+   "q": "No immunodeficiency and no autoimmune disease.",
+   "expect": {
+    "facts": {
+     "req": {
+      "immunodeficiency": false,
+      "autoimmune": false
+     },
+     "allow": [
+      "severe_immunodeficiency"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f19:it",
+   "case": "f19",
+   "lang": "it",
+   "kind": "pos",
+   "q": "E se non fosse incinta, avrebbe comunque bisogno del vaccino antinfluenzale?",
+   "expect": {
+    "facts": {
+     "req": {
+      "pregnant": false
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f19:en",
+   "case": "f19",
+   "lang": "en",
+   "kind": "pos",
+   "q": "And if she were not pregnant, would she still need the flu shot?",
+   "expect": {
+    "facts": {
+     "req": {
+      "pregnant": false
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f20:it",
+   "case": "f20",
+   "lang": "it",
+   "kind": "pos",
+   "q": "Ha fatto vaccini contro l'encefalite da zecche dal medico che non sono nel libretto.",
+   "expect": {
+    "facts": {
+     "req": {
+      "tbe_other_doses": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f20:en",
+   "case": "f20",
+   "lang": "en",
+   "kind": "pos",
+   "q": "He had tick-borne encephalitis shots at his GP that are not in the booklet.",
+   "expect": {
+    "facts": {
+     "req": {
+      "tbe_other_doses": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f21:it",
+   "case": "f21",
+   "lang": "it",
+   "kind": "pos",
+   "q": "Alla fine non è incinta, ma ha l'asma.",
+   "expect": {
+    "facts": {
+     "req": {
+      "pregnant": false,
+      "chronic_disease": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f21:en",
+   "case": "f21",
+   "lang": "en",
+   "kind": "pos",
+   "q": "She is not pregnant after all, but she has asthma.",
+   "expect": {
+    "facts": {
+     "req": {
+      "pregnant": false,
+      "chronic_disease": true
+     },
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "f22:it",
+   "case": "f22",
+   "lang": "it",
+   "kind": "pos",
+   "q": "Ha una BPCO GOLD 3.",
+   "expect": {
+    "facts": {
+     "req": {
+      "chronic_disease": true
+     },
+     "allow": [
+      "rsv_very_high_risk",
+      "rsv_high_risk"
+     ]
+    }
+   }
+  },
+  {
+   "id": "f22:en",
+   "case": "f22",
+   "lang": "en",
+   "kind": "pos",
+   "q": "He has COPD GOLD 3.",
+   "expect": {
+    "facts": {
+     "req": {
+      "chronic_disease": true
+     },
+     "allow": [
+      "rsv_very_high_risk",
+      "rsv_high_risk"
+     ]
+    }
+   }
+  },
+  {
+   "id": "n01:it",
+   "case": "n01",
+   "lang": "it",
+   "kind": "neg",
+   "q": "E il vaccino contro lo pneumococco?",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n01:en",
+   "case": "n01",
+   "lang": "en",
+   "kind": "neg",
+   "q": "And the pneumococcal vaccine?",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n02:it",
+   "case": "n02",
+   "lang": "it",
+   "kind": "neg",
+   "q": "Cosa vale in generale per le donne incinte con il vaccino antinfluenzale?",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n02:en",
+   "case": "n02",
+   "lang": "en",
+   "kind": "neg",
+   "q": "What applies in general to pregnant women and the flu shot?",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n03:it",
+   "case": "n03",
+   "lang": "it",
+   "kind": "neg",
+   "q": "Sua figlia è incinta. La madre ha bisogno del vaccino contro la pertosse?",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": [
+      "infant_contact",
+      "risk_contact"
+     ]
+    }
+   }
+  },
+  {
+   "id": "n03:en",
+   "case": "n03",
+   "lang": "en",
+   "kind": "neg",
+   "q": "Her daughter is pregnant. Does the mother need the whooping cough vaccine?",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": [
+      "infant_contact",
+      "risk_contact"
+     ]
+    }
+   }
+  },
+  {
+   "id": "n04:it",
+   "case": "n04",
+   "lang": "it",
+   "kind": "neg",
+   "q": "Tra l'altro è in perfetta forma e sportiva.",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": [
+      "chronic_disease"
+     ]
+    }
+   }
+  },
+  {
+   "id": "n04:en",
+   "case": "n04",
+   "lang": "en",
+   "kind": "neg",
+   "q": "By the way, she is perfectly healthy and sporty.",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": [
+      "chronic_disease"
+     ]
+    }
+   }
+  },
+  {
+   "id": "n05:it",
+   "case": "n05",
+   "lang": "it",
+   "kind": "neg",
+   "q": "Donna, 30 anni, vuole il vaccino antinfluenzale.",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n05:en",
+   "case": "n05",
+   "lang": "en",
+   "kind": "neg",
+   "q": "Woman, 30, wants the flu shot.",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n06:it",
+   "case": "n06",
+   "lang": "it",
+   "kind": "neg",
+   "q": "Uomo, 70 anni, abita a Zurigo, vuole il vaccino contro l'encefalite da zecche.",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": [
+      "tbe_risk_area"
+     ]
+    }
+   }
+  },
+  {
+   "id": "n06:en",
+   "case": "n06",
+   "lang": "en",
+   "kind": "neg",
+   "q": "Man, 70, lives in Zurich, wants the tick-borne encephalitis vaccine.",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": [
+      "tbe_risk_area"
+     ]
+    }
+   }
+  },
+  {
+   "id": "n07:it",
+   "case": "n07",
+   "lang": "it",
+   "kind": "neg",
+   "q": "Suo marito ha il diabete.",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n07:en",
+   "case": "n07",
+   "lang": "en",
+   "kind": "neg",
+   "q": "Her husband has diabetes.",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n08:it",
+   "case": "n08",
+   "lang": "it",
+   "kind": "neg",
+   "q": "Quante dosi di Shingrix servono?",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n08:en",
+   "case": "n08",
+   "lang": "en",
+   "kind": "neg",
+   "q": "How many doses of Shingrix are needed?",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n09:it",
+   "case": "n09",
+   "lang": "it",
+   "kind": "neg",
+   "q": "Si possono fare l'influenza e il Covid lo stesso giorno?",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n09:en",
+   "case": "n09",
+   "lang": "en",
+   "kind": "neg",
+   "q": "Can flu and Covid shots be given on the same day?",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n10:it",
+   "case": "n10",
+   "lang": "it",
+   "kind": "neg",
+   "q": "Scusi, ha 66 anni, non 64.",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n10:en",
+   "case": "n10",
+   "lang": "en",
+   "kind": "neg",
+   "q": "Sorry, he is 66, not 64.",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n11:it",
+   "case": "n11",
+   "lang": "it",
+   "kind": "neg",
+   "q": "L'anno scorso è stato in vacanza in Thailandia.",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n11:en",
+   "case": "n11",
+   "lang": "en",
+   "kind": "neg",
+   "q": "He was on holiday in Thailand last year.",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n12:it",
+   "case": "n12",
+   "lang": "it",
+   "kind": "neg",
+   "q": "Ha bisogno di un vaccino antinfluenzale quest'anno?",
+   "expect": {
+    "facts": {
+     "req": {},
+     "allow": []
+    }
+   }
+  },
+  {
+   "id": "n12:en",
+   "case": "n12",
+   "lang": "en",
+   "kind": "neg",
+   "q": "Does she need a flu shot this year?",
    "expect": {
     "facts": {
      "req": {},

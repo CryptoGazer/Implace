@@ -26,7 +26,7 @@ type Recognition = {
   stop: () => void;
 };
 
-const VOICE: Record<Lang, string> = { de: "de-CH", fr: "fr-CH", en: "en-GB" };
+const VOICE: Record<Lang, string> = { de: "de-CH", fr: "fr-CH", it: "it-CH", en: "en-GB" };
 
 function engine(): (new () => Recognition) | undefined {
   if (typeof window === "undefined") return undefined;

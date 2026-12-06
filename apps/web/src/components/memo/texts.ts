@@ -1,7 +1,7 @@
 /**
  * The patient explainer's fixed texts (brief, Part A: short, neutral, plain language). Written in
  * advance from the Swiss vaccination plan (BAG, Schweizerischer Impfplan 2026) and nothing is
- * generated at the counter, so German and French say the same. No product or brand names.
+ * generated at the counter, so German, French, Italian and English say the same. No product or brand names.
  * TO REVIEW by a person before use with patients.
  */
 
@@ -162,6 +162,50 @@ export const MEMO_TEXTS: Record<MemoLang, MemoTexts> = {
       rsv: "Protects against a respiratory virus that can cause serious infections in older people.",
       men_acwy: "Protects against bacteria that can cause meningitis and blood poisoning.",
       men_b: "Protects against bacteria that can cause meningitis and blood poisoning.",
+    },
+  },
+  it: {
+    title: "Il suo promemoria vaccinale",
+    asOf: (d) => `Stato ${d}`,
+    age: (n) => `${n} anni`,
+    now: "Oggi in farmacia",
+    doctor: "Da discutere con il suo medico",
+    later: "Prossimi appuntamenti",
+    laterItem: (d) => `dal ${d}`,
+    dose: (n) => `${n}a dose`,
+    ok: "Ben protetto",
+    nothing: "Al momento nessuna vaccinazione è da fare.",
+    after: "Dopo la vaccinazione",
+    afterText:
+      "Sono frequenti arrossamento, gonfiore o dolore nel punto dell’iniezione, stanchezza o leggera febbre per uno o due giorni. Passano da sé.",
+    whenDoctor: "In caso di febbre alta, difficoltà a respirare o disturbi forti: chiedere subito aiuto medico.",
+    decide: "Questo promemoria non sostituisce una consulenza. La decisione la prende con la sua farmacia o con il suo medico.",
+    source: "Fonte: Calendario vaccinale svizzero 2026, Ufficio federale della sanità pubblica (UFSP)",
+    privacy: "Questa pagina non salva nulla. I suoi dati sono solo in questo link, sul suo dispositivo.",
+    print: "Stampare o salvare come PDF",
+    share: "Salvare sul telefono",
+    invalid: "Questo link non contiene un promemoria valido. Lo scansioni di nuovo in farmacia.",
+    names: {
+      dtp: "Difterite, tetano, pertosse",
+      influenza: "Influenza",
+      covid19: "COVID-19",
+      pneumococcal: "Pneumococchi",
+      zoster: "Herpes zoster (fuoco di Sant’Antonio)",
+      tbe: "Encefalite da zecche (FSME)",
+      rsv: "RSV",
+      men_acwy: "Meningococchi ACWY",
+      men_b: "Meningococchi B",
+    },
+    protects: {
+      dtp: "Protegge da tre gravi malattie batteriche. La protezione va richiamata regolarmente.",
+      influenza: "Protegge dall’influenza stagionale. I virus cambiano, per questo ogni anno in autunno.",
+      covid19: "Protegge dalle forme gravi di COVID-19, soprattutto in autunno e in inverno.",
+      pneumococcal: "Protegge da batteri che possono causare polmonite, meningite e setticemia.",
+      zoster: "Protegge dall’herpes zoster e dai dolori ai nervi che possono durare a lungo dopo. Due dosi a distanza di alcuni mesi.",
+      tbe: "Protegge da un’infiammazione del cervello trasmessa dalle zecche. Importante se passa del tempo all’aperto.",
+      rsv: "Protegge da un virus delle vie respiratorie che nelle persone anziane può causare infezioni gravi.",
+      men_acwy: "Protegge da batteri che possono causare meningite e setticemia.",
+      men_b: "Protegge da batteri che possono causare meningite e setticemia.",
     },
   },
 };
