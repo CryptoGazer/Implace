@@ -282,6 +282,8 @@ def age_today(text: str, stated: int | None) -> int | None:
     if stated is None:
         return None
     folded = _fold(text)
+    if _BIRTH_DATE.search(folded):
+        return stated  # counted from the birth date (age_from_birth): nothing to adjust
     for m in _TURN_AGE.finditer(folded):
         if int(m.group(1)) != stated:
             continue
@@ -440,16 +442,20 @@ def patient_sex(model_sex: str | None, text: str, lang: str | None) -> str | Non
 _COMBO_PARTS = re.compile(r"^(?:ipv|polio\w*|hib)$")
 
 
-def apply(
-    parsed: ParsedQuestion, text: str, lang: str | None = None, today: date | None = None
-) -> ParsedQuestion:
+def apply(parsed: ParsedQuestion, text: str, lang: str | None = None) -> ParsedQuestion:
     """The model's parse corrected by the glossary (see the module docstring for the rules)."""
     found = find(text, lang)
-    if today is None:
-        from app.settings import as_of  # the date answers are computed for (Zurich)
+    from app.settings import as_of  # the date answers are computed for (Zurich)
 
-        today = as_of()
-    born, counted = age_from_birth(text, today)
+    born, counted = age_from_birth(text, as_of())
+    # The model's own readings corrected first: an age counted from a birth date (CL-2), no sex
+    # taken from a relative the question names (P5). The words below then apply as to any parse.
+    parsed = parsed.model_copy(
+        update={
+            "age": counted if born else parsed.age,
+            "sex": patient_sex(parsed.sex, text, lang),
+        }
+    )
     combo = VaccineId.DTP in found.vaccines
     others = [
         o for o, k in zip(found.others, found.other_keys, strict=True) if not combo or k != "polio"
@@ -473,7 +479,7 @@ def apply(
             "vaccines": vaccines,
             "other_vaccines": others[:5],
             "canton": canton,
-            "age": counted if born else age_today(text, parsed.age),
-            "sex": patient_sex(parsed.sex, text, lang),
+            "age": age_today(text, parsed.age),
+            "sex": sex_named(text, lang) or parsed.sex,
         }
     )

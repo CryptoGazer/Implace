@@ -191,19 +191,22 @@ def test_age_from_a_birth_date_in_the_question(text: str, found: bool, age: int 
     assert age_from_birth(text, TODAY) == (found, age)
 
 
-def test_the_counted_age_replaces_the_model_age() -> None:
+def test_the_counted_age_replaces_the_model_age(monkeypatch) -> None:
+    from app import settings
     from contracts import ParsedQuestion
     from llm.glossary import apply
 
+    monkeypatch.setattr(settings, "as_of", lambda *_: TODAY)
+
     q = "Frau Keller, geboren 01.06.1961, Gürtelrose?"
     parsed = ParsedQuestion(intent="decision", vaccines=["zoster"], age=64, q_de=q)
-    assert apply(parsed, q, "de", today=TODAY).age == 65
+    assert apply(parsed, q, "de").age == 65
     year = "Kunde, Jahrgang 1961, Grippe?"
     parsed = ParsedQuestion(intent="decision", vaccines=["influenza"], age=64, q_de=year)
-    assert apply(parsed, year, "de", today=TODAY).age is None
+    assert apply(parsed, year, "de").age is None
     plain = "Kunde, 70, Grippe?"
     parsed = ParsedQuestion(intent="decision", vaccines=["influenza"], age=70, q_de=plain)
-    assert apply(parsed, plain, "de", today=TODAY).age == 70
+    assert apply(parsed, plain, "de").age == 70
 
 
 @pytest.mark.parametrize(
