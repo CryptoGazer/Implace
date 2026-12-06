@@ -1,0 +1,458 @@
+{
+ "de": {
+  "status": {
+   "current": "aktuell",
+   "series": "Serie läuft",
+   "booster": "Auffrischung fällig",
+   "catchup": "Nachholimpfung nötig",
+   "missing": "Angaben fehlen",
+   "illegible": "Eintrag unleserlich",
+   "notRecommended": "nicht empfohlen"
+  },
+  "place": {
+   "here": "hier erlaubt",
+   "doctor": "Arzt nötig"
+  },
+  "pay": {
+   "insurance": "Kasse übernimmt",
+   "self": "Selbstzahlung"
+  },
+  "why": "Warum",
+  "calc": "Berechnung anzeigen",
+  "calcHide": "Berechnung ausblenden",
+  "sources": "Quellen",
+  "page": "S.",
+  "version": "Version",
+  "asOf": "Stand",
+  "open": "Quelle öffnen",
+  "details": "Details",
+  "placeholder": "Fragen Sie in eigenen Worten …",
+  "send": "Senden",
+  "mic": "Diktieren",
+  "micStop": "Diktat beenden",
+  "speak": "Sprechen",
+  "dropTitle": "Impfausweis hierher ziehen",
+  "dropOver": "Loslassen zum Einlesen",
+  "dropPick": "oder Foto / PDF auswählen",
+  "reading": "Ausweis wird gelesen …",
+  "skip": "Ohne Impfausweis weiter",
+  "thinking": "Einen Moment …",
+  "year": "Geburtsjahr",
+  "month": "Geburtsmonat",
+  "day": "Geburtstag",
+  "backYear": "Jahr ändern",
+  "backMonth": "Monat ändern",
+  "more_one": "1 weitere Impfung",
+  "more_other": "{n} weitere Impfungen",
+  "showAll": "alle zeigen",
+  "collapse": "einklappen",
+  "lang": "Sprache",
+  "skipIntro": "Klicken zum Überspringen",
+  "booklet": {
+   "partialHead": "Gelesen, mit Lücken.",
+   "failedHead": "Der Impfausweis konnte nicht gelesen werden.",
+   "dateHead": "Geburtsdatum bitte selbst eingeben",
+   "photo": {
+    "photo_small": "Foto {n}: zu klein – einzelne Zeilen fehlen vielleicht.",
+    "photo_blurry": "Foto {n}: unscharf – einzelne Zeilen fehlen vielleicht.",
+    "photo_dark": "Foto {n}: zu dunkel – einzelne Zeilen fehlen vielleicht.",
+    "page_unreadable": "Foto {n}: nicht lesbar – die übrigen Fotos sind gelesen.",
+    "timeout_page": "Foto {n}: nicht rechtzeitig gelesen – bitte nochmals versuchen.",
+    "name_differs": "Foto {n}: anderer Name als auf dem ersten Foto – aus einem anderen Impfausweis?",
+    "not_an_image": "Datei {n} ist kein Bild."
+   },
+   "reason": {
+    "no_entries": "Auf den Fotos sind keine Impfeinträge zu finden.",
+    "too_many_photos": "Höchstens 12 Fotos pro Ausweis.",
+    "service_unavailable": "Das Einlesen ist gerade nicht verfügbar.",
+    "all_unreadable": "Keines der Fotos ist lesbar.",
+    "birth_date_conflict": "Im Ausweis stehen zwei verschiedene Daten.",
+    "birth_date_unclear": "Das Datum im Ausweis ist nicht eindeutig."
+   },
+   "retake": "Neu aufnehmen",
+   "typeMissing": "Fehlende Impfungen eintippen",
+   "type": "Impfungen eintippen",
+   "otherPhoto": "Anderes Foto",
+   "continueRead": "Mit dem Gelesenen weiter",
+   "toDate": "Weiter zum Geburtsdatum",
+   "textHint": "Impfungen aus dem Ausweis eintippen – eine pro Zeile, Datum so genau wie bekannt.",
+   "textPlaceholder": "Tetanus/Diphtherie 03.2015 · Gürtelrose 2023, 2 Dosen · Grippe Okt. 2025",
+   "textSend": "Senden (Ctrl/⌘ + Enter)",
+   "textKeys": "Enter – neue Zeile · Ctrl/⌘ + Enter – senden",
+   "textReading": "Eingaben werden gelesen …"
+  },
+  "signin": {
+   "login": "Benutzername oder GLN",
+   "password": "Passwort",
+   "submit": "Anmelden",
+   "checking": "Wird geprüft …",
+   "failed": "Anmeldung fehlgeschlagen",
+   "tooMany": "Zu viele Versuche – in {n} s erneut",
+   "tooManyLater": "Zu viele Versuche – bitte später erneut",
+   "expired": "Sitzung abgelaufen – bitte neu anmelden",
+   "signOut": "Abmelden"
+  },
+  "check": {
+   "count": "{i} von {n}",
+   "asWritten": "Im Ausweis steht:",
+   "doubt": {
+    "date": "Datum unsicher",
+    "product": "Impfstoff nicht erkannt",
+    "other": "Eintrag unsicher"
+   },
+   "question": "Stimmt das?",
+   "confirm": "Stimmt",
+   "illegible": "Unleserlich",
+   "correct": "Korrigieren",
+   "back": "Zurück",
+   "hint": "Eintrag so eintippen, wie er im Ausweis steht – Impfung und Datum.",
+   "photo": "Ausschnitt aus dem Impfausweis"
+  },
+  "quote": [
+   "„",
+   "“"
+  ]
+ },
+ "fr": {
+  "status": {
+   "current": "à jour",
+   "series": "série en cours",
+   "booster": "rappel à faire",
+   "catchup": "rattrapage nécessaire",
+   "missing": "données manquantes",
+   "illegible": "inscription illisible",
+   "notRecommended": "non recommandé"
+  },
+  "place": {
+   "here": "autorisé ici",
+   "doctor": "médecin nécessaire"
+  },
+  "pay": {
+   "insurance": "pris en charge par la caisse",
+   "self": "à la charge du patient"
+  },
+  "why": "Pourquoi",
+  "calc": "Afficher le calcul",
+  "calcHide": "Masquer le calcul",
+  "sources": "Sources",
+  "page": "p.",
+  "version": "version",
+  "asOf": "état",
+  "open": "Ouvrir la source",
+  "details": "Détails",
+  "placeholder": "Posez votre question avec vos propres mots …",
+  "send": "Envoyer",
+  "mic": "Dicter",
+  "micStop": "Arrêter la dictée",
+  "speak": "Parler",
+  "dropTitle": "Glissez le carnet de vaccination ici",
+  "dropOver": "Relâchez pour lire le carnet",
+  "dropPick": "ou choisissez une photo / un PDF",
+  "reading": "Lecture du carnet …",
+  "skip": "Continuer sans carnet",
+  "thinking": "Un instant …",
+  "year": "Année de naissance",
+  "month": "Mois de naissance",
+  "day": "Jour de naissance",
+  "backYear": "Changer l’année",
+  "backMonth": "Changer le mois",
+  "more_one": "1 autre vaccin",
+  "more_other": "{n} autres vaccins",
+  "showAll": "tout afficher",
+  "collapse": "replier",
+  "lang": "Langue",
+  "skipIntro": "Cliquez pour passer",
+  "booklet": {
+   "partialHead": "Lu, avec des lacunes.",
+   "failedHead": "Le carnet de vaccination n’a pas pu être lu.",
+   "dateHead": "Veuillez saisir vous-même la date de naissance",
+   "photo": {
+    "photo_small": "Photo {n} : trop petite – des lignes manquent peut-être.",
+    "photo_blurry": "Photo {n} : floue – des lignes manquent peut-être.",
+    "photo_dark": "Photo {n} : trop sombre – des lignes manquent peut-être.",
+    "page_unreadable": "Photo {n} : illisible – les autres photos ont été lues.",
+    "timeout_page": "Photo {n} : pas lue à temps – veuillez réessayer.",
+    "name_differs": "Photo {n} : autre nom que sur la première photo – d’un autre carnet ?",
+    "not_an_image": "Le fichier {n} n’est pas une image."
+   },
+   "reason": {
+    "no_entries": "Aucune vaccination ne figure sur les photos.",
+    "too_many_photos": "12 photos au maximum par carnet.",
+    "service_unavailable": "La lecture n’est pas disponible pour le moment.",
+    "all_unreadable": "Aucune des photos n’est lisible.",
+    "birth_date_conflict": "Le carnet indique deux dates différentes.",
+    "birth_date_unclear": "La date dans le carnet n’est pas claire."
+   },
+   "retake": "Reprendre la photo",
+   "typeMissing": "Saisir les vaccins manquants",
+   "type": "Saisir les vaccins",
+   "otherPhoto": "Autre photo",
+   "continueRead": "Continuer avec ce qui a été lu",
+   "toDate": "Continuer vers la date de naissance",
+   "textHint": "Saisissez les vaccins du carnet – un par ligne, date aussi précise que connue.",
+   "textPlaceholder": "Tétanos/diphtérie 03.2015 · Zona 2023, 2 doses · Grippe oct. 2025",
+   "textSend": "Envoyer (Ctrl/⌘ + Entrée)",
+   "textKeys": "Entrée – nouvelle ligne · Ctrl/⌘ + Entrée – envoyer",
+   "textReading": "Lecture de la saisie …"
+  },
+  "signin": {
+   "login": "Nom d’utilisateur ou GLN",
+   "password": "Mot de passe",
+   "submit": "Se connecter",
+   "checking": "Vérification …",
+   "failed": "Échec de la connexion",
+   "tooMany": "Trop d’essais – réessayer dans {n} s",
+   "tooManyLater": "Trop d’essais – réessayer plus tard",
+   "expired": "Session expirée – veuillez vous reconnecter",
+   "signOut": "Se déconnecter"
+  },
+  "check": {
+   "count": "{i} sur {n}",
+   "asWritten": "Dans le carnet :",
+   "doubt": {
+    "date": "Date incertaine",
+    "product": "Vaccin non reconnu",
+    "other": "Inscription incertaine"
+   },
+   "question": "Est-ce exact ?",
+   "confirm": "C’est exact",
+   "illegible": "Illisible",
+   "correct": "Corriger",
+   "back": "Retour",
+   "hint": "Saisissez l’inscription telle qu’elle figure dans le carnet – vaccin et date.",
+   "photo": "Extrait du carnet de vaccination"
+  },
+  "quote": [
+   "« ",
+   " »"
+  ]
+ },
+ "en": {
+  "status": {
+   "current": "up to date",
+   "series": "series in progress",
+   "booster": "booster due",
+   "catchup": "catch-up needed",
+   "missing": "details missing",
+   "illegible": "entry illegible",
+   "notRecommended": "not recommended"
+  },
+  "place": {
+   "here": "allowed here",
+   "doctor": "doctor needed"
+  },
+  "pay": {
+   "insurance": "covered by insurance",
+   "self": "self-pay"
+  },
+  "why": "Why",
+  "calc": "Show calculation",
+  "calcHide": "Hide calculation",
+  "sources": "Sources",
+  "page": "p.",
+  "version": "version",
+  "asOf": "as of",
+  "open": "Open source",
+  "details": "Details",
+  "placeholder": "Ask in your own words …",
+  "send": "Send",
+  "mic": "Dictate",
+  "micStop": "Stop dictation",
+  "speak": "Speak",
+  "dropTitle": "Drop the vaccination booklet here",
+  "dropOver": "Release to read",
+  "dropPick": "or choose a photo / PDF",
+  "reading": "Reading the booklet …",
+  "skip": "Continue without booklet",
+  "thinking": "One moment …",
+  "year": "Year of birth",
+  "month": "Month of birth",
+  "day": "Day of birth",
+  "backYear": "Change year",
+  "backMonth": "Change month",
+  "more_one": "1 more vaccine",
+  "more_other": "{n} more vaccines",
+  "showAll": "show all",
+  "collapse": "collapse",
+  "lang": "Language",
+  "skipIntro": "Click to skip",
+  "booklet": {
+   "partialHead": "Read, with gaps.",
+   "failedHead": "The vaccination booklet could not be read.",
+   "dateHead": "Please enter the date of birth yourself",
+   "photo": {
+    "photo_small": "Photo {n}: too small – some lines may be missing.",
+    "photo_blurry": "Photo {n}: blurry – some lines may be missing.",
+    "photo_dark": "Photo {n}: too dark – some lines may be missing.",
+    "page_unreadable": "Photo {n}: unreadable – the other photos were read.",
+    "timeout_page": "Photo {n}: not read in time – please try again.",
+    "name_differs": "Photo {n}: a different name than on the first photo – from another booklet?",
+    "not_an_image": "File {n} is not an image."
+   },
+   "reason": {
+    "no_entries": "No vaccination entries were found in the photos.",
+    "too_many_photos": "12 photos at most per booklet.",
+    "service_unavailable": "Reading is not available right now.",
+    "all_unreadable": "None of the photos is readable.",
+    "birth_date_conflict": "The booklet shows two different dates.",
+    "birth_date_unclear": "The date in the booklet is unclear."
+   },
+   "retake": "Retake",
+   "typeMissing": "Type the missing vaccinations",
+   "type": "Type the vaccinations",
+   "otherPhoto": "Another photo",
+   "continueRead": "Continue with what was read",
+   "toDate": "Continue to date of birth",
+   "textHint": "Type the vaccinations from the booklet – one per line, date as precise as known.",
+   "textPlaceholder": "Tetanus/diphtheria 03.2015 · Shingles 2023, 2 doses · Flu Oct 2025",
+   "textSend": "Send (Ctrl/⌘ + Enter)",
+   "textKeys": "Enter – new line · Ctrl/⌘ + Enter – send",
+   "textReading": "Reading your entries …"
+  },
+  "signin": {
+   "login": "Username or GLN",
+   "password": "Password",
+   "submit": "Sign in",
+   "checking": "Checking …",
+   "failed": "Sign-in failed",
+   "tooMany": "Too many attempts – try again in {n} s",
+   "tooManyLater": "Too many attempts – try again later",
+   "expired": "Session expired – please sign in again",
+   "signOut": "Sign out"
+  },
+  "check": {
+   "count": "{i} of {n}",
+   "asWritten": "The booklet says:",
+   "doubt": {
+    "date": "Date uncertain",
+    "product": "Vaccine not recognised",
+    "other": "Entry uncertain"
+   },
+   "question": "Is this right?",
+   "confirm": "That’s right",
+   "illegible": "Illegible",
+   "correct": "Edit",
+   "back": "Back",
+   "hint": "Type the entry as it stands in the booklet – vaccination and date.",
+   "photo": "Excerpt from the vaccination booklet"
+  },
+  "quote": [
+   "“",
+   "”"
+  ]
+ },
+ "it": {
+  "status": {
+   "current": "aggiornato",
+   "series": "serie in corso",
+   "booster": "richiamo da fare",
+   "catchup": "recupero necessario",
+   "missing": "mancano dati",
+   "illegible": "iscrizione illeggibile",
+   "notRecommended": "non raccomandato"
+  },
+  "place": {
+   "here": "permesso qui",
+   "doctor": "serve il medico"
+  },
+  "pay": {
+   "insurance": "pagato dalla cassa malati",
+   "self": "a carico della persona"
+  },
+  "why": "Perché",
+  "calc": "Mostra il calcolo",
+  "calcHide": "Nascondi il calcolo",
+  "sources": "Fonti",
+  "page": "p.",
+  "version": "Versione",
+  "asOf": "Stato",
+  "open": "Apri la fonte",
+  "details": "Dettagli",
+  "placeholder": "Chieda con parole sue …",
+  "send": "Invia",
+  "mic": "Dettare",
+  "micStop": "Termina la dettatura",
+  "speak": "Parli",
+  "dropTitle": "Trascini qui il libretto delle vaccinazioni",
+  "dropOver": "Rilasci per leggere",
+  "dropPick": "oppure scelga una foto / un PDF",
+  "reading": "Lettura del libretto …",
+  "skip": "Continua senza libretto",
+  "thinking": "Un momento …",
+  "year": "Anno di nascita",
+  "month": "Mese di nascita",
+  "day": "Giorno di nascita",
+  "backYear": "Cambia l’anno",
+  "backMonth": "Cambia il mese",
+  "more_one": "1 altra vaccinazione",
+  "more_other": "{n} altre vaccinazioni",
+  "showAll": "mostra tutto",
+  "collapse": "riduci",
+  "lang": "Lingua",
+  "skipIntro": "Clicchi per saltare",
+  "booklet": {
+   "partialHead": "Letto, con lacune.",
+   "failedHead": "Il libretto delle vaccinazioni non ha potuto essere letto.",
+   "dateHead": "Inserisca personalmente la data di nascita",
+   "photo": {
+    "photo_small": "Foto {n}: troppo piccola – forse mancano alcune righe.",
+    "photo_blurry": "Foto {n}: sfocata – forse mancano alcune righe.",
+    "photo_dark": "Foto {n}: troppo scura – forse mancano alcune righe.",
+    "page_unreadable": "Foto {n}: illeggibile – le altre foto sono state lette.",
+    "timeout_page": "Foto {n}: non letta in tempo – riprovi.",
+    "name_differs": "Foto {n}: nome diverso dalla prima foto – da un altro libretto?",
+    "not_an_image": "Il file {n} non è un’immagine."
+   },
+   "reason": {
+    "no_entries": "Sulle foto non si trovano iscrizioni di vaccinazioni.",
+    "too_many_photos": "Al massimo 12 foto per libretto.",
+    "service_unavailable": "La lettura al momento non è disponibile.",
+    "all_unreadable": "Nessuna foto è leggibile.",
+    "birth_date_conflict": "Nel libretto ci sono due date diverse.",
+    "birth_date_unclear": "La data nel libretto non è univoca."
+   },
+   "retake": "Rifai la foto",
+   "typeMissing": "Inserisca le vaccinazioni mancanti",
+   "type": "Inserisca le vaccinazioni",
+   "otherPhoto": "Altra foto",
+   "continueRead": "Continua con quanto letto",
+   "toDate": "Avanti alla data di nascita",
+   "textHint": "Inserisca le vaccinazioni del libretto – una per riga, con la data più precisa possibile.",
+   "textPlaceholder": "Tetano/difterite 03.2015 · Herpes zoster 2023, 2 dosi · Influenza ott. 2025",
+   "textSend": "Invia (Ctrl/⌘ + Invio)",
+   "textKeys": "Invio – nuova riga · Ctrl/⌘ + Invio – invia",
+   "textReading": "Lettura dei dati …"
+  },
+  "signin": {
+   "login": "Nome utente o GLN",
+   "password": "Password",
+   "submit": "Accedi",
+   "checking": "Verifica in corso …",
+   "failed": "Accesso non riuscito",
+   "tooMany": "Troppi tentativi – riprovi tra {n} s",
+   "tooManyLater": "Troppi tentativi – riprovi più tardi",
+   "expired": "Sessione scaduta – acceda di nuovo",
+   "signOut": "Esci"
+  },
+  "check": {
+   "count": "{i} di {n}",
+   "asWritten": "Nel libretto c’è scritto:",
+   "doubt": {
+    "date": "Data incerta",
+    "product": "Vaccino non riconosciuto",
+    "other": "Iscrizione incerta"
+   },
+   "question": "È corretto?",
+   "confirm": "È corretto",
+   "illegible": "Illeggibile",
+   "correct": "Correggi",
+   "back": "Indietro",
+   "hint": "Scriva l’iscrizione come è nel libretto – vaccinazione e data.",
+   "photo": "Estratto dal libretto delle vaccinazioni"
+  },
+  "quote": [
+   "«",
+   "»"
+  ]
+ }
+}
