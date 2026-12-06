@@ -4,7 +4,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { agesDiffer, carry, doseConflicts, keepTold, NOBODY, remember, sexNow, withBooklet } from "./carry.ts";
-import { notFoundLine } from "./docs-line.ts";
 
 const q = (fields) => ({
   intent: "decision",
@@ -103,15 +102,6 @@ test("a question dose on another date than the booklet's is shown with the lates
   assert.equal(found[0].told.id, "told-1");
   assert.equal(found[0].record.id, "p1-2"); // the latest dT, not the 2006 one
   assert.deepEqual(doseConflicts([], booklet), []);
-});
-
-test("'nothing in the documents' never stands large above the engine's cards (bug 17)", () => {
-  const none = { kind: "unknown", answer: "Dazu finde ich in den offiziellen Dokumenten nichts." };
-  assert.equal(notFoundLine(none, 0), "lead"); // nothing else on screen: as before
-  assert.equal(notFoundLine(none, 3), "note"); // cards: a small note under them
-  assert.equal(notFoundLine({ kind: "rag", answer: "D01 says…" }, 3), null);
-  assert.equal(notFoundLine({ kind: "unknown", answer: "" }, 0), null);
-  assert.equal(notFoundLine(null, 2), null);
 });
 
 test("the canton of the booklet's address counts below what the questions say (bug 18)", () => {

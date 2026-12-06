@@ -98,6 +98,3 @@
 /* Under the date wheel: step back to the month or the year (the wheel's own targets are hidden). */
 .ct-wheel-back { display: flex; gap: var(--space-6); justify-content: center; margin: 0; }
 .ct-wheel-back .im-textbtn { color: var(--ink-muted); }
-
-/* Bug 17: "nothing in the documents" under ready engine cards is a note, not the answer. */
-.ct-docs-none { color: var(--ink-muted); margin-top: var(--space-4); }

@@ -58,7 +58,6 @@ import {
   type DoseConflict,
   withBooklet,
 } from "./carry";
-import { notFoundLine } from "./docs-line";
 import { useDictation } from "./dictation";
 import { IDLE_MS, useIdleReset } from "./idle";
 import {
@@ -879,7 +878,6 @@ export function Counter() {
   const result = decision?.assessment ?? null;
   // An answer from the cantonal table alone (no person, no cards): see services/api/app/canton_answer.py.
   const cantonAnswer = !result && decision?.answer ? decision : null;
-  const notFound = cantonAnswer ? null : notFoundLine(docs, result?.vaccines.length ?? 0);
   const nothingToShow =
     !result &&
     !cantonAnswer &&
@@ -1176,8 +1174,11 @@ export function Counter() {
             (parsed?.plan === "rag" && !docs?.answer && others.length === 0)) && (
             <p className="lead">{t("assistant.dontKnow")}</p>
           )}
-          {/* "Not in the documents, check here": a plain line, not an answer from the documents. */}
-          {notFound === "lead" && <p className="lead">{docs?.answer}</p>}
+          {/* "Not in the documents, check here": a plain line, and only when it is the whole answer;
+              never above the engine's cards, which did answer (bug 17). */}
+          {!cantonAnswer && !(result && result.vaccines.length > 0) && docs?.kind === "unknown" && docs.answer && (
+            <p className="lead">{docs.answer}</p>
+          )}
 
           {cantonAnswer && (
             // "May a pharmacy in GE give RSV?": the cantonal table answers, with its source.
@@ -1220,9 +1221,6 @@ export function Counter() {
               absorb
             />
           )}
-
-          {/* Under the engine's cards it is only a note (bug 17: it stood large above them). */}
-          {notFound === "note" && <p className="caption ct-docs-none">{docs?.answer}</p>}
 
           {!cantonAnswer && docs?.answer && docs.kind !== "unknown" && (
             <section className="ct-docs">
