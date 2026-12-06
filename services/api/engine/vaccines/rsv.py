@@ -14,6 +14,15 @@ VERY_HIGH = "rsv.risk.very_high_18_64"  # D05 Table 3, left column
 
 def evaluate(ctx: Ctx) -> Outcome:
     out = Outcome("rsv")
+    if ctx.age >= 18 and ctx.fact(F.PREGNANT):
+        eligible = ctx.fact("maternal_rsv_eligible")
+        out.use("rsv.maternal")
+        if eligible is not False:
+            out.reason("RSV_MATERNAL")
+            if eligible:
+                out.indicated = True
+                out.status = VaccinationStatus.CATCH_UP_NEEDED
+            return out
     risk = ctx.book.params(RISK)
     if ctx.age < risk["very_high_risk_from"]:
         out.status = VaccinationStatus.NOT_INDICATED

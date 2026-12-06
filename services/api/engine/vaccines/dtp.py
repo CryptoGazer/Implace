@@ -20,6 +20,24 @@ def _interval_years(intervals: list[dict], age: int) -> int:
 
 
 def evaluate(ctx: Ctx) -> Outcome:
+    out = routine(ctx)
+    if ctx.fact(F.PREGNANT):
+        out.use("dtp.pregnancy")
+        received = ctx.fact("dtpa_this_pregnancy")
+        if received is not True:
+            out.reason("DTPA_PREGNANCY")
+            out.due_date = None
+            out.calculation.clear()
+            if out.status != VaccinationStatus.CATCH_UP_NEEDED:
+                out.status = (
+                    VaccinationStatus.INFO_MISSING
+                    if received is None
+                    else VaccinationStatus.BOOSTER_DUE
+                )
+    return out
+
+
+def routine(ctx: Ctx) -> Outcome:
     out = Outcome("dtp", indicated=True)
     doses = ctx.doses("dtp")
     if not doses:

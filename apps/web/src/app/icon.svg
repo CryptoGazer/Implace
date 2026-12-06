@@ -1,0 +1,21 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  class="im-send-svg"
+  viewBox="0 0 48 48"
+  role="img"
+  aria-label="Implace"
+>
+  <rect width="48" height="48" fill="#f8f9fb" />
+  <g transform="translate(12 4)">
+    <rect x="11.3" y="0.5" width="1.4" height="9" fill="#0b0f0e" />
+    <path d="M9.6 9.2h4.8l.6 2.4H9z" fill="#0b0f0e" />
+    <path d="M8.2 11.6h7.6l1.2 15.4H7z" fill="#cfe5dc" />
+    <path d="M8.2 11.6h7.6l1.2 15.4H7z" fill="#2f8a68" />
+    <g>
+      <rect x="7.5" y="27" width="9" height="1.6" fill="#0b0f0e" />
+      <rect x="10.9" y="27.5" width="2.2" height="8.3" fill="#0b0f0e" />
+      <rect x="7" y="35.6" width="10" height="2.4" fill="#0b0f0e" />
+    </g>
+    <rect x="3.5" y="27" width="17" height="2.4" fill="#0b0f0e" />
+  </g>
+</svg>

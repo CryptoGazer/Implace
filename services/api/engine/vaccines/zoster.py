@@ -24,6 +24,18 @@ def evaluate(ctx: Ctx) -> Outcome:
         out.use(IMMUNO)
         out.reason("IMMUNODEFICIENCY_50_PLUS")
         out.indicated = True
+    severe = None
+    severe_rule = "zoster.indication.severe"
+    if ctx.age >= ctx.book.params(severe_rule)["min_age"] and ctx.fact(F.IMMUNODEFICIENCY):
+        severe = ctx.fact("severe_immunodeficiency")
+        if severe is not False:
+            out.use(severe_rule)
+            if severe:
+                out.indicated = True
+                out.reason("SEVERE_IMMUNODEFICIENCY")
+            elif not out.indicated:
+                out.reason("RISK_UNKNOWN")
+                return out
     if not out.indicated:
         out.status = VaccinationStatus.NOT_INDICATED
         return out
@@ -45,7 +57,9 @@ def evaluate(ctx: Ctx) -> Outcome:
         out.due_date = due
         out.status = VaccinationStatus.SERIES_IN_PROGRESS
         out.reason("SECOND_DOSE_DUE")
-    elif not has_valid_pair(doses, p["interval_months"]):
+    elif not has_valid_pair(
+        doses, ctx.book.params(severe_rule)["minimum_months"] if severe else p["interval_months"]
+    ):
         too_short(out, doses, p["interval_months"], SERIES)
     else:
         out.status = VaccinationStatus.UP_TO_DATE

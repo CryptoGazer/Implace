@@ -4,14 +4,27 @@ from dataclasses import dataclass, field
 from datetime import date
 
 from contracts import Evidence, Profile, VaccinationRecord
+from contracts.products import eligible_antigens
 from engine import facts as F
 from engine.dates import age_on, record_range
 from engine.rulebook import RuleBook
 
 
-def existing(records: list[VaccinationRecord], as_of: date) -> list[VaccinationRecord]:
+def existing(
+    records: list[VaccinationRecord], as_of: date, birth: date | None = None
+) -> list[VaccinationRecord]:
     """Records that could exist on the assessment day: a later date did not happen yet."""
-    return [r for r in records if r.date is None or record_range(r)[0] <= as_of]
+    result = []
+    for record in records:
+        if record.date:
+            first, last = record_range(record)
+            if first > as_of or (birth and last < birth):
+                continue
+        credited = eligible_antigens(record.product_raw, record.antigens)
+        if credited != record.antigens:
+            record = record.model_copy(update={"antigens": credited})
+        result.append(record)
+    return result
 
 
 @dataclass
@@ -38,7 +51,14 @@ class Ctx:
             age = age_on(profile.birth_date, as_of)
             if age > p["ask_until_age"] or age < p.get("ask_from_age", 0):
                 known[F.PREGNANT] = False  # not asked outside these ages
-        return cls(profile, existing(records, as_of), as_of, canton.upper(), book, known)
+        return cls(
+            profile,
+            existing(records, as_of, profile.birth_date),
+            as_of,
+            canton.upper(),
+            book,
+            known,
+        )
 
     @property
     def age(self) -> int:

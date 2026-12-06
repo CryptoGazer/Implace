@@ -100,6 +100,9 @@
     "min_interval": "Mindestabstand"
   },
   "question": {
+    "severe_immunodeficiency": "Besteht eine schwere Immundefizienz, etwa nach Organtransplantation, oder eine aktuelle/geplante starke Immunsuppression?",
+    "maternal_rsv_eligible": "Sind alle Kriterien erfüllt: SSW 32+0 bis 36+0, Geburtstermin Oktober–März und mindestens 14 Tage entfernt, keine frühere maternale RSV-Impfung und keine geplante Antikörpergabe beim Neugeborenen?",
+    "dtpa_this_pregnancy": "Wurde in dieser Schwangerschaft bereits dTpa gegeben?",
     "immunodeficiency": "Besteht eine Immunschwäche oder eine immunsuppressive Therapie?",
     "pregnant": "Ist die Person schwanger?",
     "autoimmune": "Besteht eine Autoimmunerkrankung?",
@@ -135,6 +138,9 @@
     "SOURCE_CONFLICT": "Quellen widersprechen sich: kantonale Regel gilt"
   },
   "reason": {
+    "SEVERE_IMMUNODEFICIENCY": "Schwere Immundefizienz ab 18 Jahren",
+    "RSV_MATERNAL": "Maternale RSV-Impfung: Zeitfenster und Vorgeschichte prüfen",
+    "DTPA_PREGNANCY": "dTpa in jeder Schwangerschaft, idealerweise in der 13.–26. Woche",
     "AGE_65_PLUS": "Empfohlen ab 65 Jahren",
     "AGE_75_PLUS": "Empfohlen ab 75 Jahren",
     "RISK_GROUP": "Risikogruppe",
@@ -227,8 +233,10 @@
   },
   "counter": {
     "memo": {"title": "Merkblatt für die Person", "qr": "QR-Code zum Merkblatt", "scan": "Mit dem Handy scannen und speichern. Nichts wird gespeichert: die Angaben stehen nur im Link.", "open": "Ansehen · drucken"},
+    "invalidDoseDate": "Datum korrigieren oder als unleserlich markieren.",
     "pharmacy": "Apotheke",
     "newPerson": "Neue Person",
+    "idleCleared": "Nach {minutes} Minuten ohne Eingabe wurden die Angaben zur Person gelöscht.",
     "nextQuestion": "Weitere Frage zur gleichen Person …",
     "dontKnow": "Weiss nicht",
     "demo": "Demo-Ausweis B2 laden",

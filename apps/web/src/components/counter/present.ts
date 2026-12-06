@@ -338,7 +338,7 @@ export function noticeCodes(read: ExtractResult, photos: number): string[] {
 /** An entry to confirm before the engine sees it. What the pharmacist typed in is not asked back:
  * they just wrote it (a month or a year alone is still noted under the records). */
 export function needsConfirm(r: VaccinationRecord): boolean {
-  return r.source !== "manual" && needsCheck(r);
+  return (r.flags ?? []).some((flag) => flag === "future_date" || flag === "before_birth") || (r.source !== "manual" && needsCheck(r));
 }
 
 /** Booklet warning codes ("photo_blurry:2") as sentences; unknown codes are shown as they are. */

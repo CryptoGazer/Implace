@@ -100,6 +100,9 @@
     "min_interval": "Minimum interval"
   },
   "question": {
+    "severe_immunodeficiency": "Is there severe immunodeficiency, for example after organ transplantation, or current or planned intensive immunosuppression?",
+    "maternal_rsv_eligible": "Are all criteria met: 32+0 to 36+0 weeks, delivery expected October–March and at least 14 days away, no previous maternal RSV vaccination and no planned neonatal antibody?",
+    "dtpa_this_pregnancy": "Has dTpa already been given in this pregnancy?",
     "immunodeficiency": "Is there an immune deficiency or immunosuppressive therapy?",
     "pregnant": "Is the person pregnant?",
     "autoimmune": "Is there an autoimmune disease?",
@@ -135,6 +138,9 @@
     "SOURCE_CONFLICT": "Sources disagree: the cantonal rule applies"
   },
   "reason": {
+    "SEVERE_IMMUNODEFICIENCY": "Severe immunodeficiency from age 18",
+    "RSV_MATERNAL": "Maternal RSV vaccination: confirm timing and previous vaccination",
+    "DTPA_PREGNANCY": "dTpa in each pregnancy, ideally during weeks 13–26",
     "AGE_65_PLUS": "Recommended from 65",
     "AGE_75_PLUS": "Recommended from 75",
     "RISK_GROUP": "Risk group",
@@ -227,8 +233,10 @@
   },
   "counter": {
     "memo": {"title": "Note for the person", "qr": "QR code of the note", "scan": "Scan with the phone to keep it. Nothing is stored: the details are only in the link.", "open": "View · print"},
+    "invalidDoseDate": "Correct the date or mark it unreadable.",
     "pharmacy": "Pharmacy",
     "newPerson": "New person",
+    "idleCleared": "After {minutes} minutes without input, the person's details were cleared.",
     "nextQuestion": "Another question about the same person …",
     "dontKnow": "Don’t know",
     "demo": "Load demo booklet B2",
