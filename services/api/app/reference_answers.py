@@ -34,6 +34,12 @@ _TBE_BOOSTER = {
     Lang.IT: "FSME: dopo il ciclo di base completo, il calendario raccomanda un richiamo ogni 10 anni.",
     Lang.EN: "TBE: after completion of the primary series, the schedule recommends a booster every 10 years.",
 }
+_TBE_VERIFY = {
+    Lang.DE: "FSME: Bitte Einträge und Impfintervalle prüfen. Aus diesen Daten lässt sich der nächste Termin nicht sicher ableiten.",
+    Lang.FR: "FSME : vérifier les entrées et les intervalles. Ces données ne permettent pas de déterminer avec certitude la date de la prochaine dose.",
+    Lang.IT: "FSME: verificare le registrazioni e gli intervalli. Questi dati non permettono di determinare con certezza la data della prossima dose.",
+    Lang.EN: "TBE: check the entries and intervals. These records do not establish when the next dose is due.",
+}
 _PHARMACY = re.compile(r"\b(?:apotheke\w*|pharmac(?:y|ie|ies)|farmaci[ae])\b", re.I)
 _FLU_COVERAGE = {
     Lang.DE: (
@@ -113,6 +119,8 @@ def booklet_reference(
         outcome = evaluate_full("tbe", profile, records, today, canton or "", facts)
         if "SERIES_INCOMPLETE" in outcome.reasons:
             lines.append((_TBE_SERIES[lang], tbe.SERIES))
+        elif tbe.INTERVALS in outcome.rule_ids:
+            lines.append((_TBE_VERIFY[lang], tbe.INTERVALS))
         elif tbe.BOOSTER in outcome.rule_ids:
             lines.append((_TBE_BOOSTER[lang], tbe.BOOSTER))
     return sourced_answer(lines) if lines else None

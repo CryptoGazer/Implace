@@ -29,6 +29,11 @@ D05:
   date: "2026-09-29"
   file: 01_Official_documents/BAG_Bulletin_2026_RSV_Impfempfehlung.pdf
   url: https://www.bag.admin.ch/de/bag-bulletin-2026-1-36
+FSME24:
+  title: Empfehlungen zur Impfung gegen Frühsommer-Meningoenzephalitis (FSME)
+  version: Stand Juli 2024
+  date: "2024-07"
+  url: https://www.bag.admin.ch/dam/de/sd-web/jZECFQkbUHui/empfehlungen-zur-impfung-gegen-fsmeweb.pdf#page=8
 T01:
   title: Cantonal table – vaccinations allowed in pharmacies (26 cantons × 8 vaccines)
   version: Freeze date 02.12.2026

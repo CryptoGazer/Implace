@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from app.main import create_app
 from contracts import AskRequest, AskResult, ParsedQuestion, Profile, seams
 from contracts.enums import AskTopic, VaccineId
+from llm.glossary import apply
 from tests.engine.helpers import dose
 
 
@@ -113,7 +114,10 @@ def test_b1_reference_keeps_both_mmr_entries(counter, lang, question, expected):
     ],
 )
 def test_b4_reference_uses_the_series_stage_from_decide(counter, lang, question, expected, booster):
-    entered = [dose("tbe", "2020-04-02"), dose("tbe", "2020-05-04")]
+    entered = [
+        dose("tbe", d).model_copy(update={"product_raw": "Encepur"})
+        for d in ("2020-04-02", "2020-05-04")
+    ]
     params = {
         "profile": Profile(birth_date=date(1981, 1, 23), residence_canton="VS"),
         "pharmacy_canton": "VS",
@@ -126,7 +130,7 @@ def test_b4_reference_uses_the_series_stage_from_decide(counter, lang, question,
         question,
         lang,
         vaccines=["tbe"],
-        records=[*entered, dose("tbe", "2021-01-05")],
+        records=[*entered, dose("tbe", "2021-02-04").model_copy(update={"product_raw": "Encepur"})],
         **params,
     )
     assert booster in complete["answer"]
@@ -204,3 +208,52 @@ def test_reference_and_decide_agree_on_series_and_coverage(counter):
     after = counter.post("/api/ask", json=body).json()
     assert after["assessment"]["vaccines"][0]["coverage"] == "COVERED"
     assert after["answer"].startswith("Seit 01.01.2027")
+
+
+def test_counter_keeps_the_focused_question_and_a_consistent_follow_up(counter, monkeypatch):
+    question = "Er hatte COVID. Ist die Grippeimpfung fällig?"
+    follow_up = "Welche Impfungen braucht er heute?"
+
+    def parse_mock(text, lang):
+        vaccines = [VaccineId.INFLUENZA] if text == question else []
+        return apply(ParsedQuestion(intent="decision", vaccines=vaccines, q_de=text), text, lang)
+
+    monkeypatch.setattr(seams, "parse_question", parse_mock)
+    request = AskRequest(
+        question=question,
+        lang="de",
+        as_of=date(2026, 12, 6),
+        profile=Profile(birth_date=date(1960, 6, 1), sex="m", residence_canton="ZH"),
+        pharmacy_canton="ZH",
+        facts={"influenza_this_season": True},
+        records=[
+            dose("dtp", "2010"),
+            dose("pneumococcal", "2023-06-01").model_copy(update={"product_raw": "PCV20"}),
+            *(dose("tbe", f"2026-11-0{i}") for i in (1, 2, 3)),
+        ],
+    )
+
+    def parsed_body(current: AskRequest):
+        body = current.model_dump(mode="json")
+        response = counter.post("/api/parse", json=body)
+        assert response.status_code == 200, response.text
+        return {**body, "parsed": response.json()["parsed"]}
+
+    first = counter.post("/api/decide", json=parsed_body(request))
+    assert first.status_code == 200, first.text
+    first_cards = first.json()["assessment"]["vaccines"]
+    assert [(v["vaccine"], v["status"]) for v in first_cards] == [("influenza", "UP_TO_DATE")]
+
+    later_body = parsed_body(request.model_copy(update={"question": follow_up}))
+    decision = counter.post("/api/decide", json=later_body)
+    assert decision.status_code == 200, decision.text
+    cards = {v["vaccine"]: v for v in decision.json()["assessment"]["vaccines"]}
+    assert cards["influenza"]["status"] == "UP_TO_DATE"
+    for vaccine in ("tbe", "pneumococcal"):
+        assert cards[vaccine]["status"] == "INFO_MISSING" and cards[vaccine]["due_date"] is None
+
+    docs = counter.post("/api/reference", json=later_body)
+    assert docs.status_code == 200, docs.text
+    assert "Impfintervalle prüfen" in docs.json()["answer"]
+    assert any(c["id"] == "tbe.series_intervals:0" for c in docs.json()["citations"])
+    assert "10 Jahre" not in docs.json()["answer"]
