@@ -442,6 +442,22 @@ def patient_sex(model_sex: str | None, text: str, lang: str | None) -> str | Non
 _COMBO_PARTS = re.compile(r"^(?:ipv|polio\w*|hib)$")
 
 
+# A lone capital letter ("M, 25 Jahre", "Kunde M", "F, 30 ans") is an initial or a form's sex
+# code (M/F, W, H): the parse model read it as "male" (3 of 3 in FR and EN, Pasha 06.12). A wrong
+# "m" silently drops the pregnancy question and rules; unknown only asks it. So next to such a
+# letter the model's sex is not taken; a word ("Herr M.", "Frau M") still decides.
+_LONE_LETTER = re.compile(r"(?<![\w.'’-])[MFWH](?![\w'’-])")
+
+
+def sex_of(parsed_sex: str | None, text: str, lang: str | None) -> str | None:
+    """The person's sex: a word in the question decides; else the model, unless a lone letter
+    could be what it read."""
+    named = sex_named(text, lang)
+    if named:
+        return named
+    return None if _LONE_LETTER.search(text) else parsed_sex
+
+
 def apply(parsed: ParsedQuestion, text: str, lang: str | None = None) -> ParsedQuestion:
     """The model's parse corrected by the glossary (see the module docstring for the rules)."""
     found = find(text, lang)
@@ -480,6 +496,6 @@ def apply(parsed: ParsedQuestion, text: str, lang: str | None = None) -> ParsedQ
             "other_vaccines": others[:5],
             "canton": canton,
             "age": age_today(text, parsed.age),
-            "sex": sex_named(text, lang) or parsed.sex,
+            "sex": sex_of(parsed.sex, text, lang),
         }
     )
