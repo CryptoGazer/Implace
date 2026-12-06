@@ -373,7 +373,22 @@
 .im-vcard-head:focus-visible { outline: 2px solid var(--glass-ink); outline-offset: 4px; border-radius: 0; }
 /* App change: a block with the caret inline, so on a narrow card (iPad) the caret follows the last word of a wrapped name. */
 .im-vcard-name { display: block; margin-bottom: var(--space-1); color: var(--ink); transition: color 0.15s; }
-.im-vcard-name .im-vcard-caret { display: inline-block; vertical-align: -1px; margin-left: 6px; }
+/* App change (Timur, 06.12): the green dot to the sources (Implace_05 "Karten — Punkt zu den Quellen"):
+   hovering or focusing the head turns it into a magnifier and a caret types the hint beside it */
+.im-qd { position: relative; display: inline-grid; place-items: center; width: 22px; height: 22px; margin-left: 8px; vertical-align: middle; }
+.im-qd svg { display: block; overflow: visible; }
+.im-qd-ring { r: 3.2px; fill: var(--glass); stroke: var(--glass); stroke-width: 0; transition: r .22s cubic-bezier(.3,1.5,.5,1), fill .18s ease, stroke-width .22s ease; }
+.im-qd-hdl { fill: var(--glass); transform-box: fill-box; transform-origin: 0 0; scale: 0; transition: scale .2s cubic-bezier(.3,1.4,.5,1) .08s; }
+.im-qd-hint { position: absolute; left: 26px; top: 50%; transform: translateY(-50%); white-space: nowrap; pointer-events: none; color: var(--ink-muted); font-weight: 400; }
+.im-qd-g { display: inline-block; position: relative; opacity: 0; white-space: pre; transition: opacity 1ms linear; }
+.im-qd-g::after { content: ""; position: absolute; right: -2px; top: .2em; width: 1px; height: .95em; background: var(--glass); opacity: 0; }
+.im-vcard-head:hover .im-qd-ring, .im-vcard-head:focus-visible .im-qd-ring, .im-vcard.is-qd .im-qd-ring { r: 4.6px; fill: transparent; stroke-width: 1.7px; }
+.im-vcard-head:hover .im-qd-hdl, .im-vcard-head:focus-visible .im-qd-hdl, .im-vcard.is-qd .im-qd-hdl { scale: 1; }
+.im-vcard-head:hover .im-qd-g, .im-vcard-head:focus-visible .im-qd-g, .im-vcard.is-qd .im-qd-g { opacity: 1; transition: opacity 1ms linear calc(160ms + var(--i) * 55ms); }
+.im-vcard-head:hover .im-qd-g::after, .im-vcard-head:focus-visible .im-qd-g::after, .im-vcard.is-qd .im-qd-g::after { animation: im-qd-cur 55ms linear calc(160ms + var(--i) * 55ms) 1; }
+.im-vcard-head:hover .im-qd-g.is-last::after, .im-vcard-head:focus-visible .im-qd-g.is-last::after, .im-vcard.is-qd .im-qd-g.is-last::after { animation: im-vh-blink 1.1s steps(1) calc(160ms + var(--i) * 55ms) infinite; }
+@keyframes im-qd-cur { 0%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .im-qd-ring, .im-qd-hdl, .im-qd-g { transition: none !important; } .im-qd-g::after { animation: none !important; } }
 .im-vcard-name-tail { white-space: nowrap; }
 /* App addition (design: VisitPlan): one column per visit, today's on mist; names only, each going to its card. */
 .im-plan { container-type: inline-size; width: 100%; }
@@ -392,8 +407,7 @@
 @keyframes im-flash { 0%, 30% { background: var(--glass-fog); } 100% { background: transparent; } }
 @media (prefers-reduced-motion: reduce) { .im-vcard.im-flash { animation: none; } }
 .im-vcard-head:hover .im-vcard-name { color: var(--glass-ink); }
-.im-vcard-caret { color: var(--ink-muted); transition: transform 0.25s; }
-.im-vcard.is-open .im-vcard-caret { transform: rotate(90deg); }
+
 .im-vcard-status { display: inline-flex; align-items: center; gap: 6px; margin-bottom: var(--space-1); color: var(--ink-soft); }
 .im-vcard.is-action .im-vcard-status { color: var(--ink); }
 .im-vcard-line { color: var(--ink-soft); }
