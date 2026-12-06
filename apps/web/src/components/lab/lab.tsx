@@ -71,7 +71,9 @@ export function Lab() {
   // Texture trial, independent of the palette: the fog as it is, as sparkling water (rising
   // bubbles) or as dense uneven vapour with grain.
   const [mode, setMode] = useState<"fog" | "sparkle" | "vapor">("fog");
-  const [pine, setPine] = useState<"" | "pine" | "deep" | "bottle">("");
+  const [pine, setPine] = useState<"" | "pine" | "deep" | "bottle" | "cobalt">("");
+  // Paper trial, independent: the cool paper as now, or a warm off-white against the cool texture.
+  const [warm, setWarm] = useState(false);
   const sections = useRef<Partial<Record<Key, HTMLElement | null>>>({});
 
   // The fog follows the section that fills most of the screen.
@@ -104,7 +106,7 @@ export function Lab() {
   const go = (k: Key) => sections.current[k]?.scrollIntoView({ behavior: "smooth" });
 
   return (
-    <div className={`ct-root lab-root${pine ? ` lab-${pine}` : ""}`} lang={lang}>
+    <div className={`ct-root lab-root${pine ? ` lab-${pine}` : ""}${warm ? " lab-warm" : ""}`} lang={lang}>
       <div className="lab-bg">
         <Texture
           variant="fog"
@@ -133,6 +135,14 @@ export function Lab() {
               </button>
             ))}
           </span>
+          <span className="lab-switch caption" role="group" aria-label="Papier">
+            <button type="button" className={warm ? undefined : "is-on"} onClick={() => setWarm(false)}>
+              Papier kühl
+            </button>
+            <button type="button" className={warm ? "is-on" : undefined} onClick={() => setWarm(true)}>
+              warm
+            </button>
+          </span>
           <span className="lab-switch caption" role="group" aria-label="Grün">
             {(
               [
@@ -140,6 +150,7 @@ export function Lab() {
                 ["pine", "Nadelwald"],
                 ["deep", "Nadelwald ×2"],
                 ["bottle", "Flaschengrün"],
+                ["cobalt", "Kobalt"],
               ] as const
             ).map(([v, label]) => (
               <button key={v} type="button" className={pine === v ? "is-on" : undefined} onClick={() => setPine(v)}>

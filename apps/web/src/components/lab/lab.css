@@ -69,6 +69,25 @@
   --glass-ink: #016249;
   --glass-deep: #004035;
 }
+/* "Kobalt": the greens as the reference poster's cobalt blue, the grey-greens as neutral greys. */
+.lab-cobalt {
+  --mist: #eceef2;
+  --mist-strong: #e1e4eb;
+  --barrel: #e2e6ef;
+  --ink-soft: #3c3f46;
+  --ink-muted: #5b5f68;
+  --ink-disabled: #a8abb3;
+  --glass-fog: #d3dbf0;
+  --murky: #a3a7b1;
+  --glass-1: #2a4fb5;
+  --glass-2: #2a4fb5;
+  --glass-3: #3a62c4;
+  --glass: #2a4fb5;
+  --glass-ink: #1c3c9a;
+  --glass-deep: #0f2a78;
+}
+/* "Papier warm": a warm off-white against the cool texture (now #f8f9fb). */
+.lab-warm { --paper: #f6f2e9; }
 .lab-switch { display: flex; gap: var(--space-3); }
 .lab-switch button { appearance: none; background: none; border: 0; padding: 0; font: inherit; color: var(--ink-muted); cursor: pointer; }
 .lab-switch button.is-on { color: var(--ink); }
