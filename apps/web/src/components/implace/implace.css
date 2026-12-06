@@ -87,8 +87,7 @@
   border-radius: var(--radius-lg);
 }
 /* the hints' arcs live inside the field, which is a little taller for them — it never moves */
-.im-field:has(.im-mic-hint) { --im-pad-t: 26px; --im-pad-r: 20px; --im-pad-b: 14px; }
-.im-field:has(.im-send-hint[data-arc]) { --im-pad-b: 18px; }
+.im-field:has(.im-vh) { --im-pad-t: 26px; --im-pad-r: 20px; --im-pad-b: 18px; }
 /* the tonal backplate is its own layer, so the field can grow out of the splash caret */
 .im-field::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
@@ -97,44 +96,39 @@
 }
 .im-field:focus-within::before { background-color: var(--mist-strong); }
 
-/* step 0 → 1: the field grows out of the splash caret (QueryField `from` sets the four --im-from-*).
-   The caret is pulled out to both sides — past the width, thinning and pinching in the middle —
-   then fills back to its height; its glass cools to the field's mist on the way. ~580 ms. */
+/* step 0 → 1, App change (Timur, 06.12): «Налив» from the design (Implace_05 "Каретка интро — налив").
+   The splash caret (QueryField / SignIn `from` sets --im-from-*, the field's size --im-fw/--im-fh)
+   drops to a bead, falls to the field's floor, spreads along it and fills the plate from below with a
+   soft wave on its surface, in glass; then the glass frosts to the field and the content appears. 1.5 s. */
 .im-field.is-emerging::before {
   transform-origin: 50% 50%;
   transition: none;
-  animation:
-    im-emerge 580ms linear both,
-    im-emerge-tint 300ms cubic-bezier(0.4, 0, 0.2, 1) 100ms both;
+  animation: im-emerge 1.5s cubic-bezier(0.45, 0, 0.3, 1) both, im-emerge-tint 1.5s cubic-bezier(0.45, 0, 0.3, 1) both;
 }
-.im-field.is-emerging > * { animation: im-emerge-content 220ms cubic-bezier(0.2, 0.7, 0.2, 1) 380ms both; }
+.im-field.is-emerging::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 6px; z-index: -1; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 6' preserveAspectRatio='none'%3E%3Cpath fill='%23156757' d='M0 3 Q12.5 0 25 3 Q37.5 6 50 3 L50 6 L0 6Z'/%3E%3C/svg%3E") 0 0 / 50px 6px repeat-x;
+  animation: im-emerge-wave 1.5s cubic-bezier(0.45, 0, 0.3, 1) both, im-emerge-drift 0.8s linear infinite;
+}
+.im-field.is-emerging > * { animation: im-emerge-content 300ms ease 1.5s both; }
 @keyframes im-emerge {
-  0% {
-    transform: translate(var(--im-from-x), var(--im-from-y)) scale(var(--im-from-sx), var(--im-from-sy));
-    clip-path: polygon(0 0, 50% 0, 100% 0, 100% 100%, 50% 100%, 0 100%);
-    animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1);
-  }
-  14% {
-    transform: translate(var(--im-from-x), var(--im-from-y)) scale(calc(var(--im-from-sx) * 2.4), calc(var(--im-from-sy) * 1.05));
-    clip-path: polygon(0 0, 50% 0, 100% 0, 100% 100%, 50% 100%, 0 100%);
-    animation-timing-function: cubic-bezier(0.55, 0, 0.25, 1);
-  }
-  54% {
-    transform: translate(0px, 0px) scale(1.025, calc(var(--im-from-sy) * 0.66));
-    clip-path: polygon(0 0, 50% 16%, 100% 0, 100% 100%, 50% 84%, 0 100%);
-    animation-timing-function: cubic-bezier(0.25, 0, 0.3, 1);
-  }
-  80% {
-    transform: translate(0px, 0px) scale(0.997, 1.03);
-    clip-path: polygon(0 0, 50% 0, 100% 0, 100% 100%, 50% 100%, 0 100%);
-    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
-  }
-  100% {
-    transform: translate(0px, 0px) scale(1, 1);
-    clip-path: polygon(0 0, 50% 0, 100% 0, 100% 100%, 50% 100%, 0 100%);
-  }
+  0% { transform: translate(var(--im-from-x), var(--im-from-y)) scale(var(--im-from-sx), var(--im-from-sy)); }
+  18% { transform: translate(var(--im-from-x), var(--im-from-y)) scale(calc(6 / var(--im-fw)), calc(6 / var(--im-fh))); }
+  38% { transform: translate(var(--im-from-x), calc(var(--im-fh) * 0.5px - 4px)) scale(calc(6 / var(--im-fw)), calc(6 / var(--im-fh))); }
+  52% { transform: translate(0px, calc(var(--im-fh) * 0.5px - 2px)) scale(1, calc(4 / var(--im-fh))); }
+  82%, 100% { transform: translate(0px, 0px) scale(1, 1); }
 }
-@keyframes im-emerge-tint { from { background-color: var(--glass); } }
+@keyframes im-emerge-tint { 0%, 82% { background-color: var(--glass); } }
+/* the wave rides the glass surface from the floor to the top, seen only while it fills */
+@keyframes im-emerge-wave {
+  0%, 50% { top: calc(100% - 9px); opacity: 0; }
+  52% { top: calc(100% - 9px); opacity: 0; }
+  54% { opacity: 1; }
+  80% { opacity: 1; }
+  82% { top: -5px; }
+  92%, 100% { top: -5px; opacity: 0; }
+}
+@keyframes im-emerge-drift { to { background-position: -50px 0; } }
 @keyframes im-emerge-content { from { opacity: 0; } }
 .im-field-input {
   flex: 1; min-width: 0; margin: 0; padding: 6px 0; border: 0; outline: none; resize: none;
@@ -154,47 +148,62 @@
 .im-iconbtn:disabled { cursor: default; }
 .im-mic { color: var(--ink); height: 34px; }
 .im-send { height: 50px; }
-.im-mic.is-on { color: var(--glass-ink); background: var(--glass-fog); animation: im-listen 1.6s ease-in-out infinite; }
-.im-send-plunger { transition: transform 0.18s cubic-bezier(0.2, 0.7, 0.2, 1); }
-/* the content shrinks from below exactly as far as the plunger goes in (barrel 15.4 units tall) */
-.im-send-content { transform-box: view-box; transform-origin: 0 11.6px; transition: transform 0.18s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.im-send:not(.is-empty):not([data-hint]):hover .im-send-plunger { transform: translateY(-1.5px); }
-.im-send:not(.is-empty):not([data-hint]):hover .im-send-content { transform: scaleY(0.9026); }
-/* hover hint (SendButton): the syringe leans on its flange, the plunger gives a little with a spring */
-.im-send-wrap { position: relative; display: grid; place-items: center; }
-.im-send-svg { transform-origin: 50% 100%; overflow: visible; }
-.im-send.is-hint .im-send-plunger { transform: translateY(-2.5px); transition: transform 0.24s cubic-bezier(0.3, 1.8, 0.5, 1) 0.08s; }
-.im-send.is-hint .im-send-content { transform: scaleY(0.8377); transition: transform 0.24s cubic-bezier(0.3, 1.8, 0.5, 1) 0.08s; }
-.im-send-svg.is-pressed .im-send-plunger { transform: translateY(-5px); transition: transform 0.18s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.im-send-svg.is-pressed .im-send-content { transform: scaleY(0.6753); transition: transform 0.18s cubic-bezier(0.2, 0.7, 0.2, 1); }
-/* the word lives just under the field's edge, below the syringe; small and grey */
-.im-send-hint {
-  position: absolute; left: 50%; top: calc(100% + var(--im-pad-b, var(--space-2)) + 6px); transform: translateX(-50%);
-  white-space: nowrap; pointer-events: none; user-select: none; color: var(--ink-muted);
+.im-mic.is-on { color: var(--glass-ink); }
+/* App change (Timur, 06.12): listening, «Налив» (Implace_05 "Нажатие"): the capsule empties to
+   glass-fog and fills with the voice, up and down, until pressed again */
+.im-mic-level { fill: var(--glass); opacity: 0; transform-box: view-box; transform-origin: 8px 12px; }
+.im-mic-svg.is-on .im-mic-head .im-i-glass, .im-mic-svg.is-on .im-mic-head .im-i-deep { fill: var(--glass-fog); transition: fill 0.2s; }
+.im-mic-svg.is-on .im-mic-head .im-i-lit { opacity: 0; }
+.im-mic-svg.is-on .im-mic-level { opacity: 1; animation: im-mic-level 1.3s ease-in-out infinite; }
+@keyframes im-mic-level { 0% { transform: scaleY(.25); } 18% { transform: scaleY(.8); } 34% { transform: scaleY(.45); } 52% { transform: scaleY(.95); } 70% { transform: scaleY(.35); } 86% { transform: scaleY(.7); } 100% { transform: scaleY(.25); } }
+/* App change (Timur, 06.12): the icons' colours from the design (Implace_05 "Значки — выбрано") */
+.im-i-glass { fill: var(--glass); }
+.im-i-deep { fill: var(--glass-deep); }
+.im-i-deep-stroke { fill: none; stroke: var(--glass-deep); stroke-width: 1.4; stroke-linejoin: miter; }
+.im-i-lit { fill: var(--glass-3); fill-opacity: 0.8; }
+.im-i-ink { fill: var(--glass-ink); }
+/* the content shrinks from below exactly as far as the plunger goes in (barrel 20.6 units tall) */
+.im-send-plunger { transition: transform 0.207s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.im-send-content { transform-box: view-box; transform-origin: 0 10px; transition: transform 0.207s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.im-send-wrap, .im-mic-wrap, .im-lock-wrap { position: relative; display: grid; place-items: center; }
+.im-send-svg { display: block; overflow: visible; transform-origin: 50% 100%; transition: transform 391ms cubic-bezier(0.3, 0, 0.3, 1); }
+.im-send.is-hint .im-send-svg { transform: rotate(-8deg) translateY(1px); transition: transform 506ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+.im-send.is-hint .im-send-plunger { transform: translateY(-1px); transition: transform 0.276s cubic-bezier(0.3, 1.8, 0.5, 1) 0.092s; }
+.im-send.is-hint .im-send-content { transform: scaleY(0.9515); transition: transform 0.276s cubic-bezier(0.3, 1.8, 0.5, 1) 0.092s; }
+/* the press, «Импульс» (Implace_05 "Нажатие"): never tilted; the plunger gives, a light band runs up
+   the glass, the needle's tip glints */
+.im-send-band { fill: #fff; opacity: 0; transform-box: view-box; }
+.im-send-svg.is-pressed { transform: none; transition: none; }
+.im-send-svg.is-pressed .im-send-plunger { animation: im-send-push .9s ease both; transition: none; }
+.im-send-svg.is-pressed .im-send-content { transform: none; }
+.im-send-svg.is-pressed .im-send-band { animation: im-send-band .8s cubic-bezier(.4,0,.2,1) .1s both; }
+.im-send-svg.is-pressed .im-send-needle { animation: im-send-glint 1s ease both; }
+@keyframes im-send-push { 0%, 100% { transform: none; } 20%, 45% { transform: translateY(-2.5px); } }
+@keyframes im-send-band { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: .75; } 80% { transform: translateY(-19px); opacity: .75; } 100% { transform: translateY(-19px); opacity: 0; } }
+@keyframes im-send-glint { 0%, 70% { fill: var(--glass-deep); } 80% { fill: #7fc4b0; } 100% { fill: var(--glass-deep); } }
+.im-mic-svg { display: block; overflow: visible; }
+.im-mic-head { transition: transform 0.345s cubic-bezier(0.3, 1.7, 0.5, 1); }
+.im-mic.is-hint .im-mic-head { transform: translateY(-2px); }
+/* the hint «Пар»: a straight word centred on the button; the letters drift up out of a haze and
+   settle, the last one keeps a blinking glass caret; leaving sinks them back, last letter first */
+.im-vh {
+  position: absolute; left: 50%; transform: translate(-50%, -50%);
+  display: flex; white-space: nowrap; pointer-events: none; user-select: none;
+  color: var(--ink-muted); font: 400 13px/1.4 var(--font-text);
 }
-.im-send-hint-in { display: inline-block; opacity: 0; transform-origin: 50% 100%; }
-.im-send-hint-l { display: inline-block; transform-origin: 50% 100%; }
-/* Д: the word on a curve under the syringe's foot; layArc places the letters, SendButton sets the
-   centre so the word keeps the microphone arch's gap from the pressed plunger */
-.im-send-hint[data-arc] { top: calc(100% - 14px); }
-.im-send-hint[data-arc] .im-send-hint-in { display: block; position: relative; width: 0; height: 0; }
-.im-send-hint[data-arc] .im-send-hint-l { position: absolute; white-space: pre; }
-
-/* microphone hover hint (MicButton): the capsule lifts out of its holder and turns glass,
-   the speak word bursts out of it onto a half circle over the microphone */
-.im-mic-wrap { position: relative; display: grid; place-items: center; }
-.im-mic-head { transition: transform 0.3s cubic-bezier(0.3, 1.7, 0.5, 1), fill 0.18s ease; }
-.im-mic.is-hint .im-mic-head { transform: translateY(-3px); fill: var(--glass); }
-.im-mic-svg { overflow: visible; }
-.im-mic-hint {
-  position: absolute; left: 50%; top: 8.5px; width: 0; height: 0;
-  white-space: nowrap; pointer-events: none; user-select: none; color: var(--ink-muted);
+.im-vh-g {
+  display: inline-block; position: relative; white-space: pre; opacity: 0; filter: blur(2px); transform: translate(var(--sx), 9px);
+  transition: opacity 230ms ease calc(var(--j) * 23ms), filter 230ms ease calc(var(--j) * 23ms), transform 299ms ease calc(var(--j) * 23ms);
 }
-.im-mic-hint-in { position: absolute; left: 0; top: 0; width: 0; height: 0; }
-.im-arc-l { position: absolute; white-space: pre; }
-.im-arc-g { display: inline-block; opacity: 0; transform-origin: 50% 50%; }
-.im-mic-hint[data-v="fade"] .im-mic-hint-in { opacity: 0; }
-.im-mic-hint[data-v="fade"] .im-arc-g { opacity: 1; }
+.im-vh-g::after { content: ""; position: absolute; right: -2px; top: 0.25em; width: 1px; height: 0.85em; background: var(--glass); opacity: 0; }
+.im-hint-wrap.is-hint .im-vh-g {
+  opacity: 1; filter: none; transform: none;
+  transition: opacity 575ms ease calc(69ms + var(--i) * 69ms), filter 736ms ease calc(69ms + var(--i) * 69ms), transform 805ms cubic-bezier(0.16, 0.8, 0.3, 1) calc(69ms + var(--i) * 69ms);
+}
+.im-hint-wrap.is-hint .im-vh-g.is-last::after { animation: im-vh-blink 1.219s steps(1) calc(805ms + var(--i) * 69ms) infinite; }
+@keyframes im-vh-blink { 0% { opacity: 1; } 50% { opacity: 0; } }
+.im-hint-wrap.is-rm .im-vh-g { transform: none; filter: none; transition: opacity 172ms ease; }
+.im-hint-wrap.is-rm .im-vh-g::after { animation: none; }
 @keyframes im-listen { 50% { background: var(--mist-strong); } }
 
 /* ---------- step 1.5: booklet drop ---------- */
@@ -212,6 +221,30 @@
 .im-drop-icon { color: var(--glass); }
 .im-drop-title { color: var(--ink); }
 .im-drop-pick { color: var(--ink-muted); }
+/* App change (Timur, 06.12): the entrance from the question field, «Импульс по плашке» (Implace_05
+   "Переход"): a light band sweeps the plate right to left, the question wipes away behind it, the
+   plate opens downward from the field's height and the zone's lines come in one by one */
+.im-drop-wrap.is-entering .im-drop { position: relative; overflow: hidden; animation: im-drop-open .5s cubic-bezier(.5,0,.2,1) .35s both; }
+.im-drop-ghost {
+  position: absolute; left: var(--space-6); right: 84px; top: 0; height: 128px; display: flex; align-items: center;
+  color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; pointer-events: none;
+  animation: im-drop-wipe .6s cubic-bezier(.5,0,.5,1) both;
+}
+.im-drop-sweep { position: absolute; top: 0; height: 128px; left: 100%; width: 34px; background: rgba(255,255,255,.6); pointer-events: none; animation: im-drop-sweep .6s cubic-bezier(.5,0,.5,1) both; }
+.im-drop-wrap.is-entering .im-drop-icon, .im-drop-wrap.is-entering .im-drop-title, .im-drop-wrap.is-entering .im-drop-pick { animation: im-drop-zin .35s ease both; }
+.im-drop-wrap.is-entering .im-drop-icon { animation-delay: .55s; }
+.im-drop-wrap.is-entering .im-drop-title { animation-delay: .65s; }
+.im-drop-wrap.is-entering .im-drop-pick { animation-delay: .75s; }
+.im-drop-wrap.is-entering > .im-textbtn { animation: im-ul-in .3s ease 1s both; }
+@keyframes im-drop-open { from { clip-path: inset(0 0 calc(100% - 128px) 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes im-drop-wipe { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 100% 0 0); } }
+@keyframes im-drop-sweep { 0% { left: calc(100% - 34px); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { left: -34px; opacity: 0; } }
+@keyframes im-drop-zin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .im-drop-wrap.is-entering *, .im-drop-wrap.is-entering .im-drop { animation-duration: .01s !important; animation-delay: 0s !important; }
+  .im-mic-svg.is-on .im-mic-level { animation: none; transform: scaleY(.6); }
+  .im-send-svg.is-pressed * { animation: none !important; }
+}
 .im-textbtn { appearance: none; -webkit-appearance: none; background: none; border: 0; margin: 0; padding: 0; color: inherit; text-align: inherit; cursor: pointer; color: var(--glass-ink); padding: 6px 4px; border-radius: 0; transition: color 0.15s; }
 .im-textbtn:hover { color: var(--ink); }
 .im-textbtn:focus-visible { outline: 2px solid var(--glass-ink); outline-offset: 2px; }
@@ -340,7 +373,22 @@
 .im-vcard-head:focus-visible { outline: 2px solid var(--glass-ink); outline-offset: 4px; border-radius: 0; }
 /* App change: a block with the caret inline, so on a narrow card (iPad) the caret follows the last word of a wrapped name. */
 .im-vcard-name { display: block; margin-bottom: var(--space-1); color: var(--ink); transition: color 0.15s; }
-.im-vcard-name .im-vcard-caret { display: inline-block; vertical-align: -1px; margin-left: 6px; }
+/* App change (Timur, 06.12): the green dot to the sources (Implace_05 "Karten — Punkt zu den Quellen"):
+   hovering or focusing the head turns it into a magnifier and a caret types the hint beside it */
+.im-qd { position: relative; display: inline-grid; place-items: center; width: 22px; height: 22px; margin-left: 8px; vertical-align: middle; }
+.im-qd svg { display: block; overflow: visible; }
+.im-qd-ring { r: 3.2px; fill: var(--glass); stroke: var(--glass); stroke-width: 0; transition: r .22s cubic-bezier(.3,1.5,.5,1), fill .18s ease, stroke-width .22s ease; }
+.im-qd-hdl { fill: var(--glass); transform-box: fill-box; transform-origin: 0 0; scale: 0; transition: scale .2s cubic-bezier(.3,1.4,.5,1) .08s; }
+.im-qd-hint { position: absolute; left: 26px; top: 50%; transform: translateY(-50%); white-space: nowrap; pointer-events: none; color: var(--ink-muted); font-weight: 400; }
+.im-qd-g { display: inline-block; position: relative; opacity: 0; white-space: pre; transition: opacity 1ms linear; }
+.im-qd-g::after { content: ""; position: absolute; right: -2px; top: .2em; width: 1px; height: .95em; background: var(--glass); opacity: 0; }
+.im-vcard-head:hover .im-qd-ring, .im-vcard-head:focus-visible .im-qd-ring, .im-vcard.is-qd .im-qd-ring { r: 4.6px; fill: transparent; stroke-width: 1.7px; }
+.im-vcard-head:hover .im-qd-hdl, .im-vcard-head:focus-visible .im-qd-hdl, .im-vcard.is-qd .im-qd-hdl { scale: 1; }
+.im-vcard-head:hover .im-qd-g, .im-vcard-head:focus-visible .im-qd-g, .im-vcard.is-qd .im-qd-g { opacity: 1; transition: opacity 1ms linear calc(160ms + var(--i) * 55ms); }
+.im-vcard-head:hover .im-qd-g::after, .im-vcard-head:focus-visible .im-qd-g::after, .im-vcard.is-qd .im-qd-g::after { animation: im-qd-cur 55ms linear calc(160ms + var(--i) * 55ms) 1; }
+.im-vcard-head:hover .im-qd-g.is-last::after, .im-vcard-head:focus-visible .im-qd-g.is-last::after, .im-vcard.is-qd .im-qd-g.is-last::after { animation: im-vh-blink 1.1s steps(1) calc(160ms + var(--i) * 55ms) infinite; }
+@keyframes im-qd-cur { 0%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .im-qd-ring, .im-qd-hdl, .im-qd-g { transition: none !important; } .im-qd-g::after { animation: none !important; } }
 .im-vcard-name-tail { white-space: nowrap; }
 /* App addition (design: VisitPlan): one column per visit, today's on mist; names only, each going to its card. */
 .im-plan { container-type: inline-size; width: 100%; }
@@ -359,8 +407,7 @@
 @keyframes im-flash { 0%, 30% { background: var(--glass-fog); } 100% { background: transparent; } }
 @media (prefers-reduced-motion: reduce) { .im-vcard.im-flash { animation: none; } }
 .im-vcard-head:hover .im-vcard-name { color: var(--glass-ink); }
-.im-vcard-caret { color: var(--ink-muted); transition: transform 0.25s; }
-.im-vcard.is-open .im-vcard-caret { transform: rotate(90deg); }
+
 .im-vcard-status { display: inline-flex; align-items: center; gap: 6px; margin-bottom: var(--space-1); color: var(--ink-soft); }
 .im-vcard.is-action .im-vcard-status { color: var(--ink); }
 .im-vcard-line { color: var(--ink-soft); }
@@ -436,34 +483,84 @@
 /* QueryField's textarea is centred with its text at the top of a box one padding taller than the line, so the ghost sits 6px above centre */
 .im-signin-ghost { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(calc(-50% - 6px)); padding: 6px 0; color: var(--ink-muted); white-space: nowrap; overflow: hidden; opacity: 0; pointer-events: none; transition: opacity 0.22s ease; }
 .im-signin-mic { display: grid; place-items: center; width: 44px; height: 34px; color: var(--ink); opacity: 0; transition: opacity 0.22s ease; }
-.im-signin.is-morph .im-signin-input, .im-signin.is-field .im-signin-input { opacity: 0; }
+.im-signin.is-field .im-signin-input { opacity: 0; }
 .im-signin.is-field .im-signin-ghost, .im-signin.is-field .im-signin-mic { opacity: 1; }
-/* the padlock: grey like a quiet text button; its parts are the syringe's */
+/* App change (Timur, 06.12): the padlock and its unlock «Налив» from the design (Implace_05,
+   "Замок — налив"), timings as there. The lock's two facets are the muted ink a step lighter and darker. */
 .im-lock { cursor: pointer; }
-.im-lock-svg { overflow: visible; transition: opacity 0.2s ease; }
+.im-lock-svg { display: block; overflow: visible; transition: opacity 0.2s ease; }
 .im-lock.is-empty .im-lock-svg { opacity: 0.5; }
-.im-lock-body { fill: var(--ink-muted); transition: fill 0.18s ease; }
-.im-lock-shackle { fill: var(--ink-muted); transition: fill 0.2s ease; }
-.im-lock-key { fill: var(--paper); }
-.im-lock-plunger { fill: var(--needle); }
-.im-signin.is-open .im-lock-body, .im-signin.is-morph .im-lock-body, .im-signin.is-field .im-lock-body { fill: var(--glass); }
-.im-signin.is-morph .im-lock-shackle, .im-signin.is-field .im-lock-shackle { fill: var(--needle); }
+.im-ul-bd, .im-ul-shp { fill: var(--ink-muted); }
+.im-ul-fn, .im-ul-rd, .im-ul-tb, .im-ul-nd, .im-ul-sd { fill: var(--glass-deep); }
+.im-ul-st { fill: var(--glass-3); }
+.im-ul-fl { fill: #6f7b78; }
+.im-ul-fd { fill: #414b48; }
+.im-ul-fxp { fill: var(--glass); }
+.im-ul-ky { fill: var(--paper); transition: fill 0.207s ease; transform-box: fill-box; transform-origin: 50% 50%; }
+.im-ul-sh { transform-box: view-box; transform-origin: 12px 19px; }
+.im-ul-spin { transform-box: view-box; transform-origin: 12px -23px; }
+.im-ul-fx { transform-box: view-box; }
+.im-ul-sd, .im-ul-st, .im-ul-fs { opacity: 0; }
+.im-ul-fxd { animation: im-ul-drift 1.1s linear infinite; }
+/* hover: the key turns glass, «Anmelden» drifts up under the lock */
+.im-lock.is-hint .im-ul-ky { fill: var(--glass); }
+/* signed in */
+.im-signin.is-pour .im-ul-ky { animation: im-ul-keyglass .25s ease .3s both, im-ul-out .2s ease 1.35s forwards; }
+.im-signin.is-pour .im-ul-fx { animation: im-ul-rise .75s cubic-bezier(.65,0,.35,1) .45s both; }
+.im-signin.is-pour .im-ul-fxp { animation: im-ul-calm .45s ease-out 1.15s both; }
+.im-signin.is-pour .im-ul-fl, .im-signin.is-pour .im-ul-fd { animation: im-ul-out .4s ease .7s both; }
+.im-signin.is-pour .im-ul-sh { animation: im-ul-lift .35s cubic-bezier(.3,1.5,.5,1) 1.05s both, im-ul-unlift .5s cubic-bezier(.45,0,.2,1) 1.35s forwards; }
+.im-signin.is-pour .im-ul-bd { animation: im-ul-fill .01s linear 1.2s both, im-ul-bd .5s cubic-bezier(.45,0,.2,1) 1.35s forwards; }
+.im-signin.is-pour .im-ul-glassin { animation: im-ul-out .01s linear 1.35s forwards; }
+.im-signin.is-pour .im-ul-shp { animation: im-ul-shpcup .6s cubic-bezier(.45,0,.2,1) 1.35s both; }
+.im-signin.is-pour .im-ul-spin { animation: im-ul-cupspin .6s cubic-bezier(.45,0,.2,1) 1.35s both; }
+.im-signin.is-pour .im-ul-nd { animation: im-ul-ndgrow .5s cubic-bezier(.45,0,.2,1) 1.4s both; }
+.im-signin.is-pour .im-ul-fn { animation: im-ul-fn .5s cubic-bezier(.45,0,.2,1) 1.35s both; }
+.im-signin.is-pour .im-ul-rd { animation: im-ul-rd .5s cubic-bezier(.45,0,.2,1) 1.43s both; }
+.im-signin.is-pour .im-ul-tb { animation: im-ul-tb .5s cubic-bezier(.45,0,.2,1) 1.47s both; }
+.im-signin.is-pour .im-ul-sd, .im-signin.is-pour .im-ul-st { animation: im-ul-in .25s ease 1.85s both; }
+/* the fields' words leave as the shapes flow; the microphone and the question's placeholder come with the syringe */
+.im-signin.is-pour .im-signin-input { opacity: 0; transition: opacity .3s ease 1.35s; }
+.im-signin.is-pour .im-signin-ghost, .im-signin.is-pour .im-signin-mic { opacity: 1; transition: opacity .35s ease 1.9s; }
+/* after the pour, and where a browser cannot animate `d`: the plain syringe */
+.im-signin.is-field .im-ul-lock { opacity: 0; }
+.im-signin.is-field .im-ul-fs { opacity: 1; }
+.im-signin.no-d.is-pour .im-ul-lock { animation: im-ul-out .4s ease .45s both; }
+.im-signin.no-d.is-pour .im-ul-fs { animation: im-ul-in .4s ease .65s both; }
+/* refused: the glass rises halfway and drains back */
+.im-lock.is-fail .im-ul-ky { animation: im-ul-keyfail 1.6s ease .3s both; }
+.im-lock.is-fail .im-ul-fx { animation: im-ul-risefail 1.6s cubic-bezier(.4,0,.2,1) .4s both; }
 /* checking: the shackle twitches on its own nervous tick */
-.im-signin.is-busy .im-lock-shackle-g { animation: im-lock-wait 0.9s steps(1) infinite; }
+.im-signin.is-busy .im-ul-sh { animation: im-lock-wait 0.9s steps(1) infinite; }
 @keyframes im-lock-wait {
   0% { transform: translateY(0); } 18% { transform: translateY(-0.9px); } 31% { transform: translateY(0); }
   52% { transform: translateY(-0.5px); } 64% { transform: translateY(-1.1px); } 77% { transform: translateY(0); } 90% { transform: translateY(-0.4px); }
 }
-/* refused: the closed padlock gives one short shudder */
-.im-lock.is-shake .im-lock-svg { animation: im-lock-shake 0.34s cubic-bezier(0.3, 0, 0.3, 1); }
-@keyframes im-lock-shake { 15% { transform: translateX(-2px); } 35% { transform: translateX(1.8px); } 55% { transform: translateX(-1.2px); } 75% { transform: translateX(0.6px); } 100% { transform: none; } }
+@keyframes im-ul-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes im-ul-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes im-ul-shpcup{0%{d:path("M6.60 19.00 L6.60 17.94 L6.60 16.88 L6.60 15.82 L6.60 14.76 L6.60 13.70 L6.60 12.64 L6.60 11.58 L6.60 10.52 L6.60 9.46 L6.60 8.40 L6.60 7.34 L6.60 6.28 L6.92 5.96 L7.23 5.65 L7.55 5.33 L7.86 5.02 L8.30 5.00 L8.74 5.00 L9.19 5.00 L9.64 5.00 L10.08 5.00 L10.53 5.00 L10.97 5.00 L11.42 5.00 L12.28 5.86 L12.70 6.89 L12.70 8.10 L12.70 9.31 L12.70 10.52 L12.70 11.73 L12.70 12.95 L12.70 14.16 L12.70 15.37 L12.70 16.58 L12.70 17.79 L12.70 19.00 L11.30 17.83 L11.30 15.26 L11.30 12.69 L11.30 10.12 L11.30 7.55 L9.65 6.40 L8.00 7.55 L8.00 10.12 L8.00 12.69 L8.00 15.26 L8.00 17.83 Z");fill:var(--ink-muted)}100%{d:path("M6.30 -20.50 L6.30 -21.42 L6.30 -22.34 L6.33 -23.26 L6.45 -24.17 L6.73 -25.04 L7.09 -25.88 L7.65 -26.61 L8.28 -27.27 L9.01 -27.83 L9.83 -28.22 L10.70 -28.53 L11.61 -28.65 L12.52 -28.63 L13.43 -28.51 L14.28 -28.17 L15.09 -27.75 L15.82 -27.19 L16.43 -26.51 L16.97 -25.77 L17.32 -24.92 L17.56 -24.04 L17.68 -23.13 L17.70 -22.21 L17.70 -21.29 L17.57 -20.50 L16.65 -20.50 L16.30 -21.07 L16.30 -21.98 L16.30 -22.90 L16.19 -23.82 L15.92 -24.69 L15.47 -25.48 L14.87 -26.17 L14.14 -26.73 L13.29 -27.08 L12.39 -27.25 L11.48 -27.23 L10.59 -27.03 L9.76 -26.65 L9.03 -26.09 L8.45 -25.38 L8.04 -24.57 L7.79 -23.69 L7.70 -22.78 L7.70 -21.86 L7.70 -20.94 L7.22 -20.50 Z");fill:var(--glass-deep)}}
+@keyframes im-ul-cupspin{0%{transform:none}100%{transform:rotate(180deg)}}
+@keyframes im-ul-ndgrow{0%{d:path("M12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 L12.00 10.50 Z")}100%{d:path("M9.00 10.50 L9.27 9.83 L9.54 9.15 L9.81 8.48 L10.20 8.00 L10.93 8.00 L11.00 7.35 L11.00 6.62 L11.00 5.90 L11.00 5.17 L11.00 4.45 L11.00 3.72 L11.00 3.00 L11.08 2.75 L11.17 2.50 L11.25 2.25 L11.33 2.00 L11.42 1.75 L11.50 1.50 L11.58 1.25 L11.67 1.00 L11.75 0.75 L11.83 0.50 L11.92 0.25 L12.00 0.00 L12.00 1.06 L12.00 2.12 L12.00 3.17 L12.00 4.23 L12.00 5.29 L12.00 6.35 L12.00 7.40 L12.46 8.00 L13.52 8.00 L14.21 8.54 L14.61 9.52 L15.00 10.50 L14.50 10.50 L14.00 10.50 L13.50 10.50 L13.00 10.50 L12.50 10.50 L12.00 10.50 L11.50 10.50 L11.00 10.50 L10.50 10.50 L10.00 10.50 L9.50 10.50 Z")}}
+@keyframes im-ul-bd{0%{d:path("M5.00 18.88 L5.98 18.00 L7.33 18.00 L8.68 18.00 L10.03 18.00 L11.38 18.00 L12.73 18.00 L14.07 18.00 L15.42 18.00 L16.77 18.00 L18.12 18.00 L19.00 18.88 L19.00 20.13 L19.00 21.38 L19.00 22.63 L19.00 23.88 L19.00 25.13 L19.00 26.37 L19.00 27.62 L19.00 28.87 L19.00 30.12 L18.02 31.00 L16.67 31.00 L15.32 31.00 L13.97 31.00 L12.62 31.00 L11.27 31.00 L9.93 31.00 L8.58 31.00 L7.23 31.00 L5.88 31.00 L5.00 30.12 L5.00 28.87 L5.00 27.62 L5.00 26.37 L5.00 25.12 L5.00 23.87 L5.00 22.63 L5.00 21.38 L5.00 20.13 Z")}100%{d:path("M8.00 10.00 L8.80 10.00 L9.60 10.00 L10.40 10.00 L11.20 10.00 L12.00 10.00 L12.80 10.00 L13.60 10.00 L14.40 10.00 L15.20 10.00 L16.00 10.00 L16.00 12.06 L16.00 14.12 L16.00 16.18 L16.00 18.24 L16.00 20.30 L16.00 22.36 L16.00 24.42 L16.00 26.48 L16.00 28.54 L16.00 30.60 L15.20 30.60 L14.40 30.60 L13.60 30.60 L12.80 30.60 L12.00 30.60 L11.20 30.60 L10.40 30.60 L9.60 30.60 L8.80 30.60 L8.00 30.60 L8.00 28.54 L8.00 26.48 L8.00 24.42 L8.00 22.36 L8.00 20.30 L8.00 18.24 L8.00 16.18 L8.00 14.12 L8.00 12.06 Z")}}
+@keyframes im-ul-fn{0%{d:path("M12.00 30.80 L12.00 30.80 L12.00 30.80 L12.00 30.80 Z")}100%{d:path("M5.00 30.00 L19.00 30.00 L19.00 32.00 L5.00 32.00 Z")}}
+@keyframes im-ul-rd{0%{d:path("M12.00 30.80 L12.00 30.80 L12.00 30.80 L12.00 30.80 Z")}100%{d:path("M11.00 31.60 L13.00 31.60 L13.00 36.40 L11.00 36.40 Z")}}
+@keyframes im-ul-tb{0%{d:path("M12.00 30.80 L12.00 30.80 L12.00 30.80 L12.00 30.80 Z")}100%{d:path("M8.00 36.00 L16.00 36.00 L16.00 38.00 L8.00 38.00 Z")}}
+@keyframes im-ul-fill{from{fill:var(--ink-muted)}to{fill:var(--glass)}}
+@keyframes im-ul-keyglass{from{fill:var(--paper)}to{fill:var(--glass)}}
+@keyframes im-ul-lift{0%{transform:none}100%{transform:translateY(-3px) rotate(18deg)}}
+@keyframes im-ul-unlift{0%{transform:translateY(-3px) rotate(18deg)}100%{transform:none}}
+@keyframes im-ul-rise{0%{transform:none}100%{transform:translateY(-13px)}}
+@keyframes im-ul-drift{from{transform:none}to{transform:translateX(-7px)}}
+@keyframes im-ul-calm{from{d:path("M-9.00 31.00 Q-7.25 30.25 -5.50 31.00 Q-3.75 31.75 -2.00 31.00 Q-0.25 30.25 1.50 31.00 Q3.25 31.75 5.00 31.00 Q6.75 30.25 8.50 31.00 Q10.25 31.75 12.00 31.00 Q13.75 30.25 15.50 31.00 Q17.25 31.75 19.00 31.00 Q20.75 30.25 22.50 31.00 Q24.25 31.75 26.00 31.00 L26.00 45.00 L-9.00 45.00 Z")}to{d:path("M-9.00 31.00 Q-7.25 31.00 -5.50 31.00 Q-3.75 31.00 -2.00 31.00 Q-0.25 31.00 1.50 31.00 Q3.25 31.00 5.00 31.00 Q6.75 31.00 8.50 31.00 Q10.25 31.00 12.00 31.00 Q13.75 31.00 15.50 31.00 Q17.25 31.00 19.00 31.00 Q20.75 31.00 22.50 31.00 Q24.25 31.00 26.00 31.00 L26.00 45.00 L-9.00 45.00 Z")}}
+@keyframes im-ul-risefail{0%{transform:none}40%{transform:translateY(-6px)}55%{transform:translateY(-6px)}100%{transform:none}}
+@keyframes im-ul-keyfail{0%{fill:var(--paper)}25%,60%{fill:var(--glass)}100%{fill:var(--paper)}}
 /* a quiet text button in the top bar (sign out) */
 .im-textbtn.is-quiet { color: var(--ink-muted); }
 .im-textbtn.is-quiet:hover { color: var(--ink); }
 
 @media (prefers-reduced-motion: reduce) {
-  .im-key, .im-cq.is-current, .im-vcard-details, .im-mic.is-on, .im-step-in, .im-field.is-emerging::before, .im-field.is-emerging > *, .im-ec-cur, .im-ec-past-item.is-new, .im-signin.is-busy .im-lock-shackle-g, .im-lock.is-shake .im-lock-svg { animation: none; }
-  .im-cq, .im-drop, .im-send-plunger, .im-send-content, .im-send.is-hint .im-send-plunger, .im-send-svg.is-pressed .im-send-plunger, .im-mic-head, .im-signin-input, .im-signin-ghost, .im-signin-mic, .im-lock-body, .im-lock-shackle { transition-duration: 0.01s; transition-delay: 0s; }
+  .im-key, .im-cq.is-current, .im-vcard-details, .im-mic.is-on, .im-step-in, .im-field.is-emerging::before, .im-field.is-emerging::after, .im-field.is-emerging > *, .im-ec-cur, .im-ec-past-item.is-new, .im-signin.is-busy .im-ul-sh, .im-lock.is-fail *, .im-ul-fxd { animation: none; }
+  .im-cq, .im-drop, .im-send-plunger, .im-send-content, .im-send.is-hint .im-send-plunger, .im-send-svg.is-pressed .im-send-plunger, .im-mic-head, .im-send-svg, .im-signin-input, .im-signin-ghost, .im-signin-mic, .im-ul-ky { transition-duration: 0.01s; transition-delay: 0s; }
   .im-dot { animation: im-pulse 1.4s ease-in-out infinite; }
 }
 
@@ -474,6 +571,11 @@
    not give: there is nothing to send yet. */
 .im-send.is-empty.is-hint .im-send-plunger { transform: none; }
 .im-send.is-empty.is-hint .im-send-content { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .im-vh-g { transform: none !important; filter: none !important; transition: opacity 172ms ease !important; }
+  .im-vh-g::after { animation: none !important; }
+  .im-send-svg, .im-send-plunger, .im-mic-head { transform: none !important; }
+}
 
 /* App change (Timur, 06.12): lines beyond the brief (who pays) are threads: shown for 2 s when the
    card comes in, then they fade; hovering or focusing the card slides them back in, grey, like the
