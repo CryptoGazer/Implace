@@ -1,0 +1,171 @@
+/* Lab (dev only): the counter's steps one under another; the fog stays fixed behind them. */
+:root:has(.lab-root) { scroll-snap-type: y proximity; }
+.lab-root { overflow: visible; }
+.lab-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.lab-top { position: fixed; }
+.lab-now { color: var(--ink-muted); }
+.lab-sec { scroll-snap-align: start; }
+
+.lab-nav {
+  position: fixed; z-index: 6; right: var(--space-6); top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2);
+}
+.lab-nav button { appearance: none; background: none; border: 0; padding: 2px 0; font: inherit; color: var(--ink-muted); cursor: pointer; }
+.lab-nav button:hover, .lab-nav button.is-on { color: var(--ink); }
+
+.lab-answer {
+  position: relative; z-index: 2; box-sizing: border-box; max-width: 1480px; margin: 0 auto;
+  display: grid; grid-template-columns: minmax(0, 1fr) var(--ct-side-w); gap: 40px; align-items: start;
+  padding: 104px 160px 120px 48px;
+}
+.lab-answer .ct-col { margin: 0; width: auto; animation: none; }
+.lab-side { position: sticky; top: 104px; left: auto; width: auto; animation: none; }
+
+.lab-looks { flex-direction: row; align-items: center; gap: 120px; }
+.lab-look { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-4); color: var(--ink-soft); }
+
+/* Palette trial ("Nadelwald"): what reads grey a little greyer (saturation x0.45), the clear greens
+   towards conifer (hue +9°, lightness x0.84, saturation x0.92). Original values in the comments. */
+.lab-pine, .lab-deep {
+  --mist: #eaedec; /* #e9eeec */
+  --mist-strong: #dfe3e1; /* #dde5e2 */
+  --barrel: #e0e5e3; /* #dde8e4 */
+  --ink-soft: #3b403e; /* #38433f */
+  --ink-muted: #5a5f5d; /* #56635e */
+  --ink-disabled: #a7acaa; /* #a3b0ab */
+  --glass-fog: #d5dfdb; /* #cfe5dc */
+  --murky: #9fa8a5; /* #9aaea7 */
+  --glass-1: #2a715a; /* #2e8a5f */
+  --glass-2: #2b7161; /* #2f8a68 */
+  --glass-3: #347c74; /* #3a977f */
+  --glass: #2b7161; /* #2f8a68 */
+  --glass-ink: #1c574a; /* #1e6b4e */
+  --glass-deep: #0f3c36; /* #0f4a39 */
+}
+/* "Nadelwald ×2": the greens' shift twice as strong (hue +18°, lightness x0.68, saturation x0.84). */
+.lab-deep {
+  --glass-1: #245950;
+  --glass-2: #255955;
+  --glass-3: #2c5f62;
+  --glass: #255955;
+  --glass-ink: #194541;
+  --glass-deep: #0d2f2f;
+}
+/* "Flaschengrün": from the original towards bottle green (hue +7°, lightness x0.72, saturation x1.75),
+   the grey-greens to grey (saturation x0.25). */
+.lab-bottle {
+  --mist: #ebecec;
+  --mist-strong: #e0e2e1;
+  --barrel: #e1e4e3;
+  --ink-soft: #3c3f3e;
+  --ink-muted: #5b5e5d;
+  --ink-disabled: #a8abaa;
+  --glass-fog: #d7dddb;
+  --murky: #a2a6a5;
+  --glass-1: #087c54;
+  --glass-2: #097c5e;
+  --glass-3: #118675;
+  --glass: #097c5e;
+  --glass-ink: #016249;
+  --glass-deep: #004035;
+}
+/* "Kobalt": the greens as the reference poster's cobalt blue, the grey-greens as neutral greys. */
+.lab-cobalt {
+  --mist: #eceef2;
+  --mist-strong: #e1e4eb;
+  --barrel: #e2e6ef;
+  --ink-soft: #3c3f46;
+  --ink-muted: #5b5f68;
+  --ink-disabled: #a8abb3;
+  --glass-fog: #d3dbf0;
+  --murky: #a3a7b1;
+  --glass-1: #2a4fb5;
+  --glass-2: #2a4fb5;
+  --glass-3: #3a62c4;
+  --glass: #2a4fb5;
+  --glass-ink: #1c3c9a;
+  --glass-deep: #0f2a78;
+}
+/* "Papier warm": a warm off-white against the cool texture (now #f8f9fb); "½ warm" halfway. */
+.lab-paper-warm { --paper: #f6f2e9; }
+.lab-paper-half { --paper: #f7f6f2; }
+/* The app now has the 0.8 warm paper (#f6f3ed); "kühl (alt)" is the paper it had before. */
+.lab-paper-cool { --paper: #f8f9fb; }
+/* "Nadelwald geheilt": built like the cobalt — its perceived lightness and chroma ladder (OKLCH),
+   chroma x0.75, laid on one green hue (165°), so it reads as a deep pigment, not as mint; the
+   greys neutral as the cobalt's. */
+.lab-healed {
+  --mist: #eceef2;
+  --mist-strong: #e1e4eb;
+  --barrel: #e0e8e4;
+  --ink-soft: #3c3f46;
+  --ink-muted: #5b5f68;
+  --ink-disabled: #a8abb3;
+  --glass-fog: #cee0d8;
+  --murky: #a1a9a5;
+  --glass-1: #006e47;
+  --glass-2: #006e47;
+  --glass-3: #007e58;
+  --glass: #006e47;
+  --glass-ink: #005936;
+  --glass-deep: #004326;
+}
+/* "altes Grün": the app's green before geheilt II, for comparison. */
+.lab-old {
+  --mist: #e9eeec;
+  --mist-strong: #dde5e2;
+  --barrel: #dde8e4;
+  --ink-soft: #38433f;
+  --ink-muted: #56635e;
+  --ink-disabled: #a3b0ab;
+  --glass-1: #2e8a5f;
+  --glass-2: #2f8a68;
+  --glass-3: #3a977f;
+  --glass: #2f8a68;
+  --glass-ink: #1e6b4e;
+  --glass-deep: #0f4a39;
+  --glass-fog: #cfe5dc;
+  --murky: #9aaea7;
+}
+.lab-switch { display: flex; gap: var(--space-3); }
+.lab-switch button { appearance: none; background: none; border: 0; padding: 0; font: inherit; color: var(--ink-muted); cursor: pointer; }
+.lab-switch button.is-on { color: var(--ink); }
+
+/* The intro plays inside its own screen (Splash contained), not over the whole page. */
+.lab-intro { position: relative; z-index: 3; height: 100vh; }
+.lab-intro-in { position: absolute; inset: 0; }
+.lab-intro-stage { position: absolute; inset: 0; animation: none; }
+.lab-intro-replay { position: absolute; left: 50%; bottom: var(--space-12); transform: translateX(-50%); z-index: 60; }
+.lab-replay { color: var(--ink-muted); }
+.lab-replay:hover { color: var(--ink); }
+.lab-note { margin: 0; color: var(--ink-muted); }
+
+/* "Glas": a touch of frosted glass on the mist blocks — a little see-through, the texture blurred
+   behind them, a hairline of light along the top edge. Sharp corners and no frame, as before. The
+   green buttons keep their own colour. */
+.lab-glass .im-field::before,
+.lab-glass .im-drop,
+.lab-glass .im-tile:not(.ct-memo-open):not(.is-primary),
+.lab-glass .im-plan-c.is-now,
+.lab-glass .ct-memo {
+  background-color: color-mix(in srgb, var(--g-tint) var(--g-fill), transparent);
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat));
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / var(--g-light)), inset 0 0 0 1px rgb(255 255 255 / var(--g-edge));
+}
+/* Glas, 1.5x, 2x: see-through 36 / 54 / 72 %, blur 14 / 21 / 28 px. The more see-through, the
+   darker the tint, so the block keeps the matte block's lightness over the paper and only gets
+   more glass, not paler; the light on the edges stays as in 1x. */
+.lab-glass { --g-tint: var(--mist); --g-fill: 64%; --g-blur: 14px; --g-sat: 1.15; --g-light: 0.6; --g-edge: 0.22; --g-fill-hover: 74%; }
+.lab-glass-1-5 { --g-tint: color-mix(in srgb, var(--mist) 94%, var(--ink-muted)); --g-fill: 46%; --g-blur: 21px; --g-fill-hover: 60%; }
+.lab-glass-2 { --g-tint: color-mix(in srgb, var(--mist) 87%, var(--ink-muted)); --g-fill: 28%; --g-blur: 28px; --g-fill-hover: 46%; }
+.lab-glass .im-field:focus-within::before,
+.lab-glass .im-drop:hover,
+.lab-glass .im-tile:not(.ct-memo-open):not(.is-primary):hover {
+  background-color: color-mix(in srgb, var(--mist-strong) var(--g-fill-hover), transparent);
+}
+
+/* "Aufsaugen": its own screen with its own fog (the needles must sit in the fog's parent). */
+.lab-absorb { position: relative; z-index: 3; height: 100vh; background: var(--paper); overflow: hidden; }
+.lab-absorb-in { position: absolute; inset: 0; }
+.lab-absorb-row { position: absolute; left: 0; right: 0; bottom: 18vh; z-index: 2; display: flex; justify-content: center; gap: 72px; }

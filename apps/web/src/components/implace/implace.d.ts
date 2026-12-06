@@ -17,6 +17,10 @@ export interface TextureProps {
   dust?: number;
   /** Share of the screen height over the fog's edge that a few stray droplets climb to (0 = none). */
   reach?: number;
+  /** Lab trial: the droplets as sparkling-water bubbles that rise (rim, clear middle, a light). Default false. */
+  sparkle?: boolean;
+  /** Lab trial: dense uneven vapour drawn with grain, thicker as the answer nears. Default false. */
+  vapor?: boolean;
   /** 0..1 — optional short surge of the band. Not used in the scenario. */
   flood?: number;
   /** Step 6: pass a new truthy value and the fog's points fly into the needles of the syringes
@@ -288,7 +292,7 @@ export interface ClarifyProps {
 export interface SyringeProps {
   status?: Status;
   /** Same variant as the background texture: droplets ('fog') or boiling straight-stroke hatching ('lines'). Default 'fog'. */
-  texture?: 'fog' | 'lines';
+  texture?: 'fog' | 'lines' | 'vapor';
   level?: number;
   storm?: number;
   murky?: boolean;
@@ -346,7 +350,7 @@ export interface VaccineCardProps {
   play?: boolean;
   syringeHeight?: number;
   /** Substance in the syringe: same variant as the background texture. */
-  texture?: 'fog' | 'lines';
+  texture?: 'fog' | 'lines' | 'vapor';
   /** Fill from the absorbed fog (step 6). */
   absorb?: boolean;
   reducedMotion?: boolean;
@@ -359,7 +363,7 @@ export interface AnswerProps {
   vaccines: (VaccineCardProps & { id?: string })[];
   afterScan?: boolean;
   /** Substance in the syringes: same variant as the background texture. */
-  texture?: 'fog' | 'lines';
+  texture?: 'fog' | 'lines' | 'vapor';
   /** Syringes fill from the fog: pair with Texture's `absorb`. */
   absorb?: boolean;
   play?: boolean;

@@ -160,7 +160,8 @@ precision highp float;
 precision mediump float;
 #endif
 uniform vec2 uRes;
-uniform float uTime, uDrive, uDensity, uShape, uFlood, uVariant, uSeed, uPx, uBigMix, uDust, uReach;
+uniform float uTime, uDrive, uDensity, uShape, uFlood, uVariant, uSeed, uPx, uBigMix, uDust, uReach, uSparkle, uVapor, uSuck, uSinkN;
+uniform vec2 uSink[5];
 uniform vec3 uFog, uMid, uDeep;
 
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -173,6 +174,11 @@ float fbm(vec2 p){
   for (int i = 0; i < 4; i++){ v += a * noise(p); p = m * p; a *= 0.5; }
   return v;
 }
+float fbm3(vec2 p){
+  float v = 0.0; float a = 0.5; mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
+  for (int i = 0; i < 3; i++){ v += a * noise(p); p = m * p; a *= 0.5; }
+  return v / 0.875;
+}
 float segDist(vec2 p, vec2 a, vec2 b){
   vec2 pa = p - a; vec2 ba = b - a;
   float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
@@ -180,23 +186,69 @@ float segDist(vec2 p, vec2 a, vec2 b){
 }
 
 void main(){
-  vec2 frag = gl_FragCoord.xy;
-  vec2 uv = frag / uRes;                    // y = 0 at the bottom edge
+  vec2 frag0 = gl_FragCoord.xy;
   float asp = uRes.x / uRes.y;
+  // App change (uSuck 0..1, the answer's syringes take the substance in): each point shows what was
+  // further out along a soft, swirling flow towards the syringes; it thins as it goes and the space
+  // round each syringe clears first, so nothing piles up and nothing collapses into a point
+  vec2 pp = vec2(frag0.x / uRes.x * asp, frag0.y / uRes.y);
+  vec2 disp = vec2(0.0);
+  float near = 9.0;
+  if (uSuck > 0.0) {
+    vec2 acc = vec2(0.0);
+    float wsum = 0.0;
+    for (int i = 0; i < 5; i++) {
+      if (float(i) >= uSinkN) break;
+      vec2 d = vec2(uSink[i].x * asp, uSink[i].y) - pp;
+      float dl = length(d) + 1e-3;
+      near = min(near, dl);
+      float w = 1.0 / (dl * dl + 0.02);
+      acc += w * d / dl;
+      wsum += w;
+    }
+    vec2 dir = acc / max(wsum, 1e-4);
+    vec2 perp = vec2(-dir.y, dir.x);
+    disp = (dir + perp * 0.45 * sin(uSuck * 3.0 + pp.x * 2.3 + pp.y * 1.7)) * uSuck * 0.9;
+  }
+  float fadeS = (1.0 - smoothstep(0.5, 1.0, uSuck)) * smoothstep(0.0, 0.03 + 0.4 * uSuck, near);
+  vec2 frag = frag0 - disp * uRes.y;
+  vec2 uv = frag / uRes;                    // y = 0 at the bottom edge
   float drv = uDrive;                       // time that speeds up with density
   float amount = clamp(uDensity + 0.35 * uFlood, 0.0, 1.0);   // how much substance there is now
   float level = min(0.06 + 0.42 * uShape + 0.16 * uFlood, 0.6); // where it lives; drains slowly, so it dissolves in place
   vec3 col = uMid; float a = 0.0;
 
-  if (uVariant < 0.5) {
+  if (uVapor > 0.5) {
+    // App change (lab trial, uVapor 1): dense uneven vapour — swirling clouds drawn with grain,
+    // thicker and higher as the answer nears (uDensity), saturated in the middle, folds of light
+    float top = level + 0.22 + 0.5 * uReach;
+    if (uv.y > top + 0.25) { gl_FragColor = vec4(0.0); return; }
+    vec2 p = vec2(uv.x * asp, uv.y) * 1.5 + uSeed;
+    float tv = uTime * 0.05 + drv * 0.035;
+    vec2 q = vec2(fbm3(p + vec2(0.0, tv)), fbm3(p + vec2(5.2, 1.3) - vec2(tv * 0.7, 0.0))) * 0.9375;
+    vec2 r = vec2(fbm3(p + 3.0 * q + vec2(1.7, 9.2) + tv * 0.5), fbm3(p + 3.0 * q + vec2(8.3, 2.8) - tv * 0.4)) * 0.9375;
+    float f = fbm(p + 3.5 * r);
+    float env = 1.0 - smoothstep(top - 0.5, top + 0.08, uv.y + (f - 0.5) * 0.35);
+    float body = smoothstep(0.32 + 0.12 * (1.0 - amount), 0.78, f) * env;
+    body *= 0.6 + 0.4 * smoothstep(0.0, 0.07, abs(r.x - 0.52));   // folds of light inside
+    float dens = body * (0.45 + 0.75 * amount);
+    dens *= fadeS;
+    float g = hash(floor(frag0 / max(uPx, 1.0)) + uSeed);           // fixed grain, the clouds move under it
+    a = clamp(dens * 1.25 + (g - 0.5) * 0.7 * smoothstep(0.02, 0.5, dens), 0.0, 1.0) * smoothstep(0.03, 0.12, dens);
+    col = mix(uFog, mix(uMid, uDeep, smoothstep(0.55, 0.95, f)), smoothstep(0.1, 0.6, dens));
+  } else if (uVariant < 0.5) {
     // A — fog of condensate droplets: sparse, airy, each droplet jumps on its own nervous tick.
     // Two grids: fine dust (4.5 px) and large droplets (13.5 px, three dust cells). The denser it
     // gets, the more the dust gathers into large droplets, so step 5 reads as heavy condensate
     // and never as a field of pixels. Droplets stay inside their cell, so none is cut square.
     if (uv.y > level + 0.3 + uReach) { gl_FragColor = vec4(0.0); return; }
     float bigPx = 13.5 * uPx;
-    vec2 bcell = floor(frag / bigPx);
-    vec2 buv = (bcell + 0.5) * bigPx / uRes;
+    // App change (lab trial, uSparkle 1): sparkling water — the droplets are bubbles that rise, each
+    // column of cells at its own speed, and keep their place in it instead of jumping
+    float bRise = uSparkle * uTime * (16.0 + 22.0 * hash(vec2(floor(frag.x / bigPx), 7.1))) * uPx;
+    vec2 fb = frag - vec2(0.0, bRise);
+    vec2 bcell = floor(fb / bigPx);
+    vec2 buv = ((bcell + 0.5) * bigPx + vec2(0.0, bRise)) / uRes;
     vec2 p = vec2(buv.x * asp, buv.y) * 1.4 + uSeed;
     float tt = uTime * 0.3 + drv * 0.25;
     float qn = fbm(p + vec2(tt * 0.12, -tt * 0.07));
@@ -211,16 +263,18 @@ void main(){
 
     // fine dust
     float fPx = bigPx / 3.0;
-    vec2 gp = frag / fPx;
+    float fRise = uSparkle * uTime * (26.0 + 34.0 * hash(vec2(floor(frag.x / fPx), 3.3))) * uPx;
+    vec2 gp = (frag - vec2(0.0, fRise)) / fPx;
     vec2 cell = floor(gp);
     vec2 fr = fract(gp) - 0.5;
     float h0 = hash(cell + uSeed);
-    float tick = mod(floor(drv * (1.2 + 2.6 * uDensity) + h0 * 17.0), 997.0);
+    float tick = (1.0 - step(0.5, uSparkle)) * mod(floor(drv * (1.2 + 2.6 * uDensity) + h0 * 17.0), 997.0);
     float hr = hash(cell + tick * 0.73 + 5.7);
     float rad = 0.22 + 0.14 * hr * hr;
     vec2 jit = (vec2(hash(cell + tick * 1.37), hash(cell + tick * 2.11 + 3.1)) - 0.5) * 2.0 * (0.48 - rad);
     float prob = ink * ink * (0.08 + 0.6 * dustAmt) + body * 0.015 * dustAmt;
     // a hash of exactly 0 would light a cell with no chance at all: none where prob is 0
+    prob *= fadeS;
     float on = step(hash(cell + tick * 3.3 + 9.2), prob) * step(1e-6, prob);
     float d = length(fr - jit) * fPx;
     // App change: the fine dust comes in as the answer nears (uDust 0 on the first steps, 1 later)
@@ -229,11 +283,12 @@ void main(){
 
     // large droplets: a lens — slightly lighter middle, denser rim
     float b0 = hash(bcell + uSeed + 31.0);
-    float btick = mod(floor(drv * (0.8 + 1.9 * uDensity) + b0 * 13.0), 997.0);
+    float btick = (1.0 - step(0.5, uSparkle)) * mod(floor(drv * (0.8 + 1.9 * uDensity) + b0 * 13.0), 997.0);
     float bhr = hash(bcell + btick * 0.61 + 2.3);
     // App change: without dust, no droplet smaller than medium-small
     float brad = mix(0.2, 0.13, uDust) + 0.27 * bhr * bhr;
     vec2 bjit = (vec2(hash(bcell + btick * 1.91 + 7.0), hash(bcell + btick * 2.73 + 1.7)) - 0.5) * 2.0 * (0.48 - brad);
+    bjit.x = clamp(bjit.x + uSparkle * 0.06 * sin(uTime * 1.7 + b0 * 6.2832), brad - 0.48, 0.48 - brad);
     float bprob = (ink * ink * 0.75 + body * 0.03) * bigAmt;
     // light steps (TEXTURE_BIG): large droplets at uBigMix of the dust's count over the same area
     // (a large cell holds nine dust cells), so a few already show before the dust gathers
@@ -244,12 +299,18 @@ void main(){
     float base = level - 0.05;
     float up = clamp((buv.y - base) / max(uReach, 1e-3), 0.0, 1.0);
     bprob = max(bprob, step(1e-3, uReach) * step(base, buv.y) * 0.006 * (1.0 - up) * (1.0 - up));
+    bprob *= fadeS;
     float bon = step(hash(bcell + btick * 3.7 + 4.1), bprob) * step(1e-6, bprob);
-    float bd = length(frag / bigPx - bcell - 0.5 - bjit) * bigPx;
+    vec2 bdv = (fb / bigPx - bcell - 0.5 - bjit) * bigPx;
+    float bd = length(bdv);
     float br = brad * bigPx;
     float lens = 0.82 + 0.18 * smoothstep(0.25 * br, br, bd);
-    float aB = bon * (1.0 - smoothstep(br - 0.7, br + 0.7, bd)) * (0.5 + 0.42 * ink) * lens;
+    // a bubble: a thin rim, an almost clear middle, a small light up left
+    float ring = 0.22 + 0.78 * smoothstep(0.5 * br, br, bd);
+    float hl = uSparkle * (1.0 - smoothstep(0.12 * br, 0.3 * br, length(bdv - vec2(-0.34, 0.34) * br)));
+    float aB = bon * (1.0 - smoothstep(br - 0.7, br + 0.7, bd)) * (0.5 + 0.42 * ink) * max(mix(lens, ring, uSparkle), hl);
     vec3 cB = mix(uFog, mix(uMid, uDeep, step(0.62, hash(bcell + 8.8)) * deep), 0.6 + 0.4 * ink);
+    cB = mix(cB, vec3(1.0), hl * 0.8);
 
     a = aB + aF * (1.0 - aB);
     col = a > 0.0 ? (cB * aB + cF * aF * (1.0 - aB)) / a : uMid;
@@ -285,7 +346,7 @@ void main(){
       gl.enableVertexAttribArray(loc);
       gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
       const u = {};
-      ["uRes", "uTime", "uDrive", "uDensity", "uShape", "uFlood", "uPx", "uVariant", "uSeed", "uBigMix", "uDust", "uReach", "uFog", "uMid", "uDeep"].forEach((n) => u[n] = gl.getUniformLocation(prog, n));
+      ["uRes", "uTime", "uDrive", "uDensity", "uShape", "uFlood", "uPx", "uVariant", "uSeed", "uBigMix", "uDust", "uReach", "uSparkle", "uVapor", "uSuck", "uSinkN", "uSink[0]", "uFog", "uMid", "uDeep"].forEach((n) => u[n] = gl.getUniformLocation(prog, n));
       gl.clearColor(0, 0, 0, 0);
       return { gl, u };
     } catch (e) {
@@ -450,9 +511,10 @@ void main(){
     let time = 12 + seed;
     let drive = 12 + seed;
     let pxScale = 1;
-    const size = () => {
+    const size = (vap) => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      pxScale = Math.min(dpr, 1.5);
+      // the vapour's grain is per CSS pixel: no need for more pixels than that (performance)
+      pxScale = vap ? 1 : Math.min(dpr, 1.5);
       const w = Math.max(2, Math.round(canvas.clientWidth * pxScale));
       const h = Math.max(2, Math.round(canvas.clientHeight * pxScale));
       if (canvas.width !== w || canvas.height !== h) {
@@ -481,7 +543,7 @@ void main(){
         else if (ctx2d) ctx2d.clearRect(0, 0, canvas.width, canvas.height);
       },
       draw(cur, colors) {
-        size();
+        size(!!cur.vapor);
         if (ctx) {
           const { gl, u } = ctx;
           gl.viewport(0, 0, canvas.width, canvas.height);
@@ -497,6 +559,11 @@ void main(){
           gl.uniform1f(u.uBigMix, cur.bigMix || 0);
           gl.uniform1f(u.uDust, cur.dust == null ? 1 : cur.dust);
           gl.uniform1f(u.uReach, cur.reach || 0);
+          gl.uniform1f(u.uSparkle, cur.sparkle ? 1 : 0);
+          gl.uniform1f(u.uVapor, cur.vapor ? 1 : 0);
+          gl.uniform1f(u.uSuck, cur.suck || 0);
+          gl.uniform1f(u.uSinkN, cur.sinks ? cur.sinks.length / 2 : 0);
+          if (cur.sinks) gl.uniform2fv(u["uSink[0]"], new Float32Array([...cur.sinks, ...new Array(10 - cur.sinks.length).fill(0)]));
           gl.uniform3fv(u.uFog, colors.fog);
           gl.uniform3fv(u.uMid, colors.mid);
           gl.uniform3fv(u.uDeep, colors.deep);
@@ -516,14 +583,14 @@ void main(){
       }
     };
   }
-  function Texture({ variant = "fog", density = 0.15, flood = 0, bigMix = 0, dust = 1, reach = 0, absorb, reducedMotion, className, style, seed = 3.7 }) {
+  function Texture({ variant = "fog", density = 0.15, flood = 0, bigMix = 0, dust = 1, reach = 0, sparkle = false, vapor = false, absorb, reducedMotion, className, style, seed = 3.7 }) {
     const ref = useRef(null);
     const flyRef = useRef(null);
     const absorbRef = useRef(() => {
     });
     const rm = useReducedMotion(reducedMotion);
     const target = useRef({ density, flood, rm });
-    target.current = { density: clamp(density, 0, 1), flood: clamp(flood, 0, 1), bigMix: clamp(bigMix, 0, 1), dust: clamp(dust, 0, 1), reach: clamp(reach, 0, 0.8), rm };
+    target.current = { density: clamp(density, 0, 1), flood: clamp(flood, 0, 1), bigMix: clamp(bigMix, 0, 1), dust: clamp(dust, 0, 1), reach: clamp(reach, 0, 0.8), sparkle: !!sparkle, vapor: !!vapor, rm };
     const kick = useRef(() => {
     });
     const lines = variant === "lines";
@@ -531,7 +598,7 @@ void main(){
     useEffect(() => {
       hiddenRef.current = false;
       kick.current();
-    }, [density, flood, bigMix, dust, reach, rm]);
+    }, [density, flood, bigMix, dust, reach, sparkle, vapor, rm]);
     const pendingRef = useRef(false);
     useEffect(() => {
       if (!absorb) return void 0;
@@ -561,6 +628,8 @@ void main(){
       };
       let parts = [];
       let styles = [];
+      let suck = null;
+      const SUCK_MS = 4200;
       absorbRef.current = () => {
         pendingRef.current = false;
         if (!fc || target.current.rm) return;
@@ -572,6 +641,18 @@ void main(){
           return { el, need: parseInt(el.getAttribute("data-im-need"), 10) || 0, x: r.left - box.left + r.width / 2, y: r.top - box.top };
         }).filter((k) => k.need > 0);
         if (!sinks.length) return;
+        if (!lines) {
+          // App change (Timur, 06.12): the fog (droplets or vapour) is drawn into the syringes in the
+          // shader and stays what it is; the syringes in view, five at most, take it in
+          const H2 = box.height || 1;
+          const W2 = box.width || 1;
+          const inView = sinks.filter((k2) => k2.y > -20 && k2.y < H2 + 20).sort((a2, b2) => a2.y - b2.y || a2.x - b2.x);
+          const list = (inView.length ? inView : sinks).slice(0, 5);
+          cur.sinks = list.flatMap((k2) => [k2.x / W2, 1 - k2.y / H2]);
+          suck = { t0: performance.now(), sinks: list, sent: list.map(() => 0) };
+          kick.current();
+          return;
+        }
         readColors(performance.now());
         const snap = eng.snapshot(cur, colors);
         if (!snap) return;
@@ -725,15 +806,32 @@ void main(){
         const kD = 1 - Math.exp(-dt * (tg.rm ? 12 : tg.density < cur.density ? 6 : 2.4));
         const kS = 1 - Math.exp(-dt * (tg.rm ? 12 : tg.density < cur.shape ? 0.8 : 2.4));
         const kF = 1 - Math.exp(-dt * (tg.rm ? 12 : tg.flood > cur.flood ? 6 : 4));
-        if (!pendingRef.current) {
+        // a new question after the answer: the fog comes back
+        if (!suck && cur.suck && tg.density > cur.density + 0.02) cur.suck = 0;
+        // while the syringes take the fog in, it keeps its density and only flows away
+        if (!pendingRef.current && !suck) {
           cur.density += (tg.density - cur.density) * kD;
           cur.shape += (tg.density - cur.shape) * kS;
           cur.flood += (tg.flood - cur.flood) * kF;
           cur.bigMix += (tg.bigMix - cur.bigMix) * kD;
           cur.dust += (tg.dust - cur.dust) * kD;
           cur.reach += (tg.reach - cur.reach) * kD;
+          cur.sparkle = tg.sparkle;
+          cur.vapor = tg.vapor;
         }
         const settled = Math.abs(tg.density - cur.density) < 2e-3 && Math.abs(tg.density - cur.shape) < 2e-3 && Math.abs(tg.flood - cur.flood) < 2e-3 && Math.abs(tg.dust - cur.dust) < 2e-3 && Math.abs(tg.reach - cur.reach) < 2e-3;
+        if (suck) {
+          const u = clamp((now - suck.t0) / SUCK_MS, 0, 1);
+          cur.suck = u * u * (3 - 2 * u);
+          suck.sinks.forEach((k2, i) => {
+            const want = k2.need * u;
+            if (want - suck.sent[i] >= 0.5 || u >= 1 && want > suck.sent[i]) {
+              k2.el.dispatchEvent(new CustomEvent("im-absorb", { detail: { w: want - suck.sent[i] } }));
+              suck.sent[i] = want;
+            }
+          });
+          if (u >= 1) suck = null;
+        }
         if (!tg.rm) eng.step(dt, cur);
         if (parts.length || fc && fly.width) {
           readColors(now);
@@ -742,7 +840,7 @@ void main(){
         if (hiddenRef.current) {
           if (lastDraw >= 0) eng.clear();
           lastDraw = -1;
-        } else if (lines || tg.rm || now - lastDraw > 31) {
+        } else if (lines || tg.rm || now - lastDraw > (tg.sparkle ? 0 : 31)) {
           readColors(now);
           eng.draw(cur, colors);
           lastDraw = now;
@@ -3073,6 +3171,100 @@ void main(){
       });
       const HATCH = [0, 1, 2].map((i) => ({ tilt: (rand() - 0.5) * 1.3, adv: 3.4 + 2.6 * rand(), tone: rand(), w: i === 0 ? 1.1 : 0.85, base: [], jit: [] }));
       let hatchFor = -1;
+      // App change (lab trial, texture "vapor"): the shot as grainy vapour, like the background's
+      // Dampf — drawn per CSS pixel into a small canvas, with a fixed grain, flowing with time
+      const VW = Math.max(1, Math.ceil(xR - xL));
+      const VH = Math.max(1, Math.ceil(innerH));
+      let vap = null;
+      const vapor = () => {
+        if (vap) return vap;
+        const cv = document.createElement("canvas");
+        cv.width = VW;
+        cv.height = VH;
+        const vc = cv.getContext("2d");
+        const grain = new Float32Array(VW * VH).map(() => rand());
+        vap = { cv, vc, img: vc.createImageData(VW, VH), grain };
+        return vap;
+      };
+      const vh = (x, y) => {
+        let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(seed | 0, 2246822519);
+        h = Math.imul(h ^ h >>> 13, 1274126177);
+        return ((h ^ h >>> 16) >>> 0) / 4294967296;
+      };
+      const vnoise = (x, y) => {
+        const ix = Math.floor(x);
+        const iy = Math.floor(y);
+        const fx = x - ix;
+        const fy = y - iy;
+        const ux = fx * fx * (3 - 2 * fx);
+        const uy = fy * fy * (3 - 2 * fy);
+        const a = vh(ix, iy), b = vh(ix + 1, iy), c0 = vh(ix, iy + 1), d = vh(ix + 1, iy + 1);
+        return a + (b - a) * ux + (c0 - a) * uy + (a - b - c0 + d) * ux * uy;
+      };
+      const vfbm = (x, y) => 0.5 * vnoise(x, y) + 0.25 * vnoise(x * 2.1 + 3.1, y * 2.1 + 1.7) + 0.125 * vnoise(x * 4.3 + 7.2, y * 4.3 + 5.3);
+      const sstep = (a, b, x) => {
+        const t2 = clamp((x - a) / (b - a), 0, 1);
+        return t2 * t2 * (3 - 2 * t2);
+      };
+      const drawVapor = (k, fillH, murk) => {
+        const v = vapor();
+        const d = v.img.data;
+        // As the background's Dampf: clouds larger than the barrel, so it reads as soft vapour and
+        // not as patches; the density shows through grain (a dot where the fixed grain is under it);
+        // the clouds only flow into each other, they do not scroll
+        const t2 = k.rm ? 0 : performance.now() / 1e3 * (0.06 + 0.22 * k.storm);
+        const grey = murk || k.grey;
+        // the grey shot clearly fuller than an empty barrel: denser, a darker grey in its folds
+        const amt = grey ? 0.75 : clamp(0.3 + 0.28 * (k.density || 1), 0, 1);
+        const haze = grey ? colors.murky : colors.fog;
+        const mid = grey ? colors.murky : colors.glass;
+        const hi = grey ? colors.murky.map((v, i) => v * 0.55 + colors.needle[i] * 0.45) : colors.deep;
+        const rows = Math.min(VH, Math.round(fillH));
+        // performance: the slow clouds are recomputed about 20 times a second, their density once
+        // per 2x2 pixels; the grain stays per pixel
+        const nowMs = performance.now();
+        if (v.rows === rows && nowMs - (v.at || 0) < 50) {
+          c.imageSmoothingEnabled = false;
+          c.drawImage(v.cv, xL, yB - VH, VW, VH);
+          return;
+        }
+        v.rows = rows;
+        v.at = nowMs;
+        for (let by = 0; by < VH; by += 2) {
+          for (let bx = 0; bx < VW; bx += 2) {
+            const fb = VH - 1 - by;
+            const px = bx / 30;
+            const py = fb / 30;
+            const q = vfbm(px + 0.13 * t2, py + 0.07 * t2);
+            const f = vfbm(px + 1.4 * q + 0.05 * t2, py + 1.4 * q - 0.06 * t2);
+            const rise = 1 - 0.3 * (fb / VH);
+            const base = clamp((f - 0.24) / 0.3, 0, 1) * amt * rise;
+            const e = sstep(0.5, 0.85, f) * (grey ? 0.7 : 1);
+            const cr = mid[0] + (hi[0] - mid[0]) * e;
+            const cg = mid[1] + (hi[1] - mid[1]) * e;
+            const cb = mid[2] + (hi[2] - mid[2]) * e;
+            for (let y = by; y < by + 2 && y < VH; y++) {
+              const fromBottom = VH - 1 - y;
+              for (let x = bx; x < bx + 2 && x < VW; x++) {
+                const o = (y * VW + x) * 4;
+                if (fromBottom >= rows) {
+                  d[o + 3] = 0;
+                  continue;
+                }
+                const dens = base * sstep(0, 10, rows - fromBottom);
+                const on = v.grain[y * VW + x] < dens * 1.15;
+                d[o] = (on ? cr : haze[0]) * 255;
+                d[o + 1] = (on ? cg : haze[1]) * 255;
+                d[o + 2] = (on ? cb : haze[2]) * 255;
+                d[o + 3] = (on ? (grey ? 0.8 : 0.92) * (0.65 + 0.35 * dens) : dens * (grey ? 0.4 : 0.3)) * 255;
+              }
+            }
+          }
+        }
+        v.vc.putImageData(v.img, 0, 0);
+        c.imageSmoothingEnabled = false;
+        c.drawImage(v.cv, xL, yB - VH, VW, VH);
+      };
       const scribble = (hc, colH, from) => {
         const pts = hc.base;
         pts.length = Math.max(0, from);
@@ -3231,6 +3423,8 @@ void main(){
               c.stroke();
             }
             c.restore();
+          } else if (k.texture === "vapor") {
+            drawVapor(k, fillH, murk);
           } else {
             const nAll = Math.min(DROPS.length, Math.max(1, Math.round(150 * (murk ? 0.8 : Math.max(goal, 0.1) * (k.density || 1)))));
             const viaNeedle = k.absorb && !fallback;
@@ -3371,6 +3565,13 @@ void main(){
     const [innerOpen, setInnerOpen] = useState(defaultOpen);
     const isOpen = open != null ? open : innerOpen;
     const id = useRef("im-v" + ++uid).current;
+    // App change (Timur, 06.12): lines beyond the brief (who pays) show for 2 s after the card comes
+    // in, then fade like the syringe's hints; hovering the card brings them back
+    const [quiet, setQuiet] = useState(false);
+    useEffect(() => {
+      const tm = setTimeout(() => setQuiet(true), delay + 2e3);
+      return () => clearTimeout(tm);
+    }, []);
     const toggle = () => {
       if (open == null) setInnerOpen(!isOpen);
       onToggle && onToggle(!isOpen);
@@ -3379,7 +3580,7 @@ void main(){
     const payText = payment === "insurance" || payment === "self" ? s.pay[payment] : payment;
     const q = s.quote;
     const action = ACTION_STATUSES.includes(status);
-    return /* @__PURE__ */ React.createElement("article", { className: cx("im-vcard", isOpen && "is-open", action && "is-action"), lang, "data-vaccine": cardId }, /* @__PURE__ */ React.createElement(Syringe, { status, texture, absorb, height: syringeHeight, width: 44, delay, play, reducedMotion, ...syringe || {}, seed: (name || "").length + 3 }), /* @__PURE__ */ React.createElement("div", { className: "im-vcard-text" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-vcard-head", "aria-expanded": isOpen, "aria-controls": id + "-d", onClick: toggle }, /* @__PURE__ */ React.createElement("span", { className: "im-vcard-name vaccine-name" }, ...nameWithCaret(name)), /* @__PURE__ */ React.createElement("span", { className: "im-vcard-status status" }, statusText || s.status[status]), calculation.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "im-calc im-vcard-calc" }, calculation.map((st, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: "im-calc-step" }, /* @__PURE__ */ React.createElement("span", { className: "im-calc-n ui-label" }, i + 1), /* @__PURE__ */ React.createElement("span", { className: "im-calc-l body-sm" }, st.label), st.value && /* @__PURE__ */ React.createElement("span", { className: "im-calc-v status" }, st.value)))), due && /* @__PURE__ */ React.createElement("span", { className: "im-vcard-line body-sm" }, due), placeText && /* @__PURE__ */ React.createElement("span", { className: cx("im-vcard-line body-sm", place === "doctor" && "is-strong") }, placeText), payText && /* @__PURE__ */ React.createElement("span", { className: "im-vcard-line body-sm" }, payText)), /* @__PURE__ */ React.createElement("div", { className: "im-vcard-details", id: id + "-d", hidden: !isOpen }, why && /* @__PURE__ */ React.createElement("section", { className: "im-vsec" }, /* @__PURE__ */ React.createElement("h4", { className: "im-vsec-h ui-label" }, s.why), /* @__PURE__ */ React.createElement("p", { className: "body" }, why)), sources.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "im-vsec" }, /* @__PURE__ */ React.createElement("h4", { className: "im-vsec-h ui-label" }, s.sources), sources.map((src, i) => {
+    return /* @__PURE__ */ React.createElement("article", { className: cx("im-vcard", isOpen && "is-open", action && "is-action", quiet && "is-quiet"), lang, "data-vaccine": cardId }, /* @__PURE__ */ React.createElement(Syringe, { status, texture, absorb, height: syringeHeight, width: 44, delay, play, reducedMotion, ...syringe || {}, seed: (name || "").length + 3 }), /* @__PURE__ */ React.createElement("div", { className: "im-vcard-text" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-vcard-head", "aria-expanded": isOpen, "aria-controls": id + "-d", onClick: toggle }, /* @__PURE__ */ React.createElement("span", { className: "im-vcard-name vaccine-name" }, ...nameWithCaret(name)), /* @__PURE__ */ React.createElement("span", { className: "im-vcard-status status" }, statusText || s.status[status]), calculation.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "im-calc im-vcard-calc" }, calculation.map((st, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: "im-calc-step" }, /* @__PURE__ */ React.createElement("span", { className: "im-calc-n ui-label" }, i + 1), /* @__PURE__ */ React.createElement("span", { className: "im-calc-l body-sm" }, st.label), st.value && /* @__PURE__ */ React.createElement("span", { className: "im-calc-v status" }, st.value)))), due && /* @__PURE__ */ React.createElement("span", { className: "im-vcard-line body-sm" }, due), placeText && /* @__PURE__ */ React.createElement("span", { className: cx("im-vcard-line body-sm", place === "doctor" && "is-strong") }, placeText), payText && /* @__PURE__ */ React.createElement("span", { className: "im-vcard-line im-vcard-thread body-sm" }, payText)), /* @__PURE__ */ React.createElement("div", { className: "im-vcard-details", id: id + "-d", hidden: !isOpen }, why && /* @__PURE__ */ React.createElement("section", { className: "im-vsec" }, /* @__PURE__ */ React.createElement("h4", { className: "im-vsec-h ui-label" }, s.why), /* @__PURE__ */ React.createElement("p", { className: "body" }, why)), sources.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "im-vsec" }, /* @__PURE__ */ React.createElement("h4", { className: "im-vsec-h ui-label" }, s.sources), sources.map((src, i) => {
       const ql = t(src.lang || lang).quote;
       const meta = [
         src.document,

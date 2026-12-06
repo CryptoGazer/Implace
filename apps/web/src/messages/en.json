@@ -232,11 +232,12 @@
     "autoimmune": "Autoimmune disease"
   },
   "counter": {
-    "memo": {"title": "Note for the person", "qr": "QR code of the note", "scan": "Scan with the phone to keep it. Nothing is stored: the details are only in the link.", "open": "View · print"},
+    "memo": {"title": "Note for the person", "qr": "QR code of the note", "scan": "Nothing is stored.", "open": "View · print"},
     "invalidDoseDate": "Correct the date or mark it unreadable.",
     "pharmacy": "Pharmacy",
     "newPerson": "New person",
     "idleCleared": "After {minutes} minutes without input, the person's details were cleared.",
+    "ask": "Another question about the same person",
     "nextQuestion": "Another question about the same person …",
     "dontKnow": "Don’t know",
     "demo": "Load demo booklet B2",

@@ -75,10 +75,10 @@
    fading out; beside it, level with the summary, the further-question field and "Neue Person" stay
    put. A free right margin of 320px or more (1920 screens): the 1040px column stays centred and the
    block takes that margin (40px to the column, 40px to the edge). Less: the column moves to the left
-   edge (48px) and narrows, the block takes about 28% of the screen, 320–400px. */
-.ct-root { --ct-side-w: clamp(320px, 28vw, 400px); --ct-col-l: 48px; --ct-col-w: calc(100vw - var(--ct-col-l) - 80px - var(--ct-side-w)); }
+   edge (48px) and narrows, the block takes about 21% of the screen, 260–300px (Timur, 06.12: narrower). */
+.ct-root { --ct-side-w: clamp(260px, 21vw, 300px); --ct-col-l: 48px; --ct-col-w: calc(100vw - var(--ct-col-l) - 80px - var(--ct-side-w)); }
 @media (min-width: 1840px) {
-  .ct-root { --ct-col-l: calc((100vw - var(--measure-answer)) / 2); --ct-col-w: var(--measure-answer); --ct-side-w: calc((100vw - var(--measure-answer)) / 2 - 80px); }
+  .ct-root { --ct-col-l: calc((100vw - var(--measure-answer)) / 2); --ct-col-w: var(--measure-answer); --ct-side-w: min(300px, calc((100vw - var(--measure-answer)) / 2 - 80px)); }
 }
 .ct-scroll {
   position: fixed; inset: 64px 0 0; z-index: 2; overflow-y: auto; box-sizing: border-box; padding: 40px 0 72px;
@@ -99,11 +99,27 @@
 /* The patient explainer's QR (Part A): first in the side block, on mist, impossible to miss. */
 .ct-memo { width: 100%; box-sizing: border-box; background: var(--mist); padding: var(--space-4) var(--space-6) var(--space-6); display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
 .ct-memo-h { margin: 0; color: var(--ink); }
-.ct-memo-qr { display: block; color: var(--ink); line-height: 0; }
+.ct-memo-qr { display: block; width: 100%; color: var(--ink); line-height: 0; }
+/* the QR as wide as the button under it: one left and one right edge for the whole block */
+.ct-memo-qr svg { display: block; width: 100%; height: auto; }
 .ct-memo-qr:focus-visible { outline: 2px solid var(--glass-ink); outline-offset: 3px; }
 .ct-memo-note { margin: 0; color: var(--ink-soft); }
 .ct-memo-open { width: 100%; justify-content: center; background: var(--glass-ink); color: var(--paper); text-decoration: none; }
 .ct-memo-open:hover { background: var(--ink); color: var(--paper); }
+/* The further question: a tile like "Neue Person" (same word style, same weight: the person at the
+   counter matters as much as the next one), with a thin arrow; the field opens in its own window. */
+.ct-ask { width: 100%; min-height: 60px; padding: var(--space-3) var(--space-6); justify-content: space-between; gap: var(--space-4); color: var(--ink); text-align: left; }
+.ct-ask-arrow { flex: none; transition: transform 0.2s ease; }
+.ct-ask:hover .ct-ask-arrow { transform: translateX(3px); }
+.ct-ask-layer {
+  position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: var(--space-6);
+  background: color-mix(in srgb, var(--paper) 86%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  animation: ct-fade 0.2s ease both;
+}
+.ct-ask-box { width: min(var(--measure-field), 100%); display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-3); animation: ct-in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.ct-ask-close { color: var(--ink-muted); }
+@keyframes ct-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ct-ask-layer, .ct-ask-box { animation: none; } }
 /* "Neue Person": a tile on mist as wide as the field, its word in the vaccine-name style, on the field text's line. */
 .ct-new { width: 100%; min-height: 60px; padding-left: var(--space-6); color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .ct-col, .ct-side { animation: none; } }

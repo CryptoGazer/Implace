@@ -117,6 +117,8 @@ export function Counter() {
   const asOf = today();
 
   const [step, setStep] = useState<Step>(splashShown ? "1" : "0");
+  // Step 6: the further question opens in its own window over the answer (Timur, 06.12).
+  const [askOpen, setAskOpen] = useState(false);
   const [canton, setCanton] = useState(DEFAULT_CANTON);
   const [text, setText] = useState("");
   const [question, setQuestion] = useState("");
@@ -483,6 +485,7 @@ export function Counter() {
   };
 
   const reset = () => {
+    setAskOpen(false);
     setIdleCleared(false);
     session.current += 1;
     setIntroHint(false); // "Neue Person": the hints were shown once already
@@ -1308,19 +1311,47 @@ export function Counter() {
               </a>
             </section>
           )}
-          <QueryField
-            lang={lang}
-            value={text}
-            onChange={setText}
-            onSubmit={submit}
-            listening={dictation.listening}
-            onMic={dictation.supported ? (on) => (on ? dictation.start() : dictation.stop()) : undefined}
-            placeholder={t("counter.nextQuestion")}
-          />
+          {/* The further question opens its own window; its tile weighs as much as "Neue Person". */}
+          <button type="button" className="im-tile vaccine-name ct-ask" onClick={() => setAskOpen(true)} aria-haspopup="dialog">
+            <span>{t("counter.ask")}</span>
+            <svg className="ct-ask-arrow" width="22" height="10" viewBox="0 0 22 10" aria-hidden="true">
+              <path d="M0 5h20M16 1l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.2" />
+            </svg>
+          </button>
           <button type="button" className="im-tile vaccine-name ct-new" onClick={reset}>
             {t("counter.newPerson")}
           </button>
         </aside>
+      )}
+
+      {step === "6" && askOpen && (
+        <div
+          className="ct-ask-layer"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("counter.ask")}
+          onMouseDown={(e) => e.target === e.currentTarget && setAskOpen(false)}
+          onKeyDown={(e) => e.key === "Escape" && setAskOpen(false)}
+        >
+          <div className="ct-ask-box">
+            <QueryField
+              lang={lang}
+              value={text}
+              onChange={setText}
+              onSubmit={(q) => {
+                setAskOpen(false);
+                submit(q);
+              }}
+              listening={dictation.listening}
+              onMic={dictation.supported ? (on) => (on ? dictation.start() : dictation.stop()) : undefined}
+              placeholder={t("counter.nextQuestion")}
+              autoFocus
+            />
+            <button type="button" className="im-textbtn control ct-ask-close" onClick={() => setAskOpen(false)}>
+              {t("details.close")}
+            </button>
+          </div>
+        </div>
       )}
 
       {problem && step !== "in" && (

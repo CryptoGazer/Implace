@@ -235,13 +235,14 @@
     "memo": {
       "title": "Promemoria per la persona",
       "qr": "Codice QR del promemoria",
-      "scan": "Scansionare con il telefono e salvare. Da noi non viene salvato nulla: i dati sono solo nel link.",
+      "scan": "Non viene salvato nulla.",
       "open": "Visualizza · stampa"
     },
     "invalidDoseDate": "Correggere la data o segnarla come illeggibile.",
     "pharmacy": "Farmacia",
     "newPerson": "Nuova persona",
     "idleCleared": "Dopo {minutes} minuti senza inserimenti i dati della persona sono stati cancellati.",
+    "ask": "Altra domanda sulla stessa persona",
     "nextQuestion": "Altra domanda sulla stessa persona …",
     "dontKnow": "Non so",
     "demo": "Carica il libretto demo B2",

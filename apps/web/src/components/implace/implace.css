@@ -474,3 +474,12 @@
    not give: there is nothing to send yet. */
 .im-send.is-empty.is-hint .im-send-plunger { transform: none; }
 .im-send.is-empty.is-hint .im-send-content { transform: none; }
+
+/* App change (Timur, 06.12): lines beyond the brief (who pays) are threads: shown for 2 s when the
+   card comes in, then they fade; hovering or focusing the card slides them back in, grey, like the
+   syringe's hints. The space stays, so nothing jumps. Touch screens without hover keep them. */
+.im-vcard-thread { transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.im-vcard.is-quiet .im-vcard-thread { opacity: 0; transform: translateY(-4px); }
+.im-vcard.is-quiet:hover .im-vcard-thread, .im-vcard.is-quiet:focus-within .im-vcard-thread { opacity: 1; transform: none; transition-duration: 0.22s; }
+@media (hover: none) { .im-vcard.is-quiet .im-vcard-thread { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .im-vcard-thread { transition: opacity 0.2s ease; transform: none !important; } }
