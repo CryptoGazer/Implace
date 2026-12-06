@@ -3044,10 +3044,13 @@ void main(){
       const drawVapor = (k, fillH, murk) => {
         const v = vapor();
         const d = v.img.data;
-        const t2 = k.rm ? 0 : performance.now() / 1e3 * (0.12 + 0.55 * k.storm);
-        const amt = murk ? 0.45 : clamp(0.25 + 0.3 * (k.density || 1), 0, 1);
+        // As the background's Dampf: clouds larger than the barrel, so it reads as soft vapour and
+        // not as patches; the density shows through grain (a dot where the fixed grain is under it);
+        // the clouds only flow into each other, they do not scroll
+        const t2 = k.rm ? 0 : performance.now() / 1e3 * (0.06 + 0.22 * k.storm);
+        const amt = murk ? 0.5 : clamp(0.3 + 0.28 * (k.density || 1), 0, 1);
         const grey = murk || k.grey;
-        const lo = grey ? colors.murky : colors.fog;
+        const haze = grey ? colors.murky : colors.fog;
         const mid = grey ? colors.murky : colors.glass;
         const hi = grey ? colors.needle : colors.deep;
         const rows = Math.min(VH, Math.round(fillH));
@@ -3059,22 +3062,20 @@ void main(){
               d[o + 3] = 0;
               continue;
             }
-            const px = x / 11;
-            const py = fromBottom / 11;
-            const q = vfbm(px + 0.3 * t2, py - t2);
-            const f = vfbm(px + 2.4 * q - 0.2 * t2, py + 2.4 * q - 0.6 * t2);
-            const surf = sstep(0, 5, rows - fromBottom);
-            const dens = sstep(0.3, 0.72, f) * amt * surf;
-            const g = v.grain[y * VW + x];
-            const a = clamp(dens * 1.3 + (g - 0.5) * 0.8 * sstep(0.02, 0.5, dens), 0, 1) * sstep(0.03, 0.12, dens);
-            const m = sstep(0.1, 0.6, dens);
-            const e = sstep(0.55, 0.9, f) * (grey ? 0.35 : 1);
-            const r = lo[0] + (mid[0] + (hi[0] - mid[0]) * e - lo[0]) * m;
-            const gg = lo[1] + (mid[1] + (hi[1] - mid[1]) * e - lo[1]) * m;
-            const b = lo[2] + (mid[2] + (hi[2] - mid[2]) * e - lo[2]) * m;
-            d[o] = r * 255;
-            d[o + 1] = gg * 255;
-            d[o + 2] = b * 255;
+            const px = x / 30;
+            const py = fromBottom / 30;
+            const q = vfbm(px + 0.13 * t2, py + 0.07 * t2);
+            const f = vfbm(px + 1.4 * q + 0.05 * t2, py + 1.4 * q - 0.06 * t2);
+            const surf = sstep(0, 10, rows - fromBottom);
+            const rise = 1 - 0.3 * (fromBottom / VH);
+            const dens = clamp((f - 0.24) / 0.3, 0, 1) * amt * surf * rise;
+            const on = v.grain[y * VW + x] < dens * 1.15;
+            const e = sstep(0.5, 0.85, f) * (grey ? 0.3 : 1);
+            const col = on ? [mid[0] + (hi[0] - mid[0]) * e, mid[1] + (hi[1] - mid[1]) * e, mid[2] + (hi[2] - mid[2]) * e] : haze;
+            const a = on ? (grey ? 0.5 : 0.92) * (0.65 + 0.35 * dens) : dens * 0.3;
+            d[o] = col[0] * 255;
+            d[o + 1] = col[1] * 255;
+            d[o + 2] = col[2] * 255;
             d[o + 3] = a * 255;
           }
         }
