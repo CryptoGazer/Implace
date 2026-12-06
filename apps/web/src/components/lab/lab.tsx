@@ -71,7 +71,7 @@ export function Lab() {
   // Texture trial, independent of the palette: the fog as it is, as sparkling water (rising
   // bubbles) or as dense uneven vapour with grain.
   const [mode, setMode] = useState<"fog" | "sparkle" | "vapor">("fog");
-  const [pine, setPine] = useState<"" | "pine" | "deep" | "bottle" | "cobalt" | "healed">("");
+  const [pine, setPine] = useState<"" | "pine" | "deep" | "bottle" | "cobalt" | "healed" | "spruce">("");
   // Paper trial, independent: the cool paper as now, or a warm off-white against the cool texture.
   const [paper, setPaper] = useState<"" | "half" | "warm">("");
   const sections = useRef<Partial<Record<Key, HTMLElement | null>>>({});
@@ -157,6 +157,7 @@ export function Lab() {
                 ["bottle", "Flaschengrün"],
                 ["cobalt", "Kobalt"],
                 ["healed", "Nadelwald geheilt"],
+                ["spruce", "geheilt II"],
               ] as const
             ).map(([v, label]) => (
               <button key={v} type="button" className={pine === v ? "is-on" : undefined} onClick={() => setPine(v)}>

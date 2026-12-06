@@ -108,6 +108,26 @@
   --glass-ink: #005936;
   --glass-deep: #004326;
 }
+/* "geheilt II": as "geheilt", fixed three ways. The greys carry the green's own hue at the cobalt's
+   tint (not the cobalt's bluish greys), so everything reads as one pigment; the greens stay inside
+   sRGB at the most chroma they can have at the cobalt's lightness (no clipped channel, no hue
+   drift); the hue a little cooler, spruce (176°), to stand against the warm paper as the cobalt does. */
+.lab-spruce {
+  --mist: #eaefee;
+  --mist-strong: #dee6e4;
+  --barrel: #dee9e6;
+  --ink-soft: #38413f;
+  --ink-muted: #56625f;
+  --ink-disabled: #a4aeab;
+  --glass-fog: #c8e2da;
+  --murky: #9eaaa7;
+  --glass-1: #156757;
+  --glass-2: #156757;
+  --glass-3: #1b7a67;
+  --glass: #156757;
+  --glass-ink: #0f5345;
+  --glass-deep: #083d32;
+}
 .lab-switch { display: flex; gap: var(--space-3); }
 .lab-switch button { appearance: none; background: none; border: 0; padding: 0; font: inherit; color: var(--ink-muted); cursor: pointer; }
 .lab-switch button.is-on { color: var(--ink); }
