@@ -23,3 +23,25 @@
 
 .lab-looks { flex-direction: row; align-items: center; gap: 120px; }
 .lab-look { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-4); color: var(--ink-soft); }
+
+/* Palette trial ("Nadelwald"): what reads grey a little greyer (saturation x0.45), the clear greens
+   towards conifer (hue +9°, lightness x0.84, saturation x0.92). Original values in the comments. */
+.lab-pine {
+  --mist: #eaedec; /* #e9eeec */
+  --mist-strong: #dfe3e1; /* #dde5e2 */
+  --barrel: #e0e5e3; /* #dde8e4 */
+  --ink-soft: #3b403e; /* #38433f */
+  --ink-muted: #5a5f5d; /* #56635e */
+  --ink-disabled: #a7acaa; /* #a3b0ab */
+  --glass-fog: #d5dfdb; /* #cfe5dc */
+  --murky: #9fa8a5; /* #9aaea7 */
+  --glass-1: #2a715a; /* #2e8a5f */
+  --glass-2: #2b7161; /* #2f8a68 */
+  --glass-3: #347c74; /* #3a977f */
+  --glass: #2b7161; /* #2f8a68 */
+  --glass-ink: #1c574a; /* #1e6b4e */
+  --glass-deep: #0f3c36; /* #0f4a39 */
+}
+.lab-switch { display: flex; gap: var(--space-3); }
+.lab-switch button { appearance: none; background: none; border: 0; padding: 0; font: inherit; color: var(--ink-muted); cursor: pointer; }
+.lab-switch button.is-on { color: var(--ink); }
