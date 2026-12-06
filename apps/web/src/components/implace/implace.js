@@ -174,6 +174,11 @@ float fbm(vec2 p){
   for (int i = 0; i < 4; i++){ v += a * noise(p); p = m * p; a *= 0.5; }
   return v;
 }
+float fbm3(vec2 p){
+  float v = 0.0; float a = 0.5; mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
+  for (int i = 0; i < 3; i++){ v += a * noise(p); p = m * p; a *= 0.5; }
+  return v / 0.875;
+}
 float segDist(vec2 p, vec2 a, vec2 b){
   vec2 pa = p - a; vec2 ba = b - a;
   float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
@@ -218,8 +223,8 @@ void main(){
     }
     vec2 p = qq * 1.5 + uSeed;
     float tv = uTime * 0.05 + drv * 0.035;
-    vec2 q = vec2(fbm(p + vec2(0.0, tv)), fbm(p + vec2(5.2, 1.3) - vec2(tv * 0.7, 0.0)));
-    vec2 r = vec2(fbm(p + 3.0 * q + vec2(1.7, 9.2) + tv * 0.5), fbm(p + 3.0 * q + vec2(8.3, 2.8) - tv * 0.4));
+    vec2 q = vec2(fbm3(p + vec2(0.0, tv)), fbm3(p + vec2(5.2, 1.3) - vec2(tv * 0.7, 0.0))) * 0.9375;
+    vec2 r = vec2(fbm3(p + 3.0 * q + vec2(1.7, 9.2) + tv * 0.5), fbm3(p + 3.0 * q + vec2(8.3, 2.8) - tv * 0.4)) * 0.9375;
     float f = fbm(p + 3.5 * r);
     float env = 1.0 - smoothstep(top - 0.5, top + 0.08, qq.y + (f - 0.5) * 0.35);
     float body = smoothstep(0.32 + 0.12 * (1.0 - amount), 0.78, f) * env;
@@ -502,9 +507,10 @@ void main(){
     let time = 12 + seed;
     let drive = 12 + seed;
     let pxScale = 1;
-    const size = () => {
+    const size = (vap) => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      pxScale = Math.min(dpr, 1.5);
+      // the vapour's grain is per CSS pixel: no need for more pixels than that (performance)
+      pxScale = vap ? 1 : Math.min(dpr, 1.5);
       const w = Math.max(2, Math.round(canvas.clientWidth * pxScale));
       const h = Math.max(2, Math.round(canvas.clientHeight * pxScale));
       if (canvas.width !== w || canvas.height !== h) {
@@ -533,7 +539,7 @@ void main(){
         else if (ctx2d) ctx2d.clearRect(0, 0, canvas.width, canvas.height);
       },
       draw(cur, colors) {
-        size();
+        size(!!cur.vapor);
         if (ctx) {
           const { gl, u } = ctx;
           gl.viewport(0, 0, canvas.width, canvas.height);
@@ -3104,29 +3110,45 @@ void main(){
         const mid = grey ? colors.murky : colors.glass;
         const hi = grey ? colors.needle : colors.deep;
         const rows = Math.min(VH, Math.round(fillH));
-        for (let y = 0; y < VH; y++) {
-          const fromBottom = VH - 1 - y;
-          for (let x = 0; x < VW; x++) {
-            const o = (y * VW + x) * 4;
-            if (fromBottom >= rows) {
-              d[o + 3] = 0;
-              continue;
-            }
-            const px = x / 30;
-            const py = fromBottom / 30;
+        // performance: the slow clouds are recomputed about 20 times a second, their density once
+        // per 2x2 pixels; the grain stays per pixel
+        const nowMs = performance.now();
+        if (v.rows === rows && nowMs - (v.at || 0) < 50) {
+          c.imageSmoothingEnabled = false;
+          c.drawImage(v.cv, xL, yB - VH, VW, VH);
+          return;
+        }
+        v.rows = rows;
+        v.at = nowMs;
+        for (let by = 0; by < VH; by += 2) {
+          for (let bx = 0; bx < VW; bx += 2) {
+            const fb = VH - 1 - by;
+            const px = bx / 30;
+            const py = fb / 30;
             const q = vfbm(px + 0.13 * t2, py + 0.07 * t2);
             const f = vfbm(px + 1.4 * q + 0.05 * t2, py + 1.4 * q - 0.06 * t2);
-            const surf = sstep(0, 10, rows - fromBottom);
-            const rise = 1 - 0.3 * (fromBottom / VH);
-            const dens = clamp((f - 0.24) / 0.3, 0, 1) * amt * surf * rise;
-            const on = v.grain[y * VW + x] < dens * 1.15;
+            const rise = 1 - 0.3 * (fb / VH);
+            const base = clamp((f - 0.24) / 0.3, 0, 1) * amt * rise;
             const e = sstep(0.5, 0.85, f) * (grey ? 0.3 : 1);
-            const col = on ? [mid[0] + (hi[0] - mid[0]) * e, mid[1] + (hi[1] - mid[1]) * e, mid[2] + (hi[2] - mid[2]) * e] : haze;
-            const a = on ? (grey ? 0.5 : 0.92) * (0.65 + 0.35 * dens) : dens * 0.3;
-            d[o] = col[0] * 255;
-            d[o + 1] = col[1] * 255;
-            d[o + 2] = col[2] * 255;
-            d[o + 3] = a * 255;
+            const cr = mid[0] + (hi[0] - mid[0]) * e;
+            const cg = mid[1] + (hi[1] - mid[1]) * e;
+            const cb = mid[2] + (hi[2] - mid[2]) * e;
+            for (let y = by; y < by + 2 && y < VH; y++) {
+              const fromBottom = VH - 1 - y;
+              for (let x = bx; x < bx + 2 && x < VW; x++) {
+                const o = (y * VW + x) * 4;
+                if (fromBottom >= rows) {
+                  d[o + 3] = 0;
+                  continue;
+                }
+                const dens = base * sstep(0, 10, rows - fromBottom);
+                const on = v.grain[y * VW + x] < dens * 1.15;
+                d[o] = (on ? cr : haze[0]) * 255;
+                d[o + 1] = (on ? cg : haze[1]) * 255;
+                d[o + 2] = (on ? cb : haze[2]) * 255;
+                d[o + 3] = (on ? (grey ? 0.5 : 0.92) * (0.65 + 0.35 * dens) : dens * 0.3) * 255;
+              }
+            }
           }
         }
         v.vc.putImageData(v.img, 0, 0);
