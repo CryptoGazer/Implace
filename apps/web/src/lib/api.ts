@@ -46,11 +46,6 @@ export function extractBooklet(images: Blob[]) {
   return request<ExtractResult>("/api/booklet/extract", { method: "POST", body: form });
 }
 
-/** Booklet B2 for the demo button; never presented as the reading of a photo. */
-export function demoBooklet() {
-  return request<ExtractResult>("/api/booklet/demo", { method: "GET" });
-}
-
 /** The vaccinations typed from the booklet, one per line (when its photos were not read). */
 export function bookletText(text: string, lang: string) {
   return post<ExtractResult>("/api/booklet/text", { text, lang });

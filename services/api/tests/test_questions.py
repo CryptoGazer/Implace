@@ -50,6 +50,31 @@ def test_without_known_vaccine_words_the_model_decides() -> None:
     assert p.vaccines == ["pneumococcal"]
 
 
+@pytest.mark.parametrize(
+    ("text", "lang"),
+    [
+        ("History of COVID. Is the flu shot due?", "en"),
+        ("Sie hatte COVID im Oktober. Ist die Grippeimpfung fällig?", "de"),
+        ("Elle a déjà eu le COVID. Faut-il vacciner contre la grippe ?", "fr"),
+        ("Ha avuto il COVID. È indicato il vaccino antinfluenzale?", "it"),
+    ],
+)
+def test_infection_history_is_not_an_extra_vaccination_question(text, lang):
+    assert final(text, lang, vaccines=["influenza"]).vaccines == ["influenza"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "History of COVID. Is it time for both the COVID and the flu shot?",
+        "History of COVID. Is a COVID booster needed? What about the flu shot?",
+        "History of COVID. She is asking about a COVID booster. Is the flu shot due?",
+    ],
+)
+def test_a_covid_vaccination_question_remains_in_scope_after_covid_history(text):
+    assert set(final(text, "en", vaccines=["influenza"]).vaccines) == {"influenza", "covid19"}
+
+
 def test_relative_is_not_the_patient():
     assert final("She is 32 and cares for her father. Is a flu shot due?", "en", sex="f").sex == "f"
 

@@ -19,26 +19,31 @@ from fastapi import APIRouter
 
 from app.canton_answer import canton_answer, canton_question
 from app.question_doses import told_doses
+from app.reference_answers import booklet_reference, flu_pharmacy_coverage
 from app.settings import as_of
 from contracts import (
     AskRequest,
     AskResult,
+    Evidence,
     Intent,
     ParsedQuestion,
     ParseResult,
     Plan,
     Profile,
+    VaccinationRecord,
     seams,
 )
 from contracts.fixtures import MOCK_SNAPSHOT_ID, load_b2
 from engine.assess import rulebook
+from engine.context import Ctx, existing
 from engine.dates import age_on, record_range
+from engine.facts import CONDITION_FACTS
 from llm.client import LLMUnavailable
 from llm.glossary import sex_named
 from llm.rag import dont_know
 
 router = APIRouter()
-MAX_CONTEXT_DOSES = 8  # the latest doses of the vaccines asked about, for the documents' answer
+MAX_CONTEXT_AGES = 3  # keep total counts even when only the latest ages are useful
 
 
 def _profile(req: AskRequest, parsed: ParsedQuestion, today: date) -> Profile | None:
@@ -118,6 +123,23 @@ def _decide(req: AskRequest, parsed: ParsedQuestion, today: date) -> AskResult:
     )
 
 
+def reference_records(
+    req: AskRequest, profile: Profile | None, today: date
+) -> list[VaccinationRecord]:
+    return existing(req.records, today, profile.birth_date if profile else None)
+
+
+def reference_facts(
+    req: AskRequest, parsed: ParsedQuestion, profile: Profile | None, today: date
+) -> dict[str, bool | None]:
+    given = {**req.facts, **parsed.fact_updates}
+    if profile is None:
+        return given
+    ctx = Ctx.build(profile, [], today, pharmacy_canton(req, parsed) or "", rulebook(), given)
+    # Keep explicitly skipped answers and the same precedence as the engine for profile facts.
+    return {**given, **ctx.known}
+
+
 def person_context(req: AskRequest, parsed: ParsedQuestion, today: date) -> str | None:
     """Who is at the counter, for the documents' answer (Timur's live runs, 05.12): age, sex,
     conditions, cantons and, for the vaccines asked about, the age at each dose in the booklet.
@@ -126,40 +148,46 @@ def person_context(req: AskRequest, parsed: ParsedQuestion, today: date) -> str 
     at a dose is what picks the rule ("last dose before 65: 20 years"). None for a question
     about no one, which keeps the general answer."""
     profile = _profile(req, parsed, today)
+    facts = reference_facts(req, parsed, profile, today)
+    records = reference_records(req, profile, today)
     parts: list[str] = []
     if profile is not None:
         parts.append(f"age {age_on(profile.birth_date, today)}")
         if profile.sex in ("f", "m"):
             parts.append("woman" if profile.sex == "f" else "man")
-        if profile.conditions:
-            parts.append("conditions: " + ", ".join(str(c) for c in profile.conditions))
+        conditions = [str(c) for c in profile.conditions if facts.get(CONDITION_FACTS[c]) is True]
+        if conditions:
+            parts.append("conditions: " + ", ".join(conditions))
         if profile.residence_canton:
             parts.append(f"lives in canton {profile.residence_canton}")
     if parts and req.pharmacy_canton:
         parts.append(f"pharmacy in canton {req.pharmacy_canton}")
-    asked = {str(v) for v in parsed.vaccines}
-    doses = [
-        r for r in req.records
-        if r.date is not None and (not asked or asked & {str(a) for a in r.antigens})
-    ][-MAX_CONTEXT_DOSES:]  # fmt: skip
-    if doses and profile is not None:
-        born = profile.birth_date
-        ages = [
-            f"{'+'.join(map(str, r.antigens))} at age {age_on(born, record_range(r)[0])}"
-            for r in doses
-        ]
-        parts.append("booklet doses: " + "; ".join(ages))
-    elif doses:
-        parts.append(f"booklet: {len(doses)} dose(s) of " + ", ".join(sorted(asked or {"these"})))
-    elif req.records and asked:
-        parts.append("booklet: no dose of " + ", ".join(sorted(asked)))
-    # The pharmacist's answers to the engine's follow-up questions ("chronic disease: yes"): asked
-    # without them, the documents' answer said "without risk factors not recommended" while the
-    # engine, told of a chronic disease, recommended COVID (Timur's run 05.12).
+    vaccines = parsed.vaccines or sorted({v for record in records for v in record.antigens})
+    for vaccine in vaccines:
+        matching = [r for r in records if vaccine in r.antigens]
+        booklet = [r for r in matching if r.evidence != Evidence.SELF_REPORTED]
+        dated = sorted((r for r in booklet if r.date is not None), key=lambda r: record_range(r)[0])
+        if dated:
+            count = f"{vaccine}: {len(dated)} dated booklet entries"
+            if profile:
+                ages = [
+                    str(age_on(profile.birth_date, max(profile.birth_date, record_range(r)[0])))
+                    for r in dated[-MAX_CONTEXT_AGES:]
+                ]
+                count += f" (latest at ages {', '.join(ages)})"
+            parts.append(count)
+        if undated := len(booklet) - len(dated):
+            parts.append(f"{vaccine}: {undated} undated booklet entries (dates unknown)")
+        if reported := len(matching) - len(booklet):
+            parts.append(f"{vaccine}: {reported} self-reported entries")
     labels = {True: "yes", False: "no", None: "unknown"}
-    answers = [f"{fact.replace('_', ' ')}: {labels[v]}" for fact, v in req.facts.items()]
+    answers = [
+        f"{fact.replace('_', ' ')}: {labels[value]}"
+        for fact, value in facts.items()
+        if fact in RISK_WORDS or fact in req.facts or fact in parsed.fact_updates
+    ]
     if answers:
-        parts.append("answers to follow-up questions: " + "; ".join(answers[:MAX_CONTEXT_DOSES]))
+        parts.append("patient facts: " + "; ".join(answers))
     return "; ".join(parts) or None
 
 
@@ -185,9 +213,25 @@ def search_text(parsed: ParsedQuestion, facts: dict[str, bool | None]) -> str:
 
 
 def _rag(req: AskRequest, parsed: ParsedQuestion, today: date) -> AskResult:
+    coverage = flu_pharmacy_coverage(req.question, parsed, req.lang, today)
+    if coverage is not None:
+        return coverage
+    profile = _profile(req, parsed, today)
+    facts = reference_facts(req, parsed, profile, today)
+    answer = booklet_reference(
+        parsed,
+        req.lang,
+        profile,
+        reference_records(req, profile, today),
+        today,
+        pharmacy_canton(req, parsed),
+        facts,
+    )
+    if answer is not None:
+        return answer
     chunks = seams.search_kb(
         req.question,
-        search_text(parsed, req.facts),
+        search_text(parsed, facts),
         today,
         parsed.vaccines,
         lang=req.lang,

@@ -16,6 +16,23 @@ rules:
         page: 22
         section: "3.1 a) FSME"
         quote: "3 Dosen zu den Zeitpunkten 0, 1 und 6 – 12 Monate"
+  - id: tbe.series_intervals
+    title: Check the intervals before crediting a completed TBE series
+    params:
+      minimum_second_days: 14
+      minimum_third_months_after_second: {encepur: 9, fsme_immun: 5, unspecified: 5}
+      # Keep possible Encepur express histories for review instead of assuming routine boosters.
+      # BAG: https://www.bag.admin.ch/dam/de/sd-web/nqH07nxPAUgP/lieferunterbruch-fsme.pdf
+      express_days: [0, 7, 21]
+    sources:
+      - doc: D01
+        page: 22
+        section: "3.1 a) FSME"
+        quote: "Intervall zwischen 2. und 3. Dosis gemäss Zulassung für den verwendeten Impfstoff"
+      - doc: FSME24
+        page: 8
+        section: "Tabelle 1"
+        quote: "3. Dosis 9–12 Monate nach der 2. Dosis 5–12 Monate nach der 2. Dosis"
   - id: tbe.booster.10y
     title: Booster every 10 years
     params: {years: 10}

@@ -120,8 +120,10 @@ def assess(
     book = rulebook()
 
     def run(given: dict[str, bool]) -> dict[str, Outcome]:
+        current_facts = {**supplied, **given}
         outs = {
-            v: evaluate_full(v, profile, records, as_of, pharmacy_canton, given) for v in EVALUATORS
+            v: evaluate_full(v, profile, records, as_of, pharmacy_canton, current_facts)
+            for v in EVALUATORS
         }
         return {v: o for v, o in outs.items() if _shown(v, o, records)}
 

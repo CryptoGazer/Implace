@@ -2,8 +2,10 @@
 
 from datetime import date
 
+import pytest
+
 from contracts import VaccinationStatus
-from engine.assess import evaluate_vaccine
+from engine.assess import assess, evaluate_vaccine
 from tests.engine.helpers import AS_OF, dose, person
 
 
@@ -25,6 +27,33 @@ def test_b2_flu_due_for_2026_27_season() -> None:
 def test_flu_dose_this_season_is_up_to_date() -> None:
     out = ev("influenza", person("1950-01-01", "m"), [dose("influenza", "2026-10-20")])
     assert out.status == VaccinationStatus.UP_TO_DATE
+
+
+@pytest.mark.parametrize("vaccine", ["influenza", "covid19"])
+@pytest.mark.parametrize(
+    ("answer", "status"),
+    [(True, "UP_TO_DATE"), (False, "BOOSTER_DUE"), (None, "INFO_MISSING")],
+)
+def test_an_unrelated_record_does_not_override_the_season_answer(vaccine, answer, status):
+    profile = person("1950-01-01", "m")
+    fact = f"{vaccine}_this_season"
+    for records in ([], [dose("dtp", "2010")]):
+        result = assess(profile, records, AS_OF, "ZH", {fact: answer})
+        card = next(v for v in result.vaccines if v.vaccine == vaccine)
+        assert card.status == status
+        assert all(q.fact != fact for q in result.questions)
+
+
+@pytest.mark.parametrize("vaccine", ["influenza", "covid19"])
+def test_documented_season_dose_still_wins_over_a_negative_answer(vaccine):
+    out = ev(
+        vaccine,
+        person("1950-01-01", "m"),
+        [dose(vaccine, "2026-10-20")],
+        {f"{vaccine}_this_season": False},
+    )
+    assert out.status == VaccinationStatus.UP_TO_DATE
+    assert "DOSE_THIS_SEASON" in out.reasons
 
 
 def test_b3_flu_high_dose_preferred_from_75() -> None:

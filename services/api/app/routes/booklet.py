@@ -4,7 +4,7 @@ from starlette.formparsers import MultiPartParser
 
 from app.settings import as_of
 from contracts import BookletTextRequest, ExtractResult, seams
-from contracts.fixtures import MOCK_SNAPSHOT_ID, load_b2
+from contracts.fixtures import MOCK_SNAPSHOT_ID
 
 router = APIRouter()
 
@@ -35,12 +35,3 @@ async def from_text(req: BookletTextRequest) -> ExtractResult:
     if result.snapshot_id == MOCK_SNAPSHOT_ID:
         raise HTTPException(status_code=503, detail="Booklet reader not connected")
     return result
-
-
-@router.get("/booklet/demo")
-def demo() -> ExtractResult:
-    """Booklet B2 for the demo button: shown as a demo, never as the reading of a photo."""
-    b2 = load_b2().request
-    return ExtractResult(
-        entries=b2.records, birth_date=b2.profile.birth_date, snapshot_id=MOCK_SNAPSHOT_ID
-    )

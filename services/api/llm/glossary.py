@@ -5,8 +5,8 @@ in the prompt made Inkling miss its timeout in 83 of 145 calls. The eval also sh
 models' systematic vaccine errors are exactly what a word list fixes (docs/models.md):
   - a vaccine outside our list is pushed into one of our codes (yellow fever -> influenza);
   - tetanus ("Starrkrampf", "tetanos") is read as TBE.
-So when the question names a vaccine this glossary knows, the glossary decides the vaccines; the
-model's codes count only when the question names none. A single canton or Swiss town fixes the
+So when the question names a vaccine this glossary knows, the glossary decides the vaccines unless
+the model and the actual question agree that a separate mention is history. A Swiss town fixes the
 canton the same way, and "turns 65 tomorrow" means 64 today (every model read 65).
 Conditions stay with the model: a word list cannot see "not pregnant".
 
@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from datetime import date
 from functools import cache
 
-from contracts.enums import VaccineId
+from contracts.enums import AskTopic, Intent, VaccineId
 from contracts.questions import ParsedQuestion
 
 # Vaccines in our list. Key: the code(s) a term stands for ("hepa+hepb" for combinations).
@@ -458,6 +458,39 @@ def sex_of(parsed_sex: str | None, text: str, lang: str | None) -> str | None:
     return None if _LONE_LETTER.search(text) else parsed_sex
 
 
+_HISTORY_MARKER = re.compile(
+    r"\b(?:history of|had|recovered from|hatte|durchgemacht|"
+    r"antecedents? de|a (?:deja )?eu|ha (?:gia )?avuto|pregress[oa])\b"
+)
+_CLAUSE_END = re.compile(r"(?<=[.;])\s+|\n+")
+
+
+def _question_vaccines(
+    parsed: ParsedQuestion, text: str, lang: str | None, found: Found
+) -> list[VaccineId]:
+    """Keep a separate COVID history out of a question whose topic the model got right."""
+    if (
+        parsed.intent != Intent.DECISION
+        or not parsed.vaccines
+        or found.others
+        or AskTopic.COADMINISTRATION in parsed.asks
+        or set(found.vaccines) - set(parsed.vaccines) != {VaccineId.COVID19}
+        or text.count("?") != 1
+        or not text.rstrip().endswith("?")
+    ):
+        return found.vaccines
+
+    *background, question = _CLAUSE_END.split(text.strip())
+    if not background or set(find(question, lang).vaccines) != set(parsed.vaccines):
+        return found.vaccines
+    covid_mentions = [
+        clause for clause in background if VaccineId.COVID19 in find(clause, lang).vaccines
+    ]
+    if covid_mentions and all(_HISTORY_MARKER.search(_words(clause)) for clause in covid_mentions):
+        return parsed.vaccines
+    return found.vaccines
+
+
 def apply(parsed: ParsedQuestion, text: str, lang: str | None = None) -> ParsedQuestion:
     """The model's parse corrected by the glossary (see the module docstring for the rules)."""
     found = find(text, lang)
@@ -484,7 +517,7 @@ def apply(parsed: ParsedQuestion, text: str, lang: str | None = None) -> ParsedQ
         if not own.vaccines and not known and name.casefold() not in map(str.casefold, others):
             others.append(name)
     if found.vaccines or found.others:
-        vaccines = found.vaccines  # the question names vaccines we know: the words decide
+        vaccines = _question_vaccines(parsed, text, lang, found)
     elif others:
         vaccines = []  # only vaccines outside our list: never map them to one of our codes
     else:

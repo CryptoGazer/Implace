@@ -28,7 +28,9 @@ def classify(record: VaccinationRecord, types: dict[str, list[str]]) -> str | No
 
 def evaluate(ctx: Ctx) -> Outcome:
     out = Outcome("pneumococcal")
-    if ctx.age >= ctx.book.params(AGE)["min_age"]:
+    min_age = ctx.book.params(AGE)["min_age"]
+    by_age = ctx.age >= min_age
+    if by_age:
         out.use(AGE)
         out.reason("AGE_65_PLUS")
         out.indicated = True
@@ -51,9 +53,20 @@ def evaluate(ctx: Ctx) -> Outcome:
 
     kinds = [(d, classify(d, p["types"])) for d in doses]
     out.use(PRIOR)
-    if any(k == "pcv_high" for _, k in kinds):
-        out.status = VaccinationStatus.UP_TO_DATE
-        out.reason("HIGHER_VALENT_PCV_DONE")
+    higher = [record for record, kind in kinds if kind == "pcv_high"]
+    if higher:
+        # The age-based rule closes only with a dose at or after the 65th birthday.
+        # For partial dates use the earliest possible day to establish that the rule applies.
+        if not by_age or any(ctx.age_at(record_range(record)[0]) >= min_age for record in higher):
+            out.status = VaccinationStatus.UP_TO_DATE
+            out.reason("HIGHER_VALENT_PCV_DONE")
+        elif higher[-1] is doses[-1]:
+            first, last = record_range(higher[-1])
+            age_at_dose = ctx.age_at(first)
+            if age_at_dose == ctx.age_at(min(last, ctx.as_of)):
+                out.step("age_at_last_dose", age_at_dose, PRIOR)
+        # An earlier or imprecisely dated dose is not proof of the age-based rule. It may
+        # have been given for risk, so keep INFO_MISSING rather than suggesting a repeat.
         return out
     if any(k is None for _, k in kinds):
         out.reason("PRODUCT_UNKNOWN")

@@ -2,6 +2,8 @@
 
 from datetime import date
 
+import pytest
+
 from contracts import VaccinationRecord, VaccinationStatus
 from engine.assess import evaluate_vaccine
 from tests.engine.helpers import AS_OF, dose, person
@@ -59,6 +61,46 @@ def test_pcv20_after_65_is_up_to_date() -> None:
     assert out.status == VaccinationStatus.UP_TO_DATE
 
 
+@pytest.mark.parametrize(
+    ("given", "status"),
+    [
+        ("2023-06-01", "INFO_MISSING"),
+        ("2025-05-31", "INFO_MISSING"),
+        ("2025-06-01", "UP_TO_DATE"),
+        ("2025", "INFO_MISSING"),  # the possible date range crosses the 65th birthday
+        ("2025-06", "UP_TO_DATE"),
+    ],
+)
+def test_higher_valent_pcv_credit_checks_age_at_dose(given, status):
+    profile = person("1960-06-01", "m")
+    record = product("pneumococcal", given, "PCV20")
+    out = ev("pneumococcal", profile, [record])
+    assert out.status == status
+    assert out.due_date is None
+    assert ("HIGHER_VALENT_PCV_DONE" in out.reasons) == (status == "UP_TO_DATE")
+
+
+def test_a_confirmed_pcv_after_65_takes_precedence_over_an_older_dose():
+    records = [
+        product("pneumococcal", "2023-10-01", "PCV20"),
+        product("pneumococcal", "2025-06-01", "PCV21"),
+    ]
+    out = ev("pneumococcal", person("1960-06-01", "m"), records)
+    assert out.status == VaccinationStatus.UP_TO_DATE
+
+
+def test_high_valent_pcv_credit_still_works_for_an_adult_in_a_risk_group():
+    profile = person("1980-06-01", "m")
+    out = ev(
+        "pneumococcal",
+        profile,
+        [product("pneumococcal", "2025-06-01", "PCV20")],
+        {"chronic_disease": True},
+    )
+    assert out.status == VaccinationStatus.UP_TO_DATE
+    assert "HIGHER_VALENT_PCV_DONE" in out.reasons
+
+
 def test_pcv13_less_than_a_year_ago_waits() -> None:
     out = ev("pneumococcal", B3, [product("pneumococcal", "2026-06-01", "Prevenar 13")])
     assert out.status == VaccinationStatus.UP_TO_DATE
@@ -89,6 +131,30 @@ def test_b4_tbe_third_dose_missing_is_catch_up() -> None:
     records = [dose("tbe", "2020-04-02"), dose("tbe", "2020-05-04")]
     out = ev("tbe", person("1981-01-23", "m", residence_canton="VS"), records)
     assert out.status == VaccinationStatus.CATCH_UP_NEEDED
+
+
+@pytest.mark.parametrize(
+    ("dates", "name", "status", "too_short"),
+    [
+        (("2026-11-01", "2026-11-02", "2026-11-03"), None, "INFO_MISSING", True),
+        (("2025-01-01", "2025-01-15", "2025-06-15"), "FSME-Immun", "UP_TO_DATE", False),
+        (("2025-01-01", "2025-01-15", "2025-06-14"), "FSME-Immun", "INFO_MISSING", True),
+        (("2025-01-01", "2025-02-01", "2025-08-01"), "Encepur", "INFO_MISSING", True),
+        (("2025-01-01", "2025-02-01", "2025-11-01"), "Encepur", "UP_TO_DATE", False),
+        (("2025-01-01", "2025-01-08", "2025-01-22"), "Encepur", "INFO_MISSING", False),
+        (("2010", "2010", "2011"), "FSME-Immun", "INFO_MISSING", False),
+        (("2020-01", "2020-03", "2021-02"), "Encepur", "UP_TO_DATE", False),
+    ],
+)
+def test_tbe_series_checks_product_intervals_and_date_precision(dates, name, status, too_short):
+    profile = person("1981-01-23", "m", residence_canton="ZH")
+    records = [product("tbe", d, name) if name else dose("tbe", d) for d in dates]
+    out = ev("tbe", profile, records)
+    assert out.status == status
+    assert ("INTERVAL_TOO_SHORT" in out.reasons) == too_short
+    if status == "INFO_MISSING":
+        assert out.due_date is None
+        assert "tbe.booster.10y" not in out.rule_ids
 
 
 def test_b2_tbe_no_records_asks_about_other_doses() -> None:

@@ -96,10 +96,11 @@ def test_the_person_context_has_no_name_and_only_the_asked_vaccines() -> None:
     )
     parsed = ParsedQuestion(intent="decision", vaccines=["dtp"], q_de="Frau 66, dT?")
     context = person_context(req, parsed, TODAY)
-    assert context == (
-        "age 66; woman; lives in canton NE; pharmacy in canton NE; "
-        "booklet doses: dtp at age 61; dtp at age 40"
-    )
+    assert context is not None
+    assert context.startswith("age 66; woman; lives in canton NE; pharmacy in canton NE; ")
+    assert "dtp: 2 dated booklet entries (latest at ages 40, 61)" in context
+    assert "influenza" not in context
+    assert "2021-03-12" not in context
     assert "2021" not in context  # no dates: the model computed a wrong next dose from them (P7)
     general = ParsedQuestion(intent="reference", q_de="Grippe und Covid am selben Tag?")
     assert person_context(AskRequest(question="x", lang="de"), general, TODAY) is None

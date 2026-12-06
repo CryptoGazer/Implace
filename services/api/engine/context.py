@@ -36,6 +36,7 @@ class Ctx:
     book: RuleBook
     known: dict[str, bool]
     asked: set[str] = field(default_factory=set)
+    skipped: frozenset[str] = frozenset()
 
     @classmethod
     def build(cls, profile, records, as_of, canton, book, answers) -> "Ctx":
@@ -58,6 +59,7 @@ class Ctx:
             canton.upper(),
             book,
             known,
+            skipped=frozenset(fact for fact, value in answers.items() if value is None),
         )
 
     @property

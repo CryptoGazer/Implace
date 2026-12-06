@@ -205,25 +205,6 @@
     }
    }
   },
-  "/api/booklet/demo": {
-   "get": {
-    "summary": "Demo",
-    "description": "Booklet B2 for the demo button: shown as a demo, never as the reading of a photo.",
-    "operationId": "demo_api_booklet_demo_get",
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ExtractResult"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
   "/api/parse": {
    "post": {
     "summary": "Parse",

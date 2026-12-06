@@ -10,6 +10,7 @@ from app.main import create_app
 
 ORIGIN = "http://localhost:3000"
 PASSWORD = "demo-password-123"
+PROTECTED_RESOURCE = "/api/source/dtp.booster.interval_by_age_at_last_dose:0"
 
 
 @pytest.fixture
@@ -27,7 +28,7 @@ def signed(monkeypatch: pytest.MonkeyPatch):
 
 def test_off_by_default_everything_works_without_signing_in() -> None:
     client = TestClient(create_app())
-    assert client.get("/api/booklet/demo").status_code == 200
+    assert client.get(PROTECTED_RESOURCE).status_code == 200
     assert client.get("/api/auth/me").json() == {
         "enabled": False,
         "login": None,
@@ -36,7 +37,7 @@ def test_off_by_default_everything_works_without_signing_in() -> None:
 
 
 def test_without_a_session_the_api_answers_401_with_cors_headers(signed: TestClient) -> None:
-    res = signed.get("/api/booklet/demo", headers={"Origin": ORIGIN})
+    res = signed.get(PROTECTED_RESOURCE, headers={"Origin": ORIGIN})
     assert res.status_code == 401 and res.json() == {"detail": "Not signed in"}
     assert res.headers["access-control-allow-origin"] == ORIGIN  # the browser can read the 401
     assert signed.get("/api/health").status_code == 200  # monitoring stays open
@@ -52,10 +53,10 @@ def test_sign_in_sets_an_httponly_cookie_that_opens_the_api(signed: TestClient) 
     assert res.status_code == 200 and res.json()["login"] == "apotheke-demo"
     cookie = res.headers["set-cookie"]
     assert "implace_session=" in cookie and "HttpOnly" in cookie and "SameSite=lax" in cookie
-    assert signed.get("/api/booklet/demo").status_code == 200  # the client keeps the cookie
+    assert signed.get(PROTECTED_RESOURCE).status_code == 200  # the client keeps the cookie
     assert signed.get("/api/auth/me").json()["login"] == "apotheke-demo"
     assert signed.post("/api/auth/logout").status_code == 204
-    assert signed.get("/api/booklet/demo").status_code == 401
+    assert signed.get(PROTECTED_RESOURCE).status_code == 401
 
 
 def test_wrong_password_or_unknown_login_give_the_same_401(signed: TestClient) -> None:
@@ -75,7 +76,7 @@ def test_forged_expired_or_removed_sessions_are_refused(signed: TestClient, monk
     token, _ = auth.make_token("apotheke-demo")
     assert auth.read_token(token)["sub"] == "apotheke-demo"
     assert (
-        signed.get("/api/booklet/demo", headers={"Authorization": f"Bearer {token}"}).status_code
+        signed.get(PROTECTED_RESOURCE, headers={"Authorization": f"Bearer {token}"}).status_code
         == 200
     )
     payload, signature = token.split(".")

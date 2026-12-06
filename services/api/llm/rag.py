@@ -77,6 +77,10 @@ SYSTEM = (
     "depends on something 'About the person' does not state (a chronic disease, a pregnancy, "
     "immunodeficiency, a risk area), give the rule for both cases, never 'not recommended' for "
     "this person.\n"
+    "- Treat the supplied booklet counts per vaccine as fixed. Undated entries mean the date "
+    "is unknown; they do not mean zero doses. Self-reported entries are not documented doses. "
+    "Explain whether a rule applies to a primary series or to a booster without inferring "
+    "completion or recommending a missing dose for this person.\n"
     "Return JSON only."
 )
 

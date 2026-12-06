@@ -1,0 +1,9 @@
+vaccine: mmr
+rules:
+  - id: mmr.reference.documentation
+    title: Documentation of MMR doses for catch-up guidance
+    sources:
+      - doc: D01
+        page: 17
+        section: "MMR-Nachholimpfung"
+        quote: "Insgesamt sollen 2 Dosen für jede der 3 Impfstoffkomponenten dokumentiert sein."

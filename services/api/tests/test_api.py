@@ -81,11 +81,6 @@ def test_booklet_upload_goes_to_the_reader(client, monkeypatch) -> None:
     assert res.status_code == 200 and seen == [b"x" * 10]
 
 
-def test_booklet_demo_is_its_own_endpoint(client: TestClient) -> None:
-    data = client.get("/api/booklet/demo").json()
-    assert len(data["entries"]) == 7 and data["birth_date"] == "1959-08-02"
-
-
 def test_phone_photo_stays_in_memory(client, monkeypatch) -> None:
     fake_reader(monkeypatch)
 
