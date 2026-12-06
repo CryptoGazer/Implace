@@ -19,6 +19,8 @@ export interface TextureProps {
   reach?: number;
   /** Lab trial: the droplets as sparkling-water bubbles that rise (rim, clear middle, a light). Default false. */
   sparkle?: boolean;
+  /** Lab trial: dense uneven vapour drawn with grain, thicker as the answer nears. Default false. */
+  vapor?: boolean;
   /** 0..1 — optional short surge of the band. Not used in the scenario. */
   flood?: number;
   /** Step 6: pass a new truthy value and the fog's points fly into the needles of the syringes

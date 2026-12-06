@@ -160,7 +160,7 @@ precision highp float;
 precision mediump float;
 #endif
 uniform vec2 uRes;
-uniform float uTime, uDrive, uDensity, uShape, uFlood, uVariant, uSeed, uPx, uBigMix, uDust, uReach, uSparkle;
+uniform float uTime, uDrive, uDensity, uShape, uFlood, uVariant, uSeed, uPx, uBigMix, uDust, uReach, uSparkle, uVapor;
 uniform vec3 uFog, uMid, uDeep;
 
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -188,7 +188,24 @@ void main(){
   float level = min(0.06 + 0.42 * uShape + 0.16 * uFlood, 0.6); // where it lives; drains slowly, so it dissolves in place
   vec3 col = uMid; float a = 0.0;
 
-  if (uVariant < 0.5) {
+  if (uVapor > 0.5) {
+    // App change (lab trial, uVapor 1): dense uneven vapour — swirling clouds drawn with grain,
+    // thicker and higher as the answer nears (uDensity), saturated in the middle, folds of light
+    float top = level + 0.22 + 0.5 * uReach;
+    if (uv.y > top + 0.25) { gl_FragColor = vec4(0.0); return; }
+    vec2 p = vec2(uv.x * asp, uv.y) * 1.5 + uSeed;
+    float tv = uTime * 0.05 + drv * 0.035;
+    vec2 q = vec2(fbm(p + vec2(0.0, tv)), fbm(p + vec2(5.2, 1.3) - vec2(tv * 0.7, 0.0)));
+    vec2 r = vec2(fbm(p + 3.0 * q + vec2(1.7, 9.2) + tv * 0.5), fbm(p + 3.0 * q + vec2(8.3, 2.8) - tv * 0.4));
+    float f = fbm(p + 3.5 * r);
+    float env = 1.0 - smoothstep(top - 0.5, top + 0.08, uv.y + (f - 0.5) * 0.35);
+    float body = smoothstep(0.32 + 0.12 * (1.0 - amount), 0.78, f) * env;
+    body *= 0.6 + 0.4 * smoothstep(0.0, 0.07, abs(r.x - 0.52));   // folds of light inside
+    float dens = body * (0.45 + 0.75 * amount);
+    float g = hash(floor(frag / max(uPx, 1.0)) + uSeed);           // fixed grain, the clouds move under it
+    a = clamp(dens * 1.25 + (g - 0.5) * 0.7 * smoothstep(0.02, 0.5, dens), 0.0, 1.0) * smoothstep(0.03, 0.12, dens);
+    col = mix(uFog, mix(uMid, uDeep, smoothstep(0.55, 0.95, f)), smoothstep(0.1, 0.6, dens));
+  } else if (uVariant < 0.5) {
     // A — fog of condensate droplets: sparse, airy, each droplet jumps on its own nervous tick.
     // Two grids: fine dust (4.5 px) and large droplets (13.5 px, three dust cells). The denser it
     // gets, the more the dust gathers into large droplets, so step 5 reads as heavy condensate
@@ -296,7 +313,7 @@ void main(){
       gl.enableVertexAttribArray(loc);
       gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
       const u = {};
-      ["uRes", "uTime", "uDrive", "uDensity", "uShape", "uFlood", "uPx", "uVariant", "uSeed", "uBigMix", "uDust", "uReach", "uSparkle", "uFog", "uMid", "uDeep"].forEach((n) => u[n] = gl.getUniformLocation(prog, n));
+      ["uRes", "uTime", "uDrive", "uDensity", "uShape", "uFlood", "uPx", "uVariant", "uSeed", "uBigMix", "uDust", "uReach", "uSparkle", "uVapor", "uFog", "uMid", "uDeep"].forEach((n) => u[n] = gl.getUniformLocation(prog, n));
       gl.clearColor(0, 0, 0, 0);
       return { gl, u };
     } catch (e) {
@@ -509,6 +526,7 @@ void main(){
           gl.uniform1f(u.uDust, cur.dust == null ? 1 : cur.dust);
           gl.uniform1f(u.uReach, cur.reach || 0);
           gl.uniform1f(u.uSparkle, cur.sparkle ? 1 : 0);
+          gl.uniform1f(u.uVapor, cur.vapor ? 1 : 0);
           gl.uniform3fv(u.uFog, colors.fog);
           gl.uniform3fv(u.uMid, colors.mid);
           gl.uniform3fv(u.uDeep, colors.deep);
@@ -528,14 +546,14 @@ void main(){
       }
     };
   }
-  function Texture({ variant = "fog", density = 0.15, flood = 0, bigMix = 0, dust = 1, reach = 0, sparkle = false, absorb, reducedMotion, className, style, seed = 3.7 }) {
+  function Texture({ variant = "fog", density = 0.15, flood = 0, bigMix = 0, dust = 1, reach = 0, sparkle = false, vapor = false, absorb, reducedMotion, className, style, seed = 3.7 }) {
     const ref = useRef(null);
     const flyRef = useRef(null);
     const absorbRef = useRef(() => {
     });
     const rm = useReducedMotion(reducedMotion);
     const target = useRef({ density, flood, rm });
-    target.current = { density: clamp(density, 0, 1), flood: clamp(flood, 0, 1), bigMix: clamp(bigMix, 0, 1), dust: clamp(dust, 0, 1), reach: clamp(reach, 0, 0.8), sparkle: !!sparkle, rm };
+    target.current = { density: clamp(density, 0, 1), flood: clamp(flood, 0, 1), bigMix: clamp(bigMix, 0, 1), dust: clamp(dust, 0, 1), reach: clamp(reach, 0, 0.8), sparkle: !!sparkle, vapor: !!vapor, rm };
     const kick = useRef(() => {
     });
     const lines = variant === "lines";
@@ -543,7 +561,7 @@ void main(){
     useEffect(() => {
       hiddenRef.current = false;
       kick.current();
-    }, [density, flood, bigMix, dust, reach, sparkle, rm]);
+    }, [density, flood, bigMix, dust, reach, sparkle, vapor, rm]);
     const pendingRef = useRef(false);
     useEffect(() => {
       if (!absorb) return void 0;
@@ -745,6 +763,7 @@ void main(){
           cur.dust += (tg.dust - cur.dust) * kD;
           cur.reach += (tg.reach - cur.reach) * kD;
           cur.sparkle = tg.sparkle;
+          cur.vapor = tg.vapor;
         }
         const settled = Math.abs(tg.density - cur.density) < 2e-3 && Math.abs(tg.density - cur.shape) < 2e-3 && Math.abs(tg.flood - cur.flood) < 2e-3 && Math.abs(tg.dust - cur.dust) < 2e-3 && Math.abs(tg.reach - cur.reach) < 2e-3;
         if (!tg.rm) eng.step(dt, cur);

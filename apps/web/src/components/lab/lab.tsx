@@ -62,8 +62,9 @@ export function Lab() {
   // Palette trial: greyish tones a little greyer, the clear greens towards conifer (lab.css).
   // "deep": the conifer shift twice as strong (greens only; the greys stay as in "pine").
   // "bottle": from the original towards bottle green, the grey-greens to grey (lab.css).
-  // Texture trial, independent of the palette: the fog as sparkling water (rising bubbles).
-  const [sparkle, setSparkle] = useState(false);
+  // Texture trial, independent of the palette: the fog as it is, as sparkling water (rising
+  // bubbles) or as dense uneven vapour with grain.
+  const [mode, setMode] = useState<"fog" | "sparkle" | "vapor">("fog");
   const [pine, setPine] = useState<"" | "pine" | "deep" | "bottle">("");
   const sections = useRef<Partial<Record<Key, HTMLElement | null>>>({});
 
@@ -105,7 +106,8 @@ export function Lab() {
           bigMix={TEXTURE_BIG[tex] ?? 0}
           dust={TEXTURE_DUST[tex] ?? 1}
           reach={TEXTURE_REACH[tex] ?? 0}
-          sparkle={sparkle}
+          sparkle={mode === "sparkle"}
+          vapor={mode === "vapor"}
         />
       </div>
 
@@ -113,12 +115,17 @@ export function Lab() {
         <span className="caption lab-now">Lab · {STEPS.find((s) => s.key === step)?.label}</span>
         <span className="ct-top-right">
           <span className="lab-switch caption" role="group" aria-label="Textur">
-            <button type="button" className={sparkle ? undefined : "is-on"} onClick={() => setSparkle(false)}>
-              Nebel
-            </button>
-            <button type="button" className={sparkle ? "is-on" : undefined} onClick={() => setSparkle(true)}>
-              Sprudel
-            </button>
+            {(
+              [
+                ["fog", "Nebel"],
+                ["sparkle", "Sprudel"],
+                ["vapor", "Dampf"],
+              ] as const
+            ).map(([v, label]) => (
+              <button key={v} type="button" className={mode === v ? "is-on" : undefined} onClick={() => setMode(v)}>
+                {label}
+              </button>
+            ))}
           </span>
           <span className="lab-switch caption" role="group" aria-label="Grün">
             {(
