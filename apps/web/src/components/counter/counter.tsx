@@ -48,6 +48,7 @@ import {
 
 import { CantonSwitch } from "./canton-switch";
 import { useDictation } from "./dictation";
+import { latestAnswer } from "./docs-latest";
 import { IDLE_MS, useIdleReset } from "./idle";
 import {
   INFORMATIVE,
@@ -229,11 +230,20 @@ export function Counter() {
   const open = (result: AskResult | null, skip: string[]) =>
     (result?.assessment?.questions ?? []).filter((q) => !skip.includes(q.fact));
 
+  /** Asks the documents; the request is kept, so a retry ("Erneut versuchen") repeats the latest. */
+  const askDocuments = (req: AskRequest) => {
+    documentsRequest.current = req;
+    documents.current = reference(req).then((r) => r.data);
+    documents.current.catch(() => undefined); // reported when awaited in finish()
+  };
+
   /** Step 5 → 6: wait for the documents' answer if one was asked for, then let the fog in. */
   const finish = async (s: number) => {
     setStep("5");
     try {
-      const found = documents.current ? await documents.current : null;
+      // The latest request's answer: one asked again after the follow-up answers replaces the
+      // first, whose answer (or failure) is dropped even if it arrives later.
+      const found = await latestAnswer(() => documents.current);
       if (s !== session.current) return;
       setDocs(found);
       setStep("6");
@@ -242,10 +252,11 @@ export function Counter() {
       if (s !== session.current) return;
       fail(e, () => {
         setProblem(null);
-        // Ask the documents again: a null here would show the answer without them.
+        // Ask the documents again, with the latest request (after the follow-up answers, the one
+        // with them): a null here would show the answer without them.
         const again = documentsRequest.current;
-        documents.current = again ? reference(again).then((r) => r.data) : null;
-        documents.current?.catch(() => undefined); // reported when awaited in finish()
+        if (again) askDocuments(again);
+        else documents.current = null;
         void finish(s);
       });
     }
@@ -290,11 +301,7 @@ export function Counter() {
       const currentFacts = { ...given, ...p.parsed.fact_updates };
       setFacts(currentFacts);
       const req = request(p, q, born, currentFacts);
-      if (p.plan !== "rules" && !documents.current) {
-        documentsRequest.current = withConfirmedAge(req, p, born);
-        documents.current = reference(documentsRequest.current).then((r) => r.data);
-        documents.current.catch(() => undefined); // reported when awaited in finish()
-      }
+      if (p.plan !== "rules" && !documents.current) askDocuments(withConfirmedAge(req, p, born));
       if (p.plan === "rag") return void finish(s);
       const { data } = await decide(req);
       if (s !== session.current) return;
@@ -646,7 +653,12 @@ export function Counter() {
       const { data } = await decide(request(parsed, question, birth, given));
       if (s !== session.current) return;
       setDecision(data);
-      if (open(data, skip).length === 0) void finish(s);
+      if (open(data, skip).length > 0) return;
+      // The last follow-up answer: the documents were asked before the follow-up questions, so
+      // they are asked again with the answers (chronic disease, pregnancy, "Weiss nicht" = null),
+      // else the text under the cards contradicts them. Not when nothing was asked: no second call.
+      if (documents.current) askDocuments(withConfirmedAge(request(parsed, question, birth, given), parsed, birth));
+      void finish(s);
     } catch (e) {
       if (s === session.current) fail(e, () => void onAnswer(id, true));
     }
