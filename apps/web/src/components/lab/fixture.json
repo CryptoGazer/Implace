@@ -1,0 +1,700 @@
+{
+ "vaccines": [
+  {
+   "vaccine": "dtp",
+   "status": "BOOSTER_DUE",
+   "due_date": "2025-01-01",
+   "permission": "ALLOWED",
+   "coverage": "COVERED_ONLY_WITH_MEDICAL_ORDER",
+   "coverage_change": {
+    "coverage": "COVERED",
+    "valid_from": "2027-01-01"
+   },
+   "doctor_required": false,
+   "doctor_reasons": [],
+   "reasons": [
+    "DTP_BOOSTER_INTERVAL_BY_AGE"
+   ],
+   "rule_ids": [
+    "dtp.booster.interval_by_age_at_last_dose",
+    "dtp.basic.documented_doses",
+    "canton.ZH.dtp",
+    "coverage.pharmacy_without_order"
+   ],
+   "calculation": [
+    {
+     "step": "last_dose",
+     "value": "2005-01-01",
+     "rule_id": "dtp.booster.interval_by_age_at_last_dose"
+    },
+    {
+     "step": "age_at_last_dose",
+     "value": "48",
+     "rule_id": null
+    },
+    {
+     "step": "add_interval",
+     "value": "+20y",
+     "rule_id": "dtp.booster.interval_by_age_at_last_dose"
+    },
+    {
+     "step": "due",
+     "value": "2025-01-01",
+     "rule_id": null
+    }
+   ],
+   "citations": [
+    "dtp.booster.interval_by_age_at_last_dose:0",
+    "dtp.booster.interval_by_age_at_last_dose:1",
+    "dtp.booster.interval_by_age_at_last_dose:2",
+    "dtp.basic.documented_doses:0",
+    "coverage.pharmacy_without_order:0",
+    "coverage.pharmacy_without_order:1",
+    "canton.ZH.dtp:0"
+   ],
+   "conflicts": []
+  },
+  {
+   "vaccine": "influenza",
+   "status": "BOOSTER_DUE",
+   "due_date": "2026-10-15",
+   "permission": "ALLOWED",
+   "coverage": "COVERED_ONLY_WITH_MEDICAL_ORDER",
+   "coverage_change": {
+    "coverage": "COVERED",
+    "valid_from": "2027-01-01"
+   },
+   "doctor_required": false,
+   "doctor_reasons": [],
+   "reasons": [
+    "AGE_65_PLUS",
+    "SEASON_DOSE_DUE"
+   ],
+   "rule_ids": [
+    "influenza.indication.age_65",
+    "influenza.schedule.annual",
+    "canton.ZH.influenza",
+    "coverage.pharmacy_without_order"
+   ],
+   "calculation": [
+    {
+     "step": "season_from",
+     "value": "2026-10-15",
+     "rule_id": "influenza.schedule.annual"
+    },
+    {
+     "step": "due",
+     "value": "2026-10-15",
+     "rule_id": null
+    }
+   ],
+   "citations": [
+    "influenza.indication.age_65:0",
+    "influenza.schedule.annual:0",
+    "coverage.pharmacy_without_order:0",
+    "coverage.pharmacy_without_order:1",
+    "canton.ZH.influenza:0"
+   ],
+   "conflicts": []
+  },
+  {
+   "vaccine": "covid19",
+   "status": "BOOSTER_DUE",
+   "due_date": "2026-10-15",
+   "permission": "ALLOWED",
+   "coverage": "COVERED_ONLY_WITH_MEDICAL_ORDER",
+   "coverage_change": {
+    "coverage": "COVERED",
+    "valid_from": "2027-01-01"
+   },
+   "doctor_required": false,
+   "doctor_reasons": [],
+   "reasons": [
+    "AGE_65_PLUS",
+    "SEASON_DOSE_DUE"
+   ],
+   "rule_ids": [
+    "covid19.indication.age_65",
+    "covid19.schedule.min_interval",
+    "canton.ZH.covid19",
+    "coverage.pharmacy_without_order"
+   ],
+   "calculation": [
+    {
+     "step": "season_from",
+     "value": "2026-10-15",
+     "rule_id": "covid19.schedule.min_interval"
+    },
+    {
+     "step": "due",
+     "value": "2026-10-15",
+     "rule_id": null
+    }
+   ],
+   "citations": [
+    "covid19.indication.age_65:0",
+    "covid19.schedule.min_interval:0",
+    "coverage.pharmacy_without_order:0",
+    "coverage.pharmacy_without_order:1",
+    "canton.ZH.covid19:0"
+   ],
+   "conflicts": []
+  },
+  {
+   "vaccine": "pneumococcal",
+   "status": "CATCH_UP_NEEDED",
+   "due_date": null,
+   "permission": "ALLOWED",
+   "coverage": "COVERED_ONLY_WITH_MEDICAL_ORDER",
+   "coverage_change": {
+    "coverage": "COVERED",
+    "valid_from": "2027-01-01"
+   },
+   "doctor_required": true,
+   "doctor_reasons": [
+    "IMMUNODEFICIENCY"
+   ],
+   "reasons": [
+    "AGE_65_PLUS",
+    "NO_PCV"
+   ],
+   "rule_ids": [
+    "pneumococcal.indication.age_65",
+    "canton.ZH.pneumococcal",
+    "coverage.pharmacy_without_order",
+    "coverage.pneumococcal_pcv_only"
+   ],
+   "calculation": [],
+   "citations": [
+    "pneumococcal.indication.age_65:0",
+    "coverage.pharmacy_without_order:0",
+    "coverage.pharmacy_without_order:1",
+    "coverage.pneumococcal_pcv_only:0",
+    "canton.ZH.pneumococcal:0"
+   ],
+   "conflicts": []
+  },
+  {
+   "vaccine": "zoster",
+   "status": "SERIES_IN_PROGRESS",
+   "due_date": "2027-02-01",
+   "permission": "ALLOWED",
+   "coverage": "COVERED_ONLY_WITH_MEDICAL_ORDER",
+   "coverage_change": {
+    "coverage": "COVERED",
+    "valid_from": "2027-01-01"
+   },
+   "doctor_required": false,
+   "doctor_reasons": [],
+   "reasons": [
+    "AGE_65_PLUS",
+    "SECOND_DOSE_DUE"
+   ],
+   "rule_ids": [
+    "zoster.indication.age_65",
+    "zoster.series.dose2_interval",
+    "canton.ZH.zoster",
+    "coverage.pharmacy_without_order",
+    "coverage.zoster_subunit"
+   ],
+   "calculation": [
+    {
+     "step": "dose_1",
+     "value": "2026-12-01",
+     "rule_id": "zoster.series.dose2_interval"
+    },
+    {
+     "step": "add_interval",
+     "value": "+2m",
+     "rule_id": "zoster.series.dose2_interval"
+    },
+    {
+     "step": "due",
+     "value": "2027-02-01",
+     "rule_id": null
+    }
+   ],
+   "citations": [
+    "zoster.indication.age_65:0",
+    "zoster.series.dose2_interval:0",
+    "coverage.pharmacy_without_order:0",
+    "coverage.pharmacy_without_order:1",
+    "coverage.zoster_subunit:0",
+    "canton.ZH.zoster:0"
+   ],
+   "conflicts": []
+  },
+  {
+   "vaccine": "tbe",
+   "status": "SERIES_IN_PROGRESS",
+   "due_date": "2027-06-12",
+   "permission": "ALLOWED",
+   "coverage": "COVERED_ONLY_WITH_MEDICAL_ORDER",
+   "coverage_change": {
+    "coverage": "COVERED",
+    "valid_from": "2027-01-01"
+   },
+   "doctor_required": false,
+   "doctor_reasons": [],
+   "reasons": [
+    "RISK_AREA",
+    "SERIES_INCOMPLETE"
+   ],
+   "rule_ids": [
+    "tbe.indication.risk_area",
+    "tbe.series",
+    "canton.ZH.tbe",
+    "coverage.pharmacy_without_order"
+   ],
+   "calculation": [
+    {
+     "step": "dose_2",
+     "value": "2026-06-12",
+     "rule_id": "tbe.series"
+    },
+    {
+     "step": "due",
+     "value": "2026-11-10",
+     "rule_id": "tbe.series"
+    }
+   ],
+   "citations": [
+    "tbe.indication.risk_area:0",
+    "tbe.series:0",
+    "coverage.pharmacy_without_order:0",
+    "coverage.pharmacy_without_order:1",
+    "canton.ZH.tbe:0"
+   ],
+   "conflicts": []
+  },
+  {
+   "vaccine": "rsv",
+   "status": "NOT_INDICATED",
+   "due_date": null,
+   "permission": "ALLOWED",
+   "coverage": "NOT_COVERED",
+   "coverage_change": null,
+   "doctor_required": false,
+   "doctor_reasons": [],
+   "reasons": [],
+   "rule_ids": [
+    "canton.ZH.rsv",
+    "coverage.rsv_not_covered"
+   ],
+   "calculation": [],
+   "citations": [
+    "coverage.rsv_not_covered:0",
+    "canton.ZH.rsv:0"
+   ],
+   "conflicts": []
+  },
+  {
+   "vaccine": "men_acwy",
+   "status": "UNREADABLE_ENTRY",
+   "due_date": null,
+   "permission": "ALLOWED",
+   "coverage": "NOT_COVERED",
+   "coverage_change": null,
+   "doctor_required": false,
+   "doctor_reasons": [],
+   "reasons": [],
+   "rule_ids": [
+    "canton.ZH.meningococcal",
+    "coverage.art12a_only"
+   ],
+   "calculation": [],
+   "citations": [
+    "coverage.art12a_only:0",
+    "canton.ZH.meningococcal:0"
+   ],
+   "conflicts": []
+  },
+  {
+   "vaccine": "men_b",
+   "status": "INFO_MISSING",
+   "due_date": null,
+   "permission": "ALLOWED",
+   "coverage": "NOT_COVERED",
+   "coverage_change": null,
+   "doctor_required": false,
+   "doctor_reasons": [],
+   "reasons": [],
+   "rule_ids": [
+    "canton.ZH.rsv",
+    "coverage.rsv_not_covered"
+   ],
+   "calculation": [],
+   "citations": [
+    "coverage.rsv_not_covered:0",
+    "canton.ZH.rsv:0"
+   ],
+   "conflicts": []
+  },
+  {
+   "vaccine": "mmr",
+   "status": "UP_TO_DATE",
+   "due_date": null,
+   "permission": "ALLOWED",
+   "coverage": "NOT_COVERED",
+   "coverage_change": null,
+   "doctor_required": false,
+   "doctor_reasons": [],
+   "reasons": [],
+   "rule_ids": [
+    "canton.ZH.rsv",
+    "coverage.rsv_not_covered"
+   ],
+   "calculation": [],
+   "citations": [
+    "coverage.rsv_not_covered:0",
+    "canton.ZH.rsv:0"
+   ],
+   "conflicts": []
+  },
+  {
+   "vaccine": "hepb",
+   "status": "SERIES_IN_PROGRESS",
+   "due_date": "2027-02-01",
+   "permission": "ALLOWED",
+   "coverage": "COVERED_ONLY_WITH_MEDICAL_ORDER",
+   "coverage_change": {
+    "coverage": "COVERED",
+    "valid_from": "2027-01-01"
+   },
+   "doctor_required": false,
+   "doctor_reasons": [],
+   "reasons": [
+    "AGE_65_PLUS",
+    "SECOND_DOSE_DUE"
+   ],
+   "rule_ids": [
+    "zoster.indication.age_65",
+    "zoster.series.dose2_interval",
+    "canton.ZH.zoster",
+    "coverage.pharmacy_without_order",
+    "coverage.zoster_subunit"
+   ],
+   "calculation": [
+    {
+     "step": "dose_1",
+     "value": "2026-12-01",
+     "rule_id": "zoster.series.dose2_interval"
+    },
+    {
+     "step": "add_interval",
+     "value": "+2m",
+     "rule_id": "zoster.series.dose2_interval"
+    },
+    {
+     "step": "due",
+     "value": "2027-02-01",
+     "rule_id": null
+    }
+   ],
+   "citations": [],
+   "conflicts": []
+  }
+ ],
+ "questions": [],
+ "conflicts": [],
+ "citations": {
+  "dtp.booster.interval_by_age_at_last_dose:0": {
+   "id": "dtp.booster.interval_by_age_at_last_dose:0",
+   "doc": "D01",
+   "title": "Schweizerischer Impfplan 2026",
+   "version": "Stand Februar 2026",
+   "date": "2026-02",
+   "page": 14,
+   "section": "1.4 a) Diphtherie, Tetanus und Pertussis",
+   "quote": "Dabei bestimmt das Alter bei Verabreichung einer Auffrischimpfung das Intervall zur nächsten Impfung",
+   "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf"
+  },
+  "dtp.booster.interval_by_age_at_last_dose:1": {
+   "id": "dtp.booster.interval_by_age_at_last_dose:1",
+   "doc": "D01",
+   "title": "Schweizerischer Impfplan 2026",
+   "version": "Stand Februar 2026",
+   "date": "2026-02",
+   "page": 14,
+   "section": "1.4 a) Diphtherie, Tetanus und Pertussis",
+   "quote": "wird eine Auffrischimpfung gegen Diphtherie, Tetanus und Pertussis im Alter von 25 Jahren",
+   "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf"
+  },
+  "dtp.booster.interval_by_age_at_last_dose:2": {
+   "id": "dtp.booster.interval_by_age_at_last_dose:2",
+   "doc": "D01",
+   "title": "Schweizerischer Impfplan 2026",
+   "version": "Stand Februar 2026",
+   "date": "2026-02",
+   "page": 15,
+   "section": "1.5 a) Diphtherie und Tetanus",
+   "quote": "Wenn eine Impfdosis vor dem Alter von 65 Jahren verabreicht wurde, gilt ein Intervall von 20 Jahren bis zur nächsten Auffrischimpfung.",
+   "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf"
+  },
+  "dtp.basic.documented_doses:0": {
+   "id": "dtp.basic.documented_doses:0",
+   "doc": "D01",
+   "title": "Schweizerischer Impfplan 2026",
+   "version": "Stand Februar 2026",
+   "date": "2026-02",
+   "page": 15,
+   "section": "1.5 a) Diphtherie und Tetanus",
+   "quote": "mit vollständiger Grundimmunisierung gegen Diphtherie und Tetanus (mindestens 3 Impfdosen)",
+   "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf"
+  },
+  "coverage.pharmacy_without_order:0": {
+   "id": "coverage.pharmacy_without_order:0",
+   "doc": "D03",
+   "title": "Kommentar zu den Änderungen der KLV vom 9. Juni 2026 (AS 2026 336)",
+   "version": "Amendment of 09.06.2026, published 24.06.2026",
+   "date": "2026-06-24",
+   "page": 3,
+   "section": "2.1 Art. 4a Abs. 1 Bst. e und Abs. 1bis KLV",
+   "quote": "Mit diesen KLV-Änderungen dürfen entsprechend qualifizierte Apothekerinnen und Apotheker, von einzelnen Ausnahmen abgesehen bei Versicherten ab 16 Jahren ohne ärztliche Anordnung prophylaktische Impfungen (Impfstoff und Verimpfung) und die Impfberatung nach Artikel 12a KLV zulasten der OKP durchführen.",
+   "url": "https://www.bag.admin.ch/dam/it/sd-web/hB7uwEMylr2J/Kommentar%20zu%20den%20%C3%84nderungen%20der%20KLV%20per%201.7.2026%20und%201.1.2027.pdf"
+  },
+  "coverage.pharmacy_without_order:1": {
+   "id": "coverage.pharmacy_without_order:1",
+   "doc": "D03",
+   "title": "Kommentar zu den Änderungen der KLV vom 9. Juni 2026 (AS 2026 336)",
+   "version": "Amendment of 09.06.2026, published 24.06.2026",
+   "date": "2026-06-24",
+   "page": 4,
+   "section": "2.1 Art. 4a Abs. 1 Bst. e und Abs. 1bis KLV",
+   "quote": "Diese Änderung tritt per 1. Januar 2027 in Kraft.",
+   "url": "https://www.bag.admin.ch/dam/it/sd-web/hB7uwEMylr2J/Kommentar%20zu%20den%20%C3%84nderungen%20der%20KLV%20per%201.7.2026%20und%201.1.2027.pdf"
+  },
+  "canton.ZH.dtp:0": {
+   "id": "canton.ZH.dtp:0",
+   "doc": "T01",
+   "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3)",
+   "version": "Confirmed",
+   "date": "22.09.2026",
+   "page": null,
+   "section": "ZH / dtp",
+   "quote": "Persons from 16, vaccinations per national plan. Not allowed: live vaccines, off-label use, contraindications, pregnancy (unless prescribed), immunodeficiency, autoimmune disease.",
+   "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html"
+  },
+  "influenza.indication.age_65:0": {
+   "id": "influenza.indication.age_65:0",
+   "doc": "D01",
+   "title": "Schweizerischer Impfplan 2026",
+   "version": "Stand Februar 2026",
+   "date": "2026-02",
+   "page": 15,
+   "section": "1.5 c) Influenza, saisonal",
+   "quote": "Die jährliche Impfung gegen saisonale Influenza wird Personen im Alter von ≥ 65 Jahre als ergänzende Impfung primär für den individuellen Schutz empfohlen.",
+   "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf"
+  },
+  "influenza.schedule.annual:0": {
+   "id": "influenza.schedule.annual:0",
+   "doc": "D01",
+   "title": "Schweizerischer Impfplan 2026",
+   "version": "Stand Februar 2026",
+   "date": "2026-02",
+   "page": 25,
+   "section": "3.1 e) Saisonale Influenza",
+   "quote": "Impfung jährlich wiederholen, vorzugsweise zwischen Mitte Oktober und dem Beginn der Grippewelle.",
+   "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf"
+  },
+  "canton.ZH.influenza:0": {
+   "id": "canton.ZH.influenza:0",
+   "doc": "T01",
+   "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3)",
+   "version": "Confirmed",
+   "date": "22.09.2026",
+   "page": null,
+   "section": "ZH / influenza",
+   "quote": "Persons from 16, vaccinations per national plan. Not allowed: live vaccines, off-label use, contraindications, pregnancy (unless prescribed), immunodeficiency, autoimmune disease.",
+   "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html"
+  },
+  "covid19.indication.age_65:0": {
+   "id": "covid19.indication.age_65:0",
+   "doc": "D01",
+   "title": "Schweizerischer Impfplan 2026",
+   "version": "Stand Februar 2026",
+   "date": "2026-02",
+   "page": 16,
+   "section": "1.5 e) SARS-CoV-2 (Covid-19)",
+   "quote": "Die Impfung gegen Covid-19 wird jährlich im Herbst / Winter (idealerweise zwischen Mitte Oktober und Dezember) für alle Personen ab 65 Jahren als ergänzende Impfung empfohlen",
+   "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf"
+  },
+  "covid19.schedule.min_interval:0": {
+   "id": "covid19.schedule.min_interval:0",
+   "doc": "D01",
+   "title": "Schweizerischer Impfplan 2026",
+   "version": "Stand Februar 2026",
+   "date": "2026-02",
+   "page": 16,
+   "section": "1.5 e) SARS-CoV-2 (Covid-19)",
+   "quote": "Die Impfung umfasst eine Dosis und erfolgt frühestens sechs Monate nach der letzten Impfung gegen Covid-19 oder bestätigten Infektion mit SARS-CoV-2.",
+   "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf"
+  },
+  "canton.ZH.covid19:0": {
+   "id": "canton.ZH.covid19:0",
+   "doc": "T01",
+   "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3)",
+   "version": "Confirmed",
+   "date": "22.09.2026",
+   "page": null,
+   "section": "ZH / covid19",
+   "quote": "Persons from 16, vaccinations per national plan. Not allowed: live vaccines, off-label use, contraindications, pregnancy (unless prescribed), immunodeficiency, autoimmune disease.",
+   "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html"
+  },
+  "pneumococcal.indication.age_65:0": {
+   "id": "pneumococcal.indication.age_65:0",
+   "doc": "D01",
+   "title": "Schweizerischer Impfplan 2026",
+   "version": "Stand Februar 2026",
+   "date": "2026-02",
+   "page": 15,
+   "section": "1.5 d) Pneumokokken",
+   "quote": "Seit 2024 wird allen Personen im Alter von ≥ 65 Jahre eine einmalige Impfdosis mit einem zugelassenen und vergüteten konjugierten Pneumokokken-Impfstoff (PCV) als ergänzende Impfung empfohlen",
+   "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf"
+  },
+  "coverage.pneumococcal_pcv_only:0": {
+   "id": "coverage.pneumococcal_pcv_only:0",
+   "doc": "D02",
+   "title": "Referenzdokument Prophylaktische Impfungen (KLV Art. 12a)",
+   "version": "Version of 01.01.2027",
+   "date": "2027-01-01",
+   "page": 10,
+   "section": "4.8 Pneumokokken",
+   "quote": "Kostenübernahme nur bei Verwenden eines Pneumokokken-Konjugatimpfstoffs (PCV).",
+   "url": "https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf"
+  },
+  "canton.ZH.pneumococcal:0": {
+   "id": "canton.ZH.pneumococcal:0",
+   "doc": "T01",
+   "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3)",
+   "version": "Confirmed",
+   "date": "22.09.2026",
+   "page": null,
+   "section": "ZH / pneumococcal",
+   "quote": "Persons from 16, vaccinations per national plan. Not allowed: live vaccines, off-label use, contraindications, pregnancy (unless prescribed), immunodeficiency, autoimmune disease.",
+   "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html"
+  },
+  "zoster.indication.age_65:0": {
+   "id": "zoster.indication.age_65:0",
+   "doc": "D01",
+   "title": "Schweizerischer Impfplan 2026",
+   "version": "Stand Februar 2026",
+   "date": "2026-02",
+   "page": 15,
+   "section": "1.5 b) Herpes Zoster",
+   "quote": "Immunkompetente Personen ab dem Alter von 65 Jahren profitieren von der Impfung gegen Herpes Zoster",
+   "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf"
+  },
+  "zoster.series.dose2_interval:0": {
+   "id": "zoster.series.dose2_interval:0",
+   "doc": "D01",
+   "title": "Schweizerischer Impfplan 2026",
+   "version": "Stand Februar 2026",
+   "date": "2026-02",
+   "page": 15,
+   "section": "1.5 b) Herpes Zoster",
+   "quote": "Immunkompetente Personen im Alter von 65 Jahren und älter: 2 Dosen des adjuvantierten Subunit-Impfstoffs",
+   "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf"
+  },
+  "coverage.zoster_subunit:0": {
+   "id": "coverage.zoster_subunit:0",
+   "doc": "D02",
+   "title": "Referenzdokument Prophylaktische Impfungen (KLV Art. 12a)",
+   "version": "Version of 01.01.2027",
+   "date": "2027-01-01",
+   "page": 19,
+   "section": "4.17 Herpes Zoster",
+   "quote": "Kostenübernahme nur bei Verwendung des adjuvantierten Subunit-Impfstoffs",
+   "url": "https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf"
+  },
+  "canton.ZH.zoster:0": {
+   "id": "canton.ZH.zoster:0",
+   "doc": "T01",
+   "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3)",
+   "version": "Confirmed",
+   "date": "22.09.2026",
+   "page": null,
+   "section": "ZH / zoster",
+   "quote": "Persons from 16, vaccinations per national plan. Not allowed: live vaccines, off-label use, contraindications, pregnancy (unless prescribed), immunodeficiency, autoimmune disease.",
+   "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html"
+  },
+  "coverage.rsv_not_covered:0": {
+   "id": "coverage.rsv_not_covered:0",
+   "doc": "D02",
+   "title": "Referenzdokument Prophylaktische Impfungen (KLV Art. 12a)",
+   "version": "Version of 01.01.2027",
+   "date": "2027-01-01",
+   "page": 21,
+   "section": "4.20 RSV",
+   "quote": "Keine Kostenübernahme der RSV-Impfung für erwachsene Personen - unabhängig vom Alter und von Risikofaktoren - ausser für schwangere Personen",
+   "url": "https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf"
+  },
+  "canton.ZH.rsv:0": {
+   "id": "canton.ZH.rsv:0",
+   "doc": "T01",
+   "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3)",
+   "version": "Confirmed (cantonal text + pharmaSuisse)",
+   "date": "22.09.2026",
+   "page": null,
+   "section": "ZH / rsv",
+   "quote": "Covered by the general cantonal rule (vaccines per Swiss vaccination plan); confirmed by pharmaSuisse",
+   "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html"
+  },
+  "tbe.indication.risk_area:0": {
+   "id": "tbe.indication.risk_area:0",
+   "doc": "D01",
+   "title": "Schweizerischer Impfplan 2026",
+   "version": "Stand Februar 2026",
+   "date": "2026-02",
+   "page": 22,
+   "section": "3.1 a) FSME",
+   "quote": "Die ganze Schweiz, mit Ausnahme des Kantons Tessin, gilt als FSME-Risikogebiet",
+   "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf"
+  },
+  "tbe.series:0": {
+   "id": "tbe.series:0",
+   "doc": "D01",
+   "title": "Schweizerischer Impfplan 2026",
+   "version": "Stand Februar 2026",
+   "date": "2026-02",
+   "page": 22,
+   "section": "3.1 a) FSME",
+   "quote": "3 Dosen zu den Zeitpunkten 0, 1 und 6 – 12 Monate",
+   "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf"
+  },
+  "canton.ZH.tbe:0": {
+   "id": "canton.ZH.tbe:0",
+   "doc": "T01",
+   "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3)",
+   "version": "Confirmed",
+   "date": "22.09.2026",
+   "page": null,
+   "section": "ZH / tbe",
+   "quote": "Persons from 16, vaccinations per national plan. Not allowed: live vaccines, off-label use, contraindications, pregnancy (unless prescribed), immunodeficiency, autoimmune disease.",
+   "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html"
+  },
+  "coverage.art12a_only:0": {
+   "id": "coverage.art12a_only:0",
+   "doc": "D02",
+   "title": "Referenzdokument Prophylaktische Impfungen (KLV Art. 12a)",
+   "version": "Version of 01.01.2027",
+   "date": "2027-01-01",
+   "page": 2,
+   "section": "2. Grundsatz",
+   "quote": "Es erfolgt keine Kostenübernahme für andere Impfungen oder Impfindikationen ausserhalb der Regelung von Artikel 12a KLV.",
+   "url": "https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf"
+  },
+  "canton.ZH.meningococcal:0": {
+   "id": "canton.ZH.meningococcal:0",
+   "doc": "T01",
+   "title": "zh.ch – Arzneimittel (MedBV § 24 Abs. 3)",
+   "version": "Confirmed (cantonal text + pharmaSuisse)",
+   "date": "22.09.2026",
+   "page": null,
+   "section": "ZH / meningococcal",
+   "quote": "Covered by the general cantonal rule (vaccines per Swiss vaccination plan); confirmed by pharmaSuisse",
+   "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html"
+  }
+ },
+ "snapshot_id": "rules-6b800421"
+}

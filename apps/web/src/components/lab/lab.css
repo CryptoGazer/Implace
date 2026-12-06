@@ -1,0 +1,25 @@
+/* Lab (dev only): the counter's steps one under another; the fog stays fixed behind them. */
+:root:has(.lab-root) { scroll-snap-type: y proximity; }
+.lab-root { overflow: visible; }
+.lab-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.lab-top { position: fixed; }
+.lab-now { color: var(--ink-muted); }
+.lab-sec { scroll-snap-align: start; }
+
+.lab-nav {
+  position: fixed; z-index: 6; right: var(--space-6); top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2);
+}
+.lab-nav button { appearance: none; background: none; border: 0; padding: 2px 0; font: inherit; color: var(--ink-muted); cursor: pointer; }
+.lab-nav button:hover, .lab-nav button.is-on { color: var(--ink); }
+
+.lab-answer {
+  position: relative; z-index: 2; box-sizing: border-box; max-width: 1480px; margin: 0 auto;
+  display: grid; grid-template-columns: minmax(0, 1fr) var(--ct-side-w); gap: 40px; align-items: start;
+  padding: 104px 160px 120px 48px;
+}
+.lab-answer .ct-col { margin: 0; width: auto; animation: none; }
+.lab-side { position: sticky; top: 104px; left: auto; width: auto; animation: none; }
+
+.lab-looks { flex-direction: row; align-items: center; gap: 120px; }
+.lab-look { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-4); color: var(--ink-soft); }
