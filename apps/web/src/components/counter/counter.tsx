@@ -21,6 +21,7 @@ import {
   Texture,
   TEXTURE_BIG,
   TEXTURE_DUST,
+  TEXTURE_REACH,
   TEXTURE_STEPS,
   Thinking,
   type BirthDate,
@@ -746,6 +747,7 @@ export function Counter() {
         density={density}
         bigMix={(TEXTURE_BIG as Partial<Record<string, number>>)[step] ?? 0}
         dust={TEXTURE_DUST[step === "in" ? "1" : step] ?? 1}
+        reach={TEXTURE_REACH[step === "in" ? "1" : step] ?? 0}
         absorb={step === "6" ? absorb : undefined}
       />
 
