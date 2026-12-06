@@ -296,6 +296,19 @@
     "ageConflict": "Dans le carnet : {date} ({age} ans), dans la question : {asked} ans – qu’est-ce qui est juste ?",
     "useBooklet": "Carnet : {date}",
     "useQuestion": "Question : {asked} ans",
+    "sexConflict": "Dans le carnet : {booklet}, dans la question : {asked} – qu’est-ce qui est juste ?",
+    "sex": {
+      "f": "féminin",
+      "m": "masculin"
+    },
+    "useBookletSex": "Carnet : {sex}",
+    "useQuestionSex": "Question : {sex}",
+    "doseConflict": "{vaccine} : dans le carnet {booklet}, dans la question {asked} – qu’est-ce qui est juste ?",
+    "doseConflictEarlier": "{vaccine} : {booklet} indiqué avant, maintenant {asked} – qu’est-ce qui est juste ?",
+    "useBookletDose": "Carnet : {date}",
+    "useEarlierDose": "Avant : {date}",
+    "useQuestionDose": "Question : {date}",
+    "useBothDoses": "Les deux doses",
     "signOut": "Se déconnecter",
     "wheel": {
       "year": "Changer l’année",

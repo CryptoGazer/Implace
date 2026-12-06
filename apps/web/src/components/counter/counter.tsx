@@ -47,6 +47,20 @@ import {
 } from "@/lib/api";
 
 import { CantonSwitch } from "./canton-switch";
+import {
+  type Known,
+  NOBODY,
+  type Sex,
+  agesDiffer,
+  asSex,
+  carry,
+  doseConflicts,
+  keepTold,
+  remember,
+  sexNow,
+  type DoseConflict,
+  withBooklet,
+} from "./carry";
 import { useDictation } from "./dictation";
 import { latestAnswer } from "./docs-latest";
 import { IDLE_MS, useIdleReset } from "./idle";
@@ -78,7 +92,8 @@ import { QrCode } from "@/components/memo/qr-code";
  * Nothing about the person is stored: no localStorage, cookies or URL; a reload forgets all.
  */
 // "in": sign-in (only when the server has it on: AUTH_USERS), between the splash and step 1.
-type Step = "0" | "in" | "1" | "1.5" | "2" | "3" | "4" | "5" | "6";
+// "c": the booklet and the question disagree (age, sex, a dose); the pharmacist chooses.
+type Step = "0" | "in" | "1" | "1.5" | "2" | "3" | "c" | "4" | "5" | "6";
 type SignInError = "failed" | "tooMany" | "expired";
 type Problem = {
   kind: "model" | "offline" | "readerOff" | "tooLarge" | "failed";
@@ -86,6 +101,7 @@ type Problem = {
   retry: () => void;
 };
 type Turn = { question: string; answer: string };
+type Choice = { text: string; options: { label: string; pick: () => void }[] };
 
 const DEFAULT_CANTON = process.env.NEXT_PUBLIC_PHARMACY_CANTON ?? "ZH";
 // The design offers two textures; the product uses one (README: "Texture").
@@ -150,6 +166,19 @@ export function Counter() {
   // goes straight to the answer, with the age the first question gave if no birth date was set.
   const bookletDone = useRef(false);
   const knownAge = useRef<number | null>(null);
+  // The sex and the canton of residence earlier questions stated (CTX-1), for the same gaps.
+  const known = useRef<Known>(NOBODY);
+  // Doses earlier questions named ("letzte dT am 18.10.2021"), as the answers read them (CTX-2).
+  const told = useRef<VaccinationRecord[]>([]);
+  // Disagreements between the booklet and the questions the pharmacist already decided, so a
+  // re-run or a further question with the same one does not ask again: "age:<born>:<asked>".
+  const settled = useRef<Set<string>>(new Set());
+  const sexChosen = useRef<Sex | null>(null);
+  // Booklet entries set aside because the pharmacist took the question's date instead (task 4).
+  const setAside = useRef<Set<string>>(new Set());
+  // Questions whose doses the screen already holds in `told`: not read again by the server.
+  const dosesRead = useRef<Set<string>>(new Set());
+  const [choice, setChoice] = useState<Choice | null>(null);
 
   // Late answers of an earlier person or question are dropped: every reset starts a new session,
   // and every request and timer carries the session it was started in.
@@ -196,16 +225,25 @@ export function Counter() {
     q: string,
     born: string | null,
     given: Record<string, boolean | null>,
-  ): AskRequest => ({
-    question: q,
-    lang,
-    parsed: { ...p.parsed, age: p.parsed.age ?? knownAge.current },
-    profile: born ? { birth_date: born, conditions: [] } : null,
-    records: bookletNow.current?.entries ?? [],
-    pharmacy_canton: canton,
-    as_of: asOf,
-    facts: given,
-  });
+  ): AskRequest => {
+    // The canton of residence: the question's, an earlier question's, else the booklet address's.
+    const context = withBooklet(known.current, bookletNow.current?.residence_canton);
+    const carried = carry({ ...p.parsed, age: p.parsed.age ?? knownAge.current }, context);
+    // The booklet's sex and the questions': agreed, or as the pharmacist chose (bug 18).
+    const sex = sexNow(asSex(bookletNow.current?.sex), asSex(carried.sex), sexChosen.current).sex;
+    const entries = (bookletNow.current?.entries ?? []).filter((r) => !setAside.current.has(r.id));
+    return {
+      question: q,
+      lang,
+      parsed: { ...carried, sex },
+      profile: born ? { birth_date: born, conditions: [], sex } : null,
+      records: [...entries, ...told.current],
+      pharmacy_canton: canton,
+      as_of: asOf,
+      facts: given,
+      question_doses_given: dosesRead.current.has(q),
+    };
+  };
 
   /**
    * The documents' answer reads the question's text. When the pharmacist chose the booklet's birth
@@ -220,12 +258,19 @@ export function Counter() {
     return {
       ...req,
       question: req.question + note,
-      parsed: { ...p.parsed, age, q_de: `${p.parsed.q_de} (Alter laut Impfausweis: ${age} Jahre)` },
+      // From req.parsed: the sex and canton carried from earlier questions stay (CTX-1, bug 18).
+      parsed: { ...p.parsed, ...req.parsed, age, q_de: `${p.parsed.q_de} (Alter laut Impfausweis: ${age} Jahre)` },
     };
   };
 
   /** The parse needs only the question; the context comes with /api/decide. */
-  const question0 = (q: string): AskRequest => ({ question: q, lang, records: [], facts: {} });
+  const question0 = (q: string): AskRequest => ({
+    question: q,
+    lang,
+    records: [],
+    facts: {},
+    question_doses_given: false,
+  });
 
   const open = (result: AskResult | null, skip: string[]) =>
     (result?.assessment?.questions ?? []).filter((q) => !skip.includes(q.fact));
@@ -262,6 +307,101 @@ export function Counter() {
     }
   };
 
+  /**
+   * The booklet and this question disagree on something the pharmacist has not decided yet:
+   * the choice to show, else null. Task 2: a further question's age more than a year off the
+   * booklet's birth date (the first question's is decided on the wheel). Bug 18: the booklet's
+   * sex against the question's. Each pick is remembered and the question runs again.
+   */
+  const disagreement = (
+    p: ParseResult,
+    q: string,
+    born: string | null,
+    given: Record<string, boolean | null>,
+    skip: string[],
+    s: number,
+  ): Choice | null => {
+    const asked = p.parsed.age;
+    if (born && target && asked != null) {
+      const age = ageOn(born, asOf);
+      const key = `age:${born}:${asked}`;
+      if (agesDiffer(age, asked) && !settled.current.has(key)) {
+        return {
+          text: t("counter.ageConflict", { date: swissDate(born), age, asked }),
+          options: [
+            {
+              label: t("counter.useBooklet", { date: swissDate(born) }),
+              pick: () => {
+                settled.current.add(key);
+                void run(q, born, given, skip, s);
+              },
+            },
+            {
+              label: t("counter.useQuestion", { asked }),
+              pick: () => {
+                // As on the wheel: no birth date, the engine uses the question's age from now on.
+                settled.current.add(key);
+                knownAge.current = asked;
+                setBirth(null);
+                void run(q, null, given, skip, s);
+              },
+            },
+          ],
+        };
+      }
+    }
+    const fromBooklet = asSex(bookletNow.current?.sex);
+    const fromQuestion = asSex(carry(p.parsed, known.current).sex);
+    if (fromBooklet && fromQuestion && sexNow(fromBooklet, fromQuestion, sexChosen.current).ask) {
+      const word = (x: Sex) => t(`counter.sex.${x}`);
+      const pick = (x: Sex) => () => {
+        sexChosen.current = x;
+        void run(q, born, given, skip, s);
+      };
+      return {
+        text: t("counter.sexConflict", { booklet: word(fromBooklet), asked: word(fromQuestion) }),
+        options: [
+          { label: t("counter.useBookletSex", { sex: word(fromBooklet) }), pick: pick(fromBooklet) },
+          { label: t("counter.useQuestionSex", { sex: word(fromQuestion) }), pick: pick(fromQuestion) },
+        ],
+      };
+    }
+    return null;
+  };
+
+  /**
+   * Task 4: a dose the question named against the booklet's (or an earlier question's) dose of
+   * the same vaccine on another date. One choice per dose; then the question runs again with the
+   * doses as chosen and is not read for doses again.
+   */
+  const doseChoice = (list: DoseConflict[], i: number, done: () => void): Choice => {
+    const { told: dose, record } = list[i];
+    const next = () => (i + 1 < list.length ? setChoice(doseChoice(list, i + 1, done)) : done());
+    const earlier = record.id.startsWith("told-");
+    const values = { vaccine: recordLabel(dose, t), booklet: recordDate(record), asked: recordDate(dose) };
+    return {
+      text: t(earlier ? "counter.doseConflictEarlier" : "counter.doseConflict", values),
+      options: [
+        {
+          label: t(earlier ? "counter.useEarlierDose" : "counter.useBookletDose", { date: recordDate(record) }),
+          pick: () => {
+            told.current = told.current.filter((r) => r.id !== dose.id);
+            next();
+          },
+        },
+        {
+          label: t("counter.useQuestionDose", { date: recordDate(dose) }),
+          pick: () => {
+            if (earlier) told.current = told.current.filter((r) => r.id !== record.id);
+            else setAside.current.add(record.id);
+            next();
+          },
+        },
+        { label: t("counter.useBothDoses"), pick: next },
+      ],
+    };
+  };
+
   /** Steps 3 → 4/5: the plan from the parse decides what runs; the engine answers at once. */
   const run = async (
     q: string,
@@ -281,6 +421,7 @@ export function Counter() {
       if (s !== session.current) return;
       setParsed(p);
       if (p.parsed.age != null) knownAge.current = p.parsed.age;
+      known.current = remember(known.current, p.parsed);
       if (p.plan === "unknown") return void finish(s);
       const read = bookletNow.current;
       if (read && born) {
@@ -298,6 +439,13 @@ export function Counter() {
           return;
         }
       }
+      if (p.plan !== "rag") {
+        const ask = disagreement(p, q, born, given, skip, s);
+        if (ask) {
+          setChoice(ask);
+          return setStep("c");
+        }
+      }
       const currentFacts = { ...given, ...p.parsed.fact_updates };
       setFacts(currentFacts);
       const req = request(p, q, born, currentFacts);
@@ -305,6 +453,15 @@ export function Counter() {
       if (p.plan === "rag") return void finish(s);
       const { data } = await decide(req);
       if (s !== session.current) return;
+      const before = told.current.length;
+      told.current = keepTold(told.current, data.told ?? []);
+      dosesRead.current.add(q);
+      // A dose the question named on another date than the booklet's: shown with it, asked.
+      const differing = doseConflicts(told.current.slice(before), req.records ?? []);
+      if (differing.length > 0) {
+        setChoice(doseChoice(differing, 0, () => void run(q, born, given, skip, s)));
+        return setStep("c");
+      }
       if (!data.assessment && data.answer) {
         // The cantonal table answered on its own: no documents' answer to wait for.
         documents.current = null;
@@ -330,6 +487,13 @@ export function Counter() {
     setIntroHint(false); // "Neue Person": the hints were shown once already
     bookletDone.current = false;
     knownAge.current = null;
+    known.current = NOBODY;
+    told.current = [];
+    settled.current = new Set();
+    sexChosen.current = null;
+    setAside.current = new Set();
+    dosesRead.current = new Set();
+    setChoice(null);
     window.clearTimeout(birthTimer.current);
     parsing.current = null;
     documents.current = null;
@@ -601,6 +765,8 @@ export function Counter() {
       const asked = p?.parsed.age;
       if (asked != null && Math.abs(ageOn(date.iso, asOf) - asked) > 1) return setPendingBirth(date);
     }
+    // Decided on the wheel: the same disagreement is not asked again for this question.
+    if (decided && askedAge != null) settled.current.add(`age:${date.iso}:${askedAge}`);
     setPendingBirth(null);
     setBirth(date.iso);
     window.clearTimeout(birthTimer.current);
@@ -652,6 +818,7 @@ export function Counter() {
     try {
       const { data } = await decide(request(parsed, question, birth, given));
       if (s !== session.current) return;
+      told.current = keepTold(told.current, data.told ?? []);
       setDecision(data);
       if (open(data, skip).length > 0) return;
       // The last follow-up answer: the documents were asked before the follow-up questions, so
@@ -749,7 +916,8 @@ export function Counter() {
   const p = parsed?.parsed;
   const others = p?.other_vaccines ?? [];
   const warnings = booklet?.warnings ?? [];
-  const density = TEXTURE_STEPS[step === "in" ? "1" : step];
+  // A choice ("c") sits where the wheel's age choice sits: the same texture.
+  const density = TEXTURE_STEPS[step === "in" ? "1" : step === "c" ? "2" : step];
 
   return (
     <div className="ct-root" lang={lang}>
@@ -962,6 +1130,23 @@ export function Counter() {
               </button>
             </div>
           ) : null}
+        </main>
+      )}
+
+      {step === "c" && choice && (
+        // The booklet and the question disagree: the pharmacist decides, nothing is taken silently.
+        <main className="ct-stage" key="sc">
+          <p className="ct-asked body">{question}</p>
+          <div className="ct-confirm" role="alert">
+            <p className="body-sm">{choice.text}</p>
+            <div className="ct-confirm-choices">
+              {choice.options.map((o) => (
+                <button key={o.label} type="button" className="im-tile control" onClick={o.pick}>
+                  {o.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </main>
       )}
 

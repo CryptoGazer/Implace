@@ -783,6 +783,11 @@
         "type": "null"
        }
       ]
+     },
+     "question_doses_given": {
+      "type": "boolean",
+      "title": "Question Doses Given",
+      "default": false
      }
     },
     "type": "object",
@@ -854,6 +859,14 @@
       },
       "type": "array",
       "title": "Missing",
+      "default": []
+     },
+     "told": {
+      "items": {
+       "$ref": "#/components/schemas/VaccinationRecord"
+      },
+      "type": "array",
+      "title": "Told",
       "default": []
      },
      "snapshot_id": {
@@ -1360,6 +1373,34 @@
        }
       ],
       "title": "Birth Date Raw"
+     },
+     "sex": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "f",
+         "m"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sex"
+     },
+     "residence_canton": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2,
+        "minLength": 2
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Residence Canton"
      },
      "warnings": {
       "items": {
@@ -2074,7 +2115,7 @@
      "antigens"
     ],
     "title": "VaccinationRecord",
-    "description": "One dose, read from a booklet or entered by hand.\n\nCommon flags: year_only, month_only, illegible_date, low_confidence_date, section_mismatch\n(e.g. COVID written on the flu page), self_reported ('lt. Pat.'), transcribed ('recopi\u00e9'),\nunknown_product, not_tracked (vaccine outside VaccineId, e.g. cholera)."
+    "description": "One dose, read from a booklet or entered by hand.\n\nCommon flags: year_only, month_only, illegible_date, low_confidence_date, section_mismatch\n(e.g. COVID written on the flu page), self_reported ('lt. Pat.'), transcribed ('recopi\u00e9'),\nunknown_product, not_tracked (vaccine outside VaccineId, e.g. cholera), differs_from_records\n(a dose the question named, on another date than the records of the same vaccine)."
    },
    "VaccinationStatus": {
     "type": "string",

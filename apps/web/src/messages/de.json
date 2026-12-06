@@ -296,6 +296,19 @@
     "ageConflict": "Im Ausweis: {date} ({age} J.), in der Frage: {asked} J. – was stimmt?",
     "useBooklet": "Ausweis: {date}",
     "useQuestion": "Frage: {asked} J.",
+    "sexConflict": "Im Ausweis: {booklet}, in der Frage: {asked} – was stimmt?",
+    "sex": {
+      "f": "weiblich",
+      "m": "männlich"
+    },
+    "useBookletSex": "Ausweis: {sex}",
+    "useQuestionSex": "Frage: {sex}",
+    "doseConflict": "{vaccine}: im Ausweis {booklet}, in der Frage {asked} – was stimmt?",
+    "doseConflictEarlier": "{vaccine}: vorhin {booklet} genannt, jetzt {asked} – was stimmt?",
+    "useBookletDose": "Ausweis: {date}",
+    "useEarlierDose": "Vorhin: {date}",
+    "useQuestionDose": "Frage: {date}",
+    "useBothDoses": "Beide Dosen",
     "signOut": "Abmelden",
     "wheel": {
       "year": "Jahr ändern",

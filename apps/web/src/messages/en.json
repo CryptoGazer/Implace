@@ -296,6 +296,19 @@
     "ageConflict": "Booklet: {date} ({age} y), question: {asked} y – which is right?",
     "useBooklet": "Booklet: {date}",
     "useQuestion": "Question: {asked} y",
+    "sexConflict": "Booklet: {booklet}, question: {asked} – which is right?",
+    "sex": {
+      "f": "female",
+      "m": "male"
+    },
+    "useBookletSex": "Booklet: {sex}",
+    "useQuestionSex": "Question: {sex}",
+    "doseConflict": "{vaccine}: booklet {booklet}, question {asked} – which is right?",
+    "doseConflictEarlier": "{vaccine}: {booklet} said before, now {asked} – which is right?",
+    "useBookletDose": "Booklet: {date}",
+    "useEarlierDose": "Before: {date}",
+    "useQuestionDose": "Question: {date}",
+    "useBothDoses": "Both doses",
     "signOut": "Sign out",
     "wheel": {
       "year": "Change year",

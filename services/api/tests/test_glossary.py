@@ -1,8 +1,10 @@
 """Glossary (Pasha): vaccine words, out-of-list vaccines, towns, "turns 65 tomorrow". No model."""
 
+from datetime import date
+
 import pytest
 
-from llm.glossary import age_today, find, sex_named
+from llm.glossary import age_from_birth, age_today, find, sex_named
 
 
 @pytest.mark.parametrize(
@@ -154,6 +156,57 @@ def test_cantons_and_towns(text: str, cantons: list[str]) -> None:
 )
 def test_age_today(text: str, stated: int | None, today: int | None) -> None:
     assert age_today(text, stated) == today
+
+
+TODAY = date(2026, 12, 6)
+
+
+@pytest.mark.parametrize(
+    ("text", "found", "age"),
+    [
+        # CL-2: the model does not know today's date and read every birth date one year short
+        # ("geboren 01.06.1961" -> 64). A full birth date: the age is counted, as D02 counts it.
+        ("Frau Keller, geboren 01.06.1961, Gürtelrose?", True, 65),
+        ("Frau Keller, geboren 12.03.1960, braucht sie Pneumokokken?", True, 66),
+        ("Herr Huber, geb. 7.12.1961, Shingrix?", True, 64),  # 65 tomorrow
+        ("Kunde, geb. am 06.12.1961: Grippe?", True, 65),  # 65 today
+        ("Geburtsdatum: 1961-12-05, Grippe?", True, 65),
+        ("Patientin *12.3.1951, RSV?", True, 75),
+        ("Kundin, geboren am 6. Dezember 1951, RSV?", True, 75),
+        ("Madame Rochat, née le 12/03/1960, rappel ?", True, 66),
+        ("Monsieur Favre, né le 6 décembre 1961, zona ?", True, 65),
+        ("Paziente nata il 12.03.1960, influenza?", True, 66),
+        ("Customer born 12.03.1960, flu shot?", True, 66),
+        # Only the year: the age is 64 or 65, so it is not guessed; the wheel asks the date.
+        ("Kunde, Jahrgang 1961, Grippe?", True, None),
+        ("Jg. 1961, Shingrix?", True, None),
+        ("Elle est née en 1961, zona ?", True, None),
+        # Not a birth date: the model's age stays.
+        ("Kunde, 70, letzte dT am 18.10.2021", False, None),
+        ("Vaccin contre le zona le 12.03.2020, encore une dose ?", False, None),
+        ("Frau, geboren 12.03.2030", True, None),  # after today: not an age
+    ],
+)
+def test_age_from_a_birth_date_in_the_question(text: str, found: bool, age: int | None) -> None:
+    assert age_from_birth(text, TODAY) == (found, age)
+
+
+def test_the_counted_age_replaces_the_model_age(monkeypatch) -> None:
+    from app import settings
+    from contracts import ParsedQuestion
+    from llm.glossary import apply
+
+    monkeypatch.setattr(settings, "as_of", lambda *_: TODAY)
+
+    q = "Frau Keller, geboren 01.06.1961, Gürtelrose?"
+    parsed = ParsedQuestion(intent="decision", vaccines=["zoster"], age=64, q_de=q)
+    assert apply(parsed, q, "de").age == 65
+    year = "Kunde, Jahrgang 1961, Grippe?"
+    parsed = ParsedQuestion(intent="decision", vaccines=["influenza"], age=64, q_de=year)
+    assert apply(parsed, year, "de").age is None
+    plain = "Kunde, 70, Grippe?"
+    parsed = ParsedQuestion(intent="decision", vaccines=["influenza"], age=70, q_de=plain)
+    assert apply(parsed, plain, "de").age == 70
 
 
 @pytest.mark.parametrize(
