@@ -237,7 +237,7 @@
     "pharmacy": "Apotheke",
     "newPerson": "Neue Person",
     "idleCleared": "Nach {minutes} Minuten ohne Eingabe wurden die Angaben zur Person gelöscht.",
-    "ask": "Weitere Frage",
+    "ask": "Weitere Frage zur gleichen Person",
     "nextQuestion": "Weitere Frage zur gleichen Person …",
     "dontKnow": "Weiss nicht",
     "demo": "Demo-Ausweis B2 laden",

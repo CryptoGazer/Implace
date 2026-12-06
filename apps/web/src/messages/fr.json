@@ -237,7 +237,7 @@
     "pharmacy": "Pharmacie",
     "newPerson": "Nouvelle personne",
     "idleCleared": "Après {minutes} minutes sans saisie, les données de la personne ont été effacées.",
-    "ask": "Autre question",
+    "ask": "Autre question sur la même personne",
     "nextQuestion": "Autre question sur la même personne …",
     "dontKnow": "Je ne sais pas",
     "demo": "Charger le carnet de démo B2",

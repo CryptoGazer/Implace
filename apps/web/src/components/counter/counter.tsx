@@ -1114,8 +1114,8 @@ export function Counter() {
               </a>
             </section>
           )}
-          {/* The further question opens its own window: here only the way there, quiet. */}
-          <button type="button" className="im-tile control ct-ask" onClick={() => setAskOpen(true)} aria-haspopup="dialog">
+          {/* The further question opens its own window; its tile weighs as much as "Neue Person". */}
+          <button type="button" className="im-tile vaccine-name ct-ask" onClick={() => setAskOpen(true)} aria-haspopup="dialog">
             <span>{t("counter.ask")}</span>
             <svg className="ct-ask-arrow" width="22" height="10" viewBox="0 0 22 10" aria-hidden="true">
               <path d="M0 5h20M16 1l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.2" />
