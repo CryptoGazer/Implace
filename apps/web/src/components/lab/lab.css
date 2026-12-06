@@ -89,8 +89,8 @@
 /* "Papier warm": a warm off-white against the cool texture (now #f8f9fb); "½ warm" halfway. */
 .lab-paper-warm { --paper: #f6f2e9; }
 .lab-paper-half { --paper: #f7f6f2; }
-/* "0.8 warm": four fifths of the way from the cool paper (#f8f9fb) to warm (#f6f2e9). */
-.lab-paper-warm080 { --paper: #f6f3ed; }
+/* The app now has the 0.8 warm paper (#f6f3ed); "kühl (alt)" is the paper it had before. */
+.lab-paper-cool { --paper: #f8f9fb; }
 /* "Nadelwald geheilt": built like the cobalt — its perceived lightness and chroma ladder (OKLCH),
    chroma x0.75, laid on one green hue (165°), so it reads as a deep pigment, not as mint; the
    greys neutral as the cobalt's. */
@@ -110,25 +110,22 @@
   --glass-ink: #005936;
   --glass-deep: #004326;
 }
-/* "geheilt II": as "geheilt", fixed three ways. The greys carry the green's own hue at the cobalt's
-   tint (not the cobalt's bluish greys), so everything reads as one pigment; the greens stay inside
-   sRGB at the most chroma they can have at the cobalt's lightness (no clipped channel, no hue
-   drift); the hue a little cooler, spruce (176°), to stand against the warm paper as the cobalt does. */
-.lab-spruce {
-  --mist: #eaefee;
-  --mist-strong: #dee6e4;
-  --barrel: #dee9e6;
-  --ink-soft: #38413f;
-  --ink-muted: #56625f;
-  --ink-disabled: #a4aeab;
-  --glass-fog: #c8e2da;
-  --murky: #9eaaa7;
-  --glass-1: #156757;
-  --glass-2: #156757;
-  --glass-3: #1b7a67;
-  --glass: #156757;
-  --glass-ink: #0f5345;
-  --glass-deep: #083d32;
+/* "altes Grün": the app's green before geheilt II, for comparison. */
+.lab-old {
+  --mist: #e9eeec;
+  --mist-strong: #dde5e2;
+  --barrel: #dde8e4;
+  --ink-soft: #38433f;
+  --ink-muted: #56635e;
+  --ink-disabled: #a3b0ab;
+  --glass-1: #2e8a5f;
+  --glass-2: #2f8a68;
+  --glass-3: #3a977f;
+  --glass: #2f8a68;
+  --glass-ink: #1e6b4e;
+  --glass-deep: #0f4a39;
+  --glass-fog: #cfe5dc;
+  --murky: #9aaea7;
 }
 .lab-switch { display: flex; gap: var(--space-3); }
 .lab-switch button { appearance: none; background: none; border: 0; padding: 0; font: inherit; color: var(--ink-muted); cursor: pointer; }

@@ -1,21 +1,21 @@
 /* Implace — generated from docs/design/implace/tokens.json by scripts/implace-tokens.mjs */
 :root {
-  --paper: #f8f9fb;
-  --mist: #e9eeec;
-  --mist-strong: #dde5e2;
-  --barrel: #dde8e4;
+  --paper: #f6f3ed;
+  --mist: #eaefee;
+  --mist-strong: #dee6e4;
+  --barrel: #dee9e6;
   --ink: #0b0f0e;
-  --ink-soft: #38433f;
-  --ink-muted: #56635e;
-  --ink-disabled: #a3b0ab;
-  --glass-1: #2e8a5f;
-  --glass-2: #2f8a68;
-  --glass-3: #3a977f;
-  --glass: #2f8a68;
-  --glass-ink: #1e6b4e;
-  --glass-deep: #0f4a39;
-  --glass-fog: #cfe5dc;
-  --murky: #9aaea7;
+  --ink-soft: #38413f;
+  --ink-muted: #56625f;
+  --ink-disabled: #a4aeab;
+  --glass-1: #156757;
+  --glass-2: #156757;
+  --glass-3: #1b7a67;
+  --glass: #156757;
+  --glass-ink: #0f5345;
+  --glass-deep: #083d32;
+  --glass-fog: #c8e2da;
+  --murky: #9eaaa7;
   --needle: #0b0f0e;
   --space-1: 4px;
   --space-2: 8px;

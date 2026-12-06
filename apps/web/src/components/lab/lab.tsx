@@ -74,9 +74,9 @@ export function Lab() {
   // Texture trial, independent of the palette: the fog as it is, as sparkling water (rising
   // bubbles) or as dense uneven vapour with grain.
   const [mode, setMode] = useState<"fog" | "sparkle" | "vapor">("fog");
-  const [pine, setPine] = useState<"" | "pine" | "deep" | "bottle" | "cobalt" | "healed" | "spruce">("");
+  const [pine, setPine] = useState<"" | "old" | "pine" | "deep" | "bottle" | "cobalt" | "healed">("");
   // Paper trial, independent: the cool paper as now, or a warm off-white against the cool texture.
-  const [paper, setPaper] = useState<"" | "half" | "warm" | "warm080">("");
+  const [paper, setPaper] = useState<"" | "cool" | "half" | "warm">("");
   // Blocks trial, independent: the mist blocks matte as now, or a touch of frosted glass.
   const [glass, setGlass] = useState<"" | "1" | "1.5" | "2">("");
   const sections = useRef<Partial<Record<Key, HTMLElement | null>>>({});
@@ -157,9 +157,9 @@ export function Lab() {
           <span className="lab-switch caption" role="group" aria-label="Papier">
             {(
               [
-                ["", "Papier kühl"],
+                ["", "Papier wie App (0.8 warm)"],
+                ["cool", "kühl (alt)"],
                 ["half", "½ warm"],
-                ["warm080", "0.8 warm"],
                 ["warm", "warm"],
               ] as const
             ).map(([v, label]) => (
@@ -171,13 +171,13 @@ export function Lab() {
           <span className="lab-switch caption" role="group" aria-label="Grün">
             {(
               [
-                ["", "Grün wie jetzt"],
+                ["", "Grün wie App (geheilt II)"],
+                ["old", "altes Grün"],
                 ["pine", "Nadelwald"],
                 ["deep", "Nadelwald ×2"],
                 ["bottle", "Flaschengrün"],
                 ["cobalt", "Kobalt"],
                 ["healed", "Nadelwald geheilt"],
-                ["spruce", "geheilt II"],
               ] as const
             ).map(([v, label]) => (
               <button key={v} type="button" className={pine === v ? "is-on" : undefined} onClick={() => setPine(v)}>

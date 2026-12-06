@@ -186,9 +186,33 @@ float segDist(vec2 p, vec2 a, vec2 b){
 }
 
 void main(){
-  vec2 frag = gl_FragCoord.xy;
-  vec2 uv = frag / uRes;                    // y = 0 at the bottom edge
+  vec2 frag0 = gl_FragCoord.xy;
   float asp = uRes.x / uRes.y;
+  // App change (uSuck 0..1, the answer's syringes take the substance in): each point shows what was
+  // further out along a soft, swirling flow towards the syringes; it thins as it goes and the space
+  // round each syringe clears first, so nothing piles up and nothing collapses into a point
+  vec2 pp = vec2(frag0.x / uRes.x * asp, frag0.y / uRes.y);
+  vec2 disp = vec2(0.0);
+  float near = 9.0;
+  if (uSuck > 0.0) {
+    vec2 acc = vec2(0.0);
+    float wsum = 0.0;
+    for (int i = 0; i < 5; i++) {
+      if (float(i) >= uSinkN) break;
+      vec2 d = vec2(uSink[i].x * asp, uSink[i].y) - pp;
+      float dl = length(d) + 1e-3;
+      near = min(near, dl);
+      float w = 1.0 / (dl * dl + 0.02);
+      acc += w * d / dl;
+      wsum += w;
+    }
+    vec2 dir = acc / max(wsum, 1e-4);
+    vec2 perp = vec2(-dir.y, dir.x);
+    disp = (dir + perp * 0.45 * sin(uSuck * 3.0 + pp.x * 2.3 + pp.y * 1.7)) * uSuck * 0.9;
+  }
+  float fadeS = (1.0 - smoothstep(0.5, 1.0, uSuck)) * smoothstep(0.0, 0.03 + 0.4 * uSuck, near);
+  vec2 frag = frag0 - disp * uRes.y;
+  vec2 uv = frag / uRes;                    // y = 0 at the bottom edge
   float drv = uDrive;                       // time that speeds up with density
   float amount = clamp(uDensity + 0.35 * uFlood, 0.0, 1.0);   // how much substance there is now
   float level = min(0.06 + 0.42 * uShape + 0.16 * uFlood, 0.6); // where it lives; drains slowly, so it dissolves in place
@@ -199,39 +223,17 @@ void main(){
     // thicker and higher as the answer nears (uDensity), saturated in the middle, folds of light
     float top = level + 0.22 + 0.5 * uReach;
     if (uv.y > top + 0.25) { gl_FragColor = vec4(0.0); return; }
-    // App change (lab trial, uSuck 0..1): the vapour is drawn into the syringes and stays vapour —
-    // each point shows the vapour from further out along a soft, swirling flow towards the sinks,
-    // the cloud thins as it goes and the space round each syringe clears first (no pile, no point)
-    vec2 pp = vec2(uv.x * asp, uv.y);
-    vec2 qq = pp;
-    float near = 9.0;
-    if (uSuck > 0.0) {
-      vec2 acc = vec2(0.0);
-      float wsum = 0.0;
-      for (int i = 0; i < 5; i++) {
-        if (float(i) >= uSinkN) break;
-        vec2 d = vec2(uSink[i].x * asp, uSink[i].y) - pp;
-        float dl = length(d) + 1e-3;
-        near = min(near, dl);
-        float w = 1.0 / (dl * dl + 0.02);
-        acc += w * d / dl;
-        wsum += w;
-      }
-      vec2 dir = acc / max(wsum, 1e-4);
-      vec2 perp = vec2(-dir.y, dir.x);
-      qq = pp - (dir + perp * 0.45 * sin(uSuck * 3.0 + pp.x * 2.3 + pp.y * 1.7)) * uSuck * 0.9;
-    }
-    vec2 p = qq * 1.5 + uSeed;
+    vec2 p = vec2(uv.x * asp, uv.y) * 1.5 + uSeed;
     float tv = uTime * 0.05 + drv * 0.035;
     vec2 q = vec2(fbm3(p + vec2(0.0, tv)), fbm3(p + vec2(5.2, 1.3) - vec2(tv * 0.7, 0.0))) * 0.9375;
     vec2 r = vec2(fbm3(p + 3.0 * q + vec2(1.7, 9.2) + tv * 0.5), fbm3(p + 3.0 * q + vec2(8.3, 2.8) - tv * 0.4)) * 0.9375;
     float f = fbm(p + 3.5 * r);
-    float env = 1.0 - smoothstep(top - 0.5, top + 0.08, qq.y + (f - 0.5) * 0.35);
+    float env = 1.0 - smoothstep(top - 0.5, top + 0.08, uv.y + (f - 0.5) * 0.35);
     float body = smoothstep(0.32 + 0.12 * (1.0 - amount), 0.78, f) * env;
     body *= 0.6 + 0.4 * smoothstep(0.0, 0.07, abs(r.x - 0.52));   // folds of light inside
     float dens = body * (0.45 + 0.75 * amount);
-    dens *= (1.0 - smoothstep(0.5, 1.0, uSuck)) * smoothstep(0.0, 0.03 + 0.4 * uSuck, near);
-    float g = hash(floor(frag / max(uPx, 1.0)) + uSeed);           // fixed grain, the clouds move under it
+    dens *= fadeS;
+    float g = hash(floor(frag0 / max(uPx, 1.0)) + uSeed);           // fixed grain, the clouds move under it
     a = clamp(dens * 1.25 + (g - 0.5) * 0.7 * smoothstep(0.02, 0.5, dens), 0.0, 1.0) * smoothstep(0.03, 0.12, dens);
     col = mix(uFog, mix(uMid, uDeep, smoothstep(0.55, 0.95, f)), smoothstep(0.1, 0.6, dens));
   } else if (uVariant < 0.5) {
@@ -272,6 +274,7 @@ void main(){
     vec2 jit = (vec2(hash(cell + tick * 1.37), hash(cell + tick * 2.11 + 3.1)) - 0.5) * 2.0 * (0.48 - rad);
     float prob = ink * ink * (0.08 + 0.6 * dustAmt) + body * 0.015 * dustAmt;
     // a hash of exactly 0 would light a cell with no chance at all: none where prob is 0
+    prob *= fadeS;
     float on = step(hash(cell + tick * 3.3 + 9.2), prob) * step(1e-6, prob);
     float d = length(fr - jit) * fPx;
     // App change: the fine dust comes in as the answer nears (uDust 0 on the first steps, 1 later)
@@ -296,6 +299,7 @@ void main(){
     float base = level - 0.05;
     float up = clamp((buv.y - base) / max(uReach, 1e-3), 0.0, 1.0);
     bprob = max(bprob, step(1e-3, uReach) * step(base, buv.y) * 0.006 * (1.0 - up) * (1.0 - up));
+    bprob *= fadeS;
     float bon = step(hash(bcell + btick * 3.7 + 4.1), bprob) * step(1e-6, bprob);
     vec2 bdv = (fb / bigPx - bcell - 0.5 - bjit) * bigPx;
     float bd = length(bdv);
@@ -637,10 +641,13 @@ void main(){
           return { el, need: parseInt(el.getAttribute("data-im-need"), 10) || 0, x: r.left - box.left + r.width / 2, y: r.top - box.top };
         }).filter((k) => k.need > 0);
         if (!sinks.length) return;
-        if (target.current.vapor) {
+        if (!lines) {
+          // App change (Timur, 06.12): the fog (droplets or vapour) is drawn into the syringes in the
+          // shader and stays what it is; the syringes in view, five at most, take it in
           const H2 = box.height || 1;
           const W2 = box.width || 1;
-          const list = sinks.slice(0, 5);
+          const inView = sinks.filter((k2) => k2.y > -20 && k2.y < H2 + 20).sort((a2, b2) => a2.y - b2.y || a2.x - b2.x);
+          const list = (inView.length ? inView : sinks).slice(0, 5);
           cur.sinks = list.flatMap((k2) => [k2.x / W2, 1 - k2.y / H2]);
           suck = { t0: performance.now(), sinks: list, sent: list.map(() => 0) };
           kick.current();
@@ -799,7 +806,10 @@ void main(){
         const kD = 1 - Math.exp(-dt * (tg.rm ? 12 : tg.density < cur.density ? 6 : 2.4));
         const kS = 1 - Math.exp(-dt * (tg.rm ? 12 : tg.density < cur.shape ? 0.8 : 2.4));
         const kF = 1 - Math.exp(-dt * (tg.rm ? 12 : tg.flood > cur.flood ? 6 : 4));
-        if (!pendingRef.current) {
+        // a new question after the answer: the fog comes back
+        if (!suck && cur.suck && tg.density > cur.density + 0.02) cur.suck = 0;
+        // while the syringes take the fog in, it keeps its density and only flows away
+        if (!pendingRef.current && !suck) {
           cur.density += (tg.density - cur.density) * kD;
           cur.shape += (tg.density - cur.shape) * kS;
           cur.flood += (tg.flood - cur.flood) * kF;
