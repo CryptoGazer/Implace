@@ -30,6 +30,7 @@ from contracts import AskRequest, ParsedQuestion, VaccinationRecord  # noqa: E40
 from llm.client import LLMUnavailable  # noqa: E402
 
 TODAY = as_of()
+LANGS = ("de", "fr", "it", "en")
 CANTON = "ZH"  # the pharmacy's canton (the screen's default)
 ANSWER = {"ja": True, "nein": False, "weiss": None}
 
@@ -188,14 +189,15 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", type=int, default=2)
     ap.add_argument("--only", default="")
-    ap.add_argument("--lang", default="de,fr")
+    ap.add_argument("--lang", default="de,fr,it,en")
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--report", default=str(ROOT / ".cache/bench/context_eval.md"))
     args = ap.parse_args()
     cases = json.loads((ROOT / "eval/fixtures/context_cases.json").read_text("utf-8"))["scenarios"]
     if args.only:
         cases = [c for c in cases if c["id"] in args.only.split(",")]
-    jobs = [(c, lang) for c in cases for lang in args.lang.split(",") for _ in range(args.runs)]
+    jobs = [(c, lang) for c in cases for lang in args.lang.split(",") if lang in c["turns"]
+            for _ in range(args.runs)]
     with ThreadPoolExecutor(args.workers) as ex:
         results = list(ex.map(lambda j: run_one(*j), jobs))
 
@@ -203,16 +205,20 @@ def main() -> None:
         return f"{sum(r[key] for r in rs)}/{len(rs)}"
 
     lines = [f"# Context eval ({TODAY}, {args.runs} runs, {len(jobs)} sessions)\n",
-             "| ID | Szenario | DE | FR | Übergänge | Ende |", "|---|---|---|---|---|---|"]
+             "| ID | Szenario | " + " | ".join(lang.upper() for lang in LANGS) + " | Übergänge | Ende |",
+             "|" + "---|" * (len(LANGS) + 4)]
     for c in cases:
         rs = [r for r in results if r["id"] == c["id"]]
-        by = {lang: rate([r for r in rs if r["lang"] == lang], "ok") for lang in ("de", "fr")}
-        lines.append(f"| {c['id']} | {c['title']} | {by['de']} | {by['fr']} | {rate(rs, 'transitions_ok')} | {rate(rs, 'end_ok')} |")
+        by = {lang: rate([r for r in rs if r["lang"] == lang], "ok") if any(r["lang"] == lang for r in rs) else "—"
+              for lang in LANGS}
+        lines.append(f"| {c['id']} | {c['title']} | " + " | ".join(by[lang] for lang in LANGS)
+                     + f" | {rate(rs, 'transitions_ok')} | {rate(rs, 'end_ok')} |")
     tr = [r for r in results if r["kind"] == "transition"]
     ct = [r for r in results if r["kind"] == "control"]
     lines += ["", f"**All sessions OK: {rate(results, 'ok')}** · transitions {rate(tr, 'ok')} · controls {rate(ct, 'ok')} · "
-              f"DE {rate([r for r in results if r['lang'] == 'de'], 'ok')} · FR {rate([r for r in results if r['lang'] == 'fr'], 'ok')}"
-              f" · model outages retried: {RETRIES['n']}",
+              + " · ".join(f"{lang.upper()} {rate([r for r in results if r['lang'] == lang], 'ok')}" for lang in LANGS
+                           if any(r["lang"] == lang for r in results))
+              + f" · model outages retried: {RETRIES['n']}",
               "", "## Problems"]
     for r in results:
         if r["problems"]:

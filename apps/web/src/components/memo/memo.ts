@@ -9,7 +9,7 @@
  * now/doctor/ok: one letter per vaccine; later: YYYYMMDD + letter + dose number, joined by "_".
  */
 
-export type MemoLang = "de" | "fr" | "en";
+export type MemoLang = "de" | "fr" | "it" | "en";
 export type MemoVaccine =
   | "dtp"
   | "influenza"
@@ -43,7 +43,7 @@ const CODE: Record<MemoVaccine, string> = {
   men_b: "b",
 };
 const BY_CODE = Object.fromEntries(Object.entries(CODE).map(([v, c]) => [c, v])) as Record<string, MemoVaccine>;
-const LANGS: MemoLang[] = ["de", "fr", "en"];
+const LANGS: MemoLang[] = ["de", "fr", "it", "en"];
 
 const compact = (iso: string) => iso.replace(/-/g, "");
 const iso = (d: string) => `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`;

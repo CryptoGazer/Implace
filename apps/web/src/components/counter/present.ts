@@ -230,7 +230,7 @@ export function visitPlan(result: AssessResult, today: string, t: T): Visit[] | 
 /** The patient explainer's data (Part A): the same visits as the plan, and what is up to date. */
 export function memoData(result: AssessResult, today: string, lang: string, age?: number): MemoData {
   const data: MemoData = {
-    lang: lang === "fr" || lang === "en" ? lang : "de",
+    lang: lang === "fr" || lang === "it" || lang === "en" ? lang : "de",
     today,
     age,
     now: [],

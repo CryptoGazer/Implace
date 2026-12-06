@@ -1,5 +1,5 @@
 {
- "_about": "AGY-B2 (2026-12-05): is a question about the person at the counter 'decision' and a knowledge question 'reference'? ip* = which vaccines are recommended, due or missing for 'her', 'a young woman', 'a 25-year-old', 'today' or nobody named: the pharmacist means the patient in front of them, and 'reference' would route to the documents only and drop the booklet that was read. ir* = knowledge that does not depend on the patient (scheme, co-administration, products, prices, groups in general); 'decision' there costs less (the engine runs and may ask for the age, the documents' answer still comes). DE and FR, the product languages. Before the prompt rule: DeepSeek-fast 30/66 person questions right, Inkling 45/66.",
+ "_about": "AGY-B2 (2026-12-05): is a question about the person at the counter 'decision' and a knowledge question 'reference'? ip* = which vaccines are recommended, due or missing for 'her', 'a young woman', 'a 25-year-old', 'today' or nobody named: the pharmacist means the patient in front of them, and 'reference' would route to the documents only and drop the booklet that was read. ir* = knowledge that does not depend on the patient (scheme, co-administration, products, prices, groups in general); 'decision' there costs less (the engine runs and may ask for the age, the documents' answer still comes). DE and FR, the product languages. Before the prompt rule: DeepSeek-fast 30/66 person questions right, Inkling 45/66. IT and EN (06.12): 24 person + 24 reference questions each.",
  "items": [
   {
    "id": "ip00:fr",
@@ -393,6 +393,438 @@
    "case": "ir21",
    "lang": "fr",
    "q": "Quels sont les effets secondaires fréquents du vaccin contre le zona ?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "ipx00:it",
+   "case": "ipx00",
+   "lang": "it",
+   "q": "Quali vaccini sono raccomandati oggi per questa giovane donna?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ipx00:en",
+   "case": "ipx00",
+   "lang": "en",
+   "q": "Which vaccines are recommended today for this young woman?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ipx01:it",
+   "case": "ipx01",
+   "lang": "it",
+   "q": "Quali vaccini sono raccomandati oggi per una giovane donna?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ipx01:en",
+   "case": "ipx01",
+   "lang": "en",
+   "q": "Which vaccines are recommended today for a young woman?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ipx02:it",
+   "case": "ipx02",
+   "lang": "it",
+   "q": "Quali vaccini sono raccomandati?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ipx02:en",
+   "case": "ipx02",
+   "lang": "en",
+   "q": "Which vaccines are recommended?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ipx03:it",
+   "case": "ipx03",
+   "lang": "it",
+   "q": "Quali vaccini le mancano?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ipx03:en",
+   "case": "ipx03",
+   "lang": "en",
+   "q": "Which vaccines is she missing?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ipx04:it",
+   "case": "ipx04",
+   "lang": "it",
+   "q": "Signore di 70 anni: quali vaccini oggi?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ipx04:en",
+   "case": "ipx04",
+   "lang": "en",
+   "q": "Man, 70: which vaccines today?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ipx05:it",
+   "case": "ipx05",
+   "lang": "it",
+   "q": "Quali vaccini sono raccomandati per una donna di 25 anni?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ipx05:en",
+   "case": "ipx05",
+   "lang": "en",
+   "q": "Which vaccines are recommended for a 25-year-old woman?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ipx06:it",
+   "case": "ipx06",
+   "lang": "it",
+   "q": "Cosa dovrebbe vaccinare oggi?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ipx06:en",
+   "case": "ipx06",
+   "lang": "en",
+   "q": "What should he get vaccinated against today?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ipx07:it",
+   "case": "ipx07",
+   "lang": "it",
+   "q": "È vaccinata completamente?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ipx07:en",
+   "case": "ipx07",
+   "lang": "en",
+   "q": "Is she fully vaccinated?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ipx08:it",
+   "case": "ipx08",
+   "lang": "it",
+   "q": "Vaccini raccomandati?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ipx08:en",
+   "case": "ipx08",
+   "lang": "en",
+   "q": "Recommended vaccines?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ipx09:it",
+   "case": "ipx09",
+   "lang": "it",
+   "q": "Cliente di 55 anni: cosa è scaduto?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ipx09:en",
+   "case": "ipx09",
+   "lang": "en",
+   "q": "Customer, 55: what is overdue?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ipx10:it",
+   "case": "ipx10",
+   "lang": "it",
+   "q": "Cosa consiglia per quest'uomo di 45 anni?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ipx10:en",
+   "case": "ipx10",
+   "lang": "en",
+   "q": "What do you recommend for this 45-year-old man?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ipx11:it",
+   "case": "ipx11",
+   "lang": "it",
+   "q": "Quali vaccini sono raccomandati oggi?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "ipx11:en",
+   "case": "ipx11",
+   "lang": "en",
+   "q": "Which vaccines are recommended today?",
+   "expect": {
+    "intent": "decision"
+   }
+  },
+  {
+   "id": "irx00:it",
+   "case": "irx00",
+   "lang": "it",
+   "q": "Si possono fare l'influenza e il Covid lo stesso giorno?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "irx00:en",
+   "case": "irx00",
+   "lang": "en",
+   "q": "Can flu and Covid shots be given on the same day?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "irx01:it",
+   "case": "irx01",
+   "lang": "it",
+   "q": "Quante dosi di Shingrix servono e con quale intervallo?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "irx01:en",
+   "case": "irx01",
+   "lang": "en",
+   "q": "How many doses of Shingrix are needed and at what interval?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "irx02:it",
+   "case": "irx02",
+   "lang": "it",
+   "q": "A partire da quale età l'assicurazione di base paga il vaccino contro l'herpes zoster?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "irx02:en",
+   "case": "irx02",
+   "lang": "en",
+   "q": "From what age does basic insurance pay for the shingles vaccine?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "irx03:it",
+   "case": "irx03",
+   "lang": "it",
+   "q": "Quali vaccini sono raccomandati in generale per le donne incinte?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "irx03:en",
+   "case": "irx03",
+   "lang": "en",
+   "q": "Which vaccines are recommended in general for pregnant women?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "irx04:it",
+   "case": "irx04",
+   "lang": "it",
+   "q": "Quali vaccini sono raccomandati in Svizzera per gli adulti sopra i 65 anni?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "irx04:en",
+   "case": "irx04",
+   "lang": "en",
+   "q": "Which vaccines are recommended in Switzerland for adults over 65?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "irx05:it",
+   "case": "irx05",
+   "lang": "it",
+   "q": "Quali sono gli effetti collaterali frequenti del vaccino contro il fuoco di Sant'Antonio?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "irx05:en",
+   "case": "irx05",
+   "lang": "en",
+   "q": "What are the common side effects of the shingles vaccine?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "irx06:it",
+   "case": "irx06",
+   "lang": "it",
+   "q": "Quanto dura la protezione del vaccino contro l'encefalite da zecche?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "irx06:en",
+   "case": "irx06",
+   "lang": "en",
+   "q": "How long does protection from the tick-borne encephalitis vaccine last?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "irx07:it",
+   "case": "irx07",
+   "lang": "it",
+   "q": "Qual è la differenza tra Efluelda e Vaxigrip?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "irx07:en",
+   "case": "irx07",
+   "lang": "en",
+   "q": "What is the difference between Efluelda and Vaxigrip?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "irx08:it",
+   "case": "irx08",
+   "lang": "it",
+   "q": "Per quali adulti è raccomandato il vaccino contro l'RSV?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "irx08:en",
+   "case": "irx08",
+   "lang": "en",
+   "q": "For which adults is the RSV vaccine recommended?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "irx09:it",
+   "case": "irx09",
+   "lang": "it",
+   "q": "In quale settimana di gravidanza si somministra Abrysvo?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "irx09:en",
+   "case": "irx09",
+   "lang": "en",
+   "q": "In which week of pregnancy is Abrysvo given?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "irx10:it",
+   "case": "irx10",
+   "lang": "it",
+   "q": "Quali vaccini sono raccomandati per il personale sanitario?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "irx10:en",
+   "case": "irx10",
+   "lang": "en",
+   "q": "Which vaccines are recommended for healthcare workers?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "irx11:it",
+   "case": "irx11",
+   "lang": "it",
+   "q": "A che età si raccomandano i richiami dT negli adulti?",
+   "expect": {
+    "intent": "reference"
+   }
+  },
+  {
+   "id": "irx11:en",
+   "case": "irx11",
+   "lang": "en",
+   "q": "At what ages are dT boosters recommended for adults?",
    "expect": {
     "intent": "reference"
    }

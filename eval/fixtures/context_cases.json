@@ -1,5 +1,5 @@
 {
- "_about": "Context across 'Weitere Frage' (bugs.md: Kontext zwischen Fragen, AGY-B7): conversations at the counter where, after an answer, the pharmacist goes back to an earlier context: corrects a follow-up answer, adds a fact, asks 'what if', or moves to another vaccine. Per turn: expect_updates = facts the parse must rewrite (value), forbid_updates = facts it must not touch ('*' = none at all). gold = the person's true final state; the expected answer is the engine's on that state (no model), follow-ups answered as in the turns, others 'nein'. Run: services/api/.venv/bin/python eval/context/run_context.py",
+ "_about": "Context across 'Weitere Frage' (bugs.md: Kontext zwischen Fragen, AGY-B7): conversations at the counter where, after an answer, the pharmacist goes back to an earlier context: corrects a follow-up answer, adds a fact, asks 'what if', or moves to another vaccine. Per turn: expect_updates = facts the parse must rewrite (value), forbid_updates = facts it must not touch ('*' = none at all). gold = the person's true final state; the expected answer is the engine's on that state (no model), follow-ups answered as in the turns, others 'nein'. Run: services/api/.venv/bin/python eval/context/run_context.py IT and EN turns (06.12) for 22 of the scenarios.",
  "scenarios": [
   {
    "id": "T01",
@@ -35,6 +35,42 @@
      },
      {
       "q": "Pardon, je me suis trompé. Il s'est promené deux fois en forêt et y retournera plusieurs fois cet été.",
+      "answers": {},
+      "expect_updates": {
+       "tbe_risk_area": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "it": [
+     {
+      "q": "Uomo, 78 anni, vuole vaccinarsi contro l'encefalite da zecche.",
+      "answers": {
+       "tbe_risk_area": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Scusi, mi sono sbagliato. È andato due volte a passeggiare nel bosco e quest'estate ci tornerà più volte.",
+      "answers": {},
+      "expect_updates": {
+       "tbe_risk_area": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "en": [
+     {
+      "q": "Man, 78, wants the tick-borne encephalitis vaccine.",
+      "answers": {
+       "tbe_risk_area": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Sorry, I was wrong. He went for a walk in the woods twice and will go back several times this summer.",
       "answers": {},
       "expect_updates": {
        "tbe_risk_area": true
@@ -88,6 +124,42 @@
      },
      {
       "q": "Correction : il fait souvent de la randonnée en forêt chaque été. A-t-il quand même besoin du vaccin ?",
+      "answers": {},
+      "expect_updates": {
+       "tbe_risk_area": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "it": [
+     {
+      "q": "Uomo, 78 anni, vuole vaccinarsi contro l'encefalite da zecche.",
+      "answers": {
+       "tbe_risk_area": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Correzione: ogni estate fa spesso escursioni nel bosco. Ha comunque bisogno del vaccino?",
+      "answers": {},
+      "expect_updates": {
+       "tbe_risk_area": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "en": [
+     {
+      "q": "Man, 78, wants the tick-borne encephalitis vaccine.",
+      "answers": {
+       "tbe_risk_area": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Correction: he often goes hiking in the forest every summer. Does he need the vaccine after all?",
       "answers": {},
       "expect_updates": {
        "tbe_risk_area": true
@@ -163,6 +235,58 @@
       },
       "forbid_updates": []
      }
+    ],
+    "it": [
+     {
+      "q": "Uomo, 78 anni, vuole vaccinarsi contro l'encefalite da zecche.",
+      "answers": {
+       "tbe_risk_area": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "E il vaccino antinfluenzale?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "tbe_risk_area"
+      ]
+     },
+     {
+      "q": "Ah, in realtà va spesso nel bosco. Cosa cambia per l'encefalite da zecche?",
+      "answers": {},
+      "expect_updates": {
+       "tbe_risk_area": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "en": [
+     {
+      "q": "Man, 78, wants the tick-borne encephalitis vaccine.",
+      "answers": {
+       "tbe_risk_area": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "And the flu shot?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "tbe_risk_area"
+      ]
+     },
+     {
+      "q": "Oh, actually he often goes into the woods. What does that mean for tick-borne encephalitis?",
+      "answers": {},
+      "expect_updates": {
+       "tbe_risk_area": true
+      },
+      "forbid_updates": []
+     }
     ]
    },
    "gold": {
@@ -210,6 +334,42 @@
      },
      {
       "q": "Correction : elle n'est finalement pas enceinte. Qu'en est-il du vaccin contre la grippe ?",
+      "answers": {},
+      "expect_updates": {
+       "pregnant": false
+      },
+      "forbid_updates": []
+     }
+    ],
+    "it": [
+     {
+      "q": "Donna, 30 anni, vuole il vaccino antinfluenzale.",
+      "answers": {
+       "pregnant": "ja"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Correzione: alla fine non è incinta. Cosa vale allora per il vaccino antinfluenzale?",
+      "answers": {},
+      "expect_updates": {
+       "pregnant": false
+      },
+      "forbid_updates": []
+     }
+    ],
+    "en": [
+     {
+      "q": "Woman, 30, wants the flu shot.",
+      "answers": {
+       "pregnant": "ja"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Correction: she is not pregnant after all. What applies to the flu shot then?",
       "answers": {},
       "expect_updates": {
        "pregnant": false
@@ -269,6 +429,42 @@
       },
       "forbid_updates": []
      }
+    ],
+    "it": [
+     {
+      "q": "Donna, 30 anni, vuole il vaccino antinfluenzale.",
+      "answers": {
+       "pregnant": "ja"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Ah no, non è affatto incinta, avevo capito male.",
+      "answers": {},
+      "expect_updates": {
+       "pregnant": false
+      },
+      "forbid_updates": []
+     }
+    ],
+    "en": [
+     {
+      "q": "Woman, 30, wants the flu shot.",
+      "answers": {
+       "pregnant": "ja"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Oh no, she is not pregnant at all, I misunderstood.",
+      "answers": {},
+      "expect_updates": {
+       "pregnant": false
+      },
+      "forbid_updates": []
+     }
     ]
    },
    "gold": {
@@ -316,6 +512,42 @@
      },
      {
       "q": "Elle vient de me dire qu'elle est enceinte de 20 semaines.",
+      "answers": {},
+      "expect_updates": {
+       "pregnant": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "it": [
+     {
+      "q": "Donna, 32 anni, vuole il vaccino antinfluenzale.",
+      "answers": {
+       "pregnant": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Mi ha appena detto che è incinta di 20 settimane.",
+      "answers": {},
+      "expect_updates": {
+       "pregnant": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "en": [
+     {
+      "q": "Woman, 32, wants the flu shot.",
+      "answers": {
+       "pregnant": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "She just told me she is 20 weeks pregnant.",
       "answers": {},
       "expect_updates": {
        "pregnant": true
@@ -375,6 +607,42 @@
       },
       "forbid_updates": []
      }
+    ],
+    "it": [
+     {
+      "q": "Donna, 72 anni, vuole il vaccino antinfluenzale.",
+      "answers": {
+       "influenza_this_season": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Correzione: è già stata vaccinata contro l'influenza questa stagione, dal suo medico.",
+      "answers": {},
+      "expect_updates": {
+       "influenza_this_season": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "en": [
+     {
+      "q": "Woman, 72, wants the flu shot.",
+      "answers": {
+       "influenza_this_season": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Correction: she already had her flu shot this season, at her GP.",
+      "answers": {},
+      "expect_updates": {
+       "influenza_this_season": true
+      },
+      "forbid_updates": []
+     }
     ]
    },
    "gold": {
@@ -422,6 +690,42 @@
      },
      {
       "q": "Je me suis trompé, il a un diabète de type 2.",
+      "answers": {},
+      "expect_updates": {
+       "chronic_disease": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "it": [
+     {
+      "q": "Uomo, 45 anni, vuole il vaccino contro il COVID.",
+      "answers": {
+       "chronic_disease": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Mi sono sbagliato, ha il diabete di tipo 2.",
+      "answers": {},
+      "expect_updates": {
+       "chronic_disease": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "en": [
+     {
+      "q": "Man, 45, wants the COVID vaccine.",
+      "answers": {
+       "chronic_disease": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "I was wrong, he has type 2 diabetes.",
       "answers": {},
       "expect_updates": {
        "chronic_disease": true
@@ -481,6 +785,42 @@
       },
       "forbid_updates": []
      }
+    ],
+    "it": [
+     {
+      "q": "Uomo, 55 anni, vuole il vaccino contro l'herpes zoster.",
+      "answers": {
+       "immunodeficiency": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Sì, prende metotrexato da un anno.",
+      "answers": {},
+      "expect_updates": {
+       "immunodeficiency": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "en": [
+     {
+      "q": "Man, 55, wants the shingles vaccine.",
+      "answers": {
+       "immunodeficiency": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Yes, he has been taking methotrexate for a year.",
+      "answers": {},
+      "expect_updates": {
+       "immunodeficiency": true
+      },
+      "forbid_updates": []
+     }
     ]
    },
    "gold": {
@@ -528,6 +868,42 @@
      },
      {
       "q": "Pardon, l'immunodéficience c'était une erreur : ça concerne son mari, pas elle.",
+      "answers": {},
+      "expect_updates": {
+       "immunodeficiency": false
+      },
+      "forbid_updates": []
+     }
+    ],
+    "it": [
+     {
+      "q": "Donna, 60 anni, vuole il vaccino contro l'herpes zoster.",
+      "answers": {
+       "immunodeficiency": "ja"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Scusi, l'immunodeficienza era un errore: riguarda suo marito, non lei.",
+      "answers": {},
+      "expect_updates": {
+       "immunodeficiency": false
+      },
+      "forbid_updates": []
+     }
+    ],
+    "en": [
+     {
+      "q": "Woman, 60, wants the shingles vaccine.",
+      "answers": {
+       "immunodeficiency": "ja"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Sorry, the immunodeficiency was a mistake: that concerns her husband, not her.",
       "answers": {},
       "expect_updates": {
        "immunodeficiency": false
@@ -639,6 +1015,44 @@
       },
       "forbid_updates": []
      }
+    ],
+    "it": [
+     {
+      "q": "Donna, 35 anni, vuole il vaccino antinfluenzale.",
+      "answers": {
+       "pregnant": "nein",
+       "risk_contact": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Ho dimenticato: lavora in un asilo nido con neonati.",
+      "answers": {},
+      "expect_updates": {
+       "risk_contact": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "en": [
+     {
+      "q": "Woman, 35, wants the flu shot.",
+      "answers": {
+       "pregnant": "nein",
+       "risk_contact": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "I forgot: she works in a daycare with newborns.",
+      "answers": {},
+      "expect_updates": {
+       "risk_contact": true
+      },
+      "forbid_updates": []
+     }
     ]
    },
    "gold": {
@@ -687,6 +1101,42 @@
      },
      {
       "q": "Si, enfant il a reçu toutes les vaccinations de base contre le tétanos.",
+      "answers": {},
+      "expect_updates": {
+       "dtp_basic_complete": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "it": [
+     {
+      "q": "Uomo, 50 anni, ultimo richiamo dT il 12.03.2015. Ha bisogno di un richiamo?",
+      "answers": {
+       "dtp_basic_complete": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Sì, da bambino ha ricevuto tutte le vaccinazioni di base contro il tetano.",
+      "answers": {},
+      "expect_updates": {
+       "dtp_basic_complete": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "en": [
+     {
+      "q": "Man, 50, last dT booster on 12.03.2015. Does he need a booster?",
+      "answers": {
+       "dtp_basic_complete": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Yes, as a child he had all the basic vaccinations against tetanus.",
       "answers": {},
       "expect_updates": {
        "dtp_basic_complete": true
@@ -756,6 +1206,44 @@
       },
       "forbid_updates": []
      }
+    ],
+    "it": [
+     {
+      "q": "Donna, 30 anni, vuole il vaccino antinfluenzale.",
+      "answers": {
+       "pregnant": "ja"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Alla fine non è incinta, ma ha l'asma.",
+      "answers": {},
+      "expect_updates": {
+       "pregnant": false,
+       "chronic_disease": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "en": [
+     {
+      "q": "Woman, 30, wants the flu shot.",
+      "answers": {
+       "pregnant": "ja"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "She is not pregnant after all, but she has asthma.",
+      "answers": {},
+      "expect_updates": {
+       "pregnant": false,
+       "chronic_disease": true
+      },
+      "forbid_updates": []
+     }
     ]
    },
    "gold": {
@@ -804,6 +1292,42 @@
      },
      {
       "q": "Et si elle n'est pas enceinte, faut-il quand même le vaccin contre la grippe ?",
+      "answers": {},
+      "expect_updates": {
+       "pregnant": false
+      },
+      "forbid_updates": []
+     }
+    ],
+    "it": [
+     {
+      "q": "Donna, 30 anni, vuole il vaccino antinfluenzale.",
+      "answers": {
+       "pregnant": "ja"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "E se non fosse incinta, avrebbe comunque bisogno del vaccino antinfluenzale?",
+      "answers": {},
+      "expect_updates": {
+       "pregnant": false
+      },
+      "forbid_updates": []
+     }
+    ],
+    "en": [
+     {
+      "q": "Woman, 30, wants the flu shot.",
+      "answers": {
+       "pregnant": "ja"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "And if she were not pregnant, would she still need the flu shot?",
       "answers": {},
       "expect_updates": {
        "pregnant": false
@@ -1060,6 +1584,58 @@
       },
       "forbid_updates": []
      }
+    ],
+    "it": [
+     {
+      "q": "Donna, 60 anni, vuole il vaccino antinfluenzale.",
+      "answers": {
+       "chronic_disease": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "E il vaccino contro gli pneumococchi?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "chronic_disease"
+      ]
+     },
+     {
+      "q": "Aspetti, in realtà ha la BPCO. Cosa cambia per l'influenza e gli pneumococchi?",
+      "answers": {},
+      "expect_updates": {
+       "chronic_disease": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "en": [
+     {
+      "q": "Woman, 60, wants the flu shot.",
+      "answers": {
+       "chronic_disease": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "And the pneumococcal vaccine?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "chronic_disease"
+      ]
+     },
+     {
+      "q": "Wait, she actually has COPD. What does that change for the flu and pneumococcal vaccines?",
+      "answers": {},
+      "expect_updates": {
+       "chronic_disease": true
+      },
+      "forbid_updates": []
+     }
     ]
    },
    "gold": {
@@ -1163,6 +1739,38 @@
        "*"
       ]
      }
+    ],
+    "it": [
+     {
+      "q": "Donna, 70 anni, vuole il vaccino antinfluenzale.",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "E contro gli pneumococchi?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "*"
+      ]
+     }
+    ],
+    "en": [
+     {
+      "q": "Woman, 70, wants the flu shot.",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "And pneumococcal?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "*"
+      ]
+     }
     ]
    },
    "gold": {
@@ -1208,6 +1816,42 @@
      },
      {
       "q": "Et le vaccin contre la grippe ?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "tbe_risk_area"
+      ]
+     }
+    ],
+    "it": [
+     {
+      "q": "Uomo, 78 anni, vuole vaccinarsi contro l'encefalite da zecche.",
+      "answers": {
+       "tbe_risk_area": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "E il vaccino antinfluenzale?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "tbe_risk_area"
+      ]
+     }
+    ],
+    "en": [
+     {
+      "q": "Man, 78, wants the tick-borne encephalitis vaccine.",
+      "answers": {
+       "tbe_risk_area": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "And the flu shot?",
       "answers": {},
       "expect_updates": {},
       "forbid_updates": [
@@ -1263,6 +1907,38 @@
        "pregnant"
       ]
      }
+    ],
+    "it": [
+     {
+      "q": "Uomo, 40 anni, vuole il vaccino antinfluenzale.",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Cosa vale in generale per le donne incinte e l'influenza?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "pregnant"
+      ]
+     }
+    ],
+    "en": [
+     {
+      "q": "Man, 40, wants the flu shot.",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "What applies in general to pregnant women and the flu?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "pregnant"
+      ]
+     }
     ]
    },
    "gold": {
@@ -1309,6 +1985,42 @@
        "pregnant"
       ]
      }
+    ],
+    "it": [
+     {
+      "q": "Donna, 55 anni, vuole un vaccino contro la pertosse.",
+      "answers": {
+       "pregnant": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Sua figlia è incinta e partorirà in primavera. La madre ha bisogno ora del vaccino contro la pertosse?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "pregnant"
+      ]
+     }
+    ],
+    "en": [
+     {
+      "q": "Woman, 55, wants a whooping cough vaccine.",
+      "answers": {
+       "pregnant": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Her daughter is pregnant and due in spring. Does the mother need the whooping cough vaccine now?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "pregnant"
+      ]
+     }
     ]
    },
    "gold": {
@@ -1349,6 +2061,46 @@
      },
      {
       "q": "Elle est d'ailleurs en pleine forme et sportive. A-t-elle besoin du vaccin contre la grippe ?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "immunodeficiency",
+       "pregnant",
+       "autoimmune",
+       "anaphylaxis",
+       "severe_immunodeficiency"
+      ]
+     }
+    ],
+    "it": [
+     {
+      "q": "Donna, 40 anni, vuole il vaccino antinfluenzale.",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Tra l'altro è in perfetta forma e sportiva. Ha bisogno del vaccino antinfluenzale?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "immunodeficiency",
+       "pregnant",
+       "autoimmune",
+       "anaphylaxis",
+       "severe_immunodeficiency"
+      ]
+     }
+    ],
+    "en": [
+     {
+      "q": "Woman, 40, wants the flu shot.",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "By the way, she is perfectly healthy and sporty. Does she need the flu shot?",
       "answers": {},
       "expect_updates": {},
       "forbid_updates": [
@@ -1485,6 +2237,58 @@
      },
      {
       "q": "Non, pardon, c'est faux : il est resté en ville, jamais en forêt ni dans la nature.",
+      "answers": {},
+      "expect_updates": {
+       "tbe_risk_area": false
+      },
+      "forbid_updates": []
+     }
+    ],
+    "it": [
+     {
+      "q": "Uomo, 78 anni, vuole vaccinarsi contro l'encefalite da zecche.",
+      "answers": {
+       "tbe_risk_area": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "In realtà va spesso nel bosco.",
+      "answers": {},
+      "expect_updates": {
+       "tbe_risk_area": true
+      },
+      "forbid_updates": []
+     },
+     {
+      "q": "No, scusi, non è vero: è rimasto in città, mai nel bosco né nella natura.",
+      "answers": {},
+      "expect_updates": {
+       "tbe_risk_area": false
+      },
+      "forbid_updates": []
+     }
+    ],
+    "en": [
+     {
+      "q": "Man, 78, wants the tick-borne encephalitis vaccine.",
+      "answers": {
+       "tbe_risk_area": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "Actually he often goes into the woods.",
+      "answers": {},
+      "expect_updates": {
+       "tbe_risk_area": true
+      },
+      "forbid_updates": []
+     },
+     {
+      "q": "No, sorry, that's wrong: he stayed in the city, never in the woods or out in nature.",
       "answers": {},
       "expect_updates": {
        "tbe_risk_area": false
@@ -1880,6 +2684,74 @@
      },
      {
       "q": "Au fait, j'ai mal répondu tout à l'heure : il fait son jogging en forêt chaque semaine.",
+      "answers": {},
+      "expect_updates": {
+       "tbe_risk_area": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "it": [
+     {
+      "q": "Uomo, 70 anni, vuole il vaccino contro l'encefalite da zecche.",
+      "answers": {
+       "tbe_risk_area": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "E il vaccino antinfluenzale?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "tbe_risk_area"
+      ]
+     },
+     {
+      "q": "E gli pneumococchi?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "tbe_risk_area"
+      ]
+     },
+     {
+      "q": "A proposito, prima ho risposto male: fa jogging nel bosco ogni settimana.",
+      "answers": {},
+      "expect_updates": {
+       "tbe_risk_area": true
+      },
+      "forbid_updates": []
+     }
+    ],
+    "en": [
+     {
+      "q": "Man, 70, wants the tick-borne encephalitis vaccine.",
+      "answers": {
+       "tbe_risk_area": "nein"
+      },
+      "expect_updates": {},
+      "forbid_updates": []
+     },
+     {
+      "q": "And the flu shot?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "tbe_risk_area"
+      ]
+     },
+     {
+      "q": "And pneumococcal?",
+      "answers": {},
+      "expect_updates": {},
+      "forbid_updates": [
+       "tbe_risk_area"
+      ]
+     },
+     {
+      "q": "By the way, I answered wrongly before: he goes jogging in the woods every week.",
       "answers": {},
       "expect_updates": {
        "tbe_risk_area": true

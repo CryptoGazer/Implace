@@ -6,14 +6,15 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import de from "@/messages/de.json";
 import en from "@/messages/en.json";
 import fr from "@/messages/fr.json";
+import it from "@/messages/it.json";
 
-export const LOCALES = ["de", "fr", "en"] as const;
+export const LOCALES = ["de", "fr", "it", "en"] as const;
 export type Locale = (typeof LOCALES)[number];
 
-const MESSAGES = { de, fr, en } satisfies Record<Locale, typeof de>;
+const MESSAGES = { de, fr, it, en } satisfies Record<Locale, typeof de>;
 
 // Swiss variants: hyphenation and quotation marks follow them (design README, "Шрифты").
-const HTML_LANG: Record<Locale, string> = { de: "de-CH", fr: "fr-CH", en: "en" };
+const HTML_LANG: Record<Locale, string> = { de: "de-CH", fr: "fr-CH", it: "it-CH", en: "en" };
 
 const LocaleContext = createContext<{ locale: Locale; setLocale: (l: Locale) => void } | null>(
   null,

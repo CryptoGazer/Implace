@@ -1091,12 +1091,111 @@ void main(){
         photo: "Excerpt from the vaccination booklet"
       },
       quote: ["“", "”"]
+    },
+    it: {
+      status: {
+        current: "aggiornato",
+        series: "serie in corso",
+        booster: "richiamo da fare",
+        catchup: "recupero necessario",
+        missing: "mancano dati",
+        illegible: "iscrizione illeggibile",
+        notRecommended: "non raccomandato"
+      },
+      place: { here: "permesso qui", doctor: "serve il medico" },
+      pay: { insurance: "pagato dalla cassa malati", self: "a carico della persona" },
+      why: "Perché",
+      calc: "Mostra il calcolo",
+      calcHide: "Nascondi il calcolo",
+      sources: "Fonti",
+      page: "p.",
+      version: "Versione",
+      asOf: "Stato",
+      open: "Apri la fonte",
+      details: "Dettagli",
+      placeholder: "Chieda con parole sue …",
+      send: "Invia",
+      mic: "Dettare",
+      micStop: "Termina la dettatura",
+      speak: "Parli",
+      dropTitle: "Trascini qui il libretto delle vaccinazioni",
+      dropOver: "Rilasci per leggere",
+      dropPick: "oppure scelga una foto / un PDF",
+      reading: "Lettura del libretto …",
+      skip: "Continua senza libretto",
+      thinking: "Un momento …",
+      year: "Anno di nascita",
+      month: "Mese di nascita",
+      day: "Giorno di nascita",
+      backYear: "Cambia l’anno",
+      backMonth: "Cambia il mese",
+      more: (n) => n === 1 ? "1 altra vaccinazione" : `${n} altre vaccinazioni`,
+      showAll: "mostra tutto",
+      collapse: "riduci",
+      lang: "Lingua",
+      skipIntro: "Clicchi per saltare",
+      booklet: {
+        partialHead: "Letto, con lacune.",
+        failedHead: "Il libretto delle vaccinazioni non ha potuto essere letto.",
+        dateHead: "Inserisca personalmente la data di nascita",
+        photo: {
+          photo_small: (n) => `Foto ${n}: troppo piccola – forse mancano alcune righe.`,
+          photo_blurry: (n) => `Foto ${n}: sfocata – forse mancano alcune righe.`,
+          photo_dark: (n) => `Foto ${n}: troppo scura – forse mancano alcune righe.`,
+          page_unreadable: (n) => `Foto ${n}: illeggibile – le altre foto sono state lette.`,
+          timeout_page: (n) => `Foto ${n}: non letta in tempo – riprovi.`,
+          name_differs: (n) => `Foto ${n}: nome diverso dalla prima foto – da un altro libretto?`,
+          not_an_image: (n) => `Il file ${n} non è un’immagine.`
+        },
+        reason: {
+          no_entries: "Sulle foto non si trovano iscrizioni di vaccinazioni.",
+          too_many_photos: "Al massimo 12 foto per libretto.",
+          service_unavailable: "La lettura al momento non è disponibile.",
+          all_unreadable: "Nessuna foto è leggibile.",
+          birth_date_conflict: "Nel libretto ci sono due date diverse.",
+          birth_date_unclear: "La data nel libretto non è univoca."
+        },
+        retake: "Rifai la foto",
+        typeMissing: "Inserisca le vaccinazioni mancanti",
+        type: "Inserisca le vaccinazioni",
+        otherPhoto: "Altra foto",
+        continueRead: "Continua con quanto letto",
+        toDate: "Avanti alla data di nascita",
+        textHint: "Inserisca le vaccinazioni del libretto – una per riga, con la data più precisa possibile.",
+        textPlaceholder: "Tetano/difterite 03.2015 · Herpes zoster 2023, 2 dosi · Influenza ott. 2025",
+        textSend: "Invia (Ctrl/⌘ + Invio)",
+        textKeys: "Invio – nuova riga · Ctrl/⌘ + Invio – invia",
+        textReading: "Lettura dei dati …"
+      },
+      signin: {
+        login: "Nome utente o GLN",
+        password: "Password",
+        submit: "Accedi",
+        checking: "Verifica in corso …",
+        failed: "Accesso non riuscito",
+        tooMany: (n) => n > 0 ? `Troppi tentativi – riprovi tra ${n} s` : "Troppi tentativi – riprovi più tardi",
+        expired: "Sessione scaduta – acceda di nuovo",
+        signOut: "Esci"
+      },
+      check: {
+        count: (i, n) => `${i} di ${n}`,
+        asWritten: "Nel libretto c’è scritto:",
+        doubt: { date: "Data incerta", product: "Vaccino non riconosciuto", other: "Iscrizione incerta" },
+        question: "È corretto?",
+        confirm: "È corretto",
+        illegible: "Illeggibile",
+        correct: "Correggi",
+        back: "Indietro",
+        hint: "Scriva l’iscrizione come è nel libretto – vaccinazione e data.",
+        photo: "Estratto dal libretto delle vaccinazioni"
+      },
+      quote: ["«", "»"]
     }
   };
   function t(lang) {
     return STRINGS[lang] || STRINGS.de;
   }
-  var LOCALE = { de: "de-CH", fr: "fr-CH", en: "en-GB" };
+  var LOCALE = { de: "de-CH", fr: "fr-CH", it: "it-CH", en: "en-GB" };
   function locale(lang) {
     return LOCALE[lang] || "de-CH";
   }
@@ -1393,7 +1492,7 @@ void main(){
       mode && /* @__PURE__ */ React.createElement("span", { className: "im-send-hint caption", "data-v": mode, "data-arc": arc || void 0, "aria-hidden": "true", lang }, /* @__PURE__ */ React.createElement("span", { className: "im-send-hint-in" }, Array.from(word).map((ch, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: "im-send-hint-l" }, ch === " " ? "\xA0" : ch))))
     );
   }
-  function LangSwitch({ value = "de", onChange, langs = ["en", "de", "fr"], label }) {
+  function LangSwitch({ value = "de", onChange, langs = ["en", "de", "fr", "it"], label }) {
     const refs = useRef([]);
     const onKey = (e, i) => {
       const d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;

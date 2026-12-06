@@ -2,7 +2,7 @@
 // additions: BookletDrop `onFiles`, Clarify `extra`, Source lang 'it', `monthNames`.
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
 
-export type Lang = 'de' | 'fr' | 'en';
+export type Lang = 'de' | 'fr' | 'it' | 'en';
 export type Status = 'current' | 'series' | 'booster' | 'catchup' | 'missing' | 'illegible' | 'notRecommended';
 
 /** Background texture. A = condensate droplets, B = scribbles of straight strokes with a line boil that never loops. Parent must be position: relative. */
