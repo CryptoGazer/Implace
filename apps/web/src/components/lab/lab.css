@@ -89,8 +89,8 @@
 /* "Papier warm": a warm off-white against the cool texture (now #f8f9fb); "½ warm" halfway. */
 .lab-paper-warm { --paper: #f6f2e9; }
 .lab-paper-half { --paper: #f7f6f2; }
-/* "0.75 warm": three quarters of the way from the cool paper (#f8f9fb) to warm (#f6f2e9). */
-.lab-paper-warm075 { --paper: #f7f4ee; }
+/* "0.8 warm": four fifths of the way from the cool paper (#f8f9fb) to warm (#f6f2e9). */
+.lab-paper-warm080 { --paper: #f6f3ed; }
 /* "Nadelwald geheilt": built like the cobalt — its perceived lightness and chroma ladder (OKLCH),
    chroma x0.75, laid on one green hue (165°), so it reads as a deep pigment, not as mint; the
    greys neutral as the cobalt's. */

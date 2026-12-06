@@ -76,7 +76,7 @@ export function Lab() {
   const [mode, setMode] = useState<"fog" | "sparkle" | "vapor">("fog");
   const [pine, setPine] = useState<"" | "pine" | "deep" | "bottle" | "cobalt" | "healed" | "spruce">("");
   // Paper trial, independent: the cool paper as now, or a warm off-white against the cool texture.
-  const [paper, setPaper] = useState<"" | "half" | "warm" | "warm075">("");
+  const [paper, setPaper] = useState<"" | "half" | "warm" | "warm080">("");
   // Blocks trial, independent: the mist blocks matte as now, or a touch of frosted glass.
   const [glass, setGlass] = useState<"" | "1" | "1.5" | "2">("");
   const sections = useRef<Partial<Record<Key, HTMLElement | null>>>({});
@@ -159,7 +159,7 @@ export function Lab() {
               [
                 ["", "Papier kühl"],
                 ["half", "½ warm"],
-                ["warm075", "0.75 warm"],
+                ["warm080", "0.8 warm"],
                 ["warm", "warm"],
               ] as const
             ).map(([v, label]) => (
