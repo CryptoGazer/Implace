@@ -13,6 +13,10 @@ export interface TextureProps {
   density?: number;
   /** Fog only: large droplets per dust droplet on the light steps — use TEXTURE_BIG[step] || 0. */
   bigMix?: number;
+  /** App addition: share of the fine dust (0–1), default 1; the first steps show only droplets. */
+  dust?: number;
+  /** Share of the screen height over the fog's edge that a few stray droplets climb to (0 = none). */
+  reach?: number;
   /** 0..1 — optional short surge of the band. Not used in the scenario. */
   flood?: number;
   /** Step 6: pass a new truthy value and the fog's points fly into the needles of the syringes
@@ -288,6 +292,10 @@ export interface SyringeProps {
   level?: number;
   storm?: number;
   murky?: boolean;
+  /** App addition: the substance in grey at the given level (a shot needed, but not here / not yet). */
+  grey?: boolean;
+  /** App addition: particles relative to the default (0.5–2.5). Default 1. */
+  density?: number;
   height?: number;
   width?: number;
   /** ms before the fill starts (without absorb). */
@@ -316,6 +324,8 @@ export interface Source {
 export interface VaccineCardProps {
   /** App addition: due now (e.g. an overdue series dose): never folded away in Answer. */
   urgent?: boolean;
+  /** App addition: the syringe's own look (the shot to give), over the status default. */
+  syringe?: { level?: number; storm?: number; murky?: boolean; grey?: boolean; density?: number };
   lang?: Lang;
   /** By disease or antigen — never a product or brand. */
   name: string;
@@ -370,6 +380,13 @@ export declare function Texture(props: TextureProps): ReactElement;
 export declare function Splash(props: SplashProps): ReactElement;
 export declare function LangSwitch(props: LangSwitchProps): ReactElement;
 export declare function QueryField(props: QueryFieldProps): ReactElement;
+/** One visit of the plan: "Heute hier" (now, on mist), "Beim Arzt", "Ab <date>"; names only. */
+export interface Visit { id: string; label: string; now: boolean; items: { vaccine: string; label: string }[] }
+export interface VisitPlanProps { visits: Visit[]; onGo?: (vaccine: string) => void }
+/** The visit plan above the cards (design: VisitPlan): one column per visit, left to right in time. */
+export declare function VisitPlan(props: VisitPlanProps): ReactElement | null;
+/** Scroll to a vaccine's card (data-vaccine), unfolding the folded rest if needed, and light it up once. */
+export declare function goToCard(root: ParentNode | null, vaccine: string, reducedMotion?: boolean): void;
 export declare function BookletDrop(props: BookletDropProps): ReactElement;
 export declare function BookletNotice(props: BookletNoticeProps): ReactElement;
 export declare function BookletText(props: BookletTextProps): ReactElement;
@@ -407,7 +424,10 @@ export declare function MicCompact(props: { on?: boolean }): ReactElement;
 /** Texture density per scenario step. */
 export declare const TEXTURE_STEPS: Record<'0' | '1' | '1.5' | '2' | '3' | '4' | '5' | '6', number>;
 /** Large-droplet share on the light steps (1 and 1.5). */
-export declare const TEXTURE_BIG: Partial<Record<'1' | '1.5', number>>;
+export declare const TEXTURE_BIG: Partial<Record<string, number>>;
+/** App addition: share of the fine dust per step (0 = only droplets, 1 = all); default 1. */
+export declare const TEXTURE_DUST: Partial<Record<string, number>>;
+export declare const TEXTURE_REACH: Partial<Record<string, number>>;
 export declare const STATUS_LOOK: Record<Status, { level: number | null; storm: number; murky?: boolean }>;
 export declare const ACTION_STATUSES: Status[];
 export declare const STATUS_ORDER: Status[];

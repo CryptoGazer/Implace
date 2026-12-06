@@ -43,7 +43,7 @@
     "covid19": "COVID-19",
     "tbe": "Tick-borne encephalitis (TBE)",
     "zoster": "Shingles (herpes zoster)",
-    "dtp": "Diphtheria-tetanus(-pertussis)",
+    "dtp": "Diphtheria-tetanus​(‑pertussis)",
     "pneumococcal": "Pneumococcal",
     "men_acwy": "Meningococcal ACWY",
     "men_b": "Meningococcal B",
@@ -76,6 +76,12 @@
     "NOT_COVERED": "Not paid by the OKP",
     "UNKNOWN": "Coverage unclear",
     "from": "from {date}: {coverage}, without an order"
+  },
+  "plan": {
+    "now": "Today here",
+    "doctor": "At the doctor",
+    "from": "From {date}",
+    "dose": "dose {n}"
   },
   "step": {
     "years": "{n, plural, one {# year} other {# years}}",
@@ -226,6 +232,7 @@
     "autoimmune": "Autoimmune disease"
   },
   "counter": {
+    "memo": {"title": "Note for the person", "qr": "QR code of the note", "scan": "Scan with the phone to keep it. Nothing is stored: the details are only in the link.", "open": "View · print"},
     "invalidDoseDate": "Correct the date or mark it unreadable.",
     "pharmacy": "Pharmacy",
     "newPerson": "New person",
@@ -289,6 +296,19 @@
     "ageConflict": "Booklet: {date} ({age} y), question: {asked} y – which is right?",
     "useBooklet": "Booklet: {date}",
     "useQuestion": "Question: {asked} y",
+    "sexConflict": "Booklet: {booklet}, question: {asked} – which is right?",
+    "sex": {
+      "f": "female",
+      "m": "male"
+    },
+    "useBookletSex": "Booklet: {sex}",
+    "useQuestionSex": "Question: {sex}",
+    "doseConflict": "{vaccine}: booklet {booklet}, question {asked} – which is right?",
+    "doseConflictEarlier": "{vaccine}: {booklet} said before, now {asked} – which is right?",
+    "useBookletDose": "Booklet: {date}",
+    "useEarlierDose": "Before: {date}",
+    "useQuestionDose": "Question: {date}",
+    "useBothDoses": "Both doses",
     "signOut": "Sign out",
     "wheel": {
       "year": "Change year",

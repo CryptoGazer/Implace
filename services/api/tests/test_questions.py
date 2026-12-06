@@ -54,6 +54,42 @@ def test_relative_is_not_the_patient():
     assert final("She is 32 and cares for her father. Is a flu shot due?", "en", sex="f").sex == "f"
 
 
+@pytest.mark.parametrize(
+    ("text", "lang", "model_sex"),
+    [
+        # The live parse model read a bare initial as the "M" of a form (männlich / masculin),
+        # 3 of 3 in FR and EN, 1 of 3 in DE: the person became a man and the pregnancy
+        # question vanished (Pasha's run 06.12).
+        ("M, 25 Jahre. Welche Impfungen braucht die Person heute?", "de", "m"),
+        ("Kunde M, 25 Jahre, welche Impfungen?", "de", "m"),
+        ("M., 25 Jahre. Welche Impfungen braucht die Person heute?", "de", "m"),
+        ("M, 25 ans, quels vaccins ?", "fr", "m"),
+        ("M, 25 years old. Which vaccines today?", "en", "m"),
+        ("F, 30 ans, vaccin contre la grippe ?", "fr", "m"),
+        ("W, 30 Jahre, möchte die Grippeimpfung.", "de", "f"),
+    ],
+)
+def test_a_single_letter_does_not_state_the_sex(text: str, lang: str, model_sex: str) -> None:
+    # Unknown is the safe side: the engine then asks about a pregnancy; a wrong "m" skips it.
+    assert final(text, lang, sex=model_sex).sex is None
+
+
+@pytest.mark.parametrize(
+    ("text", "lang", "model_sex", "sex"),
+    [
+        ("Herr M., 25 Jahre, möchte die Grippeimpfung.", "de", "m", "m"),
+        ("Frau M, 25 Jahre, möchte die Grippeimpfung.", "de", "m", "f"),
+        ("Madame M., 25 ans, veut le vaccin contre la grippe.", "fr", None, "f"),
+        ("Sie ist 70 und möchte die Grippeimpfung.", "de", "f", "f"),  # a pronoun, no letter
+        ("Er ist 25 und möchte eine dT-Auffrischung.", "de", "m", "m"),
+    ],
+)
+def test_a_word_still_states_the_sex_next_to_an_initial(
+    text: str, lang: str, model_sex: str | None, sex: str
+) -> None:
+    assert final(text, lang, sex=model_sex).sex == sex
+
+
 def test_negative_followup_is_a_fact_update():
     p = final("Et si elle n'est pas enceinte ?", "fr", absent_conditions=["pregnancy"])
     assert p.fact_updates == {"pregnant": False}
@@ -132,3 +168,22 @@ def test_seam_runs_the_parser_with_a_key(monkeypatch: pytest.MonkeyPatch) -> Non
         questions, "chat_json", lambda *a, **k: LLMResult(model(age=70), "m", 0.1, False)
     )
     assert seams.parse_question("Kunde, 70, in Chur", Lang.DE).canton == "GR"
+
+
+@pytest.mark.parametrize(
+    ("text", "lang"),
+    [
+        ("She is 32 and cares for her father. Is a flu shot due?", "en"),
+        ("Sie ist 32 und pflegt ihren Vater. Ist die Grippeimpfung fällig?", "de"),
+        ("Elle a 32 ans et s'occupe de son père. Le vaccin contre la grippe ?", "fr"),
+    ],
+)
+def test_a_male_relative_never_makes_a_woman_a_man(text: str, lang: str) -> None:
+    # P5: a wrong "m" drops the pregnancy question and the pregnancy rules without a word.
+    # The model's sex equal to the relative's, and no own word for the patient: unknown.
+    assert final(text, lang, sex="m").sex is None
+    assert final(text, lang, sex="f").sex == "f"
+
+
+def test_a_patient_word_still_wins_over_a_relative() -> None:
+    assert final("Herr Keller, 70, pflegt seinen Vater. Grippe?", "de", sex="m").sex == "m"

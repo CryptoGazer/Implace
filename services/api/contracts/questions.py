@@ -46,6 +46,9 @@ class AskRequest(BaseModel):
     facts: dict[str, bool | None] = {}  # None: explicitly unknown
     # From an earlier /api/parse: given, the question is not parsed again (and no model is called).
     parsed: ParsedQuestion | None = None
+    # The screen already holds this question's doses (AskResult.told, after the pharmacist chose
+    # between them and the booklet): the question is not read for doses again.
+    question_doses_given: bool = False
 
 
 # What the assistant does with a question: "unknown" (out of scope, or only vaccines outside our
@@ -80,4 +83,7 @@ class AskResult(BaseModel):
     assessment: AssessResult | None = None
     # Facts the engine needs before it can answer; the UI asks for them.
     missing: list[Literal["age", "canton"]] = []
+    # Doses this question named that the records did not hold (self-reported), for the screen
+    # to send with the next question about the same person (bugs.md CTX-2).
+    told: list[VaccinationRecord] = []
     snapshot_id: str

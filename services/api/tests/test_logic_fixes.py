@@ -84,6 +84,21 @@ def test_women_and_unknowns_are_still_asked(client, monkeypatch, question) -> No
     assert "pregnant" in [q["fact"] for q in data["assessment"]["questions"]]
 
 
+@pytest.mark.parametrize(
+    "question,lang",
+    [
+        ("Sie ist 32 Jahre alt und pflegt ihren Vater. Ist die Grippeimpfung fällig?", "de"),
+        ("She is 32 and cares for her father. Is a flu shot due?", "en"),
+        ("Elle a 32 ans et s'occupe de son père. Le vaccin contre la grippe ?", "fr"),
+    ],
+)
+def test_a_father_she_cares_for_does_not_make_her_a_man(client, monkeypatch, question, lang):
+    # P5, live on the stand 06.12: the parse left the sex open, then the route's own word check
+    # read "Vater" / "father" / "père" as the patient and dropped the pregnancy question.
+    data = ask(client, monkeypatch, question, lang, vaccines=["influenza"], age=32)
+    assert "pregnant" in [q["fact"] for q in data["assessment"]["questions"]]
+
+
 # 8. "May a pharmacy in GE give RSV?" is answered from the cantonal table, without a birth date.
 @pytest.mark.parametrize("lang,word", [("de", "Genf"), ("fr", "de Genève"), ("en", "Geneva")])
 def test_a_canton_question_needs_no_birth_date(client, monkeypatch, lang, word) -> None:

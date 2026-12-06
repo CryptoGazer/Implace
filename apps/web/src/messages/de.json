@@ -43,7 +43,7 @@
     "covid19": "COVID-19",
     "tbe": "FSME",
     "zoster": "Gürtelrose (Herpes zoster)",
-    "dtp": "Diphtherie-Tetanus(-Pertussis)",
+    "dtp": "Diphtherie-Tetanus​(‑Pertussis)",
     "pneumococcal": "Pneumokokken",
     "men_acwy": "Meningokokken ACWY",
     "men_b": "Meningokokken B",
@@ -76,6 +76,12 @@
     "NOT_COVERED": "Nicht von der OKP bezahlt",
     "UNKNOWN": "Kostenübernahme unklar",
     "from": "ab {date}: {coverage}, ohne Verordnung"
+  },
+  "plan": {
+    "now": "Heute hier",
+    "doctor": "Beim Arzt",
+    "from": "Ab {date}",
+    "dose": "{n}. Dosis"
   },
   "step": {
     "years": "{n, plural, one {# Jahr} other {# Jahre}}",
@@ -226,6 +232,7 @@
     "autoimmune": "Autoimmunerkrankung"
   },
   "counter": {
+    "memo": {"title": "Merkblatt für die Person", "qr": "QR-Code zum Merkblatt", "scan": "Mit dem Handy scannen und speichern. Nichts wird gespeichert: die Angaben stehen nur im Link.", "open": "Ansehen · drucken"},
     "invalidDoseDate": "Datum korrigieren oder als unleserlich markieren.",
     "pharmacy": "Apotheke",
     "newPerson": "Neue Person",
@@ -289,6 +296,19 @@
     "ageConflict": "Im Ausweis: {date} ({age} J.), in der Frage: {asked} J. – was stimmt?",
     "useBooklet": "Ausweis: {date}",
     "useQuestion": "Frage: {asked} J.",
+    "sexConflict": "Im Ausweis: {booklet}, in der Frage: {asked} – was stimmt?",
+    "sex": {
+      "f": "weiblich",
+      "m": "männlich"
+    },
+    "useBookletSex": "Ausweis: {sex}",
+    "useQuestionSex": "Frage: {sex}",
+    "doseConflict": "{vaccine}: im Ausweis {booklet}, in der Frage {asked} – was stimmt?",
+    "doseConflictEarlier": "{vaccine}: vorhin {booklet} genannt, jetzt {asked} – was stimmt?",
+    "useBookletDose": "Ausweis: {date}",
+    "useEarlierDose": "Vorhin: {date}",
+    "useQuestionDose": "Frage: {date}",
+    "useBothDoses": "Beide Dosen",
     "signOut": "Abmelden",
     "wheel": {
       "year": "Jahr ändern",

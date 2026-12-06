@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 
 import {
   Answer,
+  VisitPlan,
+  goToCard,
   BookletDrop,
   BookletNotice,
   BookletText,
@@ -18,6 +20,8 @@ import {
   Splash,
   Texture,
   TEXTURE_BIG,
+  TEXTURE_DUST,
+  TEXTURE_REACH,
   TEXTURE_STEPS,
   Thinking,
   type BirthDate,
@@ -44,7 +48,22 @@ import {
 } from "@/lib/api";
 
 import { CantonSwitch } from "./canton-switch";
+import {
+  type Known,
+  NOBODY,
+  type Sex,
+  agesDiffer,
+  asSex,
+  carry,
+  doseConflicts,
+  keepTold,
+  remember,
+  sexNow,
+  type DoseConflict,
+  withBooklet,
+} from "./carry";
 import { useDictation } from "./dictation";
+import { latestAnswer } from "./docs-latest";
 import { IDLE_MS, useIdleReset } from "./idle";
 import {
   INFORMATIVE,
@@ -57,10 +76,14 @@ import {
   recordLabel,
   source,
   summary,
+  memoData,
+  visitPlan,
   swissDate,
   vaccineCard,
   warningText,
 } from "./present";
+import { encodeMemo } from "@/components/memo/memo";
+import { QrCode } from "@/components/memo/qr-code";
 
 /**
  * The counter, step by step (design system Implace, docs/design/implace/README.md):
@@ -70,7 +93,8 @@ import {
  * Nothing about the person is stored: no localStorage, cookies or URL; a reload forgets all.
  */
 // "in": sign-in (only when the server has it on: AUTH_USERS), between the splash and step 1.
-type Step = "0" | "in" | "1" | "1.5" | "2" | "3" | "4" | "5" | "6";
+// "c": the booklet and the question disagree (age, sex, a dose); the pharmacist chooses.
+type Step = "0" | "in" | "1" | "1.5" | "2" | "3" | "c" | "4" | "5" | "6";
 type SignInError = "failed" | "tooMany" | "expired";
 type Problem = {
   kind: "model" | "offline" | "readerOff" | "tooLarge" | "failed";
@@ -78,6 +102,7 @@ type Problem = {
   retry: () => void;
 };
 type Turn = { question: string; answer: string };
+type Choice = { text: string; options: { label: string; pick: () => void }[] };
 
 const DEFAULT_CANTON = process.env.NEXT_PUBLIC_PHARMACY_CANTON ?? "ZH";
 // The design offers two textures; the product uses one (README: "Texture").
@@ -122,7 +147,7 @@ export function Counter() {
   const [retryAfter, setRetryAfter] = useState<number | undefined>(undefined);
   const [caret, setCaret] = useState<CaretRect | null>(null);
   // Signed in on a server with sign-in on: only then is there an "Abmelden".
-  // Right after sign-in or the splash, the syringe and the microphone show their hints for 3 s.
+  // Right after sign-in or the splash, the syringe and the microphone show their hints for 2.5 s.
   const [introHint, setIntroHint] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
   // The step a lapsed session interrupted: after signing in again the pharmacist is back there.
@@ -142,6 +167,19 @@ export function Counter() {
   // goes straight to the answer, with the age the first question gave if no birth date was set.
   const bookletDone = useRef(false);
   const knownAge = useRef<number | null>(null);
+  // The sex and the canton of residence earlier questions stated (CTX-1), for the same gaps.
+  const known = useRef<Known>(NOBODY);
+  // Doses earlier questions named ("letzte dT am 18.10.2021"), as the answers read them (CTX-2).
+  const told = useRef<VaccinationRecord[]>([]);
+  // Disagreements between the booklet and the questions the pharmacist already decided, so a
+  // re-run or a further question with the same one does not ask again: "age:<born>:<asked>".
+  const settled = useRef<Set<string>>(new Set());
+  const sexChosen = useRef<Sex | null>(null);
+  // Booklet entries set aside because the pharmacist took the question's date instead (task 4).
+  const setAside = useRef<Set<string>>(new Set());
+  // Questions whose doses the screen already holds in `told`: not read again by the server.
+  const dosesRead = useRef<Set<string>>(new Set());
+  const [choice, setChoice] = useState<Choice | null>(null);
 
   // Late answers of an earlier person or question are dropped: every reset starts a new session,
   // and every request and timer carries the session it was started in.
@@ -188,16 +226,25 @@ export function Counter() {
     q: string,
     born: string | null,
     given: Record<string, boolean | null>,
-  ): AskRequest => ({
-    question: q,
-    lang,
-    parsed: { ...p.parsed, age: p.parsed.age ?? knownAge.current },
-    profile: born ? { birth_date: born, conditions: [] } : null,
-    records: bookletNow.current?.entries ?? [],
-    pharmacy_canton: canton,
-    as_of: asOf,
-    facts: given,
-  });
+  ): AskRequest => {
+    // The canton of residence: the question's, an earlier question's, else the booklet address's.
+    const context = withBooklet(known.current, bookletNow.current?.residence_canton);
+    const carried = carry({ ...p.parsed, age: p.parsed.age ?? knownAge.current }, context);
+    // The booklet's sex and the questions': agreed, or as the pharmacist chose (bug 18).
+    const sex = sexNow(asSex(bookletNow.current?.sex), asSex(carried.sex), sexChosen.current).sex;
+    const entries = (bookletNow.current?.entries ?? []).filter((r) => !setAside.current.has(r.id));
+    return {
+      question: q,
+      lang,
+      parsed: { ...carried, sex },
+      profile: born ? { birth_date: born, conditions: [], sex } : null,
+      records: [...entries, ...told.current],
+      pharmacy_canton: canton,
+      as_of: asOf,
+      facts: given,
+      question_doses_given: dosesRead.current.has(q),
+    };
+  };
 
   /**
    * The documents' answer reads the question's text. When the pharmacist chose the booklet's birth
@@ -212,21 +259,37 @@ export function Counter() {
     return {
       ...req,
       question: req.question + note,
-      parsed: { ...p.parsed, age, q_de: `${p.parsed.q_de} (Alter laut Impfausweis: ${age} Jahre)` },
+      // From req.parsed: the sex and canton carried from earlier questions stay (CTX-1, bug 18).
+      parsed: { ...p.parsed, ...req.parsed, age, q_de: `${p.parsed.q_de} (Alter laut Impfausweis: ${age} Jahre)` },
     };
   };
 
   /** The parse needs only the question; the context comes with /api/decide. */
-  const question0 = (q: string): AskRequest => ({ question: q, lang, records: [], facts: {} });
+  const question0 = (q: string): AskRequest => ({
+    question: q,
+    lang,
+    records: [],
+    facts: {},
+    question_doses_given: false,
+  });
 
   const open = (result: AskResult | null, skip: string[]) =>
     (result?.assessment?.questions ?? []).filter((q) => !skip.includes(q.fact));
+
+  /** Asks the documents; the request is kept, so a retry ("Erneut versuchen") repeats the latest. */
+  const askDocuments = (req: AskRequest) => {
+    documentsRequest.current = req;
+    documents.current = reference(req).then((r) => r.data);
+    documents.current.catch(() => undefined); // reported when awaited in finish()
+  };
 
   /** Step 5 → 6: wait for the documents' answer if one was asked for, then let the fog in. */
   const finish = async (s: number) => {
     setStep("5");
     try {
-      const found = documents.current ? await documents.current : null;
+      // The latest request's answer: one asked again after the follow-up answers replaces the
+      // first, whose answer (or failure) is dropped even if it arrives later.
+      const found = await latestAnswer(() => documents.current);
       if (s !== session.current) return;
       setDocs(found);
       setStep("6");
@@ -235,13 +298,109 @@ export function Counter() {
       if (s !== session.current) return;
       fail(e, () => {
         setProblem(null);
-        // Ask the documents again: a null here would show the answer without them.
+        // Ask the documents again, with the latest request (after the follow-up answers, the one
+        // with them): a null here would show the answer without them.
         const again = documentsRequest.current;
-        documents.current = again ? reference(again).then((r) => r.data) : null;
-        documents.current?.catch(() => undefined); // reported when awaited in finish()
+        if (again) askDocuments(again);
+        else documents.current = null;
         void finish(s);
       });
     }
+  };
+
+  /**
+   * The booklet and this question disagree on something the pharmacist has not decided yet:
+   * the choice to show, else null. Task 2: a further question's age more than a year off the
+   * booklet's birth date (the first question's is decided on the wheel). Bug 18: the booklet's
+   * sex against the question's. Each pick is remembered and the question runs again.
+   */
+  const disagreement = (
+    p: ParseResult,
+    q: string,
+    born: string | null,
+    given: Record<string, boolean | null>,
+    skip: string[],
+    s: number,
+  ): Choice | null => {
+    const asked = p.parsed.age;
+    if (born && target && asked != null) {
+      const age = ageOn(born, asOf);
+      const key = `age:${born}:${asked}`;
+      if (agesDiffer(age, asked) && !settled.current.has(key)) {
+        return {
+          text: t("counter.ageConflict", { date: swissDate(born), age, asked }),
+          options: [
+            {
+              label: t("counter.useBooklet", { date: swissDate(born) }),
+              pick: () => {
+                settled.current.add(key);
+                void run(q, born, given, skip, s);
+              },
+            },
+            {
+              label: t("counter.useQuestion", { asked }),
+              pick: () => {
+                // As on the wheel: no birth date, the engine uses the question's age from now on.
+                settled.current.add(key);
+                knownAge.current = asked;
+                setBirth(null);
+                void run(q, null, given, skip, s);
+              },
+            },
+          ],
+        };
+      }
+    }
+    const fromBooklet = asSex(bookletNow.current?.sex);
+    const fromQuestion = asSex(carry(p.parsed, known.current).sex);
+    if (fromBooklet && fromQuestion && sexNow(fromBooklet, fromQuestion, sexChosen.current).ask) {
+      const word = (x: Sex) => t(`counter.sex.${x}`);
+      const pick = (x: Sex) => () => {
+        sexChosen.current = x;
+        void run(q, born, given, skip, s);
+      };
+      return {
+        text: t("counter.sexConflict", { booklet: word(fromBooklet), asked: word(fromQuestion) }),
+        options: [
+          { label: t("counter.useBookletSex", { sex: word(fromBooklet) }), pick: pick(fromBooklet) },
+          { label: t("counter.useQuestionSex", { sex: word(fromQuestion) }), pick: pick(fromQuestion) },
+        ],
+      };
+    }
+    return null;
+  };
+
+  /**
+   * Task 4: a dose the question named against the booklet's (or an earlier question's) dose of
+   * the same vaccine on another date. One choice per dose; then the question runs again with the
+   * doses as chosen and is not read for doses again.
+   */
+  const doseChoice = (list: DoseConflict[], i: number, done: () => void): Choice => {
+    const { told: dose, record } = list[i];
+    const next = () => (i + 1 < list.length ? setChoice(doseChoice(list, i + 1, done)) : done());
+    const earlier = record.id.startsWith("told-");
+    const values = { vaccine: recordLabel(dose, t), booklet: recordDate(record), asked: recordDate(dose) };
+    return {
+      text: t(earlier ? "counter.doseConflictEarlier" : "counter.doseConflict", values),
+      options: [
+        {
+          label: t(earlier ? "counter.useEarlierDose" : "counter.useBookletDose", { date: recordDate(record) }),
+          pick: () => {
+            told.current = told.current.filter((r) => r.id !== dose.id);
+            next();
+          },
+        },
+        {
+          label: t("counter.useQuestionDose", { date: recordDate(dose) }),
+          pick: () => {
+            if (earlier) told.current = told.current.filter((r) => r.id !== record.id);
+            else setAside.current.add(record.id);
+            next();
+          },
+        },
+        { label: t("counter.useBothDoses"), pick: next },
+      ],
+    };
   };
 
   /** Steps 3 → 4/5: the plan from the parse decides what runs; the engine answers at once. */
@@ -263,6 +422,7 @@ export function Counter() {
       if (s !== session.current) return;
       setParsed(p);
       if (p.parsed.age != null) knownAge.current = p.parsed.age;
+      known.current = remember(known.current, p.parsed);
       if (p.plan === "unknown") return void finish(s);
       const read = bookletNow.current;
       if (read && born) {
@@ -280,17 +440,29 @@ export function Counter() {
           return;
         }
       }
+      if (p.plan !== "rag") {
+        const ask = disagreement(p, q, born, given, skip, s);
+        if (ask) {
+          setChoice(ask);
+          return setStep("c");
+        }
+      }
       const currentFacts = { ...given, ...p.parsed.fact_updates };
       setFacts(currentFacts);
       const req = request(p, q, born, currentFacts);
-      if (p.plan !== "rules" && !documents.current) {
-        documentsRequest.current = withConfirmedAge(req, p, born);
-        documents.current = reference(documentsRequest.current).then((r) => r.data);
-        documents.current.catch(() => undefined); // reported when awaited in finish()
-      }
+      if (p.plan !== "rules" && !documents.current) askDocuments(withConfirmedAge(req, p, born));
       if (p.plan === "rag") return void finish(s);
       const { data } = await decide(req);
       if (s !== session.current) return;
+      const before = told.current.length;
+      told.current = keepTold(told.current, data.told ?? []);
+      dosesRead.current.add(q);
+      // A dose the question named on another date than the booklet's: shown with it, asked.
+      const differing = doseConflicts(told.current.slice(before), req.records ?? []);
+      if (differing.length > 0) {
+        setChoice(doseChoice(differing, 0, () => void run(q, born, given, skip, s)));
+        return setStep("c");
+      }
       if (!data.assessment && data.answer) {
         // The cantonal table answered on its own: no documents' answer to wait for.
         documents.current = null;
@@ -316,6 +488,13 @@ export function Counter() {
     setIntroHint(false); // "Neue Person": the hints were shown once already
     bookletDone.current = false;
     knownAge.current = null;
+    known.current = NOBODY;
+    told.current = [];
+    settled.current = new Set();
+    sexChosen.current = null;
+    setAside.current = new Set();
+    dosesRead.current = new Set();
+    setChoice(null);
     window.clearTimeout(birthTimer.current);
     parsing.current = null;
     documents.current = null;
@@ -587,6 +766,8 @@ export function Counter() {
       const asked = p?.parsed.age;
       if (asked != null && Math.abs(ageOn(date.iso, asOf) - asked) > 1) return setPendingBirth(date);
     }
+    // Decided on the wheel: the same disagreement is not asked again for this question.
+    if (decided && askedAge != null) settled.current.add(`age:${date.iso}:${askedAge}`);
     setPendingBirth(null);
     setBirth(date.iso);
     window.clearTimeout(birthTimer.current);
@@ -638,8 +819,14 @@ export function Counter() {
     try {
       const { data } = await decide(request(parsed, question, birth, given));
       if (s !== session.current) return;
+      told.current = keepTold(told.current, data.told ?? []);
       setDecision(data);
-      if (open(data, skip).length === 0) void finish(s);
+      if (open(data, skip).length > 0) return;
+      // The last follow-up answer: the documents were asked before the follow-up questions, so
+      // they are asked again with the answers (chronic disease, pregnancy, "Weiss nicht" = null),
+      // else the text under the cards contradicts them. Not when nothing was asked: no second call.
+      if (documents.current) askDocuments(withConfirmedAge(request(parsed, question, birth, given), parsed, birth));
+      void finish(s);
     } catch (e) {
       if (s === session.current) fail(e, () => void onAnswer(id, true));
     }
@@ -709,6 +896,14 @@ export function Counter() {
     current?.citation && decision?.assessment ? decision.assessment.citations[current.citation] : undefined;
 
   const result = decision?.assessment ?? null;
+  // The patient explainer's link for the QR (Part A): the data after "#", never sent to a server.
+  const memoAge = birth ? ageOn(birth, asOf) : (parsed?.parsed.age ?? undefined);
+  const memoUrl =
+    result && result.vaccines.length > 0 && typeof window !== "undefined"
+      ? `${window.location.origin}/merkblatt#${encodeMemo(memoData(result, asOf, lang, memoAge))}`
+      : null;
+  // The visit plan above the cards (design: VisitPlan); none under two vaccines due.
+  const plan = result ? visitPlan(result, asOf, t) : null;
   // An answer from the cantonal table alone (no person, no cards): see services/api/app/canton_answer.py.
   const cantonAnswer = !result && decision?.answer ? decision : null;
   const nothingToShow =
@@ -722,7 +917,8 @@ export function Counter() {
   const p = parsed?.parsed;
   const others = p?.other_vaccines ?? [];
   const warnings = booklet?.warnings ?? [];
-  const density = TEXTURE_STEPS[step === "in" ? "1" : step];
+  // A choice ("c") sits where the wheel's age choice sits: the same texture.
+  const density = TEXTURE_STEPS[step === "in" ? "1" : step === "c" ? "2" : step];
 
   return (
     <div className="ct-root" lang={lang}>
@@ -730,12 +926,14 @@ export function Counter() {
         variant={TEXTURE}
         density={density}
         bigMix={(TEXTURE_BIG as Partial<Record<string, number>>)[step] ?? 0}
+        dust={TEXTURE_DUST[step === "in" ? "1" : step] ?? 1}
+        reach={TEXTURE_REACH[step === "in" ? "1" : step] ?? 0}
         absorb={step === "6" ? absorb : undefined}
       />
 
       <header className="ct-top">
         <span>
-          {step !== "0" && step !== "in" && step !== "1" && (
+          {step !== "0" && step !== "in" && step !== "1" && step !== "6" && (
             <button type="button" className="im-textbtn control" onClick={reset}>
               {t("counter.newPerson")}
             </button>
@@ -788,7 +986,7 @@ export function Counter() {
             listening={dictation.listening}
             onMic={dictation.supported ? (on) => (on ? dictation.start() : dictation.stop()) : undefined}
             from={caret}
-            hintFor={introHint ? 3000 : 0}
+            hintFor={introHint ? 2500 : 0}
             autoFocus
           />
           {idleCleared && <p className="caption ct-idle">{t("counter.idleCleared", { minutes: IDLE_MS / 60_000 })}</p>}
@@ -937,6 +1135,23 @@ export function Counter() {
         </main>
       )}
 
+      {step === "c" && choice && (
+        // The booklet and the question disagree: the pharmacist decides, nothing is taken silently.
+        <main className="ct-stage" key="sc">
+          <p className="ct-asked body">{question}</p>
+          <div className="ct-confirm" role="alert">
+            <p className="body-sm">{choice.text}</p>
+            <div className="ct-confirm-choices">
+              {choice.options.map((o) => (
+                <button key={o.label} type="button" className="im-tile control" onClick={o.pick}>
+                  {o.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </main>
+      )}
+
       {(step === "3" || step === "5") && (
         <main className="ct-stage" key={`s${step}`}>
           {problem ? <p className="ct-asked body">{question}</p> : <Thinking lang={lang} />}
@@ -977,7 +1192,8 @@ export function Counter() {
       )}
 
       {step === "6" && (
-        <main className="ct-stage is-top" key="s6">
+        <main className="ct-scroll" key="s6">
+          <div className="ct-col">
           {p?.intent === "out_of_scope" && <p className="lead">{t("assistant.outOfScope")}</p>}
           {/* Vaccines outside our codes go to the documents; without an answer from them, say so. */}
           {others.length > 0 && !docs?.answer && (
@@ -989,8 +1205,11 @@ export function Counter() {
             (parsed?.plan === "rag" && !docs?.answer && others.length === 0)) && (
             <p className="lead">{t("assistant.dontKnow")}</p>
           )}
-          {/* "Not in the documents, check here": a plain line, not an answer from the documents. */}
-          {!cantonAnswer && docs?.kind === "unknown" && docs.answer && <p className="lead">{docs.answer}</p>}
+          {/* "Not in the documents, check here": a plain line, and only when it is the whole answer;
+              never above the engine's cards, which did answer (bug 17). */}
+          {!cantonAnswer && !(result && result.vaccines.length > 0) && docs?.kind === "unknown" && docs.answer && (
+            <p className="lead">{docs.answer}</p>
+          )}
 
           {cantonAnswer && (
             // "May a pharmacy in GE give RSV?": the cantonal table answers, with its source.
@@ -1023,10 +1242,16 @@ export function Counter() {
             </section>
           )}
 
+          {plan && (
+            <VisitPlan
+              visits={plan}
+              onGo={(vaccine) => goToCard(document.querySelector(".ct-col"), vaccine)}
+            />
+          )}
           {result && (
             <Answer
               lang={lang}
-              summary={summary(result, asOf, skipped.length, t)}
+              summary={summary(result, asOf, skipped.length, t, !!plan)}
               vaccines={result.vaccines.map((v) => vaccineCard(v, result.citations, asOf, t))}
               afterScan={records.length > 0 && (p?.vaccines ?? []).length === 0}
               texture={TEXTURE}
@@ -1061,18 +1286,41 @@ export function Counter() {
             </section>
           )}
 
-          <div className="ct-next">
-            <QueryField
-              lang={lang}
-              value={text}
-              onChange={setText}
-              onSubmit={submit}
-              listening={dictation.listening}
-              onMic={dictation.supported ? (on) => (on ? dictation.start() : dictation.stop()) : undefined}
-              placeholder={t("counter.nextQuestion")}
-            />
           </div>
         </main>
+      )}
+
+      {/* Beside the answer, level with its summary: a further question about the same person and
+          "Neue Person". Outside the scroll, so they stay put while the answer moves (design: WeitereFragen). */}
+      {step === "6" && (
+        <aside className="ct-side" key="s6-side">
+          {/* Part A of the brief: the patient explainer, as a QR the person scans to keep it on the
+              phone. The data ride in the link's "#…" part, which never reaches a server. */}
+          {memoUrl && (
+            <section className="ct-memo" aria-label={t("counter.memo.title")}>
+              <h2 className="vaccine-name ct-memo-h">{t("counter.memo.title")}</h2>
+              <a className="ct-memo-qr" href={memoUrl} target="_blank" rel="noreferrer noopener">
+                <QrCode text={memoUrl} size={168} label={t("counter.memo.qr")} />
+              </a>
+              <p className="caption ct-memo-note">{t("counter.memo.scan")}</p>
+              <a className="im-tile control ct-memo-open" href={memoUrl} target="_blank" rel="noreferrer noopener">
+                {t("counter.memo.open")}
+              </a>
+            </section>
+          )}
+          <QueryField
+            lang={lang}
+            value={text}
+            onChange={setText}
+            onSubmit={submit}
+            listening={dictation.listening}
+            onMic={dictation.supported ? (on) => (on ? dictation.start() : dictation.stop()) : undefined}
+            placeholder={t("counter.nextQuestion")}
+          />
+          <button type="button" className="im-tile vaccine-name ct-new" onClick={reset}>
+            {t("counter.newPerson")}
+          </button>
+        </aside>
       )}
 
       {problem && step !== "in" && (

@@ -17,8 +17,8 @@ from datetime import date
 from dateutil.relativedelta import relativedelta
 from fastapi import APIRouter
 
-from app.canton_answer import canton_answer, canton_question, named_male
-from app.question_doses import with_question_doses
+from app.canton_answer import canton_answer, canton_question
+from app.question_doses import told_doses
 from app.settings import as_of
 from contracts import (
     AskRequest,
@@ -34,6 +34,7 @@ from contracts.fixtures import MOCK_SNAPSHOT_ID, load_b2
 from engine.assess import rulebook
 from engine.dates import age_on, record_range
 from llm.client import LLMUnavailable
+from llm.glossary import sex_named
 from llm.rag import dont_know
 
 router = APIRouter()
@@ -41,10 +42,10 @@ MAX_CONTEXT_DOSES = 8  # the latest doses of the vaccines asked about, for the d
 
 
 def _profile(req: AskRequest, parsed: ParsedQuestion, today: date) -> Profile | None:
-    # The sex the question's words state (parsed.sex: "Frau", "Monsieur"...); the older word
-    # check for men stays as the fallback for a parse without the field. A man is never asked
-    # about a pregnancy.
-    sex = parsed.sex or ("m" if named_male(req.question, req.lang) else None)
+    # The sex the question's words state (parsed.sex: "Frau", "Monsieur"...); the glossary's word
+    # check stays as the fallback for a parse without the field. A man is never asked about a
+    # pregnancy, but a relative is not the patient: "pflegt ihren Vater" leaves it open (P5).
+    sex = parsed.sex or sex_named(req.question, req.lang)
     if req.profile is not None:
         conditions = list(dict.fromkeys([*req.profile.conditions, *parsed.conds]))
         # A canton or town in the question is where the person lives (TBE risk area).
@@ -93,9 +94,10 @@ def _decide(req: AskRequest, parsed: ParsedQuestion, today: date) -> AskResult:
             missing=missing,
             snapshot_id=seams.load_snapshot().id,
         )
-    records = with_question_doses(req.records, req.question, req.lang, today)
+    given = req.question_doses_given
+    told = [] if given else told_doses(req.records, req.question, req.lang, today)
     result = seams.assess(
-        profile, records, today, canton, facts={**req.facts, **parsed.fact_updates}
+        profile, [*req.records, *told], today, canton, facts={**req.facts, **parsed.fact_updates}
     )
     if parsed.vaccines:
         asked = set(parsed.vaccines)
@@ -107,7 +109,12 @@ def _decide(req: AskRequest, parsed: ParsedQuestion, today: date) -> AskResult:
             }
         )
     return AskResult(
-        kind="rules", answer="", parsed=parsed, assessment=result, snapshot_id=result.snapshot_id
+        kind="rules",
+        answer="",
+        parsed=parsed,
+        assessment=result,
+        told=told,
+        snapshot_id=result.snapshot_id,
     )
 
 

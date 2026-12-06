@@ -43,7 +43,7 @@
     "covid19": "COVID-19",
     "tbe": "Encéphalite à tiques (FSME)",
     "zoster": "Zona (herpès zoster)",
-    "dtp": "Diphtérie-tétanos(-coqueluche)",
+    "dtp": "Diphtérie-tétanos​(‑coqueluche)",
     "pneumococcal": "Pneumocoques",
     "men_acwy": "Méningocoques ACWY",
     "men_b": "Méningocoques B",
@@ -76,6 +76,12 @@
     "NOT_COVERED": "Non pris en charge par l'AOS",
     "UNKNOWN": "Prise en charge incertaine",
     "from": "dès le {date} : {coverage}, sans prescription"
+  },
+  "plan": {
+    "now": "Aujourd’hui ici",
+    "doctor": "Chez le médecin",
+    "from": "Dès le {date}",
+    "dose": "{n, selectordinal, one {#re} other {#e}} dose"
   },
   "step": {
     "years": "{n, plural, one {# an} other {# ans}}",
@@ -226,6 +232,7 @@
     "autoimmune": "Maladie auto-immune"
   },
   "counter": {
+    "memo": {"title": "Aide-mémoire pour la personne", "qr": "Code QR de l’aide-mémoire", "scan": "Scanner avec le téléphone et l’enregistrer. Rien n’est enregistré chez nous : les données sont seulement dans le lien.", "open": "Voir · imprimer"},
     "invalidDoseDate": "Corrigez la date ou marquez-la comme illisible.",
     "pharmacy": "Pharmacie",
     "newPerson": "Nouvelle personne",
@@ -289,6 +296,19 @@
     "ageConflict": "Dans le carnet : {date} ({age} ans), dans la question : {asked} ans – qu’est-ce qui est juste ?",
     "useBooklet": "Carnet : {date}",
     "useQuestion": "Question : {asked} ans",
+    "sexConflict": "Dans le carnet : {booklet}, dans la question : {asked} – qu’est-ce qui est juste ?",
+    "sex": {
+      "f": "féminin",
+      "m": "masculin"
+    },
+    "useBookletSex": "Carnet : {sex}",
+    "useQuestionSex": "Question : {sex}",
+    "doseConflict": "{vaccine} : dans le carnet {booklet}, dans la question {asked} – qu’est-ce qui est juste ?",
+    "doseConflictEarlier": "{vaccine} : {booklet} indiqué avant, maintenant {asked} – qu’est-ce qui est juste ?",
+    "useBookletDose": "Carnet : {date}",
+    "useEarlierDose": "Avant : {date}",
+    "useQuestionDose": "Question : {date}",
+    "useBothDoses": "Les deux doses",
     "signOut": "Se déconnecter",
     "wheel": {
       "year": "Changer l’année",

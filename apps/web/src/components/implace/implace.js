@@ -10,6 +10,10 @@
 // Answer keeps `urgent` cards up top; BookletNotice words timeout_page and name_differs and lists
 // no photo lines under "none readable". Vaccine cards and the folded list show the status as words
 // only: the status pictograms repeated the text next to them (Timur, 05.12).
+// The vaccine card's caret stays with the last word of its name (nameWithCaret), also when the name wraps.
+// VaccineCard `syringe` and Syringe `grey`: the syringe shows the shot, not the protection (Timur, 06.12):
+// three looks: green, fast, 2.5x the particles (density) = give it here now; grey, calm, 3.5x fewer = a shot later or elsewhere; empty = nothing to give.
+// VisitPlan + goToCard: the visit plan above the cards (design: VisitPlan); cards carry data-vaccine.
 // QueryField `hintFor` and the buttons' `show` play the hover hints without a pointer (Timur, 05.12).
 // The calculation stands on the card under the status, not behind "Berechnung anzeigen" inside
 // the opened card: two clicks hid what the brief asks to show (Timur, 05.12).
@@ -156,7 +160,7 @@ precision highp float;
 precision mediump float;
 #endif
 uniform vec2 uRes;
-uniform float uTime, uDrive, uDensity, uShape, uFlood, uVariant, uSeed, uPx, uBigMix;
+uniform float uTime, uDrive, uDensity, uShape, uFlood, uVariant, uSeed, uPx, uBigMix, uDust, uReach;
 uniform vec3 uFog, uMid, uDeep;
 
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -189,7 +193,7 @@ void main(){
     // Two grids: fine dust (4.5 px) and large droplets (13.5 px, three dust cells). The denser it
     // gets, the more the dust gathers into large droplets, so step 5 reads as heavy condensate
     // and never as a field of pixels. Droplets stay inside their cell, so none is cut square.
-    if (uv.y > level + 0.3) { gl_FragColor = vec4(0.0); return; }
+    if (uv.y > level + 0.3 + uReach) { gl_FragColor = vec4(0.0); return; }
     float bigPx = 13.5 * uPx;
     vec2 bcell = floor(frag / bigPx);
     vec2 buv = (bcell + 0.5) * bigPx / uRes;
@@ -216,22 +220,31 @@ void main(){
     float rad = 0.22 + 0.14 * hr * hr;
     vec2 jit = (vec2(hash(cell + tick * 1.37), hash(cell + tick * 2.11 + 3.1)) - 0.5) * 2.0 * (0.48 - rad);
     float prob = ink * ink * (0.08 + 0.6 * dustAmt) + body * 0.015 * dustAmt;
-    float on = step(hash(cell + tick * 3.3 + 9.2), prob);
+    // a hash of exactly 0 would light a cell with no chance at all: none where prob is 0
+    float on = step(hash(cell + tick * 3.3 + 9.2), prob) * step(1e-6, prob);
     float d = length(fr - jit) * fPx;
-    float aF = on * (1.0 - smoothstep(rad * fPx - 0.6, rad * fPx + 0.6, d)) * (0.55 + 0.4 * ink);
+    // App change: the fine dust comes in as the answer nears (uDust 0 on the first steps, 1 later)
+    float aF = on * uDust * (1.0 - smoothstep(rad * fPx - 0.6, rad * fPx + 0.6, d)) * (0.55 + 0.4 * ink);
     vec3 cF = mix(uFog, mix(uMid, uDeep, step(0.72, hash(cell + 4.4)) * deep), 0.55 + 0.45 * ink);
 
     // large droplets: a lens — slightly lighter middle, denser rim
     float b0 = hash(bcell + uSeed + 31.0);
     float btick = mod(floor(drv * (0.8 + 1.9 * uDensity) + b0 * 13.0), 997.0);
     float bhr = hash(bcell + btick * 0.61 + 2.3);
-    float brad = 0.13 + 0.27 * bhr * bhr;
+    // App change: without dust, no droplet smaller than medium-small
+    float brad = mix(0.2, 0.13, uDust) + 0.27 * bhr * bhr;
     vec2 bjit = (vec2(hash(bcell + btick * 1.91 + 7.0), hash(bcell + btick * 2.73 + 1.7)) - 0.5) * 2.0 * (0.48 - brad);
     float bprob = (ink * ink * 0.75 + body * 0.03) * bigAmt;
     // light steps (TEXTURE_BIG): large droplets at uBigMix of the dust's count over the same area
     // (a large cell holds nine dust cells), so a few already show before the dust gathers
     bprob = max(bprob, uBigMix * 9.0 * (ink * ink * (0.08 + 0.6 * dustAmt) + body * 0.015 * dustAmt));
-    float bon = step(hash(bcell + btick * 3.7 + 4.1), bprob);
+    // App change: a few stray droplets above the fog, up to uReach of the screen height over where it
+    // thins out (TEXTURE_REACH grows step by step), rarer the higher they are. Measured from the mean
+    // level, not the noisy edge, which runs well above the droplets you see.
+    float base = level - 0.05;
+    float up = clamp((buv.y - base) / max(uReach, 1e-3), 0.0, 1.0);
+    bprob = max(bprob, step(1e-3, uReach) * step(base, buv.y) * 0.006 * (1.0 - up) * (1.0 - up));
+    float bon = step(hash(bcell + btick * 3.7 + 4.1), bprob) * step(1e-6, bprob);
     float bd = length(frag / bigPx - bcell - 0.5 - bjit) * bigPx;
     float br = brad * bigPx;
     float lens = 0.82 + 0.18 * smoothstep(0.25 * br, br, bd);
@@ -272,7 +285,7 @@ void main(){
       gl.enableVertexAttribArray(loc);
       gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
       const u = {};
-      ["uRes", "uTime", "uDrive", "uDensity", "uShape", "uFlood", "uPx", "uVariant", "uSeed", "uBigMix", "uFog", "uMid", "uDeep"].forEach((n) => u[n] = gl.getUniformLocation(prog, n));
+      ["uRes", "uTime", "uDrive", "uDensity", "uShape", "uFlood", "uPx", "uVariant", "uSeed", "uBigMix", "uDust", "uReach", "uFog", "uMid", "uDeep"].forEach((n) => u[n] = gl.getUniformLocation(prog, n));
       gl.clearColor(0, 0, 0, 0);
       return { gl, u };
     } catch (e) {
@@ -482,6 +495,8 @@ void main(){
           gl.uniform1f(u.uVariant, 0);
           gl.uniform1f(u.uSeed, seed);
           gl.uniform1f(u.uBigMix, cur.bigMix || 0);
+          gl.uniform1f(u.uDust, cur.dust == null ? 1 : cur.dust);
+          gl.uniform1f(u.uReach, cur.reach || 0);
           gl.uniform3fv(u.uFog, colors.fog);
           gl.uniform3fv(u.uMid, colors.mid);
           gl.uniform3fv(u.uDeep, colors.deep);
@@ -501,14 +516,14 @@ void main(){
       }
     };
   }
-  function Texture({ variant = "fog", density = 0.15, flood = 0, bigMix = 0, absorb, reducedMotion, className, style, seed = 3.7 }) {
+  function Texture({ variant = "fog", density = 0.15, flood = 0, bigMix = 0, dust = 1, reach = 0, absorb, reducedMotion, className, style, seed = 3.7 }) {
     const ref = useRef(null);
     const flyRef = useRef(null);
     const absorbRef = useRef(() => {
     });
     const rm = useReducedMotion(reducedMotion);
     const target = useRef({ density, flood, rm });
-    target.current = { density: clamp(density, 0, 1), flood: clamp(flood, 0, 1), bigMix: clamp(bigMix, 0, 1), rm };
+    target.current = { density: clamp(density, 0, 1), flood: clamp(flood, 0, 1), bigMix: clamp(bigMix, 0, 1), dust: clamp(dust, 0, 1), reach: clamp(reach, 0, 0.8), rm };
     const kick = useRef(() => {
     });
     const lines = variant === "lines";
@@ -516,7 +531,7 @@ void main(){
     useEffect(() => {
       hiddenRef.current = false;
       kick.current();
-    }, [density, flood, bigMix, rm]);
+    }, [density, flood, bigMix, dust, reach, rm]);
     const pendingRef = useRef(false);
     useEffect(() => {
       if (!absorb) return void 0;
@@ -528,7 +543,7 @@ void main(){
       const canvas = ref.current;
       if (!canvas) return void 0;
       const eng = lines ? makeLines(canvas, seed) : makeFog(canvas, seed);
-      const cur = { density: target.current.density, shape: target.current.density, flood: target.current.flood, bigMix: target.current.bigMix };
+      const cur = { density: target.current.density, shape: target.current.density, flood: target.current.flood, bigMix: target.current.bigMix, dust: target.current.dust, reach: target.current.reach };
       let colors = null;
       let colorsAt = -1e9;
       let raf = 0;
@@ -715,8 +730,10 @@ void main(){
           cur.shape += (tg.density - cur.shape) * kS;
           cur.flood += (tg.flood - cur.flood) * kF;
           cur.bigMix += (tg.bigMix - cur.bigMix) * kD;
+          cur.dust += (tg.dust - cur.dust) * kD;
+          cur.reach += (tg.reach - cur.reach) * kD;
         }
-        const settled = Math.abs(tg.density - cur.density) < 2e-3 && Math.abs(tg.density - cur.shape) < 2e-3 && Math.abs(tg.flood - cur.flood) < 2e-3;
+        const settled = Math.abs(tg.density - cur.density) < 2e-3 && Math.abs(tg.density - cur.shape) < 2e-3 && Math.abs(tg.flood - cur.flood) < 2e-3 && Math.abs(tg.dust - cur.dust) < 2e-3 && Math.abs(tg.reach - cur.reach) < 2e-3;
         if (!tg.rm) eng.step(dt, cur);
         if (parts.length || fc && fly.width) {
           readColors(now);
@@ -764,10 +781,17 @@ void main(){
   }
   // steps 1 and 1.5 are 10% and 15% denser than they were (0.10, 0.16); to step back to +5% / +10%:
   // 1: 0.105, 1.5: 0.176; to undo: 1: 0.1, 1.5: 0.16
-  var TEXTURE_STEPS = { 0: 0.04, 1: 0.11, 1.5: 0.184, 2: 0.24, 3: 0.32, 4: 0.4, 5: 0.92, 6: 0.05 };
+  // App change (Timur, 06.12): the steps read as the answer condensing — more substance step by step,
+  // the first ones as a few clear droplets (no fine dust, nothing smaller than medium-small), the
+  // dust coming in as the answer nears.
+  var TEXTURE_STEPS = { 0: 0.04, 1: 0.15, 1.5: 0.21, 2: 0.3, 3: 0.35, 4: 0.45, 5: 0.92, 6: 0.05 };
+  var TEXTURE_DUST = { 1: 0, 1.5: 0, 2: 0.2, 3: 0.5, 4: 1 };
+  // how far over the fog's edge a few stray droplets climb, as a share of the screen height: higher
+  // with each step, so the approach shows in height and not only in density
+  var TEXTURE_REACH = { 1: 0.1, 1.5: 0.17, 2: 0.24, 3: 0.31, 4: 0.38, 5: 0.45 };
   // large droplets per dust droplet, over the same area, on the light steps (fog only); elsewhere they
   // only appear as the dust gathers
-  var TEXTURE_BIG = { 1: 0.15, 1.5: 0.15 };
+  var TEXTURE_BIG = { 1: 0.3, 1.5: 0.34, 2: 0.3, 3: 0.2, 4: 0.1 };
 
   // src/i18n.js
   var STRINGS = {
@@ -2894,7 +2918,7 @@ void main(){
     c.arcTo(x, y, x + w, y, rr);
     c.closePath();
   }
-  function Syringe({ status = "current", texture = "fog", level, storm, murky, height = 176, width = 44, delay = 0, play = true, absorb = false, reducedMotion, seed = 7, className }) {
+  function Syringe({ status = "current", texture = "fog", level, storm, murky, grey = false, density = 1, height = 176, width = 44, delay = 0, play = true, absorb = false, reducedMotion, seed = 7, className }) {
     const ref = useRef(null);
     const rm = useReducedMotion(reducedMotion);
     const look = STATUS_LOOK[status] || STATUS_LOOK.current;
@@ -2903,6 +2927,8 @@ void main(){
       level: level != null ? clamp(level, 0, 1) : look.level,
       storm: storm != null ? clamp(storm, 0, 1) : look.storm,
       murky: murky != null ? murky : !!look.murky,
+      grey,
+      density: clamp(density, 0.5, 2.5),
       texture,
       rm,
       play,
@@ -2914,7 +2940,7 @@ void main(){
     cfg.current.need = need;
     const kick = useRef(() => {
     });
-    useEffect(() => kick.current(), [status, level, storm, murky, rm, play, texture, absorb]);
+    useEffect(() => kick.current(), [status, level, storm, murky, grey, density, rm, play, texture, absorb]);
     useEffect(() => {
       const canvas = ref.current;
       if (!canvas) return void 0;
@@ -2942,7 +2968,7 @@ void main(){
       const xL = bx + 1.5;
       const xR = bx + bw - 1.5;
       const yB = bb - 2;
-      const DROPS = Array.from({ length: 150 }, () => {
+      const DROPS = Array.from({ length: 375 }, () => {
         const r0 = rand();
         return { x: xL + rand() * (xR - xL), f: Math.pow(rand(), 1.2), r: 0.55 + 0.9 * r0 * r0 + (rand() < 0.05 ? 0.8 : 0), tone: rand() };
       });
@@ -3061,7 +3087,7 @@ void main(){
         const sJ = k.rm ? 0 : k.storm;
         if (fillH > 0.5) {
           if (!murk) {
-            c.fillStyle = rgbString(colors.glass, 0.1);
+            c.fillStyle = rgbString(k.grey ? colors.murky : colors.glass, 0.1);
             c.fillRect(bx, top, bw, bb - top);
           } else {
             const g = c.createLinearGradient(0, bb, 0, bt);
@@ -3070,7 +3096,7 @@ void main(){
             c.fillStyle = g;
             c.fillRect(bx, bt, bw, bb - bt);
           }
-          const tone = (t2) => murk ? rgbString(colors.murky, 0.55 + 0.4 * t2) : t2 < 0.3 ? rgbString(colors.deep, 0.85) : t2 < 0.88 ? rgbString(colors.glass, 0.95) : rgbString(colors.fog, 0.95);
+          const tone = (t2) => murk || k.grey ? rgbString(colors.murky, 0.55 + 0.4 * t2) : t2 < 0.3 ? rgbString(colors.deep, 0.85) : t2 < 0.88 ? rgbString(colors.glass, 0.95) : rgbString(colors.fog, 0.95);
           const goal = murk ? 1 : k.level || 0;
           const colH = innerH * goal;
           const yOf = (p) => yB - 1 - p.f * (colH - 2);
@@ -3107,7 +3133,7 @@ void main(){
             }
             c.restore();
           } else {
-            const nAll = Math.max(1, Math.round(DROPS.length * (murk ? 0.8 : Math.max(goal, 0.1))));
+            const nAll = Math.min(DROPS.length, Math.max(1, Math.round(150 * (murk ? 0.8 : Math.max(goal, 0.1) * (k.density || 1)))));
             const viaNeedle = k.absorb && !fallback;
             const now2 = performance.now();
             const n = viaNeedle ? Math.round(nAll * clamp(arrived / Math.max(1, k.need), 0, 1)) : nAll;
@@ -3211,7 +3237,17 @@ void main(){
 
   // src/Answer.jsx
   var uid = 0;
+  // App change: the caret stays with the name's last word (one unbreakable piece), also when a
+  // narrow card (iPad) wraps the name.
+  function nameWithCaret(name) {
+    const str = String(name || "");
+    const k = Math.max(str.lastIndexOf(" "), str.lastIndexOf("\u200B"), str.lastIndexOf("-"));
+    const caret = React.createElement(Icon, { name: "caret", size: 14, className: "im-vcard-caret" });
+    return [str.slice(0, k + 1), React.createElement("span", { key: "tail", className: "im-vcard-name-tail" }, str.slice(k + 1), caret)];
+  }
   function VaccineCard({
+    id: cardId,
+    syringe,
     lang = "de",
     name,
     status = "current",
@@ -3244,7 +3280,7 @@ void main(){
     const payText = payment === "insurance" || payment === "self" ? s.pay[payment] : payment;
     const q = s.quote;
     const action = ACTION_STATUSES.includes(status);
-    return /* @__PURE__ */ React.createElement("article", { className: cx("im-vcard", isOpen && "is-open", action && "is-action"), lang }, /* @__PURE__ */ React.createElement(Syringe, { status, texture, absorb, height: syringeHeight, width: 44, delay, play, reducedMotion, seed: (name || "").length + 3 }), /* @__PURE__ */ React.createElement("div", { className: "im-vcard-text" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-vcard-head", "aria-expanded": isOpen, "aria-controls": id + "-d", onClick: toggle }, /* @__PURE__ */ React.createElement("span", { className: "im-vcard-name vaccine-name" }, name, /* @__PURE__ */ React.createElement(Icon, { name: "caret", size: 14, className: "im-vcard-caret" })), /* @__PURE__ */ React.createElement("span", { className: "im-vcard-status status" }, statusText || s.status[status]), calculation.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "im-calc im-vcard-calc" }, calculation.map((st, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: "im-calc-step" }, /* @__PURE__ */ React.createElement("span", { className: "im-calc-n ui-label" }, i + 1), /* @__PURE__ */ React.createElement("span", { className: "im-calc-l body-sm" }, st.label), st.value && /* @__PURE__ */ React.createElement("span", { className: "im-calc-v status" }, st.value)))), due && /* @__PURE__ */ React.createElement("span", { className: "im-vcard-line body-sm" }, due), placeText && /* @__PURE__ */ React.createElement("span", { className: cx("im-vcard-line body-sm", place === "doctor" && "is-strong") }, placeText), payText && /* @__PURE__ */ React.createElement("span", { className: "im-vcard-line body-sm" }, payText)), /* @__PURE__ */ React.createElement("div", { className: "im-vcard-details", id: id + "-d", hidden: !isOpen }, why && /* @__PURE__ */ React.createElement("section", { className: "im-vsec" }, /* @__PURE__ */ React.createElement("h4", { className: "im-vsec-h ui-label" }, s.why), /* @__PURE__ */ React.createElement("p", { className: "body" }, why)), sources.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "im-vsec" }, /* @__PURE__ */ React.createElement("h4", { className: "im-vsec-h ui-label" }, s.sources), sources.map((src, i) => {
+    return /* @__PURE__ */ React.createElement("article", { className: cx("im-vcard", isOpen && "is-open", action && "is-action"), lang, "data-vaccine": cardId }, /* @__PURE__ */ React.createElement(Syringe, { status, texture, absorb, height: syringeHeight, width: 44, delay, play, reducedMotion, ...syringe || {}, seed: (name || "").length + 3 }), /* @__PURE__ */ React.createElement("div", { className: "im-vcard-text" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-vcard-head", "aria-expanded": isOpen, "aria-controls": id + "-d", onClick: toggle }, /* @__PURE__ */ React.createElement("span", { className: "im-vcard-name vaccine-name" }, ...nameWithCaret(name)), /* @__PURE__ */ React.createElement("span", { className: "im-vcard-status status" }, statusText || s.status[status]), calculation.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "im-calc im-vcard-calc" }, calculation.map((st, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: "im-calc-step" }, /* @__PURE__ */ React.createElement("span", { className: "im-calc-n ui-label" }, i + 1), /* @__PURE__ */ React.createElement("span", { className: "im-calc-l body-sm" }, st.label), st.value && /* @__PURE__ */ React.createElement("span", { className: "im-calc-v status" }, st.value)))), due && /* @__PURE__ */ React.createElement("span", { className: "im-vcard-line body-sm" }, due), placeText && /* @__PURE__ */ React.createElement("span", { className: cx("im-vcard-line body-sm", place === "doctor" && "is-strong") }, placeText), payText && /* @__PURE__ */ React.createElement("span", { className: "im-vcard-line body-sm" }, payText)), /* @__PURE__ */ React.createElement("div", { className: "im-vcard-details", id: id + "-d", hidden: !isOpen }, why && /* @__PURE__ */ React.createElement("section", { className: "im-vsec" }, /* @__PURE__ */ React.createElement("h4", { className: "im-vsec-h ui-label" }, s.why), /* @__PURE__ */ React.createElement("p", { className: "body" }, why)), sources.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "im-vsec" }, /* @__PURE__ */ React.createElement("h4", { className: "im-vsec-h ui-label" }, s.sources), sources.map((src, i) => {
       const ql = t(src.lang || lang).quote;
       const meta = [
         src.document,
@@ -3255,16 +3291,46 @@ void main(){
       return /* @__PURE__ */ React.createElement("figure", { key: i, className: "im-source" }, /* @__PURE__ */ React.createElement("blockquote", { className: "quote", lang: src.lang || lang }, ql[0], src.quote, ql[1]), /* @__PURE__ */ React.createElement("figcaption", { className: "caption" }, meta.join(" · "), src.url && /* @__PURE__ */ React.createElement(React.Fragment, null, " · ", /* @__PURE__ */ React.createElement("a", { className: "im-link", href: src.url, target: "_blank", rel: "noreferrer noopener" }, s.open, /* @__PURE__ */ React.createElement(Icon, { name: "external", size: 12 })))));
     })))));
   }
+  // App addition (design: VisitPlan) — one column per visit, left to right in time; today's on mist.
+  // Only vaccine names; a name goes to its card below, which lights up once.
+  function VisitPlan({ visits = [], onGo }) {
+    if (!visits.length) return null;
+    return React.createElement(
+      "div",
+      { className: "im-plan" },
+      React.createElement(
+        "div",
+        { className: "im-plan-cols", style: { "--n": visits.length } },
+        visits.map((v) => React.createElement(
+          "div",
+          { key: v.id, className: cx("im-plan-c", v.now && "is-now") },
+          React.createElement("p", { className: "im-plan-h vaccine-name" }, v.label),
+          v.items.map((it) => React.createElement(
+            "div",
+            { key: it.vaccine + it.label, className: "body" },
+            React.createElement("button", { type: "button", className: "im-plan-name", onClick: () => onGo && onGo(it.vaccine) }, it.label)
+          ))
+        ))
+      )
+    );
+  }
+  /** Scroll to a vaccine's card and light it up once. */
+  function goToCard(root, vaccine, reducedMotion) {
+    const el = root && root.querySelector('.im-vcard[data-vaccine="' + vaccine + '"]');
+    if (!el) return;
+    el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
+    el.classList.remove("im-flash");
+    void el.offsetWidth;
+    el.classList.add("im-flash");
+  }
   function Answer({ lang = "de", summary, vaccines = [], afterScan = false, play = true, texture = "fog", absorb = false, reducedMotion, stagger = 140 }) {
     const s = t(lang);
-    const [showRest, setShowRest] = useState(false);
     const sorted = [...vaccines].sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status));
-    // App change: a card marked `urgent` (e.g. an overdue series dose) is never folded away.
-    const act = (v) => ACTION_STATUSES.includes(v.status) || v.urgent;
-    const main = afterScan ? sorted.filter(act) : vaccines;
-    const rest = afterScan ? sorted.filter((v) => !act(v)) : [];
+    // App change (Timur, 06.12): every vaccine gets its card, nothing is folded behind "n weitere
+    // Impfungen · alle zeigen"; after a scan the cards to act on still come first.
+    const main = afterScan ? sorted : vaccines;
     const card = (v, i) => /* @__PURE__ */ React.createElement(VaccineCard, { key: v.id || v.name, lang, ...v, texture, absorb, delay: i * stagger, play, reducedMotion });
-    return /* @__PURE__ */ React.createElement("section", { className: "im-answer", lang }, summary && /* @__PURE__ */ React.createElement("p", { className: "im-answer-sum lead" }, summary), /* @__PURE__ */ React.createElement("div", { className: "im-grid" }, main.map(card)), rest.length > 0 && !showRest && /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-rest", onClick: () => setShowRest(true), "aria-expanded": false }, /* @__PURE__ */ React.createElement("span", { className: "im-rest-count status" }, s.more(rest.length)), /* @__PURE__ */ React.createElement("span", { className: "im-rest-list body-sm" }, rest.map((v) => /* @__PURE__ */ React.createElement("span", { key: v.id || v.name, className: "im-rest-item" }, /* @__PURE__ */ React.createElement("span", null, v.name), /* @__PURE__ */ React.createElement("span", { className: "im-rest-st" }, v.statusText || s.status[v.status])))), /* @__PURE__ */ React.createElement("span", { className: "im-rest-more control" }, s.showAll)), rest.length > 0 && showRest && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "im-grid" }, rest.map((v, i) => card(v, i))), /* @__PURE__ */ React.createElement("button", { type: "button", className: "im-textbtn control", onClick: () => setShowRest(false), "aria-expanded": true }, s.collapse)));
+    return /* @__PURE__ */ React.createElement("section", { className: "im-answer", lang }, summary && /* @__PURE__ */ React.createElement("p", { className: "im-answer-sum lead" }, summary), /* @__PURE__ */ React.createElement("div", { className: "im-grid" }, main.map(card)));
   }
 
   // src/samples.js
@@ -3461,6 +3527,8 @@ void main(){
     Syringe,
     VaccineCard,
     Answer,
+    VisitPlan,
+    goToCard,
     Icon,
     SendSyringe,
     SendButton,
@@ -3469,6 +3537,8 @@ void main(){
     MicCompact,
     TEXTURE_STEPS,
     TEXTURE_BIG,
+    TEXTURE_DUST,
+    TEXTURE_REACH,
     STATUS_LOOK,
     ACTION_STATUSES,
     STATUS_ORDER,

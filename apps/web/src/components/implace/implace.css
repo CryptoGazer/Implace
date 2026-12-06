@@ -287,9 +287,8 @@
 .im-wheel-years, .im-wheel-ring, .im-wheel-days { position: absolute; inset: 0; }
 .im-wheel-years { touch-action: none; cursor: grab; border-radius: 0; }
 .im-wheel-years:active { cursor: grabbing; }
-/* the wheel has no contour, so keyboard focus tints its digits instead of drawing a ring */
+/* the wheel has no contour and takes focus by itself when it opens: its digits stay black (Timur, 06.12) */
 .im-wheel-years:focus-visible { outline: none; }
-.im-wheel-years:focus-visible .im-glyph { color: var(--glass-ink); }
 .im-wheel-ring:focus-visible { outline: none; }
 .im-glyph {
   position: absolute; left: 0; top: 0; transform-origin: 0 0; visibility: hidden; pointer-events: none;
@@ -339,7 +338,26 @@
 .im-vcard-text { min-width: 0; }
 .im-vcard-head { appearance: none; -webkit-appearance: none; background: none; border: 0; margin: 0; padding: 0; color: inherit; text-align: inherit; font: inherit; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; width: 100%; padding: var(--space-2) 0 0; cursor: pointer; }
 .im-vcard-head:focus-visible { outline: 2px solid var(--glass-ink); outline-offset: 4px; border-radius: 0; }
-.im-vcard-name { display: inline-flex; align-items: center; gap: 6px; margin-bottom: var(--space-1); color: var(--ink); transition: color 0.15s; }
+/* App change: a block with the caret inline, so on a narrow card (iPad) the caret follows the last word of a wrapped name. */
+.im-vcard-name { display: block; margin-bottom: var(--space-1); color: var(--ink); transition: color 0.15s; }
+.im-vcard-name .im-vcard-caret { display: inline-block; vertical-align: -1px; margin-left: 6px; }
+.im-vcard-name-tail { white-space: nowrap; }
+/* App addition (design: VisitPlan): one column per visit, today's on mist; names only, each going to its card. */
+.im-plan { container-type: inline-size; width: 100%; }
+.im-plan-cols { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--space-3); align-items: stretch; }
+.im-plan-c { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) 20px; }
+.im-plan-c.is-now { background: var(--mist); }
+.im-plan-h { margin: 0 0 var(--space-1); color: var(--ink-soft); }
+.im-plan-c.is-now .im-plan-h { color: var(--ink); }
+.im-plan-name { appearance: none; border: 0; background: none; margin: 0; padding: 0; cursor: pointer; color: var(--ink); text-align: left; border-radius: 0; font: inherit; }
+.im-plan-name:hover { color: var(--glass-ink); }
+.im-plan-name:focus-visible { outline: 2px solid var(--glass-ink); outline-offset: 2px; }
+/* A narrow answer column (iPad upright): the visits stack instead of squeezing. */
+@container (max-width: 520px) { .im-plan-cols { grid-template-columns: minmax(0, 1fr); } }
+/* A card reached from the plan lights up once. */
+.im-vcard.im-flash { animation: im-flash 1.4s ease-out; }
+@keyframes im-flash { 0%, 30% { background: var(--glass-fog); } 100% { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .im-vcard.im-flash { animation: none; } }
 .im-vcard-head:hover .im-vcard-name { color: var(--glass-ink); }
 .im-vcard-caret { color: var(--ink-muted); transition: transform 0.25s; }
 .im-vcard.is-open .im-vcard-caret { transform: rotate(90deg); }
@@ -368,14 +386,6 @@
 .im-answer-sum { margin: 0; max-width: 44ch; color: var(--ink); }
 .im-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8) var(--space-12); align-items: start; }
 @container (max-width: 640px) { .im-grid { grid-template-columns: minmax(0, 1fr); } }
-.im-rest { appearance: none; -webkit-appearance: none; background: none; border: 0; margin: 0; padding: 0; color: inherit; text-align: inherit; font: inherit; box-sizing: border-box; cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-4); color: var(--ink-soft); border-radius: 0; }
-.im-rest:focus-visible { outline: 2px solid var(--glass-ink); outline-offset: 4px; }
-.im-rest-count { color: var(--ink); }
-.im-rest-list { display: inline-flex; flex-wrap: wrap; gap: var(--space-1) var(--space-6); }
-.im-rest-item { display: inline-flex; align-items: center; gap: 6px; }
-.im-rest-st { color: var(--ink-muted); }
-.im-rest-more { color: var(--glass-ink); }
-.im-rest:hover .im-rest-more { color: var(--ink); }
 @keyframes im-open { from { opacity: 0; transform: translateY(-4px); } }
 
 /* ---------- step 1.5: confirming an unsure booklet entry ---------- */

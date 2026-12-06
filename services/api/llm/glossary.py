@@ -21,6 +21,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass
+from datetime import date
 from functools import cache
 
 from contracts.enums import VaccineId
@@ -281,6 +282,8 @@ def age_today(text: str, stated: int | None) -> int | None:
     if stated is None:
         return None
     folded = _fold(text)
+    if _BIRTH_DATE.search(folded):
+        return stated  # counted from the birth date (age_from_birth): nothing to adjust
     for m in _TURN_AGE.finditer(folded):
         if int(m.group(1)) != stated:
             continue
@@ -289,6 +292,74 @@ def age_today(text: str, stated: int | None) -> int | None:
         if _FUTURE.search(folded, start, min(ends, default=len(folded))):
             return stated - 1
     return stated
+
+
+_MONTHS = {
+    name: i + 1
+    for names in (
+        "januar februar marz april mai juni juli august september oktober november dezember",
+        "janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre",
+        "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre "
+        "dicembre",
+        "january february march april may june july august september october november december",
+    )
+    for i, name in enumerate(names.split())
+}
+_MONTH = "|".join(sorted(_MONTHS, key=len, reverse=True))
+_YEAR = r"((?:19|20)\d{2})"
+# A word that says a birth date follows (on folded text: "né" is "ne", "März" is "marz").
+_BORN = (
+    r"(?:(?<![a-z])(?:geboren|geb\.?|geburtsdatum|nee?|nata|nato|data\s+di\s+nascita"
+    r"|date\s+de\s+naissance|born|dob|date\s+of\s+birth)|\*)"
+    r"\s*[:,]?\s*(?:(?:am|le|il|on|the|den)\s+)?"
+)
+_BIRTH_DATE = re.compile(
+    _BORN
+    + r"(?:(\d{1,2})\s*[./]\s*(\d{1,2})\s*[./]\s*"
+    + _YEAR
+    + r"|(\d{1,2})\.?\s*("
+    + _MONTH
+    + r")\s+"
+    + _YEAR
+    + r"|"
+    + _YEAR
+    + r"-(\d{2})-(\d{2}))(?!\d)"
+)
+_BIRTH_YEAR = re.compile(
+    r"(?<![a-z])(?:jahrgang|jg\.?|geburtsjahr|geboren|geb\.?|nee?\s+en|nata\s+nel|nato\s+nel"
+    r"|born\s+in|classe|annee\s+de\s+naissance)\s*:?\s*" + _YEAR + r"(?![\d./-])"
+)
+
+
+def age_from_birth(text: str, today: date) -> tuple[bool, int | None]:
+    """(a birth date or year is named, the age it gives on `today`).
+
+    The parse model does not know today's date and counted ages from birth dates one year short
+    (CL-2: "geboren 01.06.1961" -> 64 on 06.12.2026). A full birth date gives the age in
+    completed years, as D02 section 3 counts it. A birth year alone gives 64 or 65: no age, so
+    the screen asks the birth date. A date after today is not a birth date the engine can use.
+    """
+    folded = _fold(text)
+    m = _BIRTH_DATE.search(folded)
+    if m:
+        g = m.groups()
+        if g[0]:
+            day, month, year = int(g[0]), int(g[1]), int(g[2])
+        elif g[3]:
+            day, month, year = int(g[3]), _MONTHS[g[4]], int(g[5])
+        else:
+            year, month, day = int(g[6]), int(g[7]), int(g[8])
+        try:
+            born = date(year, month, day)
+        except ValueError:
+            return True, None
+        if born > today:
+            return True, None
+        years = today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+        return True, years if years <= 120 else None
+    if _BIRTH_YEAR.search(folded):
+        return True, None
+    return False, None
 
 
 # Words that state the person's sex, per language. The parse model reads the sex from the
@@ -322,17 +393,27 @@ _SEX = {
 }
 
 
+# A relative mentioned as the object of care ("cares for her father") is not the patient.
+_RELATIVE = re.compile(
+    r"\b(?:her|his|their|son|sa|ihre[nmrs]?|seine[nmrs]?|suo|sua)\s+"
+    r"(father|mother|son|daughter|père|mère|fils|fille|Vater|Mutter|Sohn|Tochter|padre|madre)\b",
+    re.IGNORECASE,
+)
+_RELATIVE_SEX = {
+    **dict.fromkeys(["father", "son", "père", "fils", "vater", "sohn", "padre"], "m"),
+    **dict.fromkeys(["mother", "daughter", "mère", "fille", "mutter", "tochter", "madre"], "f"),
+}
+
+
+def relatives_sex(text: str) -> set[str]:
+    """The sexes of the relatives the question names ("her father" -> {"m"})."""
+    return {_RELATIVE_SEX[m.group(1).casefold()] for m in _RELATIVE.finditer(text)}
+
+
 def sex_named(text: str, lang: str | None) -> str | None:
     """'f' or 'm' when the question's words state it (its language and German), else None;
     words for both ("Mutter und Sohn") say nothing about the one person."""
-    # A relative mentioned as the object of care does not identify the patient.
-    text = re.sub(
-        r"\b(?:her|his|their|son|sa|ihre[nmrs]?|seine[nmrs]?|suo|sua)\s+"
-        r"(?:father|mother|son|daughter|père|mère|fils|fille|Vater|Mutter|Sohn|Tochter|padre|madre)\b",
-        "",
-        text,
-        flags=re.IGNORECASE,
-    )
+    text = _RELATIVE.sub("", text)
     langs = list(dict.fromkeys([lang or "de", "de"]))
     named = {
         sex
@@ -343,14 +424,54 @@ def sex_named(text: str, lang: str | None) -> str | None:
     return named.pop() if len(named) == 1 else None
 
 
+def patient_sex(model_sex: str | None, text: str, lang: str | None) -> str | None:
+    """The patient's sex: a word in the question first, else the model's reading. P5: the model
+    read "She ... cares for her father" as "m", and a wrong "m" silently drops the pregnancy
+    question and rules. A model sex equal to a named relative's, with no own word for the
+    patient, is taken as unknown: the pregnancy question is asked, which is harmless for a man."""
+    named = sex_named(text, lang)
+    if named:
+        return named
+    if model_sex in relatives_sex(text):
+        return None
+    return model_sex
+
+
 # Parts of the combinations with dT/dTpa ("dTpa-IPV", "DTPa-IPV-Hib"): not a vaccine of their own
 # when the combination is named (the model listed "IPV" as out of our list, eval 05.12).
 _COMBO_PARTS = re.compile(r"^(?:ipv|polio\w*|hib)$")
 
 
+# A lone capital letter ("M, 25 Jahre", "Kunde M", "F, 30 ans") is an initial or a form's sex
+# code (M/F, W, H): the parse model read it as "male" (3 of 3 in FR and EN, Pasha 06.12). A wrong
+# "m" silently drops the pregnancy question and rules; unknown only asks it. So next to such a
+# letter the model's sex is not taken; a word ("Herr M.", "Frau M") still decides.
+_LONE_LETTER = re.compile(r"(?<![\w.'’-])[MFWH](?![\w'’-])")
+
+
+def sex_of(parsed_sex: str | None, text: str, lang: str | None) -> str | None:
+    """The person's sex: a word in the question decides; else the model, unless a lone letter
+    could be what it read."""
+    named = sex_named(text, lang)
+    if named:
+        return named
+    return None if _LONE_LETTER.search(text) else parsed_sex
+
+
 def apply(parsed: ParsedQuestion, text: str, lang: str | None = None) -> ParsedQuestion:
     """The model's parse corrected by the glossary (see the module docstring for the rules)."""
     found = find(text, lang)
+    from app.settings import as_of  # the date answers are computed for (Zurich)
+
+    born, counted = age_from_birth(text, as_of())
+    # The model's own readings corrected first: an age counted from a birth date (CL-2), no sex
+    # taken from a relative the question names (P5). The words below then apply as to any parse.
+    parsed = parsed.model_copy(
+        update={
+            "age": counted if born else parsed.age,
+            "sex": patient_sex(parsed.sex, text, lang),
+        }
+    )
     combo = VaccineId.DTP in found.vaccines
     others = [
         o for o, k in zip(found.others, found.other_keys, strict=True) if not combo or k != "polio"
@@ -375,6 +496,6 @@ def apply(parsed: ParsedQuestion, text: str, lang: str | None = None) -> ParsedQ
             "other_vaccines": others[:5],
             "canton": canton,
             "age": age_today(text, parsed.age),
-            "sex": sex_named(text, lang) or parsed.sex,
+            "sex": sex_of(parsed.sex, text, lang),
         }
     )
