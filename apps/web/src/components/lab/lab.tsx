@@ -62,6 +62,8 @@ export function Lab() {
   // Palette trial: greyish tones a little greyer, the clear greens towards conifer (lab.css).
   // "deep": the conifer shift twice as strong (greens only; the greys stay as in "pine").
   // "bottle": from the original towards bottle green, the grey-greens to grey (lab.css).
+  // Texture trial, independent of the palette: the fog as sparkling water (rising bubbles).
+  const [sparkle, setSparkle] = useState(false);
   const [pine, setPine] = useState<"" | "pine" | "deep" | "bottle">("");
   const sections = useRef<Partial<Record<Key, HTMLElement | null>>>({});
 
@@ -103,12 +105,21 @@ export function Lab() {
           bigMix={TEXTURE_BIG[tex] ?? 0}
           dust={TEXTURE_DUST[tex] ?? 1}
           reach={TEXTURE_REACH[tex] ?? 0}
+          sparkle={sparkle}
         />
       </div>
 
       <header className="ct-top lab-top">
         <span className="caption lab-now">Lab · {STEPS.find((s) => s.key === step)?.label}</span>
         <span className="ct-top-right">
+          <span className="lab-switch caption" role="group" aria-label="Textur">
+            <button type="button" className={sparkle ? undefined : "is-on"} onClick={() => setSparkle(false)}>
+              Nebel
+            </button>
+            <button type="button" className={sparkle ? "is-on" : undefined} onClick={() => setSparkle(true)}>
+              Sprudel
+            </button>
+          </span>
           <span className="lab-switch caption" role="group" aria-label="Grün">
             {(
               [

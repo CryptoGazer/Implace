@@ -17,6 +17,8 @@ export interface TextureProps {
   dust?: number;
   /** Share of the screen height over the fog's edge that a few stray droplets climb to (0 = none). */
   reach?: number;
+  /** Lab trial: the droplets as sparkling-water bubbles that rise (rim, clear middle, a light). Default false. */
+  sparkle?: boolean;
   /** 0..1 — optional short surge of the band. Not used in the scenario. */
   flood?: number;
   /** Step 6: pass a new truthy value and the fog's points fly into the needles of the syringes

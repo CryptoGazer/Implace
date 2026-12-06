@@ -160,7 +160,7 @@ precision highp float;
 precision mediump float;
 #endif
 uniform vec2 uRes;
-uniform float uTime, uDrive, uDensity, uShape, uFlood, uVariant, uSeed, uPx, uBigMix, uDust, uReach;
+uniform float uTime, uDrive, uDensity, uShape, uFlood, uVariant, uSeed, uPx, uBigMix, uDust, uReach, uSparkle;
 uniform vec3 uFog, uMid, uDeep;
 
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -195,8 +195,12 @@ void main(){
     // and never as a field of pixels. Droplets stay inside their cell, so none is cut square.
     if (uv.y > level + 0.3 + uReach) { gl_FragColor = vec4(0.0); return; }
     float bigPx = 13.5 * uPx;
-    vec2 bcell = floor(frag / bigPx);
-    vec2 buv = (bcell + 0.5) * bigPx / uRes;
+    // App change (lab trial, uSparkle 1): sparkling water — the droplets are bubbles that rise, each
+    // column of cells at its own speed, and keep their place in it instead of jumping
+    float bRise = uSparkle * uTime * (16.0 + 22.0 * hash(vec2(floor(frag.x / bigPx), 7.1))) * uPx;
+    vec2 fb = frag - vec2(0.0, bRise);
+    vec2 bcell = floor(fb / bigPx);
+    vec2 buv = ((bcell + 0.5) * bigPx + vec2(0.0, bRise)) / uRes;
     vec2 p = vec2(buv.x * asp, buv.y) * 1.4 + uSeed;
     float tt = uTime * 0.3 + drv * 0.25;
     float qn = fbm(p + vec2(tt * 0.12, -tt * 0.07));
@@ -211,11 +215,12 @@ void main(){
 
     // fine dust
     float fPx = bigPx / 3.0;
-    vec2 gp = frag / fPx;
+    float fRise = uSparkle * uTime * (26.0 + 34.0 * hash(vec2(floor(frag.x / fPx), 3.3))) * uPx;
+    vec2 gp = (frag - vec2(0.0, fRise)) / fPx;
     vec2 cell = floor(gp);
     vec2 fr = fract(gp) - 0.5;
     float h0 = hash(cell + uSeed);
-    float tick = mod(floor(drv * (1.2 + 2.6 * uDensity) + h0 * 17.0), 997.0);
+    float tick = (1.0 - step(0.5, uSparkle)) * mod(floor(drv * (1.2 + 2.6 * uDensity) + h0 * 17.0), 997.0);
     float hr = hash(cell + tick * 0.73 + 5.7);
     float rad = 0.22 + 0.14 * hr * hr;
     vec2 jit = (vec2(hash(cell + tick * 1.37), hash(cell + tick * 2.11 + 3.1)) - 0.5) * 2.0 * (0.48 - rad);
@@ -229,11 +234,12 @@ void main(){
 
     // large droplets: a lens — slightly lighter middle, denser rim
     float b0 = hash(bcell + uSeed + 31.0);
-    float btick = mod(floor(drv * (0.8 + 1.9 * uDensity) + b0 * 13.0), 997.0);
+    float btick = (1.0 - step(0.5, uSparkle)) * mod(floor(drv * (0.8 + 1.9 * uDensity) + b0 * 13.0), 997.0);
     float bhr = hash(bcell + btick * 0.61 + 2.3);
     // App change: without dust, no droplet smaller than medium-small
     float brad = mix(0.2, 0.13, uDust) + 0.27 * bhr * bhr;
     vec2 bjit = (vec2(hash(bcell + btick * 1.91 + 7.0), hash(bcell + btick * 2.73 + 1.7)) - 0.5) * 2.0 * (0.48 - brad);
+    bjit.x = clamp(bjit.x + uSparkle * 0.06 * sin(uTime * 1.7 + b0 * 6.2832), brad - 0.48, 0.48 - brad);
     float bprob = (ink * ink * 0.75 + body * 0.03) * bigAmt;
     // light steps (TEXTURE_BIG): large droplets at uBigMix of the dust's count over the same area
     // (a large cell holds nine dust cells), so a few already show before the dust gathers
@@ -245,11 +251,16 @@ void main(){
     float up = clamp((buv.y - base) / max(uReach, 1e-3), 0.0, 1.0);
     bprob = max(bprob, step(1e-3, uReach) * step(base, buv.y) * 0.006 * (1.0 - up) * (1.0 - up));
     float bon = step(hash(bcell + btick * 3.7 + 4.1), bprob) * step(1e-6, bprob);
-    float bd = length(frag / bigPx - bcell - 0.5 - bjit) * bigPx;
+    vec2 bdv = (fb / bigPx - bcell - 0.5 - bjit) * bigPx;
+    float bd = length(bdv);
     float br = brad * bigPx;
     float lens = 0.82 + 0.18 * smoothstep(0.25 * br, br, bd);
-    float aB = bon * (1.0 - smoothstep(br - 0.7, br + 0.7, bd)) * (0.5 + 0.42 * ink) * lens;
+    // a bubble: a thin rim, an almost clear middle, a small light up left
+    float ring = 0.22 + 0.78 * smoothstep(0.5 * br, br, bd);
+    float hl = uSparkle * (1.0 - smoothstep(0.12 * br, 0.3 * br, length(bdv - vec2(-0.34, 0.34) * br)));
+    float aB = bon * (1.0 - smoothstep(br - 0.7, br + 0.7, bd)) * (0.5 + 0.42 * ink) * max(mix(lens, ring, uSparkle), hl);
     vec3 cB = mix(uFog, mix(uMid, uDeep, step(0.62, hash(bcell + 8.8)) * deep), 0.6 + 0.4 * ink);
+    cB = mix(cB, vec3(1.0), hl * 0.8);
 
     a = aB + aF * (1.0 - aB);
     col = a > 0.0 ? (cB * aB + cF * aF * (1.0 - aB)) / a : uMid;
@@ -285,7 +296,7 @@ void main(){
       gl.enableVertexAttribArray(loc);
       gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
       const u = {};
-      ["uRes", "uTime", "uDrive", "uDensity", "uShape", "uFlood", "uPx", "uVariant", "uSeed", "uBigMix", "uDust", "uReach", "uFog", "uMid", "uDeep"].forEach((n) => u[n] = gl.getUniformLocation(prog, n));
+      ["uRes", "uTime", "uDrive", "uDensity", "uShape", "uFlood", "uPx", "uVariant", "uSeed", "uBigMix", "uDust", "uReach", "uSparkle", "uFog", "uMid", "uDeep"].forEach((n) => u[n] = gl.getUniformLocation(prog, n));
       gl.clearColor(0, 0, 0, 0);
       return { gl, u };
     } catch (e) {
@@ -497,6 +508,7 @@ void main(){
           gl.uniform1f(u.uBigMix, cur.bigMix || 0);
           gl.uniform1f(u.uDust, cur.dust == null ? 1 : cur.dust);
           gl.uniform1f(u.uReach, cur.reach || 0);
+          gl.uniform1f(u.uSparkle, cur.sparkle ? 1 : 0);
           gl.uniform3fv(u.uFog, colors.fog);
           gl.uniform3fv(u.uMid, colors.mid);
           gl.uniform3fv(u.uDeep, colors.deep);
@@ -516,14 +528,14 @@ void main(){
       }
     };
   }
-  function Texture({ variant = "fog", density = 0.15, flood = 0, bigMix = 0, dust = 1, reach = 0, absorb, reducedMotion, className, style, seed = 3.7 }) {
+  function Texture({ variant = "fog", density = 0.15, flood = 0, bigMix = 0, dust = 1, reach = 0, sparkle = false, absorb, reducedMotion, className, style, seed = 3.7 }) {
     const ref = useRef(null);
     const flyRef = useRef(null);
     const absorbRef = useRef(() => {
     });
     const rm = useReducedMotion(reducedMotion);
     const target = useRef({ density, flood, rm });
-    target.current = { density: clamp(density, 0, 1), flood: clamp(flood, 0, 1), bigMix: clamp(bigMix, 0, 1), dust: clamp(dust, 0, 1), reach: clamp(reach, 0, 0.8), rm };
+    target.current = { density: clamp(density, 0, 1), flood: clamp(flood, 0, 1), bigMix: clamp(bigMix, 0, 1), dust: clamp(dust, 0, 1), reach: clamp(reach, 0, 0.8), sparkle: !!sparkle, rm };
     const kick = useRef(() => {
     });
     const lines = variant === "lines";
@@ -531,7 +543,7 @@ void main(){
     useEffect(() => {
       hiddenRef.current = false;
       kick.current();
-    }, [density, flood, bigMix, dust, reach, rm]);
+    }, [density, flood, bigMix, dust, reach, sparkle, rm]);
     const pendingRef = useRef(false);
     useEffect(() => {
       if (!absorb) return void 0;
@@ -732,6 +744,7 @@ void main(){
           cur.bigMix += (tg.bigMix - cur.bigMix) * kD;
           cur.dust += (tg.dust - cur.dust) * kD;
           cur.reach += (tg.reach - cur.reach) * kD;
+          cur.sparkle = tg.sparkle;
         }
         const settled = Math.abs(tg.density - cur.density) < 2e-3 && Math.abs(tg.density - cur.shape) < 2e-3 && Math.abs(tg.flood - cur.flood) < 2e-3 && Math.abs(tg.dust - cur.dust) < 2e-3 && Math.abs(tg.reach - cur.reach) < 2e-3;
         if (!tg.rm) eng.step(dt, cur);
@@ -742,7 +755,7 @@ void main(){
         if (hiddenRef.current) {
           if (lastDraw >= 0) eng.clear();
           lastDraw = -1;
-        } else if (lines || tg.rm || now - lastDraw > 31) {
+        } else if (lines || tg.rm || now - lastDraw > (tg.sparkle ? 0 : 31)) {
           readColors(now);
           eng.draw(cur, colors);
           lastDraw = now;
