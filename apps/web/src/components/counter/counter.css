@@ -99,7 +99,9 @@
 /* The patient explainer's QR (Part A): first in the side block, on mist, impossible to miss. */
 .ct-memo { width: 100%; box-sizing: border-box; background: var(--mist); padding: var(--space-4) var(--space-6) var(--space-6); display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
 .ct-memo-h { margin: 0; color: var(--ink); }
-.ct-memo-qr { display: block; color: var(--ink); line-height: 0; }
+.ct-memo-qr { display: block; width: 100%; color: var(--ink); line-height: 0; }
+/* the QR as wide as the button under it: one left and one right edge for the whole block */
+.ct-memo-qr svg { display: block; width: 100%; height: auto; }
 .ct-memo-qr:focus-visible { outline: 2px solid var(--glass-ink); outline-offset: 3px; }
 .ct-memo-note { margin: 0; color: var(--ink-soft); }
 .ct-memo-open { width: 100%; justify-content: center; background: var(--glass-ink); color: var(--paper); text-decoration: none; }
